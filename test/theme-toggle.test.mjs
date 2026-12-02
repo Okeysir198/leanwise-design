@@ -16,7 +16,7 @@ async function asDarkVisitor(fn) {
 }
 
 test("server HTML is the fixed default whatever the visitor stored", async () => {
-  for (const [props, label] of [[{}, "System"], [{ binary: true }, "Light"]]) {
+  for (const [props, label] of [[{}, "System"], [{ binary: true }, "Light. Switch to Dark"]]) {
     const clean = await render(props);
     assert.match(clean, new RegExp(`aria-label="Theme: ${label}"`), `${JSON.stringify(props)}: the default does not state what it shows`);
     assert.equal(await asDarkVisitor(() => render(props)), clean, `${JSON.stringify(props)}: the stored theme leaked into the server render`);
@@ -96,4 +96,11 @@ for (const [name, page] of CASES) {
 
 test("bootstrap never throws into the page", () => {
   assert.doesNotThrow(() => boot({ mmThrows: true }));
+});
+
+test("describe words the name from the current and next labels", async () => {
+  const describe = (cur, next) => `Giao diện: ${cur}. Chuyển sang ${next}`;
+  const labels = { theme: "Giao diện", light: "Sáng", dark: "Tối", system: "Hệ thống" };
+  assert.match(await render({ binary: true, labels, describe }), /aria-label="Giao diện: Sáng. Chuyển sang Tối"/);
+  assert.match(await render({ labels, describe }), /aria-label="Giao diện: Hệ thống. Chuyển sang Sáng"/, "the cycle's next is not light after system");
 });

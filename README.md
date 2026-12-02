@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.6.0
+npm i github:Okeysir198/leanwise-design#v7.7.0
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.6.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.7.0/r/{name}.json"
   }
 }
 ```
@@ -111,8 +111,9 @@ Render `<html suppressHydrationWarning>`: the script changes its class before hy
 on `useTheme` (44px on a coarse pointer, its accessible name states the mode, `labels` for
 other languages). `binary` makes it a light/dark switch: it shows what is painted and a press
 sets the other theme, so with nothing stored the page follows the system until the first press.
-In binary mode the server HTML reads "Light" for every visitor; the painted theme arrives at
-hydration. It imports `@leanwise/design/hooks`; `shadcn add` installs the package at the
+In binary mode the name also says what a press does ("Theme: Light. Switch to Dark") and the
+server HTML reads "Light" for every visitor; the painted theme arrives at hydration.
+`describe(current, next)`, given the two labels, words the name in another language. It imports `@leanwise/design/hooks`; `shadcn add` installs the package at the
 registry's tag.
 
 ## The brand
