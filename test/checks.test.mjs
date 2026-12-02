@@ -1,7 +1,7 @@
 /* Sabotage proofs: each check goes red on the fault it exists to catch. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as palette from "../src/palette.mjs";
@@ -73,6 +73,16 @@ test("lint: catches each rule, passes clean source, refuses nothing", () => {
     const ids = lint([dir]).problems.map((m) => m.match(/\[([\w-]+)\]/)[1]);
     for (const id of ["raw-hex", "palette-class", "arbitrary-var", "multiple-cta"]) assert.ok(ids.includes(id), id);
     assert.equal(lint([dir]).files, 2);
+    rmSync(join(dir, "bad.tsx"));
+    // Stock shadcn under components/ui/: the colour rules skip it, the stray "cn" import does not.
+    const ui = join(dir, "components", "ui");
+    mkdirSync(ui, { recursive: true });
+    writeFileSync(join(ui, "button.tsx"), 'import { cn } from "@/lib/utils"\nconst s = "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"\n');
+    assert.deepEqual(lint([dir], dir).problems, [], "stock components/ui is judged by the colour rules");
+    writeFileSync(join(ui, "button.tsx"), 'import { cn } from "cn"\n');
+    writeFileSync(join(dir, "app.tsx"), 'import { cn } from "cn"\nconst s = "bg-[var(--secondary)]"\n');
+    const got = lint([dir], dir).problems.map((m) => m.replace(/\\/g, "/").match(/^(\S+?):\d+\s+\[([\w-]+)\]/).slice(1).join(" ")).sort();
+    assert.deepEqual(got, ["app.tsx arbitrary-var", "app.tsx cn-import", "components/ui/button.tsx cn-import"], "stock or app file misjudged");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

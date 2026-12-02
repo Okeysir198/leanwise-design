@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.7.0
+npm i github:Okeysir198/leanwise-design#v7.7.1
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.7.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.7.1/r/{name}.json"
   }
 }
 ```
@@ -352,8 +352,10 @@ npx lw-token-lint src
 ```
 
 Fails on a raw hex, a Tailwind palette class (`bg-blue-500`), a role reached through an
-arbitrary value (`bg-[var(--primary)]`), or more than one `variant="cta"` in a file. It also
-fails when it finds no source files, so a wrong path cannot pass.
+arbitrary value (`bg-[var(--primary)]`), or more than one `variant="cta"` in a file. Files under `components/ui/` are
+shadcn's stock, used unmodified, so those colour rules skip them; every file, stock included,
+fails on `import { cn } from "cn"` (a stray npm package: import it from `@/lib/utils`). It
+also fails when it finds no source files, so a wrong path cannot pass.
 
 ```bash
 npx lw-focus-clip --cdp http://127.0.0.1:9222 [--widths 390,768,1280] <page-url>...

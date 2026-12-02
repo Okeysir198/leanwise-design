@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* lw-token-lint <src...> — no raw hex, no Tailwind palette classes, no arbitrary
-   var(), one variant="cta" per file. Theme roles only. */
+   var(), one variant="cta" per file. Theme roles only. Stock components/ui/ files are
+   judged only for the stray `from "cn"` import. */
 import { existsSync } from "node:fs";
 import { lint } from "../scripts/lib/lint.mjs";
 import { report } from "../scripts/lib/report.mjs";
