@@ -7,15 +7,18 @@ type SectionNavItem = { title: string; href: string; current?: boolean }
 /* In-page section navigation (settings sections, docs contents): a thin rail with
    the current section marked by a brand segment. Lighter than the app sidebar.
    A #hash item is a place on this page, so it is aria-current="location"; "page"
-   would claim it points at the page the reader is on. A route item stays "page". */
+   would claim it points at the page the reader is on. A route item stays "page".
+   `sticky` pins the rail --anchor-offset below the top (marketing.css sets it under the
+   sticky header; 0 without it), the same line a #fragment lands on. */
 function SectionNav({
   items,
+  sticky = false,
   className,
   "aria-label": ariaLabel = "Sections",
   ...props
-}: React.ComponentProps<"nav"> & { items: SectionNavItem[] }) {
+}: React.ComponentProps<"nav"> & { items: SectionNavItem[]; sticky?: boolean }) {
   return (
-    <nav data-slot="section-nav" aria-label={ariaLabel} className={cn("text-sm", className)} {...props}>
+    <nav data-slot="section-nav" aria-label={ariaLabel} className={cn("text-sm", sticky && "sticky top-(--anchor-offset,0px) self-start", className)} {...props}>
       <ul data-slot="section-nav-list" className="border-border flex flex-col border-l">
         {items.map((item) => (
           <li key={item.href}>

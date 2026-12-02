@@ -1,0 +1,96 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import vm from "node:vm";
+import { renderBlock } from "./_render.mjs";
+import { THEME_BOOTSTRAP, THEME_KEY, storedTheme, paintTheme } from "../theme-script.js";
+
+// The page is CDN-cached with no Vary: the toggle's server HTML must not depend on the
+// visitor's stored theme, and the bootstrap must paint that theme before React runs.
+const render = () => renderBlock("registry/blocks/theme-toggle.tsx", "ThemeToggle", {});
+
+test("server HTML is the fixed default whatever the visitor stored", async () => {
+  const clean = await render();
+  assert.match(clean, /aria-label="Theme: System"/, "the default does not state its mode");
+  globalThis.document = { cookie: "lw-theme=dark" };
+  globalThis.localStorage = { getItem: () => "dark", setItem() {} };
+  try {
+    assert.equal(await render(), clean, "the stored theme leaked into the server render");
+  } finally {
+    delete globalThis.document;
+    delete globalThis.localStorage;
+  }
+});
+
+test("the target grows to 44px on a coarse pointer", async () => {
+  assert.match(await render(), /pointer-coarse:size-11/);
+});
+
+/** A fake page: storage, cookie, matchMedia and an <html> that records what is painted. */
+function fakePage({ ls, cookie = "", prefersDark = false, lsThrows = false, mmThrows = false }) {
+  const classes = new Set();
+  const attrs = {};
+  const ctx = {
+    localStorage: { getItem: (k) => { if (lsThrows) throw new Error("blocked"); return k === "lw-theme" ? ls ?? null : null; } },
+    document: {
+      cookie,
+      documentElement: {
+        classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) },
+        setAttribute: (k, v) => { attrs[k] = v; },
+      },
+    },
+    matchMedia: () => { if (mmThrows) throw new Error("no matchMedia"); return { matches: prefersDark }; },
+  };
+  ctx.window = ctx;
+  ctx.painted = () => ({ dark: classes.has("dark"), theme: attrs["data-theme"] });
+  return ctx;
+}
+
+function boot(page) {
+  const ctx = fakePage(page);
+  vm.runInNewContext(THEME_BOOTSTRAP, ctx);
+  return ctx.painted();
+}
+
+const CASES = [
+  ["localStorage wins over the cookie", { ls: "dark", cookie: "lw-theme=light" }, "dark"],
+  ["the cookie when localStorage is empty", { cookie: "a=1; lw-theme=dark" }, "dark"],
+  ["an invalid stored value falls through to the cookie", { ls: "sepia", cookie: "lw-theme=dark" }, "dark"],
+  ["system follows prefers-color-scheme", { prefersDark: true }, "dark"],
+  ["system, light preference", { prefersDark: false }, "light"],
+  ["explicit light beats a dark preference", { cookie: "lw-theme=light", prefersDark: true }, "light"],
+  ["blocked storage still reads the cookie", { lsThrows: true, cookie: "lw-theme=dark" }, "dark"],
+  ["a look-alike cookie is ignored", { cookie: "xlw-theme=dark; lw-theme=darkest" }, "light"],
+];
+
+for (const [name, page, want] of CASES) {
+  test(`bootstrap: ${name}`, () => {
+    const got = boot(page);
+    assert.deepEqual(got, { dark: want === "dark", theme: want });
+  });
+}
+
+test("the bootstrap reads the key the hook writes", () => {
+  const keys = new Set(THEME_BOOTSTRAP.match(/lw-[a-z]+/g));
+  assert.deepEqual([...keys], [THEME_KEY]);
+});
+
+/** The same fake page as boot(), through the functions useTheme runs. */
+function viaHook(page) {
+  const ctx = fakePage(page);
+  const saved = Object.fromEntries(["localStorage", "document", "window"].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  for (const k of ["localStorage", "document", "window"]) Object.defineProperty(globalThis, k, { value: ctx[k], configurable: true, writable: true });
+  try {
+    paintTheme(storedTheme());
+  } finally {
+    for (const [k, d] of Object.entries(saved)) d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k];
+  }
+  return ctx.painted();
+}
+
+for (const [name, page] of CASES) {
+  test(`bootstrap and useTheme agree: ${name}`, () => assert.deepEqual(boot(page), viaHook(page)));
+}
+
+test("bootstrap never throws into the page", () => {
+  assert.doesNotThrow(() => boot({ mmThrows: true }));
+});

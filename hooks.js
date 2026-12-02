@@ -5,28 +5,11 @@
  */
 import { useState, useEffect, useCallback } from "react";
 
+import { storedTheme, paintTheme, persistTheme } from "./theme-script.js";
+
+export { THEME_KEY } from "./theme-script.js";
+
 const canDOM = () => typeof window !== "undefined";
-const systemDark = () => canDOM() && window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-/** The localStorage key and the cookie name. */
-export const THEME_KEY = "lw-theme";
-
-const read = () => {
-  try { return localStorage.getItem(THEME_KEY) || "system"; } catch { return "system"; }
-};
-
-/* localStorage is for this document; the cookie is what a server reads to emit
-   the right class on <html> in the first byte. */
-function persist(mode) {
-  try { localStorage.setItem(THEME_KEY, mode); } catch { /* storage blocked */ }
-  try { document.cookie = `${THEME_KEY}=${mode}; max-age=31536000; path=/; samesite=lax`; } catch { /* no document */ }
-}
-
-function apply(mode) {
-  const dark = mode === "dark" || (mode === "system" && systemDark());
-  document.documentElement.classList.toggle("dark", dark);
-  return dark ? "dark" : "light";
-}
 
 /**
  * light / dark / system. `mode` is the choice, `resolved` what is painted.
@@ -38,23 +21,23 @@ export function useTheme() {
   const [resolved, setResolved] = useState("light");
 
   useEffect(() => {
-    const m = read();
+    const m = storedTheme();
     setModeState(m);
-    setResolved(apply(m));
+    setResolved(paintTheme(m));
   }, []);
 
   useEffect(() => {
     if (mode !== "system" || !canDOM()) return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const on = () => setResolved(apply("system"));
+    const on = () => setResolved(paintTheme("system"));
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, [mode]);
 
   const setMode = useCallback((m) => {
     setModeState(m);
-    persist(m);
-    setResolved(apply(m));
+    persistTheme(m);
+    setResolved(paintTheme(m));
   }, []);
 
   return { mode, resolved, setMode };

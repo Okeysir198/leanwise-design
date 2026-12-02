@@ -6,7 +6,7 @@
   const base = '../..';
   const seen = (name) => [...document.querySelectorAll('link[rel="stylesheet"],script[src]')]
     .some(n => (n.href || n.src || '').split('?')[0].endsWith('/' + name));
-  for (const p of ['fonts.css', 'preview/preview.css']) {
+  for (const p of ['fonts.css', 'preview/preview.css', 'marketing.css']) {
     if (seen(p.split('/').pop())) continue;
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = base + '/' + p;

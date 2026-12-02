@@ -9,12 +9,13 @@ What ships:
 | Path | What it is |
 |---|---|
 | `theme.css` | The whole theme for Tailwind v4 + shadcn: every role as a CSS variable, light and `.dark`, registered as utilities (`bg-primary`, `bg-cta`, `text-muted-foreground`…), the type scale, the radius, the solid focus ring and `focus-room`, pointer cursors |
-| `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the blocks `state-view`, `file-upload`, `app-shell`, `section-nav`, `flow`, `login-card` (one-column sign-in) |
+| `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the blocks `state-view`, `file-upload`, `app-shell`, `section-nav`, `flow`, `login-card` (one-column sign-in), `site-header`, `theme-toggle` |
 | `marketing.css` | Plain-CSS layer for marketing sites (hero, sections, plans, footer), over theme variables only |
 | `fonts.css`, `fonts/` | Geist + Geist Mono, self-hosted, Vietnamese subsets included |
 | `assets/` | Logo mark, lockups, favicon, hero artwork |
 | `brand` | `brandVars(hex, scheme)` — per-tenant theming |
 | `hooks` | `useTheme`, `useReducedMotion`, `THEME_KEY` |
+| `theme-script` | `THEME_BOOTSTRAP`, the inline script that paints the stored theme before first paint |
 | `tokens.json` | The palette as DTCG, resolved to hex, for tools that cannot read CSS |
 | `lw-token-lint` | The consumer lint (bin) |
 
@@ -43,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.4.1
+npm i github:Okeysir198/leanwise-design#v7.5.0
 ```
 
 In your global CSS, after Tailwind:
@@ -76,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.4.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.5.0/r/{name}.json"
   }
 }
 ```
@@ -90,7 +91,26 @@ npx shadcn add button card dialog table   # stock, as always
 ```
 
 Dark mode is the `.dark` class on an ancestor (shadcn's convention). `useTheme()` from
-`@leanwise/design/hooks` toggles it and remembers the choice.
+`@leanwise/design/hooks` sets it (and `data-theme`) and remembers the choice in localStorage and
+the `lw-theme` cookie. Its first render is a fixed default (`system`), so the server HTML is the
+same for every visitor; the stored choice arrives in a mount effect. To paint that choice before
+React runs, put `THEME_BOOTSTRAP` first in `<head>` (it reads localStorage, then the cookie, then
+`prefers-color-scheme`, exactly as the hook does):
+
+```tsx
+import { THEME_BOOTSTRAP } from "@leanwise/design/theme-script"
+
+<head>
+  <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+  {/* …the rest of head */}
+</head>
+```
+
+Render `<html suppressHydrationWarning>`: the script changes its class before hydration.
+`npx shadcn add @leanwise/theme-toggle` gives a compact button cycling light, dark and system
+on `useTheme` (44px on a coarse pointer, its accessible name states the mode, `labels` for
+other languages). It imports `@leanwise/design/hooks`; `shadcn add` installs the package at the
+registry's tag.
 
 ## The brand
 
@@ -220,7 +240,8 @@ without React.
 |---|---|
 | `lw-container`, `lw-section`, `lw-section-head`, `lw-section-muted` | Page rhythm |
 | `lw-page-ground`, `lw-page-dark`, `lw-aurora` | Page backgrounds |
-| `lw-site-header`, `lw-site-brand`, `lw-site-nav`, `lw-announce` | Site chrome |
+| `lw-site-header`, `lw-site-brand`, `lw-site-nav`, `lw-site-actions`, `lw-announce` | Site chrome (the `site-header` block emits the rest) |
+| `lw-chip` + `data-tone` (`success`, `warning`, `danger`, `info`, `neutral`) | A status chip that wraps |
 | `lw-hero`, `lw-hero-compact`, `lw-hero-actions`, `lw-display`, `lw-display-sm`, `lw-eyebrow`, `lw-lead` | Hero and display type |
 | `lw-features`, `lw-feature`, `lw-feature-icon`, `lw-steps`, `lw-step` | Feature grids and flows |
 | `lw-plans`, `lw-plan`, `lw-plan-featured`, `lw-compare` | Pricing and comparison |
@@ -233,7 +254,46 @@ and `prefers-reduced-motion` always stops it.
 
 `--header-h` sizes the sticky `.lw-site-header`, and `--anchor-offset` (header + `0.5rem`) is the
 `scroll-margin` on `.lw-section[id]` and `.lw-prose` headings, so a `#fragment` lands below the
-header. Re-point `--header-h` if your header is taller, e.g. with `.lw-announce` inside it.
+header. Re-point `--header-h` if your header is taller, e.g. with `.lw-announce` inside it. Give
+any other anchor target `scroll-margin-block-start: var(--anchor-offset)` too. Do not also set
+`scroll-padding-top` on `html`: the two add up and the target lands twice as low.
+`<SectionNav sticky>` pins the contents rail at the same `--anchor-offset`; mark the item whose
+section is on screen `current` (it renders `aria-current="location"` for a `#hash`).
+
+`@leanwise/site-header` is the marketing header, complete with JavaScript off. A nav item with
+`items` is a native `<details>` dropdown; below 768px the nav moves into a `<details>` menu whose
+panel drops under the header (the frosted background is the header's `::before`, so nothing in the
+header traps a panel). `actions` (theme toggle, language links) and `cta` stay at every width.
+Every link renders through `linkAs`, which receives `href`, `className`, `aria-current` and
+`children`; pass `closeKey` (the pathname) to close open menus on navigation. Escape and an
+outside click close them too (`useDisclosureDismiss`, exported for your own `<details>`).
+
+```tsx
+import { Link, useLocation } from "@tanstack/react-router"
+import { SiteHeader, type SiteHeaderLinkProps } from "@/components/site-header"
+import { ThemeToggle } from "@/components/theme-toggle"
+
+/* Split the hash off for the router; exact matching keeps its own aria-current from
+   overriding the one SiteHeader passes. A localised site wraps its locale-aware link here. */
+const RouterLink = ({ href, ...p }: SiteHeaderLinkProps) => {
+  const [to, hash] = href.split("#")
+  return <Link to={to} hash={hash} activeOptions={{ exact: true, includeHash: true }} {...p} />
+}
+
+<SiteHeader
+  brand={<Link to="/" className="lw-site-brand"><img src={logo} alt="LeanWise" /></Link>}
+  items={[{ title: "Product", items: [{ title: "Overview", href: "/product" }] }, { title: "Pricing", href: "/pricing", current: true }]}
+  actions={<><ThemeToggle /><Link to="/vi" hrefLang="vi">VI</Link></>}
+  cta={<Button asChild className="bg-cta text-cta-foreground hover:bg-cta/90"><Link to="/demo">Book a demo</Link></Button>}
+  linkAs={RouterLink}
+  closeKey={useLocation().pathname}
+/>
+```
+
+`lw-chip` is a status chip for marketing copy. A stock `Badge` is one clipped line; a chip wraps
+a long label (a translated status) onto a second line inside a narrow card, and a one-line chip
+keeps Badge's 20px box. Use it alone (`<span className="lw-chip" data-tone="success">`) or on a
+Badge (`<Badge className="lw-chip" data-tone="warning">`). Tones are the soft status trios.
 
 `@leanwise/flow` (a registry block, styled by the `.lw-flow*` classes here) draws a pipeline or
 workflow. Edges between consecutive nodes give a chain of cards; any other edge gives a graph laid

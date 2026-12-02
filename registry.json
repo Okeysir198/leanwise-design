@@ -600,7 +600,7 @@
       "name": "section-nav",
       "type": "registry:block",
       "title": "Section nav",
-      "description": "In-page section navigation: a thin rail, the current section marked by a brand segment.",
+      "description": "In-page section navigation: a thin rail, the current section marked by a brand segment; `sticky` pins it at --anchor-offset.",
       "registryDependencies": [],
       "files": [
         {
@@ -637,6 +637,43 @@
           "path": "registry/blocks/login-card.tsx",
           "type": "registry:component",
           "target": "components/login-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "theme-toggle",
+      "type": "registry:block",
+      "title": "Theme toggle",
+      "description": "One compact button cycling light, dark and system on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
+      "dependencies": [
+        "lucide-react",
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.5.0"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/theme-toggle.tsx",
+          "type": "registry:component",
+          "target": "components/theme-toggle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "site-header",
+      "type": "registry:block",
+      "title": "Site header",
+      "description": "Marketing header that works with JavaScript off: nav groups and the small-screen menu are native <details>, actions and the CTA stay at every width, links render through linkAs. Styled by marketing.css.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/site-header.tsx",
+          "type": "registry:component",
+          "target": "components/site-header.tsx"
         }
       ]
     },

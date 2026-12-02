@@ -8,6 +8,10 @@ import esbuild from "esbuild";
 
 export const CARDS_DIR = "preview/cards";
 
+/** Every preview surface loads these, in order: the cards here, the Claude Design manifest
+   (bundle.mjs) and templates/_shared/ds-base.js, which keeps its own copy of the list. */
+export const GLOBAL_CSS = ["fonts.css", "preview/preview.css", "marketing.css"];
+
 const list = (ROOT, ext) =>
   fs.readdirSync(path.join(ROOT, CARDS_DIR)).filter((f) => f.endsWith(ext)).sort();
 
@@ -41,8 +45,7 @@ const page = (mark, base) => `<!-- @dsCard ${mark} -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${attrs(mark).name}</title>
-<link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="../preview.css">
+${GLOBAL_CSS.map((p) => `<link rel="stylesheet" href="../../${p}">`).join("\n")}
 <script src="../_vendor/react.js"></script>
 <script src="../_vendor/react-dom.js"></script>
 <script src="../../_ds_bundle.js"></script>

@@ -4,6 +4,8 @@
   const R = window.React;
   const root = document.documentElement;
   if (new URLSearchParams(location.search).get("theme") === "dark") root.classList.add("dark");
+  /* useTheme repaints the STORED choice on mount: store the one the card opened in. */
+  try { localStorage.setItem("lw-theme", root.classList.contains("dark") ? "dark" : "light"); } catch { /* storage blocked */ }
 
   function Chrome({ title, subtitle, children }) {
     const [dark, setDark] = R.useState(root.classList.contains("dark"));

@@ -7,6 +7,9 @@ import { ramp, themes } from "../../src/palette.mjs";
 import { RADIUS, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, stockOverridesObject } from "./theme.mjs";
 
 const HOMEPAGE = "https://github.com/Okeysir198/leanwise-design";
+const { version: VERSION } = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
+/* A block importing the package installs it at the tag this registry is served from. */
+const SELF = `@leanwise/design@github:Okeysir198/leanwise-design#v${VERSION}`;
 const NS = "@leanwise";
 
 const rampVars = Object.fromEntries(Object.entries(ramp).map(([k, v]) => [`brand-${k}`, v]));
@@ -110,9 +113,11 @@ export const ITEMS = [
   },
   block("state-view", "State view", "Empty, loading and error states on shadcn Empty.", ["empty", "spinner"], ["lucide-react"]),
   block("file-upload", "File upload", "Drop zone on Empty + browse button + removable file list on Item, with optional Progress.", ["button", "empty", "item", "progress"], ["lucide-react"]),
-  block("section-nav", "Section nav", "In-page section navigation: a thin rail, the current section marked by a brand segment.", []),
+  block("section-nav", "Section nav", "In-page section navigation: a thin rail, the current section marked by a brand segment; `sticky` pins it at --anchor-offset.", []),
   block("flow", "Flow", "A pipeline or workflow diagram: a chain of cards, or a branching graph drawn with CSS on a grid, server-rendered, with a hidden successors table. Styled by marketing.css.", []),
   block("login-card", "Login card", "One-column sign-in page: a single Card centred on the muted ground, logo + title + description header, a notice slot and the form.", ["card"]),
+  block("theme-toggle", "Theme toggle", "One compact button cycling light, dark and system on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.", ["button"], ["lucide-react", SELF]),
+  block("site-header", "Site header", "Marketing header that works with JavaScript off: nav groups and the small-screen menu are native <details>, actions and the CTA stay at every width, links render through linkAs. Styled by marketing.css.", [], ["lucide-react"]),
   block("app-shell", "App shell", "The stock sidebar-07 shape with the nav as data: collapsible Sidebar, grouped menu with badges, rail, and a header with trigger + Breadcrumb slot.", ["sidebar", "separator", "breadcrumb", "tooltip"]),
 ];
 

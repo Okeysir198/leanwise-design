@@ -38,7 +38,11 @@ follow its component guidance.
   `@leanwise/section-nav`; menus keep the stock tint.
 - **Alerts and callouts are soft**: `bg-info-soft text-info-soft-foreground border-info-border`,
   and the `success-soft`, `warning-soft`, `destructive-soft` trios; status chips use the
-  same trios. Solid status fills are for badges.
+  same trios. Solid status fills are for badges. On a marketing page a status label that can
+  run long (a translation) is `lw-chip` with `data-tone`, which wraps; a stock `Badge` clips.
+- **Marketing chrome is the registry's**: `@leanwise/site-header` (no-JS `<details>` nav,
+  links through `linkAs`), `@leanwise/theme-toggle`, `THEME_BOOTSTRAP` from
+  `@leanwise/design/theme-script` first in `<head>`, `<SectionNav sticky>` for a contents rail.
 - **A scroll or clip container flush to its controls takes `focus-room`**: the focus ring
   sits 4px outside a control, and `overflow-x-auto`/`overflow-hidden` cut it (overflow-x-auto
   clips all four sides). `focus-room` gives the ring that room without moving anything, on a

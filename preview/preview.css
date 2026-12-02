@@ -226,6 +226,9 @@
   .invisible {
     visibility: hidden;
   }
+  .visible {
+    visibility: visible;
+  }
   .sr-only {
     position: absolute;
     width: 1px;
@@ -260,6 +263,9 @@
   }
   .inset-y-0 {
     inset-block: 0px;
+  }
+  .top-\(--anchor-offset\,0px\) {
+    top: var(--anchor-offset,0px);
   }
   .top-0 {
     top: 0px;
@@ -715,6 +721,9 @@
   .w-72 {
     width: calc(var(--spacing) * 72);
   }
+  .w-\[300px\] {
+    width: 300px;
+  }
   .w-auto {
     width: auto;
   }
@@ -919,6 +928,9 @@
   }
   .grid-cols-\[10rem_1fr\] {
     grid-template-columns: 10rem 1fr;
+  }
+  .grid-cols-\[12rem_1fr\] {
+    grid-template-columns: 12rem 1fr;
   }
   .grid-cols-\[180px_1fr\] {
     grid-template-columns: 180px 1fr;
@@ -3675,6 +3687,12 @@
     background-color: var(--destructive);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--destructive) 20%, transparent);
+    }
+  }
+  @media (pointer: coarse) {
+    .pointer-coarse\:size-11 {
+      width: calc(var(--spacing) * 11);
+      height: calc(var(--spacing) * 11);
     }
   }
   .data-open\:animate-accordion-down:where([data-state="open"]), .data-open\:animate-accordion-down:where([data-open]:not([data-open="false"])) {

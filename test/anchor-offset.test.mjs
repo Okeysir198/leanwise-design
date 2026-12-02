@@ -25,3 +25,7 @@ test("every scroll-margin reads --anchor-offset", () => {
     assert.match(value, /var\(--anchor-offset\)/, `${prop}: ${value.trim()} is a second copy of the offset`);
   }
 });
+
+test("no scroll-padding: it adds to every target's scroll-margin", () => {
+  assert.deepEqual(decls("scroll-padding").map(([, p, v]) => `${p}: ${v.trim()}`), []);
+});

@@ -23,3 +23,12 @@ test("both values are styled as current", async () => {
   const html = await renderNav([{ title: "A", href: "#a", current: true }]);
   for (const v of ["page", "location"]) assert.match(html, new RegExp(`aria-\\[current=${v}\\]:text-primary`), `aria-current=${v} has no current style`);
 });
+
+test("sticky pins the rail at --anchor-offset, off by default", async () => {
+  const cls = (html) => /<nav[^>]*class="([^"]*)"/.exec(html)[1].split(" ");
+  const items = [{ title: "A", href: "#a" }];
+  assert.ok(!cls(await renderNav(items)).includes("sticky"));
+  const sticky = cls(await renderBlock("registry/blocks/section-nav.tsx", "SectionNav", { items, sticky: true }));
+  assert.ok(sticky.includes("sticky"));
+  assert.ok(sticky.some((c) => /^top-\(--anchor-offset(,.+)?\)$/.test(c)), `no top from --anchor-offset in ${sticky.join(" ")}`);
+});

@@ -24,6 +24,7 @@
      anchor follows. */
   --header-h: 4rem;
   --anchor-offset: calc(var(--header-h) + 0.5rem);
+  --popover-shadow: color-mix(in oklch, var(--navy) 35%, transparent);
 }
 .dark, .lw-page-dark, .lw-hero {
   --glow-a: color-mix(in oklch, var(--brand-500) 30%, transparent);
@@ -182,23 +183,110 @@
 }
 .lw-announce a { color: var(--cta); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 
+/* The frosted layer is a pseudo-element, not the header: backdrop-filter (like filter,
+   transform, contain) makes an element the containing block of its fixed descendants,
+   and the header holds <details> panels that must cover the viewport. */
 .lw-site-header {
   position: sticky; top: 0; z-index: 40;
   border-bottom: 1px solid var(--border);
+}
+.lw-site-header::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
   background: color-mix(in oklch, var(--background) 82%, transparent);
   backdrop-filter: saturate(1.4) blur(12px);
 }
 .lw-site-header > .lw-container { display: flex; align-items: center; gap: 1.5rem; min-height: var(--header-h); }
-.lw-site-brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; color: inherit; text-decoration: none; }
-.lw-site-brand img { height: 1.75rem; width: auto; }
+.lw-site-brand { display: inline-flex; align-items: center; gap: 0.5rem; min-inline-size: 0; flex: 0 1 auto; overflow: hidden; font-weight: 600; color: inherit; text-decoration: none; }
+.lw-site-brand img { height: 1.75rem; width: auto; max-inline-size: 100%; object-fit: contain; object-position: left; }
 .lw-site-nav { display: flex; align-items: center; gap: 0.25rem; margin-inline-start: auto; }
-.lw-site-nav > a {
-  display: inline-flex; align-items: center; min-height: 2.5rem; padding-inline: 0.75rem;
+.lw-site-nav > a, .lw-site-nav-list > li > a, .lw-site-nav-list summary {
+  display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.5rem; padding-inline: 0.75rem;
   border-radius: calc(var(--radius) * 0.8); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); text-decoration: none;
   transition: color 0.15s, background-color 0.15s;
 }
-.lw-site-nav > a:hover, .lw-site-nav > a[aria-current="page"] { color: var(--foreground); background: var(--accent); }
-@media (max-width: 767px) { .lw-site-nav > a:not(:last-child) { display: none; } }
+.lw-site-nav > a:hover, .lw-site-nav > a[aria-current="page"],
+.lw-site-nav-list > li > a:hover, .lw-site-nav-list > li > a[aria-current="page"],
+.lw-site-nav-list summary:hover, .lw-site-nav-list summary[data-current] { color: var(--foreground); background: var(--accent); }
+
+/* The `site-header` block: a nav list whose groups are native <details> (they open with
+   JavaScript off), an actions row that stays at every width, and below 768px a <details>
+   menu whose panel drops under the header. */
+.lw-site-nav-list { display: flex; align-items: center; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.lw-site-nav-list summary { list-style: none; cursor: pointer; }
+.lw-site-nav-list summary::-webkit-details-marker, .lw-site-menu > summary::-webkit-details-marker { display: none; }
+.lw-site-nav-list summary::after {
+  content: ""; width: 0.4rem; height: 0.4rem; margin-inline-start: 0.125rem;
+  border-inline-end: 1.5px solid currentColor; border-block-end: 1.5px solid currentColor;
+  transform: translateY(-25%) rotate(45deg); transition: transform 0.15s;
+}
+.lw-site-nav-list details[open] > summary::after { transform: translateY(15%) rotate(-135deg); }
+.lw-site-nav-group { position: relative; }
+.lw-site-nav-panel {
+  position: absolute; inset-block-start: calc(100% + 0.375rem); inset-inline-start: 0; z-index: 50;
+  display: grid; gap: 0.125rem; min-inline-size: 14rem; margin: 0; padding: 0.375rem; list-style: none;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--popover); color: var(--popover-foreground);
+  box-shadow: 0 12px 32px -12px var(--popover-shadow);
+}
+/* Panel links: the dropdown's, and the small-screen menu's (taller, a touch list). */
+.lw-site-nav-panel a, .lw-site-menu-panel a {
+  display: flex; align-items: center; min-height: 2.5rem; padding-inline: 0.75rem;
+  border-radius: calc(var(--radius) * 0.6); font-size: var(--text-sm, 0.875rem); color: inherit; text-decoration: none;
+}
+:is(.lw-site-nav-panel, .lw-site-menu-panel) a:is(:hover, [aria-current="page"]) { background: var(--accent); color: var(--accent-foreground); }
+.lw-site-actions { display: flex; align-items: center; gap: 0.5rem; flex: 0 0 auto; }
+.lw-site-actions > * { flex-shrink: 0; white-space: nowrap; }
+.lw-site-menu { display: none; }
+.lw-site-menu > summary {
+  display: inline-flex; align-items: center; justify-content: center; inline-size: 2.5rem; block-size: 2.5rem;
+  list-style: none; cursor: pointer; border-radius: calc(var(--radius) * 0.8); color: var(--foreground);
+}
+.lw-site-menu > summary:hover { background: var(--accent); }
+.lw-site-menu > summary > svg { width: 1.25rem; height: 1.25rem; }
+.lw-site-menu-panel {
+  position: absolute; inset-inline: 0; inset-block-start: 100%;
+  max-block-size: calc(100dvh - var(--header-h)); overflow-y: auto;
+  padding: 0.75rem clamp(1rem, 4vw, 2rem) 1.25rem;
+  border-bottom: 1px solid var(--border); background: var(--background); color: var(--foreground);
+  box-shadow: 0 18px 32px -18px var(--popover-shadow);
+}
+.lw-site-menu-panel ul { display: grid; gap: 0.125rem; margin: 0; padding: 0; list-style: none; }
+.lw-site-menu-panel ul ul { padding-inline-start: 0.75rem; }
+.lw-site-menu-panel a { min-height: 2.75rem; font-size: inherit; }
+.lw-site-menu-group { padding: 0.75rem 0.75rem 0.25rem; font-size: var(--text-xs, 0.75rem); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); }
+@media (pointer: coarse) {
+  .lw-site-nav-list > li > a, .lw-site-nav-list summary, .lw-site-nav-panel a, .lw-site-menu > summary { min-height: 2.75rem; min-inline-size: 2.75rem; }
+  .lw-site-menu > summary { inline-size: 2.75rem; block-size: 2.75rem; }
+}
+@media (max-width: 767.98px) {
+  .lw-site-header > .lw-container { gap: 0.5rem; }
+  .lw-site-nav > a:not(:last-child), .lw-site-nav:has(> .lw-site-nav-list) { display: none; }
+  .lw-site-actions { margin-inline-start: auto; gap: 0.25rem; }
+  .lw-site-menu { display: block; }
+}
+
+/* A status chip that wraps. Stock Badge is one line clipped to h-5; a long label
+   (a translated status, a sentence) needs a second line instead. One line keeps
+   Badge's 20px box: 1rem line + 2 x 1px padding + 2 x 1px border. Works alone
+   (<span class="lw-chip">) or on a stock Badge: unlayered, it beats Badge's layered
+   utilities, and so also any Tailwind utility at the call site. The shrink cap is in
+   :where() so any unlayered rule of the consumer's beats it.
+   Tones are the soft status trios: data-tone="success|warning|danger|info|neutral". */
+.lw-chip {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  height: auto; min-height: 1.25rem; padding: 1px 0.5rem;
+  border: 1px solid var(--chip-border, var(--border)); border-radius: 0.625rem;
+  background: var(--chip-bg, var(--secondary)); color: var(--chip-fg, var(--secondary-foreground));
+  font-size: var(--text-xs, 0.75rem); line-height: 1rem; font-weight: 500;
+  white-space: normal; overflow: visible; overflow-wrap: anywhere; text-wrap: pretty; text-align: start;
+}
+:where(.lw-chip) { flex-shrink: 1; min-inline-size: 0; max-inline-size: 100%; }
+.lw-chip > svg { flex-shrink: 0; width: 0.75rem; height: 0.75rem; }
+.lw-chip[data-tone="success"] { --chip-bg: var(--success-soft); --chip-fg: var(--success-soft-foreground); --chip-border: var(--success-border); }
+.lw-chip[data-tone="warning"] { --chip-bg: var(--warning-soft); --chip-fg: var(--warning-soft-foreground); --chip-border: var(--warning-border); }
+.lw-chip[data-tone="danger"] { --chip-bg: var(--destructive-soft); --chip-fg: var(--destructive-soft-foreground); --chip-border: var(--destructive-border); }
+.lw-chip[data-tone="info"] { --chip-bg: var(--info-soft); --chip-fg: var(--info-soft-foreground); --chip-border: var(--info-border); }
+.lw-chip[data-tone="neutral"] { --chip-bg: var(--secondary); --chip-fg: var(--secondary-foreground); --chip-border: var(--border); }
 
 .lw-footer { border-top: 1px solid var(--border); padding-block: 3.5rem 2rem; font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); }
 .lw-footer-grid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
@@ -216,7 +304,7 @@
   max-width: 40rem; margin-inline: auto; padding: 1rem 1.25rem;
   border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--popover); color: var(--popover-foreground);
-  box-shadow: 0 12px 32px -12px color-mix(in oklch, var(--navy) 35%, transparent);
+  box-shadow: 0 12px 32px -12px var(--popover-shadow);
   font-size: var(--text-sm, 0.875rem);
 }
 .lw-cookie p { flex: 1 1 16rem; margin: 0; }

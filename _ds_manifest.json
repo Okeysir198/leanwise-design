@@ -1198,8 +1198,20 @@
       "sourcePath": "registry/blocks/section-nav.tsx"
     },
     {
+      "name": "SiteHeader",
+      "sourcePath": "registry/blocks/site-header.tsx"
+    },
+    {
+      "name": "useDisclosureDismiss",
+      "sourcePath": "registry/blocks/site-header.tsx"
+    },
+    {
       "name": "StateView",
       "sourcePath": "registry/blocks/state-view.tsx"
+    },
+    {
+      "name": "ThemeToggle",
+      "sourcePath": "registry/blocks/theme-toggle.tsx"
     }
   ],
   "startingPoints": [],
@@ -1324,6 +1336,20 @@
       "name": "Section cards, state, upload"
     },
     {
+      "path": "preview/cards/marketing-mobile.card.html",
+      "group": "Blocks",
+      "viewport": "320x900",
+      "subtitle": "SiteHeader at the narrowest width: menu disclosure, actions and CTA in one row, chips wrapping",
+      "name": "Marketing chrome, 320px"
+    },
+    {
+      "path": "preview/cards/marketing.card.html",
+      "group": "Blocks",
+      "viewport": "1200x900",
+      "subtitle": "SiteHeader (no-JS <details> nav), ThemeToggle, wrapping lw-chip status tones, sticky SectionNav",
+      "name": "Marketing chrome"
+    },
+    {
       "path": "preview/cards/charts.card.html",
       "group": "Charts",
       "viewport": "1100x820",
@@ -1366,7 +1392,8 @@
   "hasThumbnailHtml": true,
   "globalCssPaths": [
     "fonts.css",
-    "preview/preview.css"
+    "preview/preview.css",
+    "marketing.css"
   ],
   "tokens": [
     {

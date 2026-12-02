@@ -59,10 +59,12 @@ registry/ registry.json r/   shadcn registry source and its built items
 marketing.css          plain-CSS marketing layer over theme variables
 fonts.css fonts/ assets/   Geist, logo and artwork
 brand.js hooks.js      brandVars(hex, scheme); useTheme, useReducedMotion, THEME_KEY
+theme-script.js        THEME_BOOTSTRAP (a literal) + the storedTheme/paintTheme/persistTheme useTheme runs
 bin/lw-token-lint.mjs  the consumer lint
 bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP, Node 22+)
 skills/leanwise-ui/    the agent skill consumers copy
-registry/blocks/       OUR blocks (app-shell, state-view, file-upload, section-nav, login-card, flow):
+registry/blocks/       OUR blocks (app-shell, state-view, file-upload, section-nav, login-card, flow,
+                       site-header, theme-toggle):
                        the one copy; the preview compiles them directly
 preview/src/ui/        stock radix-nova shadcn (lucide), UNMODIFIED; shadcn-blocks/ = stock blocks
                        (sidebar-07, login-04), unmodified; index.ts = the bundle namespace
@@ -123,8 +125,8 @@ node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
 The git tag, `package.json#version` and the content must agree.
 
 1. `npm run check` green; `npm run check:ci` green.
-2. Bump `package.json#version` and the `#vX.Y.Z` in README's install and registry URLs, in
-   one commit.
+2. Bump `package.json#version` and the `#vX.Y.Z` in README's install and registry URLs, then
+   `npm run gen` (`r/theme-toggle.json` pins the package at `#v<version>`), in one commit.
 3. `git tag vX.Y.Z`, `git push && git push --tags`.
 4. Bump each consumer's pin and verify its lockfile resolved the new tag's SHA
    (`grep leanwise-design <lockfile>`). npm can report "up to date" on the old commit; the fix

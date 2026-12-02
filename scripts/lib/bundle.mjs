@@ -10,7 +10,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import esbuild from "esbuild";
-import { buildCards, readCardMeta } from "./card-build.mjs";
+import { buildCards, readCardMeta, GLOBAL_CSS } from "./card-build.mjs";
 
 export const NAMESPACE = "LeanWiseDesign_f2d907";
 const ENTRY = "preview/src/index.ts";
@@ -48,6 +48,9 @@ function resolvePlugin(ROOT) {
         const block = name === "login-form" ? "login-04" : "sidebar-07";
         return { path: ts(path.join(src, "shadcn-blocks", block, "components", name)) };
       });
+      b.onResolve({ filter: /^@leanwise\/design\/(hooks|theme-script)$/ }, (a) => ({
+        path: path.join(ROOT, a.path.replace(/^@leanwise\/design\//, "") + ".js"),
+      }));
       b.onResolve({ filter: /^@\/hooks\// }, (a) => ({
         path: ts(path.join(src, "hooks", a.path.replace(/^.*\/hooks\//, ""))),
       }));
@@ -203,7 +206,7 @@ export async function buildManifest(ROOT, components) {
     cards: readCardMeta(ROOT),
     templates: readTemplates(ROOT),
     hasThumbnailHtml: fs.existsSync(path.join(ROOT, "thumbnail.html")),
-    globalCssPaths: ["fonts.css", "preview/preview.css"],
+    globalCssPaths: GLOBAL_CSS,
     tokens,
     themes,
     fonts: readFonts(ROOT),

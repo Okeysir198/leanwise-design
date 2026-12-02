@@ -9,5 +9,5 @@
     "skipLibCheck": false,
     "types": []
   },
-  "files": ["brand.d.ts", "hooks.d.ts"]
+  "files": ["brand.d.ts", "hooks.d.ts", "theme-script.d.ts"]
 }

@@ -1,6 +1,6 @@
 {
   "name": "@leanwise/design",
-  "version": "7.4.1",
+  "version": "7.5.0",
   "description": "LeanWise brand as a shadcn/ui theme and registry: theme.css for Tailwind v4, brand registry items, marketing layer.",
   "license": "UNLICENSED",
   "type": "module",
@@ -22,6 +22,10 @@
       "types": "./hooks.d.ts",
       "default": "./hooks.js"
     },
+    "./theme-script": {
+      "types": "./theme-script.d.ts",
+      "default": "./theme-script.js"
+    },
     "./tokens.json": "./tokens.json",
     "./r/*": "./r/*",
     "./registry.json": "./registry.json",
@@ -42,6 +46,8 @@
     "brand.d.ts",
     "hooks.js",
     "hooks.d.ts",
+    "theme-script.js",
+    "theme-script.d.ts",
     "tokens.json",
     "r",
     "registry.json",

@@ -1,0 +1,67 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renderBlock } from "./_render.mjs";
+import { marketingRules, splitSelectorList, decls } from "./_css.mjs";
+
+// The header has to work with JavaScript off (native <details>), keep the CTA at every
+// width, and let its panels cover the viewport: no ancestor of a panel may become the
+// containing block of fixed descendants.
+const ITEMS = [
+  { title: "Product", items: [{ title: "Overview", href: "/product" }, { title: "Workflow", href: "/product#workflow", current: true }] },
+  { title: "Pricing", href: "/pricing" },
+];
+const render = (props = {}) => renderBlock("registry/blocks/site-header.tsx", "SiteHeader", {
+  brand: "BRAND", items: ITEMS, cta: "CTA-MARK", actions: "ACTIONS-MARK", ...props,
+});
+
+test("the nav group and the small-screen menu are native <details>", async () => {
+  const html = await render();
+  assert.match(html, /<li class="lw-site-nav-group"><details><summary[^>]*>Product<\/summary>/);
+  assert.match(html, /<details[^>]*class="lw-site-menu"><summary aria-label="Menu">/);
+  assert.match(html, /<summary data-current="true">Product/, "a group holding the current page is not marked");
+});
+
+test("the CTA and actions sit outside the menu, once", async () => {
+  const html = await render();
+  const menu = html.indexOf('class="lw-site-menu"');
+  for (const mark of ["CTA-MARK", "ACTIONS-MARK"]) {
+    assert.equal(html.split(mark).length - 1, 1, `${mark} renders more than once`);
+    assert.ok(html.indexOf(mark) < menu, `${mark} is inside the collapsible menu`);
+  }
+});
+
+test("every link goes through linkAs", async () => {
+  const { createElement } = await import("react");
+  const html = await render({ linkAs: (p) => createElement("a", { ...p, "data-router": "" }) });
+  const links = html.match(/<a [^>]*>/g);
+  assert.equal(links.length, 6, "desktop and menu copies of 3 links");
+  for (const a of links) assert.match(a, /data-router/, `${a} bypassed linkAs`);
+  assert.equal(html.match(/aria-current="location"/g).length, 2, "the current #hash link is not location in both copies");
+  assert.ok(!/aria-current="page"/.test(html), "a #hash link claims to be the page");
+  const route = await render({ items: [{ title: "Pricing", href: "/pricing", current: true }] });
+  assert.equal(route.match(/aria-current="page"/g).length, 2, "the current route link is not page in both copies");
+});
+
+const RULES = marketingRules();
+const CB_PROPS = ["backdrop-filter", "filter", "transform", "perspective", "contain", "container-type", "will-change"];
+const PANEL_ANCESTORS = ["lw-site-header", "lw-container", "lw-site-nav", "lw-site-nav-list", "lw-site-nav-group", "lw-site-menu"];
+
+test("no ancestor of a header panel is a containing block for fixed elements", () => {
+  let seen = 0;
+  for (const r of RULES) {
+    for (const sel of splitSelectorList(r.selector)) {
+      const subject = sel.trim().split(/\s+|>|\+|~/).filter(Boolean).pop();
+      const cls = /^\.([\w-]+)(?![\w-])/.exec(subject)?.[1];
+      if (!PANEL_ANCESTORS.includes(cls) || /::?(before|after)/.test(subject)) continue;
+      seen++;
+      const d = decls(r.directBody);
+      for (const p of CB_PROPS) assert.ok(!(p in d) || d[p] === "none", `${sel} sets ${p}: the menu panel would be trapped in it`);
+    }
+  }
+  assert.ok(seen > 5, "matched almost no rules: the check measures nothing");
+});
+
+test("the frosted layer survives, on the header's ::before", () => {
+  const r = RULES.find((x) => x.selector === ".lw-site-header::before");
+  assert.ok(r && /backdrop-filter\s*:/.test(r.directBody), "the header lost its frosted background");
+});

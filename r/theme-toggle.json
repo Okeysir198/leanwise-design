@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-toggle",
+  "type": "registry:block",
+  "title": "Theme toggle",
+  "description": "One compact button cycling light, dark and system on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
+  "dependencies": [
+    "lucide-react",
+    "@leanwise/design@github:Okeysir198/leanwise-design#v7.5.0"
+  ],
+  "registryDependencies": [
+    "button"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/theme-toggle.tsx",
+      "type": "registry:component",
+      "target": "components/theme-toggle.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { MonitorIcon, MoonIcon, SunIcon } from \"lucide-react\"\nimport { useTheme, type ThemeMode } from \"@leanwise/design/hooks\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { cn } from \"@/lib/utils\"\n\nconst NEXT: Record<ThemeMode, ThemeMode> = { light: \"dark\", dark: \"system\", system: \"light\" }\nconst ICON = { light: SunIcon, dark: MoonIcon, system: MonitorIcon }\n\ntype ThemeToggleLabels = Record<ThemeMode, string> & { theme: string }\n\nconst LABELS: ThemeToggleLabels = { theme: \"Theme\", light: \"Light\", dark: \"Dark\", system: \"System\" }\n\n/* One compact button cycling light -> dark -> system. The server and the first client\n   render both show \"system\" (useTheme's fixed default), so the HTML is the same for\n   every visitor; the stored choice arrives in useTheme's mount effect. Pair it with\n   THEME_BOOTSTRAP from @leanwise/design/theme-script so the page paints that choice\n   before React runs. The accessible name states the current mode. */\nfunction ThemeToggle({\n  labels = LABELS,\n  className,\n  ...props\n}: Omit<React.ComponentProps<typeof Button>, \"onClick\" | \"children\"> & { labels?: ThemeToggleLabels }) {\n  const { mode, setMode } = useTheme()\n  const Icon = ICON[mode]\n  const name = `${labels.theme}: ${labels[mode]}`\n  return (\n    <Button\n      data-slot=\"theme-toggle\"\n      data-mode={mode}\n      variant=\"ghost\"\n      size=\"icon\"\n      aria-label={name}\n      title={name}\n      className={cn(\"size-10 pointer-coarse:size-11\", className)}\n      onClick={() => setMode(NEXT[mode])}\n      {...props}\n    >\n      <Icon aria-hidden=\"true\" />\n    </Button>\n  )\n}\n\nexport { ThemeToggle, type ThemeToggleLabels }\n"
+    }
+  ]
+}
