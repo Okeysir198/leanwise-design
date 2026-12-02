@@ -65,3 +65,14 @@ test("the frosted layer survives, on the header's ::before", () => {
   const r = RULES.find((x) => x.selector === ".lw-site-header::before");
   assert.ok(r && /backdrop-filter\s*:/.test(r.directBody), "the header lost its frosted background");
 });
+
+test("the brand never shrinks below the mark", () => {
+  const rules = marketingRules().filter((r) => splitSelectorList(r.selector).includes(".lw-site-brand"));
+  assert.ok(rules.length, "no .lw-site-brand rule");
+  for (const r of rules) {
+    const v = decls(r.body)["min-inline-size"];
+    if (v === undefined) continue;
+    assert.ok(/^(\d*\.?\d+)rem$/.test(v) && parseFloat(v) >= 1.75, `.lw-site-brand min-inline-size: ${v} lets the logo collapse to nothing`);
+  }
+  assert.ok(rules.some((r) => decls(r.body)["min-inline-size"] !== undefined), ".lw-site-brand has no min-inline-size");
+});

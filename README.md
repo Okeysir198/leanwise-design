@@ -266,7 +266,9 @@ panel drops under the header (the frosted background is the header's `::before`,
 header traps a panel). `actions` (theme toggle, language links) and `cta` stay at every width.
 Every link renders through `linkAs`, which receives `href`, `className`, `aria-current` and
 `children`; pass `closeKey` (the pathname) to close open menus on navigation. Escape and an
-outside click close them too (`useDisclosureDismiss`, exported for your own `<details>`).
+outside click close them too (`useDisclosureDismiss`, exported for your own `<details>`). The
+brand keeps at least the mark's 1.75rem; on a phone the actions and CTA leave no room for a
+lockup, so swap it for the mark below 480px with `<picture>`, as above.
 
 ```tsx
 import { Link, useLocation } from "@tanstack/react-router"
@@ -281,7 +283,7 @@ const RouterLink = ({ href, ...p }: SiteHeaderLinkProps) => {
 }
 
 <SiteHeader
-  brand={<Link to="/" className="lw-site-brand"><img src={logo} alt="LeanWise" /></Link>}
+  brand={<Link to="/" className="lw-site-brand"><picture><source media="(max-width: 479.98px)" srcSet={mark} /><img src={lockup} alt="LeanWise" /></picture></Link>}
   items={[{ title: "Product", items: [{ title: "Overview", href: "/product" }] }, { title: "Pricing", href: "/pricing", current: true }]}
   actions={<><ThemeToggle /><Link to="/vi" hrefLang="vi">VI</Link></>}
   cta={<Button asChild className="bg-cta text-cta-foreground hover:bg-cta/90"><Link to="/demo">Book a demo</Link></Button>}

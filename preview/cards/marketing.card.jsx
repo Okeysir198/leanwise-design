@@ -18,7 +18,7 @@ lwCard("Marketing chrome", "The header works with JavaScript off; a chip wraps a
   <>
     <div className="border-border rounded-lg border">
       <SiteHeader
-        brand={<a className="lw-site-brand" href="#top"><img src="../../assets/logo-lockup.svg" alt="LeanWise" /></a>}
+        brand={<a className="lw-site-brand" href="#top"><picture><source media="(max-width: 479.98px)" srcSet="../../assets/logo-mark.svg" /><img src="../../assets/logo-lockup.svg" alt="LeanWise" /></picture></a>}
         items={ITEMS}
         actions={<><ThemeToggle /><Button variant="ghost" size="sm" asChild><a href="#vi" hrefLang="vi" lang="vi">VI</a></Button></>}
         cta={<Button className="bg-cta text-cta-foreground hover:bg-cta/90" asChild><a href="#demo">Book a demo</a></Button>}

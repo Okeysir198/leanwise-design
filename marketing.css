@@ -196,7 +196,10 @@
   backdrop-filter: saturate(1.4) blur(12px);
 }
 .lw-site-header > .lw-container { display: flex; align-items: center; gap: 1.5rem; min-height: var(--header-h); }
-.lw-site-brand { display: inline-flex; align-items: center; gap: 0.5rem; min-inline-size: 0; flex: 0 1 auto; overflow: hidden; font-weight: 600; color: inherit; text-decoration: none; }
+/* The brand never shrinks below the mark (1.75rem); a lockup gives way to the mark on a phone
+   through <picture> (README). */
+.lw-site-brand { display: inline-flex; align-items: center; gap: 0.5rem; min-inline-size: 1.75rem; flex: 0 1 auto; overflow: hidden; font-weight: 600; color: inherit; text-decoration: none; }
+.lw-site-brand > picture { display: contents; }
 .lw-site-brand img { height: 1.75rem; width: auto; max-inline-size: 100%; object-fit: contain; object-position: left; }
 .lw-site-nav { display: flex; align-items: center; gap: 0.25rem; margin-inline-start: auto; }
 .lw-site-nav > a, .lw-site-nav-list > li > a, .lw-site-nav-list summary {
@@ -263,6 +266,11 @@
   .lw-site-nav > a:not(:last-child), .lw-site-nav:has(> .lw-site-nav-list) { display: none; }
   .lw-site-actions { margin-inline-start: auto; gap: 0.25rem; }
   .lw-site-menu { display: block; }
+}
+/* A phone: brand mark, toggle, language, CTA and menu share one row; the gaps give way first. */
+@media (max-width: 399.98px) {
+  .lw-site-header > .lw-container { gap: 0.25rem; padding-inline: 0.75rem; }
+  .lw-site-actions { gap: 0; }
 }
 
 /* A status chip that wraps. Stock Badge is one line clipped to h-5; a long label
