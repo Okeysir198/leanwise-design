@@ -1339,7 +1339,7 @@
       "path": "preview/cards/marketing-mobile.card.html",
       "group": "Blocks",
       "viewport": "320x900",
-      "subtitle": "SiteHeader at the narrowest width: menu disclosure, actions and CTA in one row, chips wrapping",
+      "subtitle": "SiteHeader at the narrowest width: menu disclosure, a binary ThemeToggle, actions and CTA in one row, chips wrapping",
       "name": "Marketing chrome, 320px"
     },
     {

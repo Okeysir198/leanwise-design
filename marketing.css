@@ -165,6 +165,8 @@
 .lw-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
 .lw-hero-compact { padding-block: clamp(2.25rem, 4vw, 3.75rem) clamp(1.75rem, 3vw, 2.75rem); }
 .lw-hero-compact::after { height: 44%; top: 40%; }
+/* A hero whose art is its own (a video, a photo): no brand mark. */
+.lw-hero.lw-hero-plain::after { display: none; }
 
 :is(.lw-page-ground, .lw-page-dark) .lw-hero { background: none; overflow: visible; color: inherit; }
 :is(.lw-page-ground, .lw-page-dark) .lw-hero::before { display: none; }
@@ -200,7 +202,8 @@
    through <picture> (README). */
 .lw-site-brand { display: inline-flex; align-items: center; gap: 0.5rem; min-inline-size: 1.75rem; flex: 0 1 auto; overflow: hidden; font-weight: 600; color: inherit; text-decoration: none; }
 .lw-site-brand > picture { display: contents; }
-.lw-site-brand img { height: 1.75rem; width: auto; max-inline-size: 100%; object-fit: contain; object-position: left; }
+/* --site-brand-h re-points the brand's height from 640px; a phone keeps the 1.75rem mark. */
+.lw-site-brand img { height: var(--site-brand-h, 2.25rem); width: auto; max-inline-size: 100%; object-fit: contain; object-position: left; }
 .lw-site-nav { display: flex; align-items: center; gap: 0.25rem; margin-inline-start: auto; }
 .lw-site-nav > a, .lw-site-nav-list > li > a, .lw-site-nav-list summary {
   display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.5rem; padding-inline: 0.75rem;
@@ -261,6 +264,7 @@
   .lw-site-nav-list > li > a, .lw-site-nav-list summary, .lw-site-nav-panel a, .lw-site-menu > summary { min-height: 2.75rem; min-inline-size: 2.75rem; }
   .lw-site-menu > summary { inline-size: 2.75rem; block-size: 2.75rem; }
 }
+@media (max-width: 639.98px) { .lw-site-brand img { height: 1.75rem; } }
 @media (max-width: 767.98px) {
   .lw-site-header > .lw-container { gap: 0.5rem; }
   .lw-site-nav > a:not(:last-child), .lw-site-nav:has(> .lw-site-nav-list) { display: none; }

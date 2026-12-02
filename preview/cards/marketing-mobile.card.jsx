@@ -1,4 +1,4 @@
-// @dsCard group="Blocks" name="Marketing chrome, 320px" subtitle="SiteHeader at the narrowest width: menu disclosure, actions and CTA in one row, chips wrapping" viewport="320x900"
+// @dsCard group="Blocks" name="Marketing chrome, 320px" subtitle="SiteHeader at the narrowest width: menu disclosure, a binary ThemeToggle, actions and CTA in one row, chips wrapping" viewport="320x900"
 const { SiteHeader, ThemeToggle, SectionNav, Button, Badge, Card, CardHeader, CardTitle, CardDescription, CardContent } = window.LeanWiseDesign_f2d907;
 
 const ITEMS = [
@@ -16,11 +16,11 @@ const LONG = "Phát hành giới hạn, bật theo từng người dùng";
 
 lwCard("Marketing chrome, 320px", "The header works with JavaScript off; a chip wraps a long label instead of clipping it.", (
   <>
-    <div className="border-border rounded-lg border">
+    <div className="border-border -mx-8 border-y">
       <SiteHeader
         brand={<a className="lw-site-brand" href="#top"><picture><source media="(max-width: 479.98px)" srcSet="../../assets/logo-mark.svg" /><img src="../../assets/logo-lockup.svg" alt="LeanWise" /></picture></a>}
         items={ITEMS}
-        actions={<><ThemeToggle /><Button variant="ghost" size="sm" asChild><a href="#vi" hrefLang="vi" lang="vi">VI</a></Button></>}
+        actions={<><ThemeToggle binary /><Button variant="ghost" size="sm" asChild><a href="#vi" hrefLang="vi" lang="vi">VI</a></Button></>}
         cta={<Button className="bg-cta text-cta-foreground hover:bg-cta/90" asChild><a href="#demo">Book a demo</a></Button>}
       />
     </div>

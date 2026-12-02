@@ -76,3 +76,14 @@ test("the brand never shrinks below the mark", () => {
   }
   assert.ok(rules.some((r) => decls(r.body)["min-inline-size"] !== undefined), ".lw-site-brand has no min-inline-size");
 });
+
+test("--site-brand-h sets the brand height from 640px; a phone keeps 1.75rem whatever it says", () => {
+  const img = (media) => marketingRules().find((r) => splitSelectorList(r.selector).includes(".lw-site-brand img") && (media ? r.atRule.includes(media) : !r.atRule));
+  assert.equal(decls(img().body).height, "var(--site-brand-h, 2.25rem)", "the brand height is not --site-brand-h, default 2.25rem");
+  assert.equal(decls(img("max-width: 639.98px")?.body ?? "").height, "1.75rem", "a phone does not keep the 1.75rem mark");
+});
+
+test("lw-hero-plain drops the hero mark", () => {
+  const r = marketingRules().find((x) => splitSelectorList(x.selector).includes(".lw-hero.lw-hero-plain::after"));
+  assert.equal(r && decls(r.body).display, "none");
+});

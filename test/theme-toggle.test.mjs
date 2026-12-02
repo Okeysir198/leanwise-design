@@ -6,19 +6,22 @@ import { THEME_BOOTSTRAP, THEME_KEY, storedTheme, paintTheme } from "../theme-sc
 
 // The page is CDN-cached with no Vary: the toggle's server HTML must not depend on the
 // visitor's stored theme, and the bootstrap must paint that theme before React runs.
-const render = () => renderBlock("registry/blocks/theme-toggle.tsx", "ThemeToggle", {});
+const render = (props = {}) => renderBlock("registry/blocks/theme-toggle.tsx", "ThemeToggle", props);
 
-test("server HTML is the fixed default whatever the visitor stored", async () => {
-  const clean = await render();
-  assert.match(clean, /aria-label="Theme: System"/, "the default does not state its mode");
+/** Renders with a visitor who stored "dark" in both localStorage and the cookie. */
+async function asDarkVisitor(fn) {
   globalThis.document = { cookie: "lw-theme=dark" };
   globalThis.localStorage = { getItem: () => "dark", setItem() {} };
-  try {
-    assert.equal(await render(), clean, "the stored theme leaked into the server render");
-  } finally {
-    delete globalThis.document;
-    delete globalThis.localStorage;
+  try { return await fn(); } finally { delete globalThis.document; delete globalThis.localStorage; }
+}
+
+test("server HTML is the fixed default whatever the visitor stored", async () => {
+  for (const [props, label] of [[{}, "System"], [{ binary: true }, "Light"]]) {
+    const clean = await render(props);
+    assert.match(clean, new RegExp(`aria-label="Theme: ${label}"`), `${JSON.stringify(props)}: the default does not state what it shows`);
+    assert.equal(await asDarkVisitor(() => render(props)), clean, `${JSON.stringify(props)}: the stored theme leaked into the server render`);
   }
+  assert.notEqual(await render({ binary: true }), await render(), "binary renders the same as the cycle");
 });
 
 test("the target grows to 44px on a coarse pointer", async () => {

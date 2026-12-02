@@ -41,7 +41,7 @@ follow its component guidance.
   same trios. Solid status fills are for badges. On a marketing page a status label that can
   run long (a translation) is `lw-chip` with `data-tone`, which wraps; a stock `Badge` clips.
 - **Marketing chrome is the registry's**: `@leanwise/site-header` (no-JS `<details>` nav,
-  links through `linkAs`), `@leanwise/theme-toggle`, `THEME_BOOTSTRAP` from
+  links through `linkAs`), `@leanwise/theme-toggle` (`binary` for a light/dark switch), `THEME_BOOTSTRAP` from
   `@leanwise/design/theme-script` first in `<head>`, `<SectionNav sticky>` for a contents rail.
 - **A scroll or clip container flush to its controls takes `focus-room`**: the focus ring
   sits 4px outside a control, and `overflow-x-auto`/`overflow-hidden` cut it (overflow-x-auto

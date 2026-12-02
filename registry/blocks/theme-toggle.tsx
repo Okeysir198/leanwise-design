@@ -12,21 +12,28 @@ const ICON = { light: SunIcon, dark: MoonIcon, system: MonitorIcon }
 
 type ThemeToggleLabels = Record<ThemeMode, string> & { theme: string }
 
+/* What <html> shows now: a press before useTheme's mount effect still flips the page. */
+const painted = () => (document.documentElement.classList.contains("dark") ? "dark" : "light")
+
 const LABELS: ThemeToggleLabels = { theme: "Theme", light: "Light", dark: "Dark", system: "System" }
 
-/* One compact button cycling light -> dark -> system. The server and the first client
-   render both show "system" (useTheme's fixed default), so the HTML is the same for
-   every visitor; the stored choice arrives in useTheme's mount effect. Pair it with
-   THEME_BOOTSTRAP from @leanwise/design/theme-script so the page paints that choice
-   before React runs. The accessible name states the current mode. */
+/* One compact button. By default it cycles light -> dark -> system and shows the chosen
+   mode; `binary` shows what is painted (`resolved`) and a press sets the other one, so
+   with nothing stored the page follows the system until the first press. The server and
+   the first client render are useTheme's fixed default ("system", painted "light"), so
+   the HTML is the same for every visitor; the stored choice arrives in useTheme's mount
+   effect. Pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script so the page
+   paints that choice before React runs. The accessible name states what is shown. */
 function ThemeToggle({
   labels = LABELS,
+  binary = false,
   className,
   ...props
-}: Omit<React.ComponentProps<typeof Button>, "onClick" | "children"> & { labels?: ThemeToggleLabels }) {
-  const { mode, setMode } = useTheme()
-  const Icon = ICON[mode]
-  const name = `${labels.theme}: ${labels[mode]}`
+}: Omit<React.ComponentProps<typeof Button>, "onClick" | "children"> & { labels?: ThemeToggleLabels; binary?: boolean }) {
+  const { mode, resolved, setMode } = useTheme()
+  const shown = binary ? resolved : mode
+  const Icon = ICON[shown]
+  const name = `${labels.theme}: ${labels[shown]}`
   return (
     <Button
       data-slot="theme-toggle"
@@ -36,7 +43,7 @@ function ThemeToggle({
       aria-label={name}
       title={name}
       className={cn("size-10 pointer-coarse:size-11", className)}
-      onClick={() => setMode(NEXT[mode])}
+      onClick={() => setMode(binary ? (painted() === "dark" ? "light" : "dark") : NEXT[mode])}
       {...props}
     >
       <Icon aria-hidden="true" />

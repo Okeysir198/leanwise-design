@@ -116,7 +116,7 @@ export const ITEMS = [
   block("section-nav", "Section nav", "In-page section navigation: a thin rail, the current section marked by a brand segment; `sticky` pins it at --anchor-offset.", []),
   block("flow", "Flow", "A pipeline or workflow diagram: a chain of cards, or a branching graph drawn with CSS on a grid, server-rendered, with a hidden successors table. Styled by marketing.css.", []),
   block("login-card", "Login card", "One-column sign-in page: a single Card centred on the muted ground, logo + title + description header, a notice slot and the form.", ["card"]),
-  block("theme-toggle", "Theme toggle", "One compact button cycling light, dark and system on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.", ["button"], ["lucide-react", SELF]),
+  block("theme-toggle", "Theme toggle", "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.", ["button"], ["lucide-react", SELF]),
   block("site-header", "Site header", "Marketing header that works with JavaScript off: nav groups and the small-screen menu are native <details>, actions and the CTA stay at every width, links render through linkAs. Styled by marketing.css.", [], ["lucide-react"]),
   block("app-shell", "App shell", "The stock sidebar-07 shape with the nav as data: collapsible Sidebar, grouped menu with badges, rail, and a header with trigger + Breadcrumb slot.", ["sidebar", "separator", "breadcrumb", "tooltip"]),
 ];

@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.5.0
+npm i github:Okeysir198/leanwise-design#v7.6.0
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.5.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.6.0/r/{name}.json"
   }
 }
 ```
@@ -109,7 +109,10 @@ import { THEME_BOOTSTRAP } from "@leanwise/design/theme-script"
 Render `<html suppressHydrationWarning>`: the script changes its class before hydration.
 `npx shadcn add @leanwise/theme-toggle` gives a compact button cycling light, dark and system
 on `useTheme` (44px on a coarse pointer, its accessible name states the mode, `labels` for
-other languages). It imports `@leanwise/design/hooks`; `shadcn add` installs the package at the
+other languages). `binary` makes it a light/dark switch: it shows what is painted and a press
+sets the other theme, so with nothing stored the page follows the system until the first press.
+In binary mode the server HTML reads "Light" for every visitor; the painted theme arrives at
+hydration. It imports `@leanwise/design/hooks`; `shadcn add` installs the package at the
 registry's tag.
 
 ## The brand
@@ -242,7 +245,7 @@ without React.
 | `lw-page-ground`, `lw-page-dark`, `lw-aurora` | Page backgrounds |
 | `lw-site-header`, `lw-site-brand`, `lw-site-nav`, `lw-site-actions`, `lw-announce` | Site chrome (the `site-header` block emits the rest) |
 | `lw-chip` + `data-tone` (`success`, `warning`, `danger`, `info`, `neutral`) | A status chip that wraps |
-| `lw-hero`, `lw-hero-compact`, `lw-hero-actions`, `lw-display`, `lw-display-sm`, `lw-eyebrow`, `lw-lead` | Hero and display type |
+| `lw-hero`, `lw-hero-compact`, `lw-hero-plain` (no brand mark), `lw-hero-actions`, `lw-display`, `lw-display-sm`, `lw-eyebrow`, `lw-lead` | Hero and display type |
 | `lw-features`, `lw-feature`, `lw-feature-icon`, `lw-steps`, `lw-step` | Feature grids and flows |
 | `lw-plans`, `lw-plan`, `lw-plan-featured`, `lw-compare` | Pricing and comparison |
 | `lw-stat-row`, `lw-logo-rail`, `lw-quote`, `lw-media-plate`, `lw-prose` | Proof and content |
@@ -268,7 +271,9 @@ Every link renders through `linkAs`, which receives `href`, `className`, `aria-c
 `children`; pass `closeKey` (the pathname) to close open menus on navigation. Escape and an
 outside click close them too (`useDisclosureDismiss`, exported for your own `<details>`). The
 brand keeps at least the mark's 1.75rem; on a phone the actions and CTA leave no room for a
-lockup, so swap it for the mark below 480px with `<picture>`, as above.
+lockup, so swap it for the mark below 480px with `<picture>`, as above. From 640px the
+image is `--site-brand-h` tall (default 2.25rem; set it on `:root` or `.lw-site-brand`); below
+640px it is 1.75rem whatever `--site-brand-h` says.
 
 ```tsx
 import { Link, useLocation } from "@tanstack/react-router"

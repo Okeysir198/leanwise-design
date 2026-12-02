@@ -12,12 +12,12 @@
     { title: "Blog", href: "#blog" }
   ];
   const LONG = "Ph\xE1t h\xE0nh gi\u1EDBi h\u1EA1n, b\u1EADt theo t\u1EEBng ng\u01B0\u1EDDi d\xF9ng";
-  lwCard("Marketing chrome, 320px", "The header works with JavaScript off; a chip wraps a long label instead of clipping it.", /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "border-border rounded-lg border" }, /* @__PURE__ */ React.createElement(
+  lwCard("Marketing chrome, 320px", "The header works with JavaScript off; a chip wraps a long label instead of clipping it.", /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "border-border -mx-8 border-y" }, /* @__PURE__ */ React.createElement(
     SiteHeader,
     {
       brand: /* @__PURE__ */ React.createElement("a", { className: "lw-site-brand", href: "#top" }, /* @__PURE__ */ React.createElement("picture", null, /* @__PURE__ */ React.createElement("source", { media: "(max-width: 479.98px)", srcSet: "../../assets/logo-mark.svg" }), /* @__PURE__ */ React.createElement("img", { src: "../../assets/logo-lockup.svg", alt: "LeanWise" }))),
       items: ITEMS,
-      actions: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(ThemeToggle, null), /* @__PURE__ */ React.createElement(Button, { variant: "ghost", size: "sm", asChild: true }, /* @__PURE__ */ React.createElement("a", { href: "#vi", hrefLang: "vi", lang: "vi" }, "VI"))),
+      actions: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(ThemeToggle, { binary: true }), /* @__PURE__ */ React.createElement(Button, { variant: "ghost", size: "sm", asChild: true }, /* @__PURE__ */ React.createElement("a", { href: "#vi", hrefLang: "vi", lang: "vi" }, "VI"))),
       cta: /* @__PURE__ */ React.createElement(Button, { className: "bg-cta text-cta-foreground hover:bg-cta/90", asChild: true }, /* @__PURE__ */ React.createElement("a", { href: "#demo" }, "Book a demo"))
     }
   )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-6" }, /* @__PURE__ */ React.createElement(SectionNav, { sticky: true, "aria-label": "On this page", items: [
