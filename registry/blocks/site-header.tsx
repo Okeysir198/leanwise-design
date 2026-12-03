@@ -149,15 +149,15 @@ function SiteHeader({
     }
   }, [])
   const current = (l: SiteHeaderLink) => (l.current ? (l.href.includes("#") ? "location" : "page") : undefined)
-  /* A link with its parts: the desktop panel's card shows the image, a menu row does not. */
+  /* A link with its parts, each a grid item: icon, title, status, description and, on the
+     desktop panel's card only, the image at the foot. */
   const rich = (l: SiteHeaderLink, card: boolean) => (
     <Link href={l.href} className={card ? "lw-site-card" : "lw-site-row"} aria-current={current(l)}>
-      {card && l.image ? <span className="lw-site-link-image">{l.image}</span> : null}
       {l.icon ? <span className="lw-site-link-icon">{l.icon}</span> : null}
-      <span className="lw-site-link-text">
-        <span className="lw-site-link-title">{l.title}<Status status={l.status} /></span>
-        {l.description ? <span className="lw-site-link-desc">{l.description}</span> : null}
-      </span>
+      <span className="lw-site-link-title">{l.title}</span>
+      {l.status ? <span className="lw-site-link-status"><Status status={l.status} /></span> : null}
+      {l.description ? <span className="lw-site-link-desc">{l.description}</span> : null}
+      {card && l.image ? <span className="lw-site-link-image">{l.image}</span> : null}
     </Link>
   )
   const foot = (g: SiteHeaderGroup) =>

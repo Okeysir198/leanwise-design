@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderBlock } from "./_render.mjs";
-import { marketingRules, splitSelectorList, decls, rule } from "./_css.mjs";
+import { marketingRules, splitSelectorList, decls, rule, exactRule } from "./_css.mjs";
 
 // The header has to work with JavaScript off (native <details>), keep the CTA at every
 // width, and let its panels cover the viewport: no ancestor of a panel may become the
@@ -104,7 +104,7 @@ test("a group's panel holds the heading, cards, featured column and footer; a me
   assert.match(bar, /<p class="lw-site-panel-head">The platform<span class="lw-chip" data-tone="info">Beta<\/span><\/p>/);
   assert.match(bar, /<div class="lw-site-nav-panel" data-featured="">/);
   for (const mark of ["IMAGE-MARK", "ICON-MARK", "DESC-MARK", "FEATURED-MARK"]) assert.ok(bar.includes(mark), `${mark} is not in the desktop panel`);
-  assert.match(bar, /<span class="lw-chip" data-tone="success">New<\/span>/);
+  assert.match(bar, /<span class="lw-site-link-title">Plans<\/span><span class="lw-site-link-status"><span class="lw-chip" data-tone="success">New<\/span><\/span><span class="lw-site-link-desc">DESC-MARK<\/span><span class="lw-site-link-image">IMAGE-MARK<\/span>/, "the card's parts are not in order, image last");
   assert.ok(!sheet.includes("IMAGE-MARK"), "a menu row shows the image");
   assert.ok(!sheet.includes("FEATURED-MARK"), "the menu shows the featured column");
   for (const mark of ["ICON-MARK", "DESC-MARK"]) assert.ok(sheet.includes(mark), `${mark} is not in the menu row`);
@@ -161,4 +161,24 @@ test("a link description is never truncated", () => {
     assert.ok(!/hidden|clip/.test(d.overflow ?? "") && !("white-space" in d && d["white-space"] === "nowrap"), `${r.selector} hides or unwraps the description`);
   }
   assert.ok(seen > 0, "no .lw-site-link-desc rule: the check measures nothing");
+});
+
+test("a panel without a featured column is as wide as its cards, three to a row", () => {
+  const p = rule(".lw-site-nav-panel:not([data-featured])");
+  assert.equal(p["inline-size"], "max-content");
+  assert.match(p["max-inline-size"], /100% - 2 \* var\(--lw-gutter\)/, "the panel can outgrow the container");
+  assert.equal(rule(".lw-site-nav-panel:not([data-featured]) > .lw-site-panel-cards")["grid-template-columns"], "repeat(var(--lw-cards, 3), minmax(0, 15rem))");
+});
+
+test("CSS counts the cards: one, two, else three columns", () => {
+  assert.equal(exactRule(".lw-site-panel-cards:has(> li:only-child)")["--lw-cards"], "1");
+  assert.equal(exactRule(".lw-site-panel-cards:has(> li:nth-child(2):last-child)")["--lw-cards"], "2");
+});
+
+test("a card's parts share a subgrid: title, status, description, image in fixed rows", () => {
+  assert.equal(rule(".lw-site-panel-cards > li")["grid-template-rows"], "subgrid");
+  const card = exactRule(".lw-site-card");
+  assert.equal(card["grid-template-rows"], "subgrid");
+  assert.equal(card["grid-row"], "span 4");
+  ["title", "status", "desc", "image"].forEach((part, i) => assert.equal(exactRule(`.lw-site-card > .lw-site-link-${part}`)["grid-row"], String(i + 1)));
 });

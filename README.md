@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.9.2
+npm i github:Okeysir198/leanwise-design#v7.10.0
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.9.2/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.10.0/r/{name}.json"
   }
 }
 ```
@@ -262,11 +262,11 @@ without React.
 | `lw-reveal`, `lw-reveal-group` | Scroll reveal, CSS only |
 
 `lw-display-fit` (with `lw-display`) sets each `<br>`-separated line of a title to fill its
-container at most, and a line never wraps. Set `--fit-em` to the longest line's width in em,
-measured in Geist 600 at the display tracking, plus about 4% (`el.scrollWidth / fontSize` with
-the class on). `--fit-max` caps the size (default 4.5rem). It has no minimum, so a long line
-gets small on a phone. Keep the title a direct child of its `.lw-container`, which becomes the
-size container. A size in `cqi` does not grow with browser zoom until the cap binds.
+container at most, and a line never wraps, once the container is at least 40rem wide; narrower
+(a phone) the title is the plain `lw-display` size and wraps. Set `--fit-em` to the longest
+line's width in em, measured in Geist 600 at the display tracking, plus about 4%
+(`el.scrollWidth / fontSize` with the class on). `--fit-max` caps the size (default 4.5rem).
+Keep the title a direct child of its `.lw-container`, which becomes the size container. A size in `cqi` does not grow with browser zoom until the cap binds.
 
 ```html
 <div class="lw-container">
@@ -288,7 +288,10 @@ section is on screen `current` (it renders `aria-current="location"` for a `#has
 `@leanwise/site-header` is the marketing header, complete with JavaScript off (the nav renders
 twice, in the bar and in the menu). A nav item with `items` is a native `<details>` that opens a
 panel of link cards: each link may carry `description`, `status` (`{ label, tone }`, a `lw-chip`),
-`icon` (in a soft brand tile) and `image` (16:9, on the desktop card only); a group may add a
+`icon` (in a soft brand tile) and `image` (16:9, at the foot of the desktop card only). Across a
+row of cards the icon, title, status line, description and image line up (a card spans four
+subgrid rows; a card without a status keeps its slot), and a panel without `featured` is as wide
+as its cards, up to three to a row; a group may add a
 `heading` and `status` for the panel's top line, `featured` (a right-hand column) and `footer`
 (`{ title, href, current? }`, a "Title →" row; a current footer marks the group too). The panel opens under its summary and stays inside the bar's
 container (without JavaScript, at its end). Bar labels never wrap; the current page, or the group
@@ -324,21 +327,22 @@ const RouterLink = ({ href, ...p }: SiteHeaderLinkProps) => {
 <SiteHeader
   brand={<Link to="/" className="lw-site-brand"><picture><source media="(max-width: 479.98px)" srcSet={mark} /><img src={lockup} alt="LeanWise" /></picture></Link>}
   items={[{ title: "Product", items: [{ title: "Overview", href: "/product" }] }, { title: "Pricing", href: "/pricing", current: true }]}
-  actions={<><LanguageToggle href="/vi" current="EN" other="VI" label="Tiếng Việt" hrefLang="vi" lang="vi" /><ThemeToggle binary /></>}
-  menuFooter={<LanguageToggle href="/vi" current="EN" other="VI" label="Tiếng Việt" hrefLang="vi" lang="vi" />}
+  actions={<><LanguageToggle href="/vi" other="VI" label="Tiếng Việt" hrefLang="vi" lang="vi" /><ThemeToggle binary /></>}
+  menuFooter={<LanguageToggle href="/vi" other="VI" label="Tiếng Việt" hrefLang="vi" lang="vi" />}
   cta={<Button asChild className="bg-cta text-cta-foreground hover:bg-cta/90"><Link to="/demo">Book a demo</Link></Button>}
   linkAs={RouterLink}
   closeKey={useLocation().pathname}
 />
 ```
 
-`@leanwise/language-toggle` is one link to the other locale, shown as "EN / VI" with the current
-code bold; its accessible name is that text followed by `label` (the other language's own name,
-marked `lang`), `hrefLang` describes the target, `linkAs` renders it, and it is 44px on a coarse
+`@leanwise/language-toggle` is one link to the other locale: a globe and the code of the
+language it goes to (`other`, "VI" on an English page); its accessible name is that code
+followed by `label` (the other language's own name, marked `lang`), `hrefLang` describes the target, `linkAs` renders it, and it is 44px on a coarse
 pointer.
-`@leanwise/illustrations` holds abstract 16:9 inline SVGs (`TestPlanIllustration`,
-`CrossCheckIllustration`) coloured by theme roles, so they follow `.dark`; use them as a link's
-`image` or anywhere else, sized by `className`.
+`@leanwise/illustrations` holds a matched icon and 16:9 illustration per module, coloured by
+theme roles so they follow `.dark`: `TestPlanIcon` + `TestPlanIllustration`, and
+`CrossCheckIcon` + `CrossCheckIllustration`. The icons are lucide-compatible (24px,
+`currentColor`); pass them as a link's `icon` and the illustrations as its `image`.
 
 `lw-chip` is a status chip for marketing copy. A stock `Badge` is one clipped line; a chip wraps
 a long label (a translated status) onto a second line inside a narrow card, and a one-line chip

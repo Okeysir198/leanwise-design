@@ -1190,7 +1190,15 @@
       "sourcePath": "registry/blocks/flow.tsx"
     },
     {
+      "name": "CrossCheckIcon",
+      "sourcePath": "registry/blocks/illustrations.tsx"
+    },
+    {
       "name": "CrossCheckIllustration",
+      "sourcePath": "registry/blocks/illustrations.tsx"
+    },
+    {
+      "name": "TestPlanIcon",
       "sourcePath": "registry/blocks/illustrations.tsx"
     },
     {
@@ -1351,7 +1359,7 @@
       "path": "preview/cards/display-fit.card.html",
       "group": "Blocks",
       "viewport": "375x900",
-      "subtitle": "lw-display-fit: each line of a two-line hero title fills the container and never wraps, on the navy band and on a page ground",
+      "subtitle": "lw-display-fit: from a 40rem container each line of a two-line hero title fills it and never wraps; on a phone it wraps at the display size; navy band and page ground",
       "name": "Fit-to-line display"
     },
     {

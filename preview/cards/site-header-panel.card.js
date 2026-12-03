@@ -7,8 +7,8 @@
     Button,
     TestPlanIllustration,
     CrossCheckIllustration,
-    CalendarIcon,
-    BadgeCheckIcon,
+    TestPlanIcon,
+    CrossCheckIcon,
     SearchIcon,
     CheckCircle2Icon
   } = window.LeanWiseDesign_f2d907;
@@ -20,8 +20,8 @@
       footer: { title: "All features", href: "#features" },
       featured: /* @__PURE__ */ React.createElement("a", { href: "#film", className: "border-border bg-card text-card-foreground flex h-full flex-col gap-2 rounded-lg border p-3 no-underline" }, /* @__PURE__ */ React.createElement(TestPlanIllustration, { className: "bg-muted rounded-md" }), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-medium" }, "Watch the two-minute tour"), /* @__PURE__ */ React.createElement("span", { className: "text-muted-foreground text-sm" }, "From requirements to a reviewed plan.")),
       items: [
-        { title: "Test planning", href: "#plan", icon: /* @__PURE__ */ React.createElement(CalendarIcon, null), image: /* @__PURE__ */ React.createElement(TestPlanIllustration, null), status: { label: "New", tone: "success" }, description: "Turn requirements into a ticked plan." },
-        { title: "Cross-check", href: "#check", icon: /* @__PURE__ */ React.createElement(BadgeCheckIcon, null), image: /* @__PURE__ */ React.createElement(CrossCheckIllustration, null), description: "Match two documents row by row and flag gaps." },
+        { title: "Test planning", href: "#plan", icon: /* @__PURE__ */ React.createElement(TestPlanIcon, null), image: /* @__PURE__ */ React.createElement(TestPlanIllustration, null), status: { label: "New", tone: "success" }, description: "Turn requirements into a ticked plan." },
+        { title: "Cross-check", href: "#check", icon: /* @__PURE__ */ React.createElement(CrossCheckIcon, null), image: /* @__PURE__ */ React.createElement(CrossCheckIllustration, null), description: "Match two documents row by row and flag gaps." },
         { title: "Search", href: "#search", icon: /* @__PURE__ */ React.createElement(SearchIcon, null), description: "Find any clause across every pack.", current: true },
         { title: "Review", href: "#review", icon: /* @__PURE__ */ React.createElement(CheckCircle2Icon, null), status: { label: "Soon", tone: "warning" }, description: "Sign off with a full audit trail." }
       ]
@@ -43,9 +43,9 @@
     {
       brand: /* @__PURE__ */ React.createElement("a", { className: "lw-site-brand", href: "#top" }, /* @__PURE__ */ React.createElement("img", { src: "../../assets/logo-lockup.svg", alt: "LeanWise" })),
       items: ITEMS,
-      actions: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#en", current: "VI", other: "EN", label: "English", hrefLang: "en", lang: "en" }), /* @__PURE__ */ React.createElement(ThemeToggle, { binary: true })),
+      actions: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#en", other: "EN", label: "English", hrefLang: "en", lang: "en" }), /* @__PURE__ */ React.createElement(ThemeToggle, { binary: true })),
       cta: /* @__PURE__ */ React.createElement(Button, { className: "bg-cta text-cta-foreground hover:bg-cta/90", asChild: true }, /* @__PURE__ */ React.createElement("a", { href: "#demo" }, "\u0110\u1EB7t l\u1ECBch demo")),
-      menuFooter: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#en", current: "VI", other: "EN", label: "English", hrefLang: "en", lang: "en" }), /* @__PURE__ */ React.createElement(ThemeToggle, { binary: true }))
+      menuFooter: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#en", other: "EN", label: "English", hrefLang: "en", lang: "en" }), /* @__PURE__ */ React.createElement(ThemeToggle, { binary: true }))
     }
   )));
 })();

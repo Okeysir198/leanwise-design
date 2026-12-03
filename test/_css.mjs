@@ -19,3 +19,10 @@ export const rule = (sel, media) => {
   if (!r) throw new Error(`${sel}${media ? ` in @media (${media})` : ""} is missing from marketing.css`);
   return decls(r.body);
 };
+
+/** The declarations of the unconditional rule whose whole selector is `sel`; fails naming it. */
+export const exactRule = (sel) => {
+  const r = marketingRules().find((x) => !x.atRule && x.selector === sel);
+  if (!r) throw new Error(`a rule for exactly ${sel} is missing from marketing.css`);
+  return decls(r.body);
+};

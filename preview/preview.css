@@ -1353,8 +1353,11 @@
   .bg-clip-padding {
     background-clip: padding-box;
   }
-  .fill-brand-200 {
-    fill: var(--brand-200);
+  .fill-brand-300 {
+    fill: var(--brand-300);
+  }
+  .fill-brand-500 {
+    fill: var(--brand-500);
   }
   .fill-brand-500\/10 {
     fill: var(--brand-500);
@@ -1362,11 +1365,11 @@
       fill: color-mix(in oklab, var(--brand-500) 10%, transparent);
     }
   }
+  .fill-brand-700 {
+    fill: var(--brand-700);
+  }
   .fill-card {
     fill: var(--card);
-  }
-  .fill-destructive {
-    fill: var(--destructive);
   }
   .fill-destructive\/15 {
     fill: var(--destructive);
@@ -1380,14 +1383,14 @@
   .fill-muted {
     fill: var(--muted);
   }
-  .fill-muted-foreground\/40 {
-    fill: var(--muted-foreground);
-    @supports (color: color-mix(in lab, red, red)) {
-      fill: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
-    }
-  }
   .fill-primary {
     fill: var(--primary);
+  }
+  .fill-primary\/15 {
+    fill: var(--primary);
+    @supports (color: color-mix(in lab, red, red)) {
+      fill: color-mix(in oklab, var(--primary) 15%, transparent);
+    }
   }
   .fill-primary\/60 {
     fill: var(--primary);
@@ -1395,8 +1398,11 @@
       fill: color-mix(in oklab, var(--primary) 60%, transparent);
     }
   }
-  .fill-success {
+  .fill-success\/15 {
     fill: var(--success);
+    @supports (color: color-mix(in lab, red, red)) {
+      fill: color-mix(in oklab, var(--success) 15%, transparent);
+    }
   }
   .fill-warning {
     fill: var(--warning);
@@ -1418,9 +1424,6 @@
   }
   .stroke-success {
     stroke: var(--success);
-  }
-  .stroke-success-foreground {
-    stroke: var(--success-foreground);
   }
   .stroke-warning {
     stroke: var(--warning);

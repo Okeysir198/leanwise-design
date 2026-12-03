@@ -1,7 +1,7 @@
-// @dsCard group="Blocks" name="Fit-to-line display" subtitle="lw-display-fit: each line of a two-line hero title fills the container and never wraps, on the navy band and on a page ground" viewport="375x900"
+// @dsCard group="Blocks" name="Fit-to-line display" subtitle="lw-display-fit: from a 40rem container each line of a two-line hero title fills it and never wraps; on a phone it wraps at the display size; navy band and page ground" viewport="375x900"
 const { Button } = window.LeanWiseDesign_f2d907;
 
-lwCard("Fit-to-line display, 375px", "--fit-em is the longest line in em plus about 4%; the size follows the container down to any width.", (
+lwCard("Fit-to-line display, 375px", "At 375px the title wraps at the display size; from a 40rem container each line fits it (--fit-em: the longest line in em plus about 4%).", (
   <div className="-mx-8 flex flex-col">
     <section className="lw-hero lw-hero-compact dark">
       <div className="lw-container">

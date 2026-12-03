@@ -647,7 +647,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.9.2"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.10.0"
       ],
       "registryDependencies": [
         "button"
@@ -681,7 +681,7 @@
       "name": "language-toggle",
       "type": "registry:block",
       "title": "Language toggle",
-      "description": "One link to the other locale, shown as \"EN / VI\" with the current code bold; the accessible name is a label you pass; links render through linkAs.",
+      "description": "One link to the other locale: a globe and the code it goes to, named by that code and a label you pass; links render through linkAs.",
       "dependencies": [
         "lucide-react"
       ],
@@ -700,7 +700,7 @@
       "name": "illustrations",
       "type": "registry:block",
       "title": "Illustrations",
-      "description": "Abstract 16:9 inline SVGs (a test plan, a cross-check) coloured by theme roles, so both themes work.",
+      "description": "A matched lucide-compatible icon and abstract 16:9 inline SVG per module (test plan, cross-check), coloured by theme roles, so both themes work.",
       "registryDependencies": [],
       "files": [
         {

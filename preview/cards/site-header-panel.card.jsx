@@ -1,7 +1,7 @@
 // @dsCard group="Blocks" name="Site header panel" subtitle="SiteHeader with a group's panel open: heading line, link cards with image, icon, status and description, a featured column and a footer link; LanguageToggle and a binary ThemeToggle in the actions" viewport="1280x900"
 const {
-  SiteHeader, ThemeToggle, LanguageToggle, Button, TestPlanIllustration, CrossCheckIllustration,
-  CalendarIcon, BadgeCheckIcon, SearchIcon, CheckCircle2Icon,
+  SiteHeader, ThemeToggle, LanguageToggle, Button, TestPlanIllustration, CrossCheckIllustration, TestPlanIcon, CrossCheckIcon,
+  SearchIcon, CheckCircle2Icon,
 } = window.LeanWiseDesign_f2d907;
 
 const ITEMS = [
@@ -14,8 +14,8 @@ const ITEMS = [
       </a>
     ),
     items: [
-      { title: "Test planning", href: "#plan", icon: <CalendarIcon />, image: <TestPlanIllustration />, status: { label: "New", tone: "success" }, description: "Turn requirements into a ticked plan." },
-      { title: "Cross-check", href: "#check", icon: <BadgeCheckIcon />, image: <CrossCheckIllustration />, description: "Match two documents row by row and flag gaps." },
+      { title: "Test planning", href: "#plan", icon: <TestPlanIcon />, image: <TestPlanIllustration />, status: { label: "New", tone: "success" }, description: "Turn requirements into a ticked plan." },
+      { title: "Cross-check", href: "#check", icon: <CrossCheckIcon />, image: <CrossCheckIllustration />, description: "Match two documents row by row and flag gaps." },
       { title: "Search", href: "#search", icon: <SearchIcon />, description: "Find any clause across every pack.", current: true },
       { title: "Review", href: "#review", icon: <CheckCircle2Icon />, status: { label: "Soon", tone: "warning" }, description: "Sign off with a full audit trail." },
     ] },
@@ -35,9 +35,9 @@ lwCard("Site header panel, 1280px", "A group opens a panel of link cards under i
     <SiteHeader
       brand={<a className="lw-site-brand" href="#top"><img src="../../assets/logo-lockup.svg" alt="LeanWise" /></a>}
       items={ITEMS}
-      actions={<><LanguageToggle href="#en" current="VI" other="EN" label="English" hrefLang="en" lang="en" /><ThemeToggle binary /></>}
+      actions={<><LanguageToggle href="#en" other="EN" label="English" hrefLang="en" lang="en" /><ThemeToggle binary /></>}
       cta={<Button className="bg-cta text-cta-foreground hover:bg-cta/90" asChild><a href="#demo">Đặt lịch demo</a></Button>}
-      menuFooter={<><LanguageToggle href="#en" current="VI" other="EN" label="English" hrefLang="en" lang="en" /><ThemeToggle binary /></>}
+      menuFooter={<><LanguageToggle href="#en" other="EN" label="English" hrefLang="en" lang="en" /><ThemeToggle binary /></>}
     />
   </OpenFirstGroup>
 ));
