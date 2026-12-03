@@ -647,7 +647,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.9.1"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.9.2"
       ],
       "registryDependencies": [
         "button"

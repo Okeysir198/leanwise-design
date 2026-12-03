@@ -149,3 +149,16 @@ test("below 1024px the nav collapses into the menu, which locks the page and dim
 test("a bar label never wraps", () => {
   assert.equal(rule(":is(.lw-site-nav > a, .lw-site-nav-list > li > a, .lw-site-nav-list summary)")["white-space"], "nowrap");
 });
+
+test("a link description is never truncated", () => {
+  const cut = ["line-clamp", "-webkit-line-clamp", "text-overflow", "max-height", "max-block-size"];
+  let seen = 0;
+  for (const r of RULES) {
+    if (!splitSelectorList(r.selector).some((s) => /\.lw-site-link-desc(?![\w-])/.test(s))) continue;
+    seen++;
+    const d = decls(r.directBody);
+    for (const p of cut) assert.ok(!(p in d), `${r.selector} sets ${p}: a description is cut`);
+    assert.ok(!/hidden|clip/.test(d.overflow ?? "") && !("white-space" in d && d["white-space"] === "nowrap"), `${r.selector} hides or unwraps the description`);
+  }
+  assert.ok(seen > 0, "no .lw-site-link-desc rule: the check measures nothing");
+});

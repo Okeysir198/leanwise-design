@@ -256,6 +256,8 @@
 .lw-site-panel-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem 0; }
 .lw-site-panel-head .lw-chip { text-transform: none; letter-spacing: normal; }
 .lw-site-panel-cards { grid-area: cards; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+/* A card fills its cell, so cards in a row are as tall as the tallest. */
+.lw-site-panel-cards > li { display: grid; }
 .lw-site-panel-featured { grid-area: featured; min-inline-size: 0; }
 .lw-site-panel-foot {
   grid-area: foot; display: flex; align-items: center; gap: 0.375rem; min-height: 2.5rem; padding-inline: 0.75rem;
@@ -284,8 +286,8 @@
 :is(.lw-site-card, .lw-site-row):is(:hover, :focus-visible, [aria-current]) > .lw-site-link-icon { background: var(--popover); }
 .lw-site-link-text { display: grid; gap: 0.125rem; min-inline-size: 0; }
 .lw-site-link-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: var(--text-sm, 0.875rem); font-weight: 500; }
+/* A description is never cut: a slogan is read whole, and cards in a row align to the tallest. */
 .lw-site-link-desc { font-size: var(--text-sm, 0.875rem); line-height: 1.35; color: var(--muted-foreground); }
-.lw-site-card .lw-site-link-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .lw-site-actions { display: flex; align-items: center; gap: 0.5rem; flex: 0 0 auto; }
 .lw-site-actions > * { flex-shrink: 0; white-space: nowrap; }
 
