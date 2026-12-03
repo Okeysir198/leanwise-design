@@ -4539,6 +4539,12 @@
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 0px;
   }
+  :root.dark .\[\:root\.dark_\&\]\:block {
+    display: block;
+  }
+  :root.dark .\[\:root\.dark_\&\]\:hidden {
+    display: none;
+  }
   [data-side=left][data-collapsible=offcanvas] .\[\[data-side\=left\]\[data-collapsible\=offcanvas\]_\&\]\:-right-2 {
     right: calc(var(--spacing) * -2);
   }

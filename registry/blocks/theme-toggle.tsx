@@ -18,15 +18,17 @@ const painted = () => (document.documentElement.classList.contains("dark") ? "da
 const LABELS: ThemeToggleLabels = { theme: "Theme", light: "Light", dark: "Dark", system: "System" }
 
 /* One compact button. By default it cycles light -> dark -> system and shows the chosen
-   mode; `binary` shows what is painted (`resolved`) and a press sets the other one, so
-   with nothing stored the page follows the system until the first press. The server and
-   the first client render are useTheme's fixed default (`defaultTheme`, else "system",
-   painted "light"), so the HTML depends on that prop alone, never on the visitor; the
-   stored choice arrives in useTheme's mount effect. Pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script so the page
-   paints that choice before React runs. The accessible name states what is shown, and in
-   `binary` what a press switches to; `describe(current, next)` (the labels) words it
-   for another language. A page that sets <html data-theme-default="dark"> passes
-   `defaultTheme="dark"` so the server HTML shows that theme too. */
+   mode; `binary` shows what is painted and a press sets the other one, so with nothing
+   stored the page follows the system until the first press. The server and the first
+   client render are useTheme's fixed default (`defaultTheme`, else "system", painted
+   "light"), so the HTML depends on that prop alone, never on the visitor; the stored
+   choice arrives in useTheme's mount effect. Pair it with THEME_BOOTSTRAP from
+   @leanwise/design/theme-script so the page paints that choice before React runs. The
+   accessible name states what is shown, and in `binary` what a press switches to;
+   `describe(current, next)` (the labels) words it for another language. Every toggle on
+   the page follows a press in any of them. A page that sets
+   <html data-theme-default="dark"> passes `defaultTheme="dark"` so the server HTML shows
+   that theme too. */
 function ThemeToggle({
   labels = LABELS,
   binary = false,
@@ -42,7 +44,6 @@ function ThemeToggle({
 }) {
   const { mode, resolved, setMode } = useTheme(defaultTheme)
   const shown = binary ? resolved : mode
-  const Icon = ICON[shown]
   const next = binary ? (shown === "dark" ? "light" : "dark") : NEXT[mode]
   const name = describe
     ? describe(labels[shown], labels[next])
@@ -59,7 +60,16 @@ function ThemeToggle({
       onClick={() => setMode(binary ? (painted() === "dark" ? "light" : "dark") : NEXT[mode])}
       {...props}
     >
-      <Icon aria-hidden="true" />
+      {binary ? (
+        /* What is painted, from <html class="dark"> itself (not a .dark island around the
+           toggle): right before hydration too. */
+        <>
+          <ICON.light aria-hidden="true" className="[:root.dark_&]:hidden" />
+          <ICON.dark aria-hidden="true" className="hidden [:root.dark_&]:block" />
+        </>
+      ) : (
+        React.createElement(ICON[mode], { "aria-hidden": true })
+      )}
     </Button>
   )
 }

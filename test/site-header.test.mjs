@@ -120,6 +120,14 @@ test("the footer link goes through linkAs in both copies", async () => {
   for (const a of foot) assert.match(a, /data-router/);
 });
 
+test("a current group footer is the page in both copies and marks its summary", async () => {
+  const items = [{ title: "Product", footer: { title: "Overview", href: "/product", current: true }, items: [{ title: "Plans", href: "/product#plans" }] }];
+  const html = await render({ items });
+  assert.equal(html.match(/<a [^>]*class="lw-site-panel-foot" aria-current="page"/g)?.length, 2);
+  assert.match(html, /<summary data-current="true">Product/);
+  assert.match(await render({ items: [{ ...items[0], footer: { title: "Overview", href: "/product" } }] }), /<summary>Product/);
+});
+
 test("the burger holds a menu and a close icon; CSS shows one by [open]", async () => {
   const html = await render();
   assert.match(html, /<summary aria-label="Menu"><svg[^>]*lw-site-menu-open[^>]*>.*<\/svg><svg[^>]*lw-site-menu-close/);

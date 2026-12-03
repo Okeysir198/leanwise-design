@@ -45,7 +45,7 @@
       items: ITEMS,
       actions: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#en", current: "VI", other: "EN", label: "English", hrefLang: "en", lang: "en" }), /* @__PURE__ */ React.createElement(ThemeToggle, { binary: true })),
       cta: /* @__PURE__ */ React.createElement(Button, { className: "bg-cta text-cta-foreground hover:bg-cta/90", asChild: true }, /* @__PURE__ */ React.createElement("a", { href: "#demo" }, "\u0110\u1EB7t l\u1ECBch demo")),
-      menuFooter: /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#en", current: "VI", other: "EN", label: "English", hrefLang: "en", lang: "en" })
+      menuFooter: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#en", current: "VI", other: "EN", label: "English", hrefLang: "en", lang: "en" }), /* @__PURE__ */ React.createElement(ThemeToggle, { binary: true }))
     }
   )));
 })();

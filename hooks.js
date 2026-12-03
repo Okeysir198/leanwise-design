@@ -5,11 +5,14 @@
  */
 import { useState, useEffect, useCallback } from "react";
 
-import { storedTheme, paintTheme, persistTheme } from "./theme-script.js";
+import { storedTheme, paintTheme, persistTheme, THEME_KEY } from "./theme-script.js";
 
 export { THEME_KEY } from "./theme-script.js";
 
 const canDOM = () => typeof window !== "undefined";
+
+/* Fired on window when any useTheme sets the mode; every instance follows it. */
+const THEME_CHANGE = "lw-theme-change";
 
 /**
  * light / dark / system. `mode` is the choice, `resolved` what is painted.
@@ -26,6 +29,23 @@ export function useTheme(initial = "system") {
     const m = storedTheme();
     setModeState(m);
     setResolved(paintTheme(m));
+    /* Another instance on the page (a second toggle) set the mode: show it here too. */
+    const follow = (e) => {
+      setModeState(e.detail.mode);
+      setResolved(e.detail.resolved);
+    };
+    /* Another tab stored a choice (or cleared storage): each instance re-reads and paints. */
+    const fromTab = (e) => {
+      if (e.key !== THEME_KEY && e.key !== null) return;
+      const mode = storedTheme();
+      follow({ detail: { mode, resolved: paintTheme(mode) } });
+    };
+    window.addEventListener(THEME_CHANGE, follow);
+    window.addEventListener("storage", fromTab);
+    return () => {
+      window.removeEventListener(THEME_CHANGE, follow);
+      window.removeEventListener("storage", fromTab);
+    };
   }, []);
 
   useEffect(() => {
@@ -37,9 +57,11 @@ export function useTheme(initial = "system") {
   }, [mode]);
 
   const setMode = useCallback((m) => {
-    setModeState(m);
     persistTheme(m);
-    setResolved(paintTheme(m));
+    const r = paintTheme(m);
+    setModeState(m);
+    setResolved(r);
+    window.dispatchEvent(new CustomEvent(THEME_CHANGE, { detail: { mode: m, resolved: r } }));
   }, []);
 
   return { mode, resolved, setMode };

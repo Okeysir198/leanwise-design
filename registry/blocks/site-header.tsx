@@ -24,8 +24,8 @@ type SiteHeaderGroup = {
   status?: SiteHeaderStatus
   /* A right-hand column of the desktop panel. */
   featured?: React.ReactNode
-  /* A last link row: "Title →". */
-  footer?: { title: string; href: string }
+  /* A last link row: "Title →"; `current` marks it (and the group) as the page. */
+  footer?: { title: string; href: string; current?: boolean }
 }
 type SiteHeaderItem = SiteHeaderLink | SiteHeaderGroup
 
@@ -161,7 +161,7 @@ function SiteHeader({
     </Link>
   )
   const foot = (g: SiteHeaderGroup) =>
-    g.footer ? <Link href={g.footer.href} className="lw-site-panel-foot">{g.footer.title} <span aria-hidden="true">→</span></Link> : null
+    g.footer ? <Link href={g.footer.href} className="lw-site-panel-foot" aria-current={current(g.footer)}>{g.footer.title} <span aria-hidden="true">→</span></Link> : null
   return (
     <header ref={ref} data-slot="site-header" className={cn("lw-site-header", className)} {...props}>
       <div className="lw-container">
@@ -172,7 +172,7 @@ function SiteHeader({
               isGroup(item) ? (
                 <li key={item.title} className="lw-site-nav-group">
                   <details>
-                    <summary data-current={item.items.some((l) => l.current) || undefined}>{item.title}</summary>
+                    <summary data-current={[...item.items, item.footer].some((l) => l?.current) || undefined}>{item.title}</summary>
                     <div className="lw-site-nav-panel" data-featured={item.featured ? "" : undefined}>
                       {item.heading || item.status ? (
                         <p className="lw-site-panel-head">{item.heading}<Status status={item.status} /></p>

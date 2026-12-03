@@ -37,7 +37,7 @@ lwCard("Site header panel, 1280px", "A group opens a panel of link cards under i
       items={ITEMS}
       actions={<><LanguageToggle href="#en" current="VI" other="EN" label="English" hrefLang="en" lang="en" /><ThemeToggle binary /></>}
       cta={<Button className="bg-cta text-cta-foreground hover:bg-cta/90" asChild><a href="#demo">Đặt lịch demo</a></Button>}
-      menuFooter={<LanguageToggle href="#en" current="VI" other="EN" label="English" hrefLang="en" lang="en" />}
+      menuFooter={<><LanguageToggle href="#en" current="VI" other="EN" label="English" hrefLang="en" lang="en" /><ThemeToggle binary /></>}
     />
   </OpenFirstGroup>
 ));

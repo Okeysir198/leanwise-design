@@ -24,6 +24,12 @@ test("server HTML is the fixed default whatever the visitor stored", async () =>
   assert.notEqual(await render({ binary: true }), await render(), "binary renders the same as the cycle");
 });
 
+test("binary picks its icon from the painted .dark, by CSS", async () => {
+  const html = await render({ binary: true });
+  assert.match(html, /<svg[^>]*lucide-sun[^>]*\[:root\.dark_&amp;\]:hidden/);
+  assert.match(html, /<svg[^>]*lucide-moon[^>]*hidden \[:root\.dark_&amp;\]:block/);
+});
+
 test("defaultTheme sets the server render", async () => {
   assert.match(await render({ binary: true, defaultTheme: "dark" }), /aria-label="Theme: Dark. Switch to Light"/);
   assert.match(await render({ defaultTheme: "dark" }), /data-mode="dark"/);

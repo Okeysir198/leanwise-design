@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.9.0
+npm i github:Okeysir198/leanwise-design#v7.9.1
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.9.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.9.1/r/{name}.json"
   }
 }
 ```
@@ -116,7 +116,11 @@ on `useTheme` (44px on a coarse pointer, its accessible name states the mode, `l
 other languages). `binary` makes it a light/dark switch: it shows what is painted and a press
 sets the other theme, so with nothing stored the page follows the system until the first press.
 In binary mode the name also says what a press does ("Theme: Light. Switch to Dark") and the
-server HTML reads "Light" for every visitor; the painted theme arrives at hydration.
+server HTML reads "Light" for every visitor; the painted theme arrives at hydration. Its icon is
+picked by CSS from `<html class="dark">` (not a `.dark` island around it), so it is right before
+hydration too; its name catches up at hydration. Every `useTheme`
+on the page follows a change made by any of them, and by another tab, so a toggle in the bar and
+one in the menu agree.
 `describe(current, next)`, given the two labels, words the name in another language. It imports `@leanwise/design/hooks`; `shadcn add` installs the package at the
 registry's tag.
 
@@ -286,7 +290,7 @@ twice, in the bar and in the menu). A nav item with `items` is a native `<detail
 panel of link cards: each link may carry `description`, `status` (`{ label, tone }`, a `lw-chip`),
 `icon` (in a soft brand tile) and `image` (16:9, on the desktop card only); a group may add a
 `heading` and `status` for the panel's top line, `featured` (a right-hand column) and `footer`
-(`{ title, href }`, a "Title →" row). The panel opens under its summary and stays inside the bar's
+(`{ title, href, current? }`, a "Title →" row; a current footer marks the group too). The panel opens under its summary and stays inside the bar's
 container (without JavaScript, at its end). Bar labels never wrap; the current page, or the group
 holding it, has a 2px brand underline. Below 1024px the nav moves into a `<details>` menu: the
 burger turns into an X and opens a sheet under the bar (full width on a phone, 24rem from 640px)

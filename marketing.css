@@ -262,7 +262,8 @@
   font-size: var(--text-sm, 0.875rem); font-weight: 500; color: var(--primary); text-decoration: none; cursor: pointer;
 }
 .lw-site-nav-panel > .lw-site-panel-foot { border-top: 1px solid var(--border); }
-.lw-site-panel-foot:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lw-site-panel-foot:hover, .lw-site-panel-foot[aria-current] { text-decoration: underline; text-underline-offset: 3px; }
+.lw-site-panel-foot[aria-current] { text-decoration-thickness: 2px; }
 /* A link with parts: the panel's card (image on top) and the menu's row. The whole box is the
    link; with an icon it is two columns. */
 .lw-site-card, .lw-site-row {
