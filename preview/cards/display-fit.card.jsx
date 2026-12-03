@@ -1,0 +1,26 @@
+// @dsCard group="Blocks" name="Fit-to-line display" subtitle="lw-display-fit: each line of a two-line hero title fills the container and never wraps, on the navy band and on a page ground" viewport="375x900"
+const { Button } = window.LeanWiseDesign_f2d907;
+
+lwCard("Fit-to-line display, 375px", "--fit-em is the longest line in em plus about 4%; the size follows the container down to any width.", (
+  <div className="-mx-8 flex flex-col">
+    <section className="lw-hero lw-hero-compact dark">
+      <div className="lw-container">
+        <h1 className="lw-display lw-display-fit" style={{ "--fit-em": 15.7 }}>
+          Automated test planning.<br /> <em>Review the pack with confidence.</em>
+        </h1>
+        <div className="lw-hero-actions">
+          <Button className="bg-cta text-cta-foreground hover:bg-cta/90" asChild><a href="#demo">Book a demo</a></Button>
+        </div>
+      </div>
+    </section>
+    <div className="lw-page-ground">
+      <section className="lw-hero lw-hero-compact lw-hero-plain" lang="vi">
+        <div className="lw-container">
+          <h1 className="lw-display lw-display-fit" style={{ "--fit-em": 10.4 }}>
+            Tạo kế hoạch tự động.<br /> <em>Tự tin rà soát hồ sơ.</em>
+          </h1>
+        </div>
+      </section>
+    </div>
+  </div>
+));

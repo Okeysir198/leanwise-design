@@ -1336,6 +1336,13 @@
       "name": "Section cards, state, upload"
     },
     {
+      "path": "preview/cards/display-fit.card.html",
+      "group": "Blocks",
+      "viewport": "375x900",
+      "subtitle": "lw-display-fit: each line of a two-line hero title fills the container and never wraps, on the navy band and on a page ground",
+      "name": "Fit-to-line display"
+    },
+    {
       "path": "preview/cards/marketing-mobile.card.html",
       "group": "Blocks",
       "viewport": "320x900",

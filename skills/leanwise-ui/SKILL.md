@@ -43,6 +43,9 @@ follow its component guidance.
 - **Marketing chrome is the registry's**: `@leanwise/site-header` (no-JS `<details>` nav,
   links through `linkAs`), `@leanwise/theme-toggle` (`binary` for a light/dark switch), `THEME_BOOTSTRAP` from
   `@leanwise/design/theme-script` first in `<head>`, `<SectionNav sticky>` for a contents rail.
+- **A title that must keep its lines takes `lw-display-fit`** (with `lw-display`, lines split by
+  `<br>`, `--fit-em` = longest line in em + ~4%, a direct child of `.lw-container`): never a local
+  `--text-display` override.
 - **A scroll or clip container flush to its controls takes `focus-room`**: the focus ring
   sits 4px outside a control, and `overflow-x-auto`/`overflow-hidden` cut it (overflow-x-auto
   clips all four sides). `focus-room` gives the ring that room without moving anything, on a

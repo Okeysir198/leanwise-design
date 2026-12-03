@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.7.1
+npm i github:Okeysir198/leanwise-design#v7.8.0
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.7.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.8.0/r/{name}.json"
   }
 }
 ```
@@ -246,12 +246,25 @@ without React.
 | `lw-page-ground`, `lw-page-dark`, `lw-aurora` | Page backgrounds |
 | `lw-site-header`, `lw-site-brand`, `lw-site-nav`, `lw-site-actions`, `lw-announce` | Site chrome (the `site-header` block emits the rest) |
 | `lw-chip` + `data-tone` (`success`, `warning`, `danger`, `info`, `neutral`) | A status chip that wraps |
-| `lw-hero`, `lw-hero-compact`, `lw-hero-plain` (no brand mark), `lw-hero-actions`, `lw-display`, `lw-display-sm`, `lw-eyebrow`, `lw-lead` | Hero and display type |
+| `lw-hero`, `lw-hero-compact`, `lw-hero-plain` (no brand mark), `lw-hero-actions`, `lw-display`, `lw-display-sm`, `lw-display-fit`, `lw-eyebrow`, `lw-lead` | Hero and display type |
 | `lw-features`, `lw-feature`, `lw-feature-icon`, `lw-steps`, `lw-step` | Feature grids and flows |
 | `lw-plans`, `lw-plan`, `lw-plan-featured`, `lw-compare` | Pricing and comparison |
 | `lw-stat-row`, `lw-logo-rail`, `lw-quote`, `lw-media-plate`, `lw-prose` | Proof and content |
 | `lw-footer`, `lw-cookie` | Footer and consent |
 | `lw-reveal`, `lw-reveal-group` | Scroll reveal, CSS only |
+
+`lw-display-fit` (with `lw-display`) sets each `<br>`-separated line of a title to fill its
+container at most, and a line never wraps. Set `--fit-em` to the longest line's width in em,
+measured in Geist 600 at the display tracking, plus about 4% (`el.scrollWidth / fontSize` with
+the class on). `--fit-max` caps the size (default 4.5rem). It has no minimum, so a long line
+gets small on a phone. Keep the title a direct child of its `.lw-container`, which becomes the
+size container. A size in `cqi` does not grow with browser zoom until the cap binds.
+
+```html
+<div class="lw-container">
+  <h1 class="lw-display lw-display-fit" style="--fit-em: 15.7">Automated test planning.<br> <em>Review the pack with confidence.</em></h1>
+</div>
+```
 
 Dark follows `.dark`. Ambient motion is off unless an ancestor sets `data-ambient="on"`,
 and `prefers-reduced-motion` always stops it.
