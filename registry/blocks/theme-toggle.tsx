@@ -20,24 +20,27 @@ const LABELS: ThemeToggleLabels = { theme: "Theme", light: "Light", dark: "Dark"
 /* One compact button. By default it cycles light -> dark -> system and shows the chosen
    mode; `binary` shows what is painted (`resolved`) and a press sets the other one, so
    with nothing stored the page follows the system until the first press. The server and
-   the first client render are useTheme's fixed default ("system", painted "light"), so
-   the HTML is the same for every visitor; the stored choice arrives in useTheme's mount
-   effect. Pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script so the page
+   the first client render are useTheme's fixed default (`defaultTheme`, else "system",
+   painted "light"), so the HTML depends on that prop alone, never on the visitor; the
+   stored choice arrives in useTheme's mount effect. Pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script so the page
    paints that choice before React runs. The accessible name states what is shown, and in
    `binary` what a press switches to; `describe(current, next)` (the labels) words it
-   for another language. */
+   for another language. A page that sets <html data-theme-default="dark"> passes
+   `defaultTheme="dark"` so the server HTML shows that theme too. */
 function ThemeToggle({
   labels = LABELS,
   binary = false,
   describe,
+  defaultTheme,
   className,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "onClick" | "children"> & {
   labels?: ThemeToggleLabels
   binary?: boolean
   describe?: (current: string, next: string) => string
+  defaultTheme?: ThemeMode
 }) {
-  const { mode, resolved, setMode } = useTheme()
+  const { mode, resolved, setMode } = useTheme(defaultTheme)
   const shown = binary ? resolved : mode
   const Icon = ICON[shown]
   const next = binary ? (shown === "dark" ? "light" : "dark") : NEXT[mode]

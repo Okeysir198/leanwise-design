@@ -41,7 +41,8 @@
 
 /* ---- Layout + type --------------------------------------------------------- */
 
-.lw-container { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
+/* --lw-gutter is the container's inline padding; header panels and the menu sheet align to it. */
+.lw-container { --lw-gutter: clamp(1rem, 4vw, 2rem); width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: var(--lw-gutter); }
 .lw-section { padding-block: var(--section-y); }
 .lw-section-muted { background: var(--muted); }
 .lw-section-head { max-width: 46rem; margin: 0 auto 3rem; text-align: center; }
@@ -202,7 +203,8 @@
   background: color-mix(in oklch, var(--background) 82%, transparent);
   backdrop-filter: saturate(1.4) blur(12px);
 }
-.lw-site-header > .lw-container { display: flex; align-items: center; gap: 1.5rem; min-height: var(--header-h); }
+/* The bar's container is where a desktop panel is placed, so the panel stays inside it. */
+.lw-site-header > .lw-container { position: relative; display: flex; align-items: center; gap: 1.5rem; min-height: var(--header-h); }
 /* The brand never shrinks below the mark (1.75rem); a lockup gives way to the mark on a phone
    through <picture> (README). */
 .lw-site-brand { display: inline-flex; align-items: center; gap: 0.5rem; min-inline-size: 1.75rem; flex: 0 1 auto; overflow: hidden; font-weight: 600; color: inherit; text-decoration: none; }
@@ -210,18 +212,24 @@
 /* --site-brand-h re-points the brand's height from 640px; a phone keeps the 1.75rem mark. */
 .lw-site-brand img { height: var(--site-brand-h, 2.25rem); width: auto; max-inline-size: 100%; object-fit: contain; object-position: left; }
 .lw-site-nav { display: flex; align-items: center; gap: 0.25rem; margin-inline-start: auto; }
-.lw-site-nav > a, .lw-site-nav-list > li > a, .lw-site-nav-list summary {
+/* Bar labels: muted, foreground on hover, a 2px brand underline on the current page (or the
+   group holding it); only an open group's summary is tinted. A label never wraps. */
+:is(.lw-site-nav > a, .lw-site-nav-list > li > a, .lw-site-nav-list summary) {
   display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.5rem; padding-inline: 0.75rem;
   border-radius: calc(var(--radius) * 0.8); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); text-decoration: none;
-  transition: color 0.15s, background-color 0.15s;
+  white-space: nowrap; transition: color 0.15s, background-color 0.15s;
 }
-.lw-site-nav > a:hover, .lw-site-nav > a[aria-current="page"],
-.lw-site-nav-list > li > a:hover, .lw-site-nav-list > li > a[aria-current="page"],
-.lw-site-nav-list summary:hover, .lw-site-nav-list summary[data-current] { color: var(--foreground); background: var(--accent); }
+:is(.lw-site-nav > a, .lw-site-nav-list > li > a, .lw-site-nav-list summary):hover { color: var(--foreground); }
+:is(.lw-site-nav > a, .lw-site-nav-list > li > a)[aria-current="page"], .lw-site-nav-list summary[data-current] {
+  color: var(--foreground);
+  background-image: linear-gradient(var(--primary), var(--primary));
+  background-size: calc(100% - 1.5rem) 2px; background-position: 50% 100%; background-repeat: no-repeat;
+}
+.lw-site-nav-list details[open] > summary { color: var(--accent-foreground); background-color: var(--accent); }
 
 /* The `site-header` block: a nav list whose groups are native <details> (they open with
-   JavaScript off), an actions row that stays at every width, and below 768px a <details>
-   menu whose panel drops under the header. */
+   JavaScript off), an actions row that stays at every width, and below 1024px a <details>
+   menu whose sheet drops under the bar. */
 .lw-site-nav-list { display: flex; align-items: center; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
 .lw-site-nav-list summary { list-style: none; cursor: pointer; }
 .lw-site-nav-list summary::-webkit-details-marker, .lw-site-menu > summary::-webkit-details-marker { display: none; }
@@ -231,54 +239,111 @@
   transform: translateY(-25%) rotate(45deg); transition: transform 0.15s;
 }
 .lw-site-nav-list details[open] > summary::after { transform: translateY(15%) rotate(-135deg); }
-.lw-site-nav-group { position: relative; }
+/* A group's panel: a heading line, a grid of link cards, an optional featured column and a
+   footer link. Placed in the bar's container (at its end; the block's script moves it under
+   its summary), never wider than the container. */
 .lw-site-nav-panel {
-  position: absolute; inset-block-start: calc(100% + 0.375rem); inset-inline-start: 0; z-index: 50;
-  display: grid; gap: 0.125rem; min-inline-size: 14rem; margin: 0; padding: 0.375rem; list-style: none;
-  border: 1px solid var(--border); border-radius: var(--radius);
+  position: absolute; inset-block-start: calc(100% + 0.375rem); inset-inline-end: var(--lw-gutter); z-index: 50;
+  inline-size: min(45rem, 100% - 2 * var(--lw-gutter));
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "cards" "foot"; gap: 0.5rem;
+  padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--popover); color: var(--popover-foreground);
-  box-shadow: 0 12px 32px -12px var(--popover-shadow);
+  box-shadow: 0 16px 40px -16px var(--popover-shadow);
 }
-/* Panel links: the dropdown's, and the small-screen menu's (taller, a touch list). */
-.lw-site-nav-panel a, .lw-site-menu-panel a {
-  display: flex; align-items: center; min-height: 2.5rem; padding-inline: 0.75rem;
-  border-radius: calc(var(--radius) * 0.6); font-size: var(--text-sm, 0.875rem); color: inherit; text-decoration: none;
+.lw-site-nav-panel[data-featured] { grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem); grid-template-areas: "head head" "cards featured" "foot foot"; }
+/* The panel's heading line and the menu's group label: small caps, muted. */
+.lw-site-panel-head, .lw-site-menu-group { margin: 0; font-size: var(--text-xs, 0.75rem); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); }
+.lw-site-panel-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem 0; }
+.lw-site-panel-head .lw-chip { text-transform: none; letter-spacing: normal; }
+.lw-site-panel-cards { grid-area: cards; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.lw-site-panel-featured { grid-area: featured; min-inline-size: 0; }
+.lw-site-panel-foot {
+  grid-area: foot; display: flex; align-items: center; gap: 0.375rem; min-height: 2.5rem; padding-inline: 0.75rem;
+  font-size: var(--text-sm, 0.875rem); font-weight: 500; color: var(--primary); text-decoration: none; cursor: pointer;
 }
-:is(.lw-site-nav-panel, .lw-site-menu-panel) a:is(:hover, [aria-current="page"]) { background: var(--accent); color: var(--accent-foreground); }
+.lw-site-nav-panel > .lw-site-panel-foot { border-top: 1px solid var(--border); }
+.lw-site-panel-foot:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* A link with parts: the panel's card (image on top) and the menu's row. The whole box is the
+   link; with an icon it is two columns. */
+.lw-site-card, .lw-site-row {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; column-gap: 0.75rem; row-gap: 0.625rem;
+  border-radius: calc(var(--radius) * 0.8); color: inherit; text-decoration: none; transition: background-color 0.15s;
+}
+:is(.lw-site-card, .lw-site-row):has(> .lw-site-link-icon) { grid-template-columns: auto minmax(0, 1fr); }
+.lw-site-card { align-items: start; padding: 0.625rem; }
+:is(.lw-site-card, .lw-site-row):is(:hover, :focus-visible, [aria-current]) { background: var(--accent); color: var(--accent-foreground); }
+.lw-site-link-image { grid-column: 1 / -1; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: calc(var(--radius) * 0.6); background: var(--muted); }
+.lw-site-link-image > :is(img, svg, picture) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.lw-site-link-icon {
+  display: inline-flex; align-items: center; justify-content: center; inline-size: 2.25rem; block-size: 2.25rem;
+  border-radius: calc(var(--radius) * 0.6); background: var(--accent); color: var(--accent-foreground);
+}
+.lw-site-link-icon > svg { inline-size: 1.125rem; block-size: 1.125rem; }
+/* On a filled (hovered, focused, current) link, whose fill is the tile's, the tile takes the panel's surface. */
+:is(.lw-site-card, .lw-site-row):is(:hover, :focus-visible, [aria-current]) > .lw-site-link-icon { background: var(--popover); }
+.lw-site-link-text { display: grid; gap: 0.125rem; min-inline-size: 0; }
+.lw-site-link-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: var(--text-sm, 0.875rem); font-weight: 500; }
+.lw-site-link-desc { font-size: var(--text-sm, 0.875rem); line-height: 1.35; color: var(--muted-foreground); }
+.lw-site-card .lw-site-link-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .lw-site-actions { display: flex; align-items: center; gap: 0.5rem; flex: 0 0 auto; }
 .lw-site-actions > * { flex-shrink: 0; white-space: nowrap; }
+
+/* The menu: a burger that turns into an X, a sheet under the bar over a dimmed page (full
+   width on a phone, a 24rem side sheet from 640px), rows with hairline dividers and the
+   menu footer pinned at its foot. */
 .lw-site-menu { display: none; }
 .lw-site-menu > summary {
   display: inline-flex; align-items: center; justify-content: center; inline-size: 2.5rem; block-size: 2.5rem;
   list-style: none; cursor: pointer; border-radius: calc(var(--radius) * 0.8); color: var(--foreground);
 }
-.lw-site-menu > summary:hover { background: var(--accent); }
+.lw-site-menu > summary:hover, .lw-site-menu[open] > summary { background: var(--accent); }
 .lw-site-menu > summary > svg { width: 1.25rem; height: 1.25rem; }
-.lw-site-menu-panel {
-  position: absolute; inset-inline: 0; inset-block-start: 100%;
-  max-block-size: calc(100dvh - var(--header-h)); overflow-y: auto;
-  padding: 0.75rem clamp(1rem, 4vw, 2rem) 1.25rem;
-  border-bottom: 1px solid var(--border); background: var(--background); color: var(--foreground);
-  box-shadow: 0 18px 32px -18px var(--popover-shadow);
+.lw-site-menu-close, .lw-site-menu[open] .lw-site-menu-open { display: none; }
+.lw-site-menu[open] .lw-site-menu-close { display: block; }
+.lw-site-menu[open]::before {
+  content: ""; position: fixed; inset: var(--lw-menu-top, var(--header-h)) 0 0; background: var(--popover-shadow);
 }
-.lw-site-menu-panel ul { display: grid; gap: 0.125rem; margin: 0; padding: 0; list-style: none; }
-.lw-site-menu-panel ul ul { padding-inline-start: 0.75rem; }
-.lw-site-menu-panel a { min-height: 2.75rem; font-size: inherit; }
-.lw-site-menu-group { padding: 0.75rem 0.75rem 0.25rem; font-size: var(--text-xs, 0.75rem); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); }
+.lw-site-menu-panel {
+  position: fixed; inset-block: var(--lw-menu-top, var(--header-h)) 0; inset-inline: 0;
+  display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+  border-top: 1px solid var(--border); background: var(--background); color: var(--foreground);
+}
+.lw-site-menu-panel > nav { padding: 0.5rem var(--lw-gutter) 1rem; }
+.lw-site-menu-panel ul { margin: 0; padding: 0; list-style: none; }
+.lw-site-menu-panel > nav > ul > li + li { border-top: 1px solid var(--border); }
+.lw-site-menu-section { padding-block-end: 0.5rem; }
+.lw-site-row { min-height: 3rem; padding: 0.5rem 0.75rem; }
+.lw-site-row .lw-site-link-title { font-size: var(--text-base, 1rem); }
+.lw-site-menu-group { padding: 0.75rem 0.75rem 0.25rem; }
+.lw-site-menu-footer {
+  position: sticky; inset-block-end: 0; margin-block-start: auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+  padding: 0.75rem var(--lw-gutter) calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border); background: var(--background);
+}
+@keyframes lwPanelIn { from { opacity: 0; translate: 0 -4px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .lw-site-nav-list details[open] > .lw-site-nav-panel, .lw-site-menu[open] > .lw-site-menu-panel { animation: lwPanelIn 0.16s ease-out; }
+}
 @media (pointer: coarse) {
-  .lw-site-nav-list > li > a, .lw-site-nav-list summary, .lw-site-nav-panel a, .lw-site-menu > summary { min-height: 2.75rem; min-inline-size: 2.75rem; }
+  .lw-site-nav-list > li > a, .lw-site-nav-list summary, .lw-site-menu > summary { min-height: 2.75rem; min-inline-size: 2.75rem; }
+  .lw-site-card, .lw-site-panel-foot { min-height: 2.75rem; }
   .lw-site-menu > summary { inline-size: 2.75rem; block-size: 2.75rem; }
 }
+@media (min-width: 640px) {
+  .lw-site-menu-panel { inset-inline-start: auto; inline-size: 24rem; border-inline-start: 1px solid var(--border); }
+}
 @media (max-width: 639.98px) { .lw-site-brand img { height: 1.75rem; } }
-@media (max-width: 767.98px) {
+@media (max-width: 1023.98px) {
   .lw-site-header > .lw-container { gap: 0.5rem; }
   .lw-site-nav > a:not(:last-child), .lw-site-nav:has(> .lw-site-nav-list) { display: none; }
   .lw-site-actions { margin-inline-start: auto; gap: 0.25rem; }
   .lw-site-menu { display: block; }
+  body:has(.lw-site-menu[open]) { overflow: hidden; }
 }
 /* A phone: brand mark, toggle, language, CTA and menu share one row; the gaps give way first. */
 @media (max-width: 399.98px) {
-  .lw-site-header > .lw-container { gap: 0.25rem; padding-inline: 0.75rem; }
+  .lw-site-header > .lw-container { gap: 0.25rem; --lw-gutter: 0.75rem; }
   .lw-site-actions { gap: 0; }
 }
 

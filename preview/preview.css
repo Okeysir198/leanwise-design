@@ -226,9 +226,6 @@
   .invisible {
     visibility: hidden;
   }
-  .visible {
-    visibility: visible;
-  }
   .sr-only {
     position: absolute;
     width: 1px;
@@ -667,6 +664,9 @@
   .min-h-16 {
     min-height: calc(var(--spacing) * 16);
   }
+  .min-h-\[44rem\] {
+    min-height: 44rem;
+  }
   .min-h-\[100vh\] {
     min-height: 100vh;
   }
@@ -910,6 +910,9 @@
   }
   .touch-none {
     touch-action: none;
+  }
+  .resize {
+    resize: both;
   }
   .resize-none {
     resize: none;
@@ -1350,8 +1353,77 @@
   .bg-clip-padding {
     background-clip: padding-box;
   }
+  .fill-brand-200 {
+    fill: var(--brand-200);
+  }
+  .fill-brand-500\/10 {
+    fill: var(--brand-500);
+    @supports (color: color-mix(in lab, red, red)) {
+      fill: color-mix(in oklab, var(--brand-500) 10%, transparent);
+    }
+  }
+  .fill-card {
+    fill: var(--card);
+  }
+  .fill-destructive {
+    fill: var(--destructive);
+  }
+  .fill-destructive\/15 {
+    fill: var(--destructive);
+    @supports (color: color-mix(in lab, red, red)) {
+      fill: color-mix(in oklab, var(--destructive) 15%, transparent);
+    }
+  }
   .fill-foreground {
     fill: var(--foreground);
+  }
+  .fill-muted {
+    fill: var(--muted);
+  }
+  .fill-muted-foreground\/40 {
+    fill: var(--muted-foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      fill: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
+    }
+  }
+  .fill-primary {
+    fill: var(--primary);
+  }
+  .fill-primary\/60 {
+    fill: var(--primary);
+    @supports (color: color-mix(in lab, red, red)) {
+      fill: color-mix(in oklab, var(--primary) 60%, transparent);
+    }
+  }
+  .fill-success {
+    fill: var(--success);
+  }
+  .fill-warning {
+    fill: var(--warning);
+  }
+  .fill-warning\/15 {
+    fill: var(--warning);
+    @supports (color: color-mix(in lab, red, red)) {
+      fill: color-mix(in oklab, var(--warning) 15%, transparent);
+    }
+  }
+  .stroke-border {
+    stroke: var(--border);
+  }
+  .stroke-destructive {
+    stroke: var(--destructive);
+  }
+  .stroke-primary {
+    stroke: var(--primary);
+  }
+  .stroke-success {
+    stroke: var(--success);
+  }
+  .stroke-success-foreground {
+    stroke: var(--success-foreground);
+  }
+  .stroke-warning {
+    stroke: var(--warning);
   }
   .object-cover {
     object-fit: cover;
@@ -1370,6 +1442,9 @@
   }
   .p-2\.5 {
     padding: calc(var(--spacing) * 2.5);
+  }
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
   }
   .p-4 {
     padding: calc(var(--spacing) * 4);
@@ -1698,6 +1773,9 @@
   .tabular-nums {
     --tw-numeric-spacing: tabular-nums;
     font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,) var(--tw-numeric-fraction,);
+  }
+  .no-underline {
+    text-decoration-line: none;
   }
   .underline {
     text-decoration-line: underline;
@@ -3714,6 +3792,12 @@
     .pointer-coarse\:size-11 {
       width: calc(var(--spacing) * 11);
       height: calc(var(--spacing) * 11);
+    }
+    .pointer-coarse\:min-h-11 {
+      min-height: calc(var(--spacing) * 11);
+    }
+    .pointer-coarse\:min-w-11 {
+      min-width: calc(var(--spacing) * 11);
     }
   }
   .data-open\:animate-accordion-down:where([data-state="open"]), .data-open\:animate-accordion-down:where([data-open]:not([data-open="false"])) {

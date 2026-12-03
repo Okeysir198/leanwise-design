@@ -11,3 +11,11 @@ export { splitSelectorList };
 export const decls = (body) => Object.fromEntries(
   body.split(";").map((d) => d.split(/:(.*)/s)).filter(([k, v]) => k && v !== undefined).map(([k, v]) => [k.trim(), v.trim()])
 );
+
+/** The declarations of the one rule whose selector list holds `sel` (inside an at-rule
+ *  containing `media`, or outside any); fails naming the selector when there is none. */
+export const rule = (sel, media) => {
+  const r = marketingRules().find((x) => splitSelectorList(x.selector).includes(sel) && (media ? x.atRule.includes(media) : !x.atRule));
+  if (!r) throw new Error(`${sel}${media ? ` in @media (${media})` : ""} is missing from marketing.css`);
+  return decls(r.body);
+};

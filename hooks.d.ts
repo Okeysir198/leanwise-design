@@ -7,5 +7,5 @@ export interface ThemeState {
 }
 /** The localStorage key and the cookie name. */
 export declare const THEME_KEY: "lw-theme";
-export function useTheme(): ThemeState;
+export function useTheme(initial?: ThemeMode): ThemeState;
 export function useReducedMotion(): boolean;

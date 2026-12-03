@@ -1,12 +1,32 @@
 "use client"
 
 import * as React from "react"
-import { MenuIcon } from "lucide-react"
+import { MenuIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-type SiteHeaderLink = { title: string; href: string; current?: boolean }
-type SiteHeaderGroup = { title: string; items: SiteHeaderLink[] }
+type SiteHeaderStatus = { label: string; tone?: "success" | "info" | "warning" }
+type SiteHeaderLink = {
+  title: string
+  href: string
+  current?: boolean
+  description?: React.ReactNode
+  status?: SiteHeaderStatus
+  icon?: React.ReactNode
+  /* A thumbnail (an <img> or <svg>), shown 16:9 on the desktop panel's card only. */
+  image?: React.ReactNode
+}
+type SiteHeaderGroup = {
+  title: string
+  items: SiteHeaderLink[]
+  /* The panel's header line: a heading and a status chip. */
+  heading?: React.ReactNode
+  status?: SiteHeaderStatus
+  /* A right-hand column of the desktop panel. */
+  featured?: React.ReactNode
+  /* A last link row: "Title →". */
+  footer?: { title: string; href: string }
+}
 type SiteHeaderItem = SiteHeaderLink | SiteHeaderGroup
 
 type SiteHeaderLinkProps = { href: string; className?: string; "aria-current"?: "page" | "location"; children?: React.ReactNode }
@@ -14,10 +34,30 @@ type SiteHeaderLinkProps = { href: string; className?: string; "aria-current"?: 
 const isGroup = (item: SiteHeaderItem): item is SiteHeaderGroup => "items" in item
 const openDetails = (root: HTMLElement) => [...root.querySelectorAll<HTMLDetailsElement>("details[open]")]
 
+/* On open (and on resize), a desktop panel moves under its summary, as far as the container's gutter allows
+   (without JavaScript it sits at the container's end), and the menu's sheet and backdrop
+   start at the bar's real bottom edge (an announcement bar above it, a page not yet
+   scrolled; without JavaScript, at --header-h). */
+function placeOnOpen(header: HTMLElement, d: HTMLDetailsElement) {
+  if (d.classList.contains("lw-site-menu")) {
+    d.style.setProperty("--lw-menu-top", `${header.getBoundingClientRect().bottom}px`)
+    return
+  }
+  const panel = d.querySelector<HTMLElement>(":scope > .lw-site-nav-panel")
+  const box = d.closest(".lw-container")
+  if (!panel || !box) return
+  const b = box.getBoundingClientRect()
+  const pad = parseFloat(getComputedStyle(box).paddingLeft) || 0
+  const at = d.querySelector("summary")!.getBoundingClientRect().left - b.left
+  panel.style.left = `${Math.max(pad, Math.min(at, b.width - pad - panel.offsetWidth))}px`
+  panel.style.right = "auto"
+}
+
 /* Closes every open <details> under `ref` on Escape (focus returns to its summary), on a
-   pointerdown outside it, on a click on a link inside it (a #hash link changes no pathname),
-   and whenever `closeKey` changes after mount (pass the route's pathname): a menu opened
-   before hydration stays open.
+   pointerdown outside it or on its own box (the menu's backdrop), when focus moves out of it
+   (Tab past a menu's last link), on a click on a link
+   inside it (a #hash link changes no pathname), and whenever `closeKey` changes after mount
+   (pass the route's pathname): a menu opened before hydration stays open.
    An enhancement only: with JavaScript off the <details> still open and close. */
 function useDisclosureDismiss(ref: React.RefObject<HTMLElement | null>, closeKey?: unknown) {
   React.useEffect(() => {
@@ -30,18 +70,21 @@ function useDisclosureDismiss(ref: React.RefObject<HTMLElement | null>, closeKey
       for (const d of open) d.open = false
       inside[inside.length - 1]?.querySelector("summary")?.focus()
     }
-    const onPointer = (e: PointerEvent) => {
-      for (const d of openDetails(root)) if (!d.contains(e.target as Node)) d.open = false
+    /* A pointer outside (or on the menu's backdrop, its own box), or focus moving out. */
+    const onOutside = (e: Event) => {
+      for (const d of openDetails(root)) if (e.target === d || !d.contains(e.target as Node)) d.open = false
     }
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element).closest?.("a")) for (const d of openDetails(root)) d.open = false
     }
     document.addEventListener("keydown", onKey)
-    document.addEventListener("pointerdown", onPointer)
+    document.addEventListener("pointerdown", onOutside)
+    document.addEventListener("focusin", onOutside)
     root.addEventListener("click", onClick)
     return () => {
       document.removeEventListener("keydown", onKey)
-      document.removeEventListener("pointerdown", onPointer)
+      document.removeEventListener("pointerdown", onOutside)
+      document.removeEventListener("focusin", onOutside)
       root.removeEventListener("click", onClick)
     }
   }, [ref])
@@ -53,17 +96,24 @@ function useDisclosureDismiss(ref: React.RefObject<HTMLElement | null>, closeKey
   }, [ref, closeKey])
 }
 
+const Status = ({ status }: { status?: SiteHeaderStatus }) =>
+  status ? <span className="lw-chip" data-tone={status.tone ?? "info"}>{status.label}</span> : null
+
 /* The marketing header, complete with JavaScript off: nav groups and the small-screen menu
-   are native <details>. `actions` (theme toggle, language links) and `cta` stay visible at
-   every width; below 768px the nav moves into the menu. `linkAs` renders every link, so a
-   router's Link can take over: it receives href, className, aria-current and children. A
-   current #hash item is aria-current="location", as in SectionNav; a route item is "page".
+   are native <details>. A group opens a panel of link cards (image, icon, title, status,
+   description), with an optional heading line, `featured` column and `footer` link. Below
+   1024px the nav moves into a menu: a sheet under the bar over a dimmed page, rows for
+   every link and `menuFooter` pinned at its foot. `actions` and `cta` stay in the bar at
+   every width. `linkAs` renders every link, so a router's Link can take over: it receives
+   href, className, aria-current and children. A current #hash item is
+   aria-current="location", as in SectionNav; a route item is "page".
    Styled by marketing.css (.lw-site-*). */
 function SiteHeader({
   brand,
   items,
   actions,
   cta,
+  menuFooter,
   linkAs: Link = "a",
   closeKey,
   "aria-label": ariaLabel = "Main",
@@ -75,42 +125,72 @@ function SiteHeader({
   items: SiteHeaderItem[]
   actions?: React.ReactNode
   cta?: React.ReactNode
+  menuFooter?: React.ReactNode
   linkAs?: React.ElementType<SiteHeaderLinkProps>
   closeKey?: unknown
   menuLabel?: string
 }) {
   const ref = React.useRef<HTMLElement>(null)
   useDisclosureDismiss(ref, closeKey)
-  /* One walk for both copies of the nav; only a group's wrapper differs. */
-  const list = (group: (g: SiteHeaderGroup, links: React.ReactNode) => React.ReactNode) =>
-    items.map((item) =>
-      isGroup(item) ? (
-        <React.Fragment key={item.title}>
-          {group(item, item.items.map((l) => <li key={l.href}>{link(l)}</li>))}
-        </React.Fragment>
-      ) : (
-        <li key={item.href}>{link(item)}</li>
-      )
-    )
-  const link = (l: SiteHeaderLink) => (
-    <Link href={l.href} aria-current={l.current ? (l.href.includes("#") ? "location" : "page") : undefined}>
-      {l.title}
+  React.useEffect(() => {
+    const header = ref.current
+    if (!header) return
+    const onToggle = (e: Event) => {
+      const d = e.target as HTMLDetailsElement
+      if (d.open) placeOnOpen(header, d)
+    }
+    const placeAll = () => openDetails(header).forEach((d) => placeOnOpen(header, d))
+    placeAll()
+    header.addEventListener("toggle", onToggle, true)
+    window.addEventListener("resize", placeAll)
+    return () => {
+      header.removeEventListener("toggle", onToggle, true)
+      window.removeEventListener("resize", placeAll)
+    }
+  }, [])
+  const current = (l: SiteHeaderLink) => (l.current ? (l.href.includes("#") ? "location" : "page") : undefined)
+  /* A link with its parts: the desktop panel's card shows the image, a menu row does not. */
+  const rich = (l: SiteHeaderLink, card: boolean) => (
+    <Link href={l.href} className={card ? "lw-site-card" : "lw-site-row"} aria-current={current(l)}>
+      {card && l.image ? <span className="lw-site-link-image">{l.image}</span> : null}
+      {l.icon ? <span className="lw-site-link-icon">{l.icon}</span> : null}
+      <span className="lw-site-link-text">
+        <span className="lw-site-link-title">{l.title}<Status status={l.status} /></span>
+        {l.description ? <span className="lw-site-link-desc">{l.description}</span> : null}
+      </span>
     </Link>
   )
+  const foot = (g: SiteHeaderGroup) =>
+    g.footer ? <Link href={g.footer.href} className="lw-site-panel-foot">{g.footer.title} <span aria-hidden="true">→</span></Link> : null
   return (
     <header ref={ref} data-slot="site-header" className={cn("lw-site-header", className)} {...props}>
       <div className="lw-container">
         {brand}
         <nav aria-label={ariaLabel} className="lw-site-nav">
           <ul className="lw-site-nav-list">
-            {list((g, links) => (
-              <li className="lw-site-nav-group">
-                <details>
-                  <summary data-current={g.items.some((l) => l.current) || undefined}>{g.title}</summary>
-                  <ul className="lw-site-nav-panel">{links}</ul>
-                </details>
-              </li>
-            ))}
+            {items.map((item) =>
+              isGroup(item) ? (
+                <li key={item.title} className="lw-site-nav-group">
+                  <details>
+                    <summary data-current={item.items.some((l) => l.current) || undefined}>{item.title}</summary>
+                    <div className="lw-site-nav-panel" data-featured={item.featured ? "" : undefined}>
+                      {item.heading || item.status ? (
+                        <p className="lw-site-panel-head">{item.heading}<Status status={item.status} /></p>
+                      ) : null}
+                      <ul className="lw-site-panel-cards">
+                        {item.items.map((l) => <li key={l.href}>{rich(l, true)}</li>)}
+                      </ul>
+                      {item.featured ? <div className="lw-site-panel-featured">{item.featured}</div> : null}
+                      {foot(item)}
+                    </div>
+                  </details>
+                </li>
+              ) : (
+                <li key={item.href}>
+                  <Link href={item.href} aria-current={current(item)}>{item.title}</Link>
+                </li>
+              )
+            )}
           </ul>
         </nav>
         <div data-slot="site-header-actions" className="lw-site-actions">
@@ -119,22 +199,41 @@ function SiteHeader({
         </div>
         <details data-slot="site-header-menu" className="lw-site-menu">
           <summary aria-label={menuLabel}>
-            <MenuIcon aria-hidden="true" />
+            <MenuIcon aria-hidden="true" className="lw-site-menu-open" />
+            <XIcon aria-hidden="true" className="lw-site-menu-close" />
           </summary>
-          <nav aria-label={ariaLabel} className="lw-site-menu-panel">
-            <ul>
-              {list((g, links) => (
-                <li>
-                  <p className="lw-site-menu-group">{g.title}</p>
-                  <ul>{links}</ul>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="lw-site-menu-panel">
+            <nav aria-label={ariaLabel}>
+              <ul>
+                {items.map((item) =>
+                  isGroup(item) ? (
+                    <li key={item.title} className="lw-site-menu-section">
+                      <p className="lw-site-menu-group">{item.title}</p>
+                      <ul>
+                        {item.items.map((l) => <li key={l.href}>{rich(l, false)}</li>)}
+                      </ul>
+                      {foot(item)}
+                    </li>
+                  ) : (
+                    <li key={item.href}>{rich(item, false)}</li>
+                  )
+                )}
+              </ul>
+            </nav>
+            {menuFooter ? <div className="lw-site-menu-footer">{menuFooter}</div> : null}
+          </div>
         </details>
       </div>
     </header>
   )
 }
 
-export { SiteHeader, useDisclosureDismiss, type SiteHeaderLinkProps, type SiteHeaderItem, type SiteHeaderLink, type SiteHeaderGroup }
+export {
+  SiteHeader,
+  useDisclosureDismiss,
+  type SiteHeaderLinkProps,
+  type SiteHeaderItem,
+  type SiteHeaderLink,
+  type SiteHeaderGroup,
+  type SiteHeaderStatus,
+}

@@ -24,12 +24,17 @@ test("server HTML is the fixed default whatever the visitor stored", async () =>
   assert.notEqual(await render({ binary: true }), await render(), "binary renders the same as the cycle");
 });
 
+test("defaultTheme sets the server render", async () => {
+  assert.match(await render({ binary: true, defaultTheme: "dark" }), /aria-label="Theme: Dark. Switch to Light"/);
+  assert.match(await render({ defaultTheme: "dark" }), /data-mode="dark"/);
+});
+
 test("the target grows to 44px on a coarse pointer", async () => {
   assert.match(await render(), /pointer-coarse:size-11/);
 });
 
 /** A fake page: storage, cookie, matchMedia and an <html> that records what is painted. */
-function fakePage({ ls, cookie = "", prefersDark = false, lsThrows = false, mmThrows = false }) {
+function fakePage({ ls, cookie = "", prefersDark = false, lsThrows = false, mmThrows = false, themeDefault = null }) {
   const classes = new Set();
   const attrs = {};
   const ctx = {
@@ -39,6 +44,7 @@ function fakePage({ ls, cookie = "", prefersDark = false, lsThrows = false, mmTh
       documentElement: {
         classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) },
         setAttribute: (k, v) => { attrs[k] = v; },
+        getAttribute: (k) => (k === "data-theme-default" ? themeDefault : null),
       },
     },
     matchMedia: () => { if (mmThrows) throw new Error("no matchMedia"); return { matches: prefersDark }; },
@@ -63,6 +69,11 @@ const CASES = [
   ["explicit light beats a dark preference", { cookie: "lw-theme=light", prefersDark: true }, "light"],
   ["blocked storage still reads the cookie", { lsThrows: true, cookie: "lw-theme=dark" }, "dark"],
   ["a look-alike cookie is ignored", { cookie: "xlw-theme=dark; lw-theme=darkest" }, "light"],
+  ["data-theme-default applies when nothing is stored", { themeDefault: "dark" }, "dark"],
+  ["data-theme-default beats the system preference", { themeDefault: "light", prefersDark: true }, "light"],
+  ["a stored choice beats data-theme-default", { cookie: "lw-theme=light", themeDefault: "dark" }, "light"],
+  ["a stored system beats data-theme-default", { ls: "system", themeDefault: "dark" }, "light"],
+  ["an invalid data-theme-default is system", { themeDefault: "sepia", prefersDark: true }, "dark"],
 ];
 
 for (const [name, page, want] of CASES) {

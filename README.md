@@ -9,7 +9,7 @@ What ships:
 | Path | What it is |
 |---|---|
 | `theme.css` | The whole theme for Tailwind v4 + shadcn: every role as a CSS variable, light and `.dark`, registered as utilities (`bg-primary`, `bg-cta`, `text-muted-foreground`…), the type scale, the radius, the solid focus ring and `focus-room`, pointer cursors |
-| `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the blocks `state-view`, `file-upload`, `app-shell`, `section-nav`, `flow`, `login-card` (one-column sign-in), `site-header`, `theme-toggle` |
+| `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the blocks `state-view`, `file-upload`, `app-shell`, `section-nav`, `flow`, `login-card` (one-column sign-in), `site-header`, `theme-toggle`, `language-toggle`, `illustrations` |
 | `marketing.css` | Plain-CSS layer for marketing sites (hero, sections, plans, footer), over theme variables only |
 | `fonts.css`, `fonts/` | Geist + Geist Mono, self-hosted, Vietnamese subsets included |
 | `assets/` | Logo mark, lockups, favicon, hero artwork |
@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.8.0
+npm i github:Okeysir198/leanwise-design#v7.9.0
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.8.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.9.0/r/{name}.json"
   }
 }
 ```
@@ -95,7 +95,7 @@ Dark mode is the `.dark` class on an ancestor (shadcn's convention). `useTheme()
 the `lw-theme` cookie. Its first render is a fixed default (`system`), so the server HTML is the
 same for every visitor; the stored choice arrives in a mount effect. To paint that choice before
 React runs, put `THEME_BOOTSTRAP` first in `<head>` (it reads localStorage, then the cookie, then
-`prefers-color-scheme`, exactly as the hook does):
+`<html data-theme-default>`, then `prefers-color-scheme`, exactly as the hook does):
 
 ```tsx
 import { THEME_BOOTSTRAP } from "@leanwise/design/theme-script"
@@ -107,6 +107,10 @@ import { THEME_BOOTSTRAP } from "@leanwise/design/theme-script"
 ```
 
 Render `<html suppressHydrationWarning>`: the script changes its class before hydration.
+A site whose default is not the system's sets `data-theme-default="dark"` (or `"light"`) on
+`<html>`: with nothing stored, that theme is the mode instead of `system`. Render the same theme
+on the server (`<html class="dark" data-theme="dark" data-theme-default="dark">`) and pass
+`defaultTheme="dark"` to `ThemeToggle` (or `useTheme("dark")`), so its server HTML shows it too.
 `npx shadcn add @leanwise/theme-toggle` gives a compact button cycling light, dark and system
 on `useTheme` (44px on a coarse pointer, its accessible name states the mode, `labels` for
 other languages). `binary` makes it a light/dark switch: it shows what is painted and a press
@@ -277,13 +281,24 @@ any other anchor target `scroll-margin-block-start: var(--anchor-offset)` too. D
 `<SectionNav sticky>` pins the contents rail at the same `--anchor-offset`; mark the item whose
 section is on screen `current` (it renders `aria-current="location"` for a `#hash`).
 
-`@leanwise/site-header` is the marketing header, complete with JavaScript off. A nav item with
-`items` is a native `<details>` dropdown; below 768px the nav moves into a `<details>` menu whose
-panel drops under the header (the frosted background is the header's `::before`, so nothing in the
-header traps a panel). `actions` (theme toggle, language links) and `cta` stay at every width.
+`@leanwise/site-header` is the marketing header, complete with JavaScript off (the nav renders
+twice, in the bar and in the menu). A nav item with `items` is a native `<details>` that opens a
+panel of link cards: each link may carry `description`, `status` (`{ label, tone }`, a `lw-chip`),
+`icon` (in a soft brand tile) and `image` (16:9, on the desktop card only); a group may add a
+`heading` and `status` for the panel's top line, `featured` (a right-hand column) and `footer`
+(`{ title, href }`, a "Title →" row). The panel opens under its summary and stays inside the bar's
+container (without JavaScript, at its end). Bar labels never wrap; the current page, or the group
+holding it, has a 2px brand underline. Below 1024px the nav moves into a `<details>` menu: the
+burger turns into an X and opens a sheet under the bar (full width on a phone, 24rem from 640px)
+over a dimmed page, with the page's scroll locked, every link as a row and `menuFooter` (say the
+language toggle, theme toggle and CTA) pinned at its foot. The frosted background is the
+header's `::before`, so nothing in the header traps a panel. `actions` and `cta` stay in the bar
+at every width. Panels and the sheet align to `--lw-gutter`, the `.lw-container` padding: change
+the gutter through it, not through `padding-inline`.
 Every link renders through `linkAs`, which receives `href`, `className`, `aria-current` and
 `children`; pass `closeKey` (the pathname) to close open menus on navigation. Escape and an
-outside click close them too (`useDisclosureDismiss`, exported for your own `<details>`). The
+outside click (or one on the menu's backdrop) close them too (`useDisclosureDismiss`, exported for
+your own `<details>`). The
 brand keeps at least the mark's 1.75rem; on a phone the actions and CTA leave no room for a
 lockup, so swap it for the mark below 480px with `<picture>`, as above. From 640px the
 image is `--site-brand-h` tall (default 2.25rem; set it on `:root` or `.lw-site-brand`); below
@@ -293,6 +308,7 @@ image is `--site-brand-h` tall (default 2.25rem; set it on `:root` or `.lw-site-
 import { Link, useLocation } from "@tanstack/react-router"
 import { SiteHeader, type SiteHeaderLinkProps } from "@/components/site-header"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { LanguageToggle } from "@/components/language-toggle"
 
 /* Split the hash off for the router; exact matching keeps its own aria-current from
    overriding the one SiteHeader passes. A localised site wraps its locale-aware link here. */
@@ -304,12 +320,21 @@ const RouterLink = ({ href, ...p }: SiteHeaderLinkProps) => {
 <SiteHeader
   brand={<Link to="/" className="lw-site-brand"><picture><source media="(max-width: 479.98px)" srcSet={mark} /><img src={lockup} alt="LeanWise" /></picture></Link>}
   items={[{ title: "Product", items: [{ title: "Overview", href: "/product" }] }, { title: "Pricing", href: "/pricing", current: true }]}
-  actions={<><ThemeToggle /><Link to="/vi" hrefLang="vi">VI</Link></>}
+  actions={<><LanguageToggle href="/vi" current="EN" other="VI" label="Tiếng Việt" hrefLang="vi" lang="vi" /><ThemeToggle binary /></>}
+  menuFooter={<LanguageToggle href="/vi" current="EN" other="VI" label="Tiếng Việt" hrefLang="vi" lang="vi" />}
   cta={<Button asChild className="bg-cta text-cta-foreground hover:bg-cta/90"><Link to="/demo">Book a demo</Link></Button>}
   linkAs={RouterLink}
   closeKey={useLocation().pathname}
 />
 ```
+
+`@leanwise/language-toggle` is one link to the other locale, shown as "EN / VI" with the current
+code bold; its accessible name is that text followed by `label` (the other language's own name,
+marked `lang`), `hrefLang` describes the target, `linkAs` renders it, and it is 44px on a coarse
+pointer.
+`@leanwise/illustrations` holds abstract 16:9 inline SVGs (`TestPlanIllustration`,
+`CrossCheckIllustration`) coloured by theme roles, so they follow `.dark`; use them as a link's
+`image` or anywhere else, sized by `className`.
 
 `lw-chip` is a status chip for marketing copy. A stock `Badge` is one clipped line; a chip wraps
 a long label (a translated status) onto a second line inside a narrow card, and a one-line chip

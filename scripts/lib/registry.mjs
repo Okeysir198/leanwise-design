@@ -117,7 +117,9 @@ export const ITEMS = [
   block("flow", "Flow", "A pipeline or workflow diagram: a chain of cards, or a branching graph drawn with CSS on a grid, server-rendered, with a hidden successors table. Styled by marketing.css.", []),
   block("login-card", "Login card", "One-column sign-in page: a single Card centred on the muted ground, logo + title + description header, a notice slot and the form.", ["card"]),
   block("theme-toggle", "Theme toggle", "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.", ["button"], ["lucide-react", SELF]),
-  block("site-header", "Site header", "Marketing header that works with JavaScript off: nav groups and the small-screen menu are native <details>, actions and the CTA stay at every width, links render through linkAs. Styled by marketing.css.", [], ["lucide-react"]),
+  block("site-header", "Site header", "Marketing header that works with JavaScript off: nav groups open native <details> panels of link cards (image, icon, status, description, featured column, footer link); below 1024px a <details> menu opens a sheet over a dimmed page with menuFooter at its foot; actions and the CTA stay at every width; links render through linkAs. Styled by marketing.css.", [], ["lucide-react"]),
+  block("language-toggle", "Language toggle", "One link to the other locale, shown as \"EN / VI\" with the current code bold; the accessible name is a label you pass; links render through linkAs.", ["button"], ["lucide-react"]),
+  block("illustrations", "Illustrations", "Abstract 16:9 inline SVGs (a test plan, a cross-check) coloured by theme roles, so both themes work.", []),
   block("app-shell", "App shell", "The stock sidebar-07 shape with the nav as data: collapsible Sidebar, grouped menu with badges, rail, and a header with trigger + Breadcrumb slot.", ["sidebar", "separator", "breadcrumb", "tooltip"]),
 ];
 

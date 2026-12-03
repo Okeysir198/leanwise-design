@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderBlock } from "./_render.mjs";
-import { marketingRules, splitSelectorList, decls } from "./_css.mjs";
+import { marketingRules, splitSelectorList, decls, rule } from "./_css.mjs";
 
 // The header has to work with JavaScript off (native <details>), keep the CTA at every
 // width, and let its panels cover the viewport: no ancestor of a panel may become the
@@ -43,7 +43,7 @@ test("every link goes through linkAs", async () => {
 });
 
 const RULES = marketingRules();
-const CB_PROPS = ["backdrop-filter", "filter", "transform", "perspective", "contain", "container-type", "will-change"];
+const CB_PROPS = ["backdrop-filter", "filter", "transform", "translate", "rotate", "scale", "perspective", "contain", "container-type", "will-change", "animation"];
 const PANEL_ANCESTORS = ["lw-site-header", "lw-container", "lw-site-nav", "lw-site-nav-list", "lw-site-nav-group", "lw-site-menu"];
 
 test("no ancestor of a header panel is a containing block for fixed elements", () => {
@@ -86,4 +86,58 @@ test("--site-brand-h sets the brand height from 640px; a phone keeps 1.75rem wha
 test("lw-hero-plain drops the hero mark", () => {
   const r = marketingRules().find((x) => splitSelectorList(x.selector).includes(".lw-hero.lw-hero-plain::after"));
   assert.equal(r && decls(r.body).display, "none");
+});
+
+const RICH = [
+  {
+    title: "Product", heading: "The platform", status: { label: "Beta", tone: "info" },
+    featured: "FEATURED-MARK", footer: { title: "All features", href: "/features" },
+    items: [{ title: "Plans", href: "/plans", description: "DESC-MARK", status: { label: "New", tone: "success" }, icon: "ICON-MARK", image: "IMAGE-MARK" }],
+  },
+  { title: "Pricing", href: "/pricing" },
+];
+
+test("a group's panel holds the heading, cards, featured column and footer; a menu row drops the image", async () => {
+  const html = await render({ items: RICH, menuFooter: "MENU-FOOT" });
+  const menu = html.indexOf('class="lw-site-menu"');
+  const [bar, sheet] = [html.slice(0, menu), html.slice(menu)];
+  assert.match(bar, /<p class="lw-site-panel-head">The platform<span class="lw-chip" data-tone="info">Beta<\/span><\/p>/);
+  assert.match(bar, /<div class="lw-site-nav-panel" data-featured="">/);
+  for (const mark of ["IMAGE-MARK", "ICON-MARK", "DESC-MARK", "FEATURED-MARK"]) assert.ok(bar.includes(mark), `${mark} is not in the desktop panel`);
+  assert.match(bar, /<span class="lw-chip" data-tone="success">New<\/span>/);
+  assert.ok(!sheet.includes("IMAGE-MARK"), "a menu row shows the image");
+  assert.ok(!sheet.includes("FEATURED-MARK"), "the menu shows the featured column");
+  for (const mark of ["ICON-MARK", "DESC-MARK"]) assert.ok(sheet.includes(mark), `${mark} is not in the menu row`);
+  assert.match(sheet, /<div class="lw-site-menu-footer">MENU-FOOT<\/div><\/div><\/details>/, "menuFooter is not at the foot of the sheet");
+  assert.ok(!bar.includes("MENU-FOOT"), "menuFooter renders in the bar");
+});
+
+test("the footer link goes through linkAs in both copies", async () => {
+  const { createElement } = await import("react");
+  const html = await render({ items: RICH, linkAs: (p) => createElement("a", { ...p, "data-router": "" }) });
+  const foot = html.match(/<a [^>]*class="lw-site-panel-foot"[^>]*>/g);
+  assert.equal(foot?.length, 2);
+  for (const a of foot) assert.match(a, /data-router/);
+});
+
+test("the burger holds a menu and a close icon; CSS shows one by [open]", async () => {
+  const html = await render();
+  assert.match(html, /<summary aria-label="Menu"><svg[^>]*lw-site-menu-open[^>]*>.*<\/svg><svg[^>]*lw-site-menu-close/);
+  assert.equal(rule(".lw-site-menu-close").display, "none");
+  assert.equal(rule(".lw-site-menu[open] .lw-site-menu-close").display, "block");
+});
+
+test("below 1024px the nav collapses into the menu, which locks the page and dims it", () => {
+  const lg = "max-width: 1023.98px";
+  assert.equal(rule(".lw-site-nav:has(> .lw-site-nav-list)", lg).display, "none");
+  assert.equal(rule(".lw-site-menu", lg).display, "block");
+  assert.equal(rule("body:has(.lw-site-menu[open])", lg).overflow, "hidden");
+  assert.equal(rule(".lw-site-menu[open]::before").position, "fixed");
+  const sheet = rule(".lw-site-menu-panel");
+  assert.equal(sheet.position, "fixed");
+  assert.equal(sheet["inset-block"], "var(--lw-menu-top, var(--header-h)) 0");
+});
+
+test("a bar label never wraps", () => {
+  assert.equal(rule(":is(.lw-site-nav > a, .lw-site-nav-list > li > a, .lw-site-nav-list summary)")["white-space"], "nowrap");
 });

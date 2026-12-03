@@ -19,7 +19,8 @@ export function persistTheme(mode) {
   try { document.cookie = `${THEME_KEY}=${mode}; max-age=31536000; path=/; samesite=lax`; } catch { /* no document */ }
 }
 
-/** localStorage, then the `lw-theme` cookie, then "system"; anything else is "system". */
+/** localStorage, then the `lw-theme` cookie, then <html data-theme-default="light|dark">, then
+ *  "system"; an invalid value at any step falls through to the next. */
 export function storedTheme() {
   var ok = { light: 1, dark: 1, system: 1 };
   var v = null;
@@ -29,7 +30,8 @@ export function storedTheme() {
     var m = /(?:^|;\s*)lw-theme=([a-z]+)/.exec(document.cookie);
     if (m && ok[m[1]] === 1) return m[1];
   } catch (e) { /* no cookie access */ }
-  return "system";
+  try { v = document.documentElement.getAttribute("data-theme-default"); } catch (e) { v = null; }
+  return v === "light" || v === "dark" ? v : "system";
 }
 
 /** `.dark` and `data-theme` on <html>; returns what is painted. */
@@ -44,6 +46,7 @@ export function paintTheme(mode) {
 export const THEME_BOOTSTRAP =
   '(function(){var o={light:1,dark:1,system:1},m="system",v=null;' +
   'try{v=localStorage.getItem("lw-theme")}catch(e){}' +
-  'if(o[v]===1)m=v;else try{var c=/(?:^|;\\s*)lw-theme=([a-z]+)/.exec(document.cookie);if(c&&o[c[1]]===1)m=c[1]}catch(e){}' +
+  'if(o[v]===1)m=v;else{var c=null;try{c=/(?:^|;\\s*)lw-theme=([a-z]+)/.exec(document.cookie)}catch(e){}' +
+  'if(c&&o[c[1]]===1)m=c[1];else try{v=document.documentElement.getAttribute("data-theme-default");if(v==="light"||v==="dark")m=v}catch(e){}}' +
   'try{var d=m==="dark"||(m!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches),r=document.documentElement;' +
   'r.classList.toggle("dark",d);r.setAttribute("data-theme",d?"dark":"light")}catch(e){}})()';

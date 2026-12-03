@@ -1190,6 +1190,18 @@
       "sourcePath": "registry/blocks/flow.tsx"
     },
     {
+      "name": "CrossCheckIllustration",
+      "sourcePath": "registry/blocks/illustrations.tsx"
+    },
+    {
+      "name": "TestPlanIllustration",
+      "sourcePath": "registry/blocks/illustrations.tsx"
+    },
+    {
+      "name": "LanguageToggle",
+      "sourcePath": "registry/blocks/language-toggle.tsx"
+    },
+    {
       "name": "LoginCard",
       "sourcePath": "registry/blocks/login-card.tsx"
     },
@@ -1355,6 +1367,13 @@
       "viewport": "1200x900",
       "subtitle": "SiteHeader (no-JS <details> nav), ThemeToggle, wrapping lw-chip status tones, sticky SectionNav",
       "name": "Marketing chrome"
+    },
+    {
+      "path": "preview/cards/site-header-panel.card.html",
+      "group": "Blocks",
+      "viewport": "1280x900",
+      "subtitle": "SiteHeader with a group's panel open: heading line, link cards with image, icon, status and description, a featured column and a footer link; LanguageToggle and a binary ThemeToggle in the actions",
+      "name": "Site header panel"
     },
     {
       "path": "preview/cards/charts.card.html",

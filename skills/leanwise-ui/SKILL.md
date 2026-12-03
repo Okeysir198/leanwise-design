@@ -40,9 +40,12 @@ follow its component guidance.
   and the `success-soft`, `warning-soft`, `destructive-soft` trios; status chips use the
   same trios. Solid status fills are for badges. On a marketing page a status label that can
   run long (a translation) is `lw-chip` with `data-tone`, which wraps; a stock `Badge` clips.
-- **Marketing chrome is the registry's**: `@leanwise/site-header` (no-JS `<details>` nav,
-  links through `linkAs`), `@leanwise/theme-toggle` (`binary` for a light/dark switch), `THEME_BOOTSTRAP` from
-  `@leanwise/design/theme-script` first in `<head>`, `<SectionNav sticky>` for a contents rail.
+- **Marketing chrome is the registry's**: `@leanwise/site-header` (no-JS `<details>` nav, panels
+  of link cards with `description`/`status`/`icon`/`image`, `menuFooter` in the phone sheet,
+  links through `linkAs`), `@leanwise/language-toggle`, `@leanwise/theme-toggle` (`binary` for a
+  light/dark switch, `defaultTheme` with `<html data-theme-default>`), `@leanwise/illustrations`,
+  `THEME_BOOTSTRAP` from `@leanwise/design/theme-script` first in `<head>`, `<SectionNav sticky>`
+  for a contents rail. Never keep a local copy of a block to add a field: ask for it upstream.
 - **A title that must keep its lines takes `lw-display-fit`** (with `lw-display`, lines split by
   `<br>`, `--fit-em` = longest line in em + ~4%, a direct child of `.lw-container`): never a local
   `--text-display` override.

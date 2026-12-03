@@ -647,7 +647,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.8.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.9.0"
       ],
       "registryDependencies": [
         "button"
@@ -664,7 +664,7 @@
       "name": "site-header",
       "type": "registry:block",
       "title": "Site header",
-      "description": "Marketing header that works with JavaScript off: nav groups and the small-screen menu are native <details>, actions and the CTA stay at every width, links render through linkAs. Styled by marketing.css.",
+      "description": "Marketing header that works with JavaScript off: nav groups open native <details> panels of link cards (image, icon, status, description, featured column, footer link); below 1024px a <details> menu opens a sheet over a dimmed page with menuFooter at its foot; actions and the CTA stay at every width; links render through linkAs. Styled by marketing.css.",
       "dependencies": [
         "lucide-react"
       ],
@@ -674,6 +674,39 @@
           "path": "registry/blocks/site-header.tsx",
           "type": "registry:component",
           "target": "components/site-header.tsx"
+        }
+      ]
+    },
+    {
+      "name": "language-toggle",
+      "type": "registry:block",
+      "title": "Language toggle",
+      "description": "One link to the other locale, shown as \"EN / VI\" with the current code bold; the accessible name is a label you pass; links render through linkAs.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/language-toggle.tsx",
+          "type": "registry:component",
+          "target": "components/language-toggle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "illustrations",
+      "type": "registry:block",
+      "title": "Illustrations",
+      "description": "Abstract 16:9 inline SVGs (a test plan, a cross-check) coloured by theme roles, so both themes work.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/illustrations.tsx",
+          "type": "registry:component",
+          "target": "components/illustrations.tsx"
         }
       ]
     },
