@@ -23,12 +23,9 @@ process.exit(await CHECKS[cmd]());
 
 /* ---------------------------------------------------------------- lint */
 async function lint() {
-  const { lint: run } = await import("./lib/lint.mjs");
+  const { runLint } = await import("./lib/lint.mjs");
   const paths = args.filter((a) => !a.startsWith("-"));
-  const targets = paths.length ? paths : [path.join(ROOT, "registry")];
-  for (const t of targets) if (!fs.existsSync(t)) { console.error(`lw-token-lint: no such path: ${t}`); return 2; }
-  const { problems, files } = run(targets);
-  return report("lw-token-lint", { problems, checked: files, minChecked: 1, summary: `token lint: ${files} file(s) clean.` });
+  return runLint(paths.length ? paths : [path.join(ROOT, "registry")]);
 }
 
 /* ------------------------------------------------------------ contrast */
@@ -336,13 +333,17 @@ async function pack() {
     }
     fs.mkdirSync(path.join(app, "src"));
     fs.writeFileSync(path.join(app, "src/a.tsx"), 'export const A = () => <div className="bg-primary" />;\n');
-    let binOk = true;
-    try { execFileSync(path.join(app, "node_modules/.bin/lw-token-lint"), ["src"], { cwd: app, stdio: "pipe" }); } catch { binOk = false; }
-    need(binOk, "lw-token-lint from the tarball failed on clean source");
+    /* null when it passes, else what it printed. */
+    const tokenLint = () => { try { execFileSync(path.join(app, "node_modules/.bin/lw-token-lint"), ["src"], { cwd: app, stdio: "pipe" }); return null; } catch (e) { return String(e.stdout) + String(e.stderr); } };
+    need(tokenLint() === null, "lw-token-lint from the tarball failed on clean source");
     fs.writeFileSync(path.join(app, "src/b.tsx"), 'export const B = () => <div className="bg-blue-500" />;\n');
-    let caught = false;
-    try { execFileSync(path.join(app, "node_modules/.bin/lw-token-lint"), ["src"], { cwd: app, stdio: "pipe" }); } catch { caught = true; }
-    need(caught, "lw-token-lint from the tarball passed a raw palette class");
+    need(tokenLint() !== null, "lw-token-lint from the tarball passed a raw palette class");
+    /* ctaFiles from the app's package.json: an amber CTA outside the list fails. */
+    fs.rmSync(path.join(app, "src/b.tsx"));
+    fs.writeFileSync(path.join(app, "src/c.tsx"), 'export const C = ({ d }) => <Button variant={d ? "cta" : "outline"} />;\n');
+    const appPkg = JSON.parse(fs.readFileSync(path.join(app, "package.json"), "utf8"));
+    fs.writeFileSync(path.join(app, "package.json"), JSON.stringify({ ...appPkg, "lw-token-lint": { ctaFiles: ["src/a.tsx"] } }));
+    need(tokenLint()?.includes("cta-outside"), "lw-token-lint from the tarball passed an amber CTA outside ctaFiles");
     /* No browser here: with no arguments it must print usage and exit 2, which proves its
        imports resolve from the tarball. The sweep itself is `check focus`. */
     let usage = -1;

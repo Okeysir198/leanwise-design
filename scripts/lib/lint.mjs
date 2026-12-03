@@ -1,7 +1,8 @@
 /* The consumer token lint: a deny-list over app source. */
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, extname, join, relative } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { report } from "./report.mjs";
 
 /* The theme's colour roles. Only these are flagged inside an arbitrary value: a layout
    var such as stock shadcn's `w-[var(--sidebar-width)]` or `h-[var(--radix-…)]` is not a
@@ -41,10 +42,48 @@ export function walk(p, out = []) {
   return out;
 }
 
-/* { problems, files } over every source file under `paths`. */
-export function lint(paths, cwd = process.cwd()) {
+/* The line of every amber CTA in `src`: a JSX `variant=` whose value names "cta" anywhere
+   (`variant="cta"`, `variant={x ? "cta" : "brand"}`), once per attribute. */
+export function ctaLines(src) {
+  const starts = [0];
+  for (let i = src.indexOf("\n"); i !== -1; i = src.indexOf("\n", i + 1)) starts.push(i + 1);
+  const line = (i) => { let lo = 0, hi = starts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= i) lo = mid; else hi = mid - 1; } return lo + 1; };
+  const at = [...src.matchAll(/\bvariant\s*=\s*(["'`])cta\1/g)].map((m) => line(m.index));
+  for (const m of src.matchAll(/\bvariant\s*=\s*\{/g)) {
+    /* To the matching brace; a brace inside a string does not count. */
+    let depth = 1, j = m.index + m[0].length;
+    for (; j < src.length && depth; j++) {
+      const c = src[j];
+      if (c === '"' || c === "'" || c === "`") { for (j++; j < src.length && src[j] !== c; j++) if (src[j] === "\\") j++; }
+      else depth += c === "{" ? 1 : c === "}" ? -1 : 0;
+    }
+    const q = /(["'`])cta\1/.exec(src.slice(m.index, j));
+    if (q) at.push(line(m.index + q.index));
+  }
+  return at.sort((x, y) => x - y);
+}
+
+/* The CTA rule's setting: `"lw-token-lint": { "ctaFiles": [...] }` in the package.json at
+   `cwd`, paths relative to it. Unset, the amber CTA is one per file. */
+export function ctaConfig(cwd = process.cwd()) {
+  const pkg = join(cwd, "package.json");
+  let files;
+  try { files = existsSync(pkg) ? JSON.parse(readFileSync(pkg, "utf8"))["lw-token-lint"]?.ctaFiles : undefined; }
+  catch (e) { throw new Error(`lw-token-lint: cannot parse ${pkg}: ${e.message}`); }
+  if (files === undefined) return undefined;
+  if (!Array.isArray(files) || !files.length || files.some((f) => typeof f !== "string"))
+    throw new Error('lw-token-lint: "ctaFiles" in package.json must be a non-empty list of paths');
+  return files;
+}
+
+/* { problems, files } over every source file under `paths`. `ctaFiles` (paths relative to
+   `cwd`) lists the only files that may use the amber CTA, as often as they need; without it
+   each file may use it once. */
+export function lint(paths, cwd = process.cwd(), { ctaFiles } = {}) {
+  const allowed = ctaFiles && new Set(ctaFiles.map((f) => relative(cwd, resolve(cwd, f))));
   const problems = [];
   let files = 0;
+  for (const f of allowed ?? []) if (!existsSync(resolve(cwd, f)) || !statSync(resolve(cwd, f)).isFile()) problems.push(`${f}  [cta-files]  listed in ctaFiles but not a file — list files, not folders`);
   for (const p of paths) {
     for (const file of walk(p)) {
       files++;
@@ -58,9 +97,21 @@ export function lint(paths, cwd = process.cwd()) {
         }
       });
       if (STOCK.test(rel)) continue;
-      const ctas = (src.match(/variant=\{?["']cta["']\}?/g) ?? []).length;
-      if (ctas > 1) problems.push(`${rel}  [multiple-cta]  ${ctas}x variant="cta" — the amber CTA is one per view; demote the rest`);
+      const ctas = ctaLines(src);
+      if (allowed) {
+        if (!allowed.has(rel)) for (const n of ctas) problems.push(`${rel}:${n}  [cta-outside]  variant "cta" — only the files in ctaFiles may use the amber CTA`);
+      } else if (ctas.length > 1) problems.push(`${rel}:${ctas[1]}  [multiple-cta]  ${ctas.length}x variant "cta" — the amber CTA is one per file; demote the rest, or list the files that may use it in ctaFiles`);
     }
   }
   return { problems, files };
+}
+
+/* The CLI: lint `paths` (relative to the cwd, whose package.json may set ctaFiles) and
+   report; the exit code. */
+export function runLint(paths) {
+  for (const p of paths) if (!existsSync(p)) { console.error(`lw-token-lint: no such path: ${p}`); return 2; }
+  let ctaFiles;
+  try { ctaFiles = ctaConfig(); } catch (e) { console.error(e.message); return 2; }
+  const { problems, files } = lint(paths, process.cwd(), { ctaFiles });
+  return report("lw-token-lint", { problems, checked: files, minChecked: 1, summary: `token lint: ${files} file(s) clean.` });
 }

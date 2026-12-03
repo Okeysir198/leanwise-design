@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.10.0
+npm i github:Okeysir198/leanwise-design#v7.11.0
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.10.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.11.0/r/{name}.json"
   }
 }
 ```
@@ -131,8 +131,10 @@ registry's tag.
   Everything else is derived from the logo gradient, navy to cyan.
 - **Logo**: `assets/logo-lockup.svg` on light, `assets/logo-lockup-ondark.svg` on navy,
   `assets/logo-mark.svg` alone, `assets/logo-favicon.svg` for the tab. Never recolour it.
-- **One CTA per view.** Amber is the single high-energy action on a screen. Everything else
-  is the default (cyan) button or quieter. `lw-token-lint` counts `variant="cta"` per file.
+- **Amber is rationed.** Amber is the one high-energy action: by default once per file, or,
+  where an app gives it one meaning (say, "Book a demo"), only in the files that render that
+  action. Everything else is the default (cyan) button or quieter. `lw-token-lint` enforces
+  either form (below).
 - **Action order follows shadcn.** Button groups sit on the right with the primary action
   last: `Cancel` then `Save`. Use the stock `DialogFooter`/`AlertDialogFooter`/`SheetFooter`;
   elsewhere use `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`, which stacks full
@@ -386,7 +388,7 @@ For Claude Code and other agents building LeanWise UIs:
   ```
 - **The official shadcn skill** — `npx skills add shadcn/ui`.
 - **The `leanwise-ui` skill** — `skills/leanwise-ui/SKILL.md` in this package: the
-  shadcn-first order, theme roles only, one CTA per view. Copy it into your app's
+  shadcn-first order, theme roles only, amber rationed by the token lint. Copy it into your app's
   `.claude/skills/`.
 - **The lint** — `npx lw-token-lint src` before every commit; `npx lw-focus-clip` over pages
   with scroll strips.
@@ -398,10 +400,21 @@ npx lw-token-lint src
 ```
 
 Fails on a raw hex, a Tailwind palette class (`bg-blue-500`), a role reached through an
-arbitrary value (`bg-[var(--primary)]`), or more than one `variant="cta"` in a file. Files under `components/ui/` are
-shadcn's stock, used unmodified, so those colour rules skip them; every file, stock included,
-fails on `import { cn } from "cn"` (a stray npm package: import it from `@/lib/utils`). It
-also fails when it finds no source files, so a wrong path cannot pass.
+arbitrary value (`bg-[var(--primary)]`), or the amber CTA used more than once in a file. A "cta"
+string anywhere in a JSX `variant=` value counts, once per attribute
+(`variant={demo ? "cta" : "outline"}` too); a value built elsewhere (`variant={v}`) is not
+seen. To give amber one meaning instead, list the only files that may use it, as often as
+they need, in the `package.json` of the directory you run the lint from (in a monorepo, run it
+from the app's folder); any other file using it fails, and so does an entry that is not a file:
+
+```json
+"lw-token-lint": { "ctaFiles": ["src/components/demo-button.tsx"] }
+```
+
+Files under `components/ui/` are shadcn's stock, used unmodified, so those colour rules skip
+them; every file, stock included, fails on `import { cn } from "cn"` (a stray npm package:
+import it from `@/lib/utils`). It also fails when it finds no source files, so a wrong path
+cannot pass.
 
 ```bash
 npx lw-focus-clip --cdp http://127.0.0.1:9222 [--widths 390,768,1280] <page-url>...

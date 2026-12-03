@@ -29,8 +29,10 @@ follow its component guidance.
   (`bg-blue-500`, `text-gray-600`), no `bg-[var(--x)]` arbitrary values.
 - **Series-coloured text or icons** take `text-chart-N-foreground`, never `text-chart-N`. Don't fade ink with
   `text-<role>/70` or `opacity-*`: a muted ink at 70% or an `opacity-50` icon drops below AA.
-- **One CTA per view.** Amber `cta` is the single most important action on a screen; every
-  other action is the default (cyan) button or quieter.
+- **Amber is rationed.** Amber `cta` is the one high-energy action: once per file, unless the
+  app's `package.json` sets `"lw-token-lint": { "ctaFiles": [...] }`, in which case only those
+  files use it (one meaning, such as the demo action). Every other action is the default
+  (cyan) button or quieter.
 - **Action order is shadcn's**: right-aligned, primary last (`Cancel`, `Save`). Use the stock
   dialog/sheet footers, or `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`.
 - **Selected states**: app sidebar = stock `isActive`; a selected row/list item =
@@ -72,8 +74,8 @@ follow its component guidance.
 npx lw-token-lint src
 ```
 
-It fails on raw hex, palette classes, arbitrary `var()` and more than one `variant="cta"`
-per file. Run it before you finish, and fix what it reports rather than silencing it.
+It fails on raw hex, palette classes, arbitrary `var()`, and the amber CTA more than once in
+a file, or, with `ctaFiles` set, anywhere outside those files. Run it before you finish, and fix what it reports rather than silencing it.
 
 For a page with a scroll strip, tab bar or other clipping container, sweep the running app
 in a browser you already started with `--remote-debugging-port`:

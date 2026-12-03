@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as palette from "../src/palette.mjs";
 import { checkContrast } from "../scripts/lib/contrast.mjs";
-import { lint } from "../scripts/lib/lint.mjs";
+import { ctaConfig, ctaLines, lint } from "../scripts/lib/lint.mjs";
 import { buildTokensJson } from "../scripts/lib/tokens-json.mjs";
 import { read } from "./_root.mjs";
 
@@ -99,4 +99,35 @@ test("every check subcommand is wired into an npm script", () => {
   const pkg = JSON.parse(read("package.json"));
   const all = Object.values(pkg.scripts).join(" ");
   for (const c of ["lint", "contrast", "presence", "a11y", "rendered", "visual", "pack"]) assert.match(all, new RegExp(`check\\.mjs ${c}\\b`), c);
+});
+
+test("lint: every way of writing the amber CTA counts", () => {
+  assert.deepEqual(ctaLines('<Button variant="cta" />'), [1]);
+  assert.deepEqual(ctaLines("<Button variant={'cta'} />"), [1]);
+  assert.deepEqual(ctaLines("<Button\n  variant={demo ? 'cta' : `brand`}\n/>"), [2]);
+  assert.deepEqual(ctaLines("<B variant={x ? (y ? 'cta' : 'brand') : \"cta\"} />"), [1], "one attribute is one CTA");
+  assert.deepEqual(ctaLines('<B variant={l === "}" ? "cta" : "outline"} />'), [1], "a brace in a string ended the scan");
+  assert.deepEqual(ctaLines('type P = { variant: "cta" | "outline" }'), [], "a type is not a CTA");
+  assert.deepEqual(ctaLines('<Button variant="brand" className="cta" />\nconst cta = "cta";'), [], "a cta outside a variant counts");
+});
+
+test("lint: ctaFiles lists the only files that may use the amber CTA", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lw-cta-"));
+  try {
+    mkdirSync(join(dir, "src"));
+    writeFileSync(join(dir, "src", "demo.tsx"), '<Button variant="cta" />\n<Button variant={a ? "cta" : "brand"} />\n');
+    writeFileSync(join(dir, "src", "page.tsx"), '<Button variant={a ? "cta" : "brand"} />\n');
+    const ids = (o) => lint([join(dir, "src")], dir, o).problems.map((m) => m.replace(/\\/g, "/").match(/^(\S+?)(?::\d+)?\s+\[([\w-]+)\]/).slice(1).join(" "));
+    assert.deepEqual(ids(), ["src/demo.tsx multiple-cta"], "the default is not one per file");
+    assert.deepEqual(ids({ ctaFiles: ["src/demo.tsx"] }), ["src/page.tsx cta-outside"]);
+    assert.deepEqual(ids({ ctaFiles: ["./src/demo.tsx", "src/page.tsx"] }), []);
+    assert.deepEqual(ids({ ctaFiles: ["src/demo.tsx", "src/page.tsx", "src/gone.tsx"] }), ["src/gone.tsx cta-files"], "a stale entry passes");
+    assert.deepEqual(ids({ ctaFiles: [join(dir, "src/demo.tsx"), "src"] }), ["src cta-files", "src/page.tsx cta-outside"], "a folder entry or an absolute path misjudged");
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ "lw-token-lint": { ctaFiles: ["src/demo.tsx"] } }));
+    assert.deepEqual(ctaConfig(dir), ["src/demo.tsx"]);
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ "lw-token-lint": { ctaFiles: [] } }));
+    assert.throws(() => ctaConfig(dir), /non-empty list/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
