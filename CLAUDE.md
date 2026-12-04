@@ -119,13 +119,17 @@ node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
 - If git has no identity configured, commit with `git -c user.name=… -c user.email=…`.
 - `check` failing with "Can't resolve 'shadcn/tailwind.css'" means `node_modules` is older than
   the lockfile: `npm ci`.
+- With `LW_CDP` on a long-lived browser, its HTTP cache can serve a stale `_ds_bundle.js`:
+  send CDP `Network.clearBrowserCache` before a rendered/visual run (`setCacheDisabled` is not enough).
+- `test/_css.mjs`: `rule(sel)` also matches a selector list containing `sel`; use `exactRule(sel)`
+  when the test means that one rule alone.
 
 ## Releasing
 
 The git tag, `package.json#version` and the content must agree.
 
 1. `npm run check` green; `npm run check:ci` green.
-2. Bump `package.json#version` and the `#vX.Y.Z` in README's install and registry URLs, then
+2. Bump `package.json#version`, README's install `#vX.Y.Z` and registry `/vX.Y.Z/r/` URLs, then
    `npm run gen` (`r/theme-toggle.json` pins the package at `#v<version>`), in one commit.
 3. `git tag vX.Y.Z`, `git push && git push --tags`.
 4. Bump each consumer's pin and verify its lockfile resolved the new tag's SHA
@@ -138,7 +142,7 @@ Never move a published tag — cut the next version.
 
 `DesignSync` reads and writes the project. It is not reachable from subagents — main loop only,
 and it needs `/design-login` first. A fresh project takes every tracked file except
-`CLAUDE.md`, `.claude/`, `.github/`, `.gitignore` and `.mcp.json`.
+`CLAUDE.md`, `.claude/`, `.github/`, `.gitignore` and `.mcp.json`; drop them from step 2's diff too.
 
 1. **Version probe first**: `get_file package.json`, read `version`.
 2. **The plan**: `git diff --name-status v<that>..HEAD`. `A`/`M` lines are writes, `D` lines
