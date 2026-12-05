@@ -417,6 +417,9 @@
   .my-2 {
     margin-block: calc(var(--spacing) * 2);
   }
+  .ms-1 {
+    margin-inline-start: var(--spacing);
+  }
   .mt-1\.5 {
     margin-top: calc(var(--spacing) * 1.5);
   }

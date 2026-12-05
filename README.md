@@ -9,7 +9,7 @@ What ships:
 | Path | What it is |
 |---|---|
 | `theme.css` | The whole theme for Tailwind v4 + shadcn: every role as a CSS variable, light and `.dark`, registered as utilities (`bg-primary`, `bg-cta`, `text-muted-foreground`…), the type scale, the radius, the solid focus ring and `focus-room`, pointer cursors |
-| `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the blocks `state-view`, `file-upload`, `app-shell`, `section-nav`, `flow`, `login-card` (one-column sign-in), `site-header`, `theme-toggle`, `language-toggle`, `illustrations` |
+| `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the blocks `state-view`, `file-upload`, `app-shell`, `section-nav`, `flow`, `story`, `login-card` (one-column sign-in), `site-header`, `theme-toggle`, `language-toggle`, `illustrations` |
 | `marketing.css` | Plain-CSS layer for marketing sites (hero, sections, plans, footer), over theme variables only |
 | `fonts.css`, `fonts/` | Geist + Geist Mono, self-hosted, Vietnamese subsets included |
 | `assets/` | Logo mark, lockups, favicon, hero artwork |
@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.12.1
+npm i github:Okeysir198/leanwise-design#v7.13.0
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.12.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.13.0/r/{name}.json"
   }
 }
 ```
@@ -358,6 +358,17 @@ workflow. Edges between consecutive nodes give a chain of cards; any other edge 
 on a grid, whose connectors are CSS borders, so it renders on the server with no SVG and no
 measurement. A graph also renders a visually hidden successors table, which is what a screen
 reader gets, so it needs `label` and `tableLabels`. Below 768px both forms stack.
+
+`@leanwise/story` (a registry block, styled by the `.lw-story*` classes here) tells a product as
+a few app frames, each beside the sentence it illustrates; at most six steps. A frame is a
+drawing whose words stay in the page. Without motion (no view timelines, reduced motion, print,
+or under 1024px) every step is its caption and its frame, in order. Otherwise the captions
+scroll on the left while the frames share one sticky cell on the right: each frame fades in as
+its caption crosses the middle of the viewport and out as the next one arrives, and pieces
+marked `lw-story-part` (staggered by `--lw-part-i`) step in on the same range. Scroll drives it,
+so nothing plays by itself. `--lw-story-frame-h` sets the frame height (default 20rem). Draw a
+frame with `lw-story-row` (`data-tone="brand"|"danger"`, `data-muted`), `lw-story-bubble`,
+`lw-story-pill` (`data-active`) and `lw-story-drop`.
 
 `lw-reveal` fades an element in as it scrolls into view; `lw-reveal-group` staggers its
 children. Both are shown outright without view-timeline support, under reduced motion and in

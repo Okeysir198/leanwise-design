@@ -26,3 +26,17 @@ export const exactRule = (sel) => {
   if (!r) throw new Error(`a rule for exactly ${sel} is missing from marketing.css`);
   return decls(r.body);
 };
+
+/** The at-rule and selector chain enclosing character `idx` of comment-stripped marketing.css,
+ *  outermost first: what a declaration found by regex is nested in. */
+export const marketingCss = () => stripComments(read("marketing.css"));
+export function chainAt(css, idx) {
+  const stack = [];
+  let start = 0;
+  for (let i = 0; i < idx; i++) {
+    if (css[i] === "{") { stack.push(css.slice(start, i).trim()); start = i + 1; }
+    else if (css[i] === "}") { stack.pop(); start = i + 1; }
+    else if (css[i] === ";") start = i + 1;
+  }
+  return stack;
+}

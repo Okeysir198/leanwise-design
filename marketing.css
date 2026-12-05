@@ -720,6 +720,119 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
   }
 }
 
+/* `.lw-story`: a product told as a few app frames, each beside the sentence it illustrates
+   (registry block `story`). The static state (server render, no JavaScript, reduced motion,
+   print, no view timelines, narrow screens) is the complete story: every step is its caption
+   and its frame, in order, fully drawn.
+
+   On a wide screen with view timelines and no motion preference, the captions scroll in the
+   left column while the frames share one sticky cell on the right. Each caption names a view
+   timeline; its frame fades in over the one before as that caption crosses the middle of the
+   viewport, and the frame's `.lw-story-part`s step in on the same range. Scroll scrubs it, so
+   nothing plays by itself and nothing needs a pause control. Up to six steps. */
+.lw-story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin: 0; padding: 0; list-style: none; }
+.lw-story-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.lw-story-caption { display: flex; flex-direction: column; gap: 0.375rem; max-width: 34rem; }
+.lw-story-stage {
+  display: flex; align-items: center; gap: 0.5rem; margin: 0;
+  font-size: var(--text-xs, 0.75rem); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.lw-story-num {
+  font-family: var(--font-mono); font-size: var(--text-xl, 1.25rem); letter-spacing: 0; color: var(--primary);
+}
+.lw-story-text { margin: 0; font-size: var(--text-lg, 1.125rem); line-height: 1.5; color: var(--foreground); }
+.lw-story-frame {
+  display: flex; flex-direction: column; margin: 0; min-width: 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.6);
+  background: var(--card); color: var(--card-foreground); box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.35);
+}
+.lw-story-bar {
+  display: flex; align-items: center; gap: 0.375rem; min-height: 1.75rem; padding: 0.25rem 0.75rem;
+  border-bottom: 1px solid var(--border); font-size: var(--text-xs, 0.75rem); color: var(--muted-foreground);
+}
+.lw-story-bar > i { width: 0.625rem; height: 0.625rem; border-radius: 999px; background: var(--border); }
+.lw-story-bar > span { margin-inline-start: auto; }
+.lw-story-body { flex: 1; min-width: 0; padding: 1rem; font-size: var(--text-sm, 0.875rem); }
+
+/* Frame primitives: what a drawn app is made of. A row (a file, a list entry, a mapped
+   item), a chat bubble, a pill (a button or label drawn, never pressed) and a drop zone.
+   `data-tone="brand"` marks the answer, `"danger"` the gap; `data-muted` is the dashed
+   entry that does not apply; `data-active` is the drawn choice. */
+.lw-story-row {
+  display: flex; align-items: center; gap: 0.5rem; min-width: 0; margin: 0; padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--background);
+}
+.lw-story-row[data-tone="brand"] { border-color: var(--primary); background: var(--accent); color: var(--accent-foreground); font-weight: 500; }
+.lw-story-row[data-tone="danger"] { border-color: var(--destructive-border); background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+.lw-story-row[data-muted] { border-style: dashed; color: var(--muted-foreground); }
+.lw-story-bubble {
+  align-self: flex-end; max-width: 85%; margin: 0; padding: 0.5rem 0.75rem;
+  border-radius: var(--radius); background: var(--accent); color: var(--accent-foreground);
+}
+.lw-story-pill {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.75rem;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.8); font-weight: 500;
+}
+.lw-story-pill[data-active] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.lw-story-drop {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0; padding: 1.25rem 1rem;
+  border: 1px dashed var(--primary); border-radius: calc(var(--radius) * 1.2); background: var(--accent); color: var(--accent-foreground);
+}
+
+@media (min-width: 1024px) {
+  .lw-story-step { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 3rem; align-items: center; }
+  .lw-story-frame { min-height: var(--lw-story-frame-h, 20rem); }
+}
+
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  @media screen and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .lw-story {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: 3rem; row-gap: 0;
+      timeline-scope: --lw-story-1, --lw-story-2, --lw-story-3, --lw-story-4, --lw-story-5, --lw-story-6;
+    }
+    .lw-story-step { display: contents; }
+    .lw-story-caption { grid-column: 1; min-height: 60svh; justify-content: center; }
+    .lw-story-frame {
+      grid-column: 2; grid-row: 1 / span 6; align-self: start; z-index: 1;
+      position: sticky; top: calc(50svh - var(--lw-story-frame-h, 20rem) / 2 + var(--header-h, 0px) / 2);
+      /* In on its own caption's timeline, out on the next one's. Out fills forwards only,
+         so before that range the first animation alone decides. Frames share one cell, so
+         the frame being read is also raised (z-index 1 against 0): a transparent one on top
+         would take the pointer from it. Hidden frames stay readable to assistive tech. */
+      animation: lwStoryIn linear both, lwStoryOut linear forwards;
+      animation-range: cover 30% cover 42%, cover 30% cover 42%;
+    }
+    .lw-story-step:first-child .lw-story-frame { animation-name: none, lwStoryOut; }
+    .lw-story-step:last-child .lw-story-frame { animation-name: lwStoryIn, none; }
+    .lw-story-step:only-child .lw-story-frame { animation-name: none, none; }
+    .lw-story-part {
+      animation: lwReveal linear both;
+      animation-range: cover calc(36% + var(--lw-part-i, 0) * 3%) cover calc(44% + var(--lw-part-i, 0) * 3%);
+    }
+    .lw-story-step:nth-child(1) .lw-story-caption { view-timeline-name: --lw-story-1; }
+    .lw-story-step:nth-child(2) .lw-story-caption { view-timeline-name: --lw-story-2; }
+    .lw-story-step:nth-child(3) .lw-story-caption { view-timeline-name: --lw-story-3; }
+    .lw-story-step:nth-child(4) .lw-story-caption { view-timeline-name: --lw-story-4; }
+    .lw-story-step:nth-child(5) .lw-story-caption { view-timeline-name: --lw-story-5; }
+    .lw-story-step:nth-child(6) .lw-story-caption { view-timeline-name: --lw-story-6; }
+    .lw-story-step:nth-child(1) .lw-story-part { animation-timeline: --lw-story-1; }
+    .lw-story-step:nth-child(1) .lw-story-frame { animation-timeline: --lw-story-1, --lw-story-2; }
+    .lw-story-step:nth-child(2) .lw-story-part { animation-timeline: --lw-story-2; }
+    .lw-story-step:nth-child(2) .lw-story-frame { animation-timeline: --lw-story-2, --lw-story-3; }
+    .lw-story-step:nth-child(3) .lw-story-part { animation-timeline: --lw-story-3; }
+    .lw-story-step:nth-child(3) .lw-story-frame { animation-timeline: --lw-story-3, --lw-story-4; }
+    .lw-story-step:nth-child(4) .lw-story-part { animation-timeline: --lw-story-4; }
+    .lw-story-step:nth-child(4) .lw-story-frame { animation-timeline: --lw-story-4, --lw-story-5; }
+    .lw-story-step:nth-child(5) .lw-story-part { animation-timeline: --lw-story-5; }
+    .lw-story-step:nth-child(5) .lw-story-frame { animation-timeline: --lw-story-5, --lw-story-6; }
+    .lw-story-step:nth-child(6) .lw-story-part { animation-timeline: --lw-story-6; }
+    .lw-story-step:nth-child(6) .lw-story-frame { animation-timeline: --lw-story-6; }
+  }
+}
+@keyframes lwStoryIn { from { opacity: 0; transform: translate3d(0, 12px, 0); z-index: 0; } to { opacity: 1; transform: none; z-index: 1; } }
+@keyframes lwStoryOut { to { opacity: 0; z-index: 0; } }
+
 /* Scroll reveal, CSS only. `.lw-reveal` fades itself in as it enters the viewport;
    `.lw-reveal-group` does the same to its children in sequence.
 

@@ -625,6 +625,20 @@
       ]
     },
     {
+      "name": "story",
+      "type": "registry:block",
+      "title": "Story",
+      "description": "A product told as a few app frames beside their captions: static and complete without motion, scroll-scrubbed with a sticky frame on wide screens. Styled by marketing.css.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/story.tsx",
+          "type": "registry:component",
+          "target": "components/story.tsx"
+        }
+      ]
+    },
+    {
       "name": "login-card",
       "type": "registry:block",
       "title": "Login card",
@@ -647,7 +661,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.12.1"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.13.0"
       ],
       "registryDependencies": [
         "button"

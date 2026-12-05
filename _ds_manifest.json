@@ -1230,6 +1230,10 @@
       "sourcePath": "registry/blocks/state-view.tsx"
     },
     {
+      "name": "Story",
+      "sourcePath": "registry/blocks/story.tsx"
+    },
+    {
       "name": "ThemeToggle",
       "sourcePath": "registry/blocks/theme-toggle.tsx"
     }
@@ -1382,6 +1386,13 @@
       "viewport": "1280x900",
       "subtitle": "SiteHeader with a group's panel open: heading line, link cards with image, icon, status and description, a featured column and a footer link; LanguageToggle and a binary ThemeToggle in the actions",
       "name": "Site header panel"
+    },
+    {
+      "path": "preview/cards/story.card.html",
+      "group": "Blocks",
+      "viewport": "900x1400",
+      "subtitle": "A product told as app frames beside their captions; static below 1024px, scroll-scrubbed and sticky above",
+      "name": "Story"
     },
     {
       "path": "preview/cards/charts.card.html",
