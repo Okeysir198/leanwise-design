@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.14.0
+npm i github:Okeysir198/leanwise-design#v7.15.0
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.14.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.15.0/r/{name}.json"
   }
 }
 ```
@@ -383,6 +383,23 @@ and `lw-story-cursor` (an aria-hidden span placed inside the piece it presses, w
 with `aria-pressed`. The server renders scene 1 and every scene's words; with scripting off and
 in print every scene shows in order. Inactive scenes stay in the DOM at opacity 0 (inert and
 aria-hidden once live). The scenes share one cell, so the tallest sets the window's height.
+
+`@leanwise/film-player` (a registry block, `.lw-film*` and `.lw-app-*` here) tells a product as a
+short film of its app, the way a product explainer video does: a chapter pill, then each chapter
+as the whole app window (an icon rail, a breadcrumb bar with drawn actions, panes side by side
+set by `panes`) with its subtitle under it, then play/pause, the scrubber and the chapter list
+(band, number, name). It runs on the story player's clock (`usePlayerClock` from
+`@leanwise/design/hooks`, `chapterMs` default 7000) and plays the same `lw-story-*` pieces. A
+chapter with `focus: [from, to]` has the camera move in on its `[data-focus]` piece for that
+part of the chapter and dim the rest; only the clock sets it, so the static state is never
+zoomed. Type and spacing are in em on a stage that scales with its width (landscape from 880px
+of stage; below, a portrait stage shows the pane marked `data-narrow` and only dims); heights
+are minimums, so a longer translation grows the window instead of being clipped. App pieces:
+`lw-app-pane`, `-pane-head`, `-pad`, `-item` (`data-active`), `-card` (`data-tone`), `-note`,
+`-quote`, `-bubble`, `-file`, `-drop`, `-row` (`data-cols="link"|"3"`, `data-head`, `data-tone`,
+`data-muted`), `-page` (a page drawn as text bars), `-btn` (`data-tone="brand"`). The server
+renders chapter 1 and every chapter's words; with scripting off and in print every chapter
+shows in order.
 
 `lw-reveal` fades an element in as it scrolls into view; `lw-reveal-group` staggers its
 children. Both are shown outright without view-timeline support, under reduced motion and in

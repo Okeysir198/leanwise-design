@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { PauseIcon, PlayIcon } from "lucide-react"
-import { useReducedMotion } from "@leanwise/design/hooks"
+import { usePlayerClock } from "@leanwise/design/hooks"
 
 import { cn } from "@/lib/utils"
 
@@ -32,7 +32,6 @@ type StoryPlayerStep = {
 type StoryPlayerLabels = { play: string; pause: string; seek: string }
 
 const pad = (i: number) => String(i + 1).padStart(2, "0")
-const STEP_KEYS: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }
 
 function StoryPlayer({
   steps,
@@ -56,92 +55,10 @@ function StoryPlayer({
   sceneMs?: number
 }) {
   const n = steps.length
-  const total = n * sceneMs
-  const reduced = useReducedMotion()
-  const [live, setLive] = React.useState(false)
-  /* The reader's choice; until they make one, the player plays unless motion is reduced. */
-  const [choice, setChoice] = React.useState<boolean | null>(null)
-  const playing = live && (choice ?? !reduced)
-  const [inView, setInView] = React.useState(false)
-  const [visible, setVisible] = React.useState(true)
-  const running = playing && inView && visible
-  const [active, setActive] = React.useState(0)
-  const activeRef = React.useRef(0)
-  const clock = React.useRef(0)
-  const seeked = React.useRef(false)
-  const stepsEl = React.useRef<HTMLOListElement>(null)
-  const stage = React.useRef<HTMLDivElement>(null)
-  const track = React.useRef<HTMLDivElement>(null)
-
-  /** Moves the clock to `t`: switches scene when it crosses one, and paints the progress. */
-  const go = React.useCallback(
-    (t: number) => {
-      clock.current = t
-      const next = Math.floor(t / sceneMs)
-      if (next !== activeRef.current) {
-        activeRef.current = next
-        setActive(next)
-      }
-      stepsEl.current?.style.setProperty("--lw-player-p", String((t - next * sceneMs) / sceneMs))
-      track.current?.style.setProperty("--lw-player-t", String(t / total))
-    },
-    [sceneMs, total],
-  )
-
-  /** Puts the active scene's step-in animations at the clock's place in that scene. */
-  const sync = React.useCallback(() => {
-    const within = clock.current - activeRef.current * sceneMs
-    for (const a of stage.current?.children[activeRef.current]?.getAnimations({ subtree: true }) ?? []) a.currentTime = within
-  }, [sceneMs])
-
-  const seek = (t: number) => {
-    const scene = activeRef.current
-    go(Math.min(Math.max(t, 0), total - 1))
-    if (activeRef.current === scene) sync()
-    else seeked.current = true
-  }
-
-  /* A seek into another scene syncs once that scene is active and its animations exist. */
-  React.useLayoutEffect(() => {
-    if (seeked.current) sync()
-    seeked.current = false
-  }, [active, sync])
-
-  React.useEffect(() => {
-    setLive(true)
-    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio >= 0.5), { threshold: [0, 0.5] })
-    io.observe(stage.current!)
-    const onVisibility = () => setVisible(document.visibilityState === "visible")
-    onVisibility()
-    document.addEventListener("visibilitychange", onVisibility)
-    return () => {
-      io.disconnect()
-      document.removeEventListener("visibilitychange", onVisibility)
-    }
-  }, [])
-
-  React.useEffect(() => {
-    if (!running) return
-    let last = performance.now()
-    let raf = requestAnimationFrame(function tick(now) {
-      go((clock.current + now - last) % total)
-      last = now
-      raf = requestAnimationFrame(tick)
-    })
-    return () => cancelAnimationFrame(raf)
-  }, [running, go, total])
-
-  const seekToPointer = (e: React.PointerEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect()
-    seek(((e.clientX - box.left) / box.width) * total)
-  }
-
-  const onSlider = (e: React.KeyboardEvent) => {
-    const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : active + (STEP_KEYS[e.key] ?? NaN)
-    if (Number.isNaN(to)) return
-    e.preventDefault()
-    seek(Math.min(Math.max(to, 0), n - 1) * sceneMs)
-  }
+  const { stage, steps: stepsEl, track, trackProps, live, playing, running, active, reduced, seek, setChoice } = usePlayerClock({
+    count: n,
+    sceneMs,
+  })
 
   return (
     <div data-slot="story-player" data-live={live || undefined} data-running={running} className={cn("lw-player", className)} {...props}>
@@ -220,12 +137,7 @@ function StoryPlayer({
             aria-valuetext={`${active + 1} / ${n}`}
             aria-disabled={!live || undefined}
             className="lw-player-track"
-            onKeyDown={onSlider}
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId)
-              seekToPointer(e)
-            }}
-            onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && seekToPointer(e)}
+            {...trackProps}
           >
             {steps.slice(1).map((_, i) => (
               <i key={i} aria-hidden="true" style={{ "--lw-mark": (i + 1) / n } as React.CSSProperties} />

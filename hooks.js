@@ -3,7 +3,7 @@
  * Runtime hooks — @leanwise/design/hooks. SSR-safe: nothing reads window at
  * module scope or during render.
  */
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 
 import { storedTheme, paintTheme, persistTheme, THEME_KEY } from "./theme-script.js";
 
@@ -160,4 +160,123 @@ export function useCountUp(value, { duration = 2400 } = {}) {
     };
   }, [value, duration]);
   return ref;
+}
+
+/**
+ * The clock behind a player (`story-player`, `film-player`): `count` scenes of `sceneMs` each,
+ * looping. It runs only after hydration, while `stage` is at least half in view and the tab is
+ * visible, and never under reduced motion until the reader chooses to play (`setChoice(true)`).
+ * Each frame it paints the progress (`--lw-player-p`, how far into the scene, on `steps`;
+ * `--lw-player-t`, how far into the whole film, on `track`) and calls `onTick(t, active, within)`;
+ * React state changes only when the scene does. `seek(t)` moves the clock and puts the active
+ * scene's CSS animations at the same place; `trackProps` makes `track` a scrubber (pointer drag,
+ * arrow keys, Home/End by scene).
+ */
+const STEP_KEYS = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
+
+export function usePlayerClock({ count, sceneMs, onTick }) {
+  const total = count * sceneMs;
+  const reduced = useReducedMotion();
+  const [live, setLive] = useState(false);
+  /* The reader's choice; until they make one, the player plays unless motion is reduced. */
+  const [choice, setChoice] = useState(null);
+  const playing = live && (choice ?? !reduced);
+  const [inView, setInView] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const running = playing && inView && visible;
+  const [active, setActive] = useState(0);
+  const activeRef = useRef(0);
+  const clock = useRef(0);
+  const seeked = useRef(false);
+  const stage = useRef(null);
+  const steps = useRef(null);
+  const track = useRef(null);
+  const trackBox = useRef(null);
+  const tick = useRef(onTick);
+  useLayoutEffect(() => {
+    tick.current = onTick;
+  });
+
+  const go = useCallback(
+    (t) => {
+      clock.current = t;
+      const next = Math.floor(t / sceneMs);
+      if (next !== activeRef.current) {
+        activeRef.current = next;
+        setActive(next);
+      }
+      const within = (t - next * sceneMs) / sceneMs;
+      tick.current?.(t, next, within);
+      steps.current?.style.setProperty("--lw-player-p", String(within));
+      track.current?.style.setProperty("--lw-player-t", String(t / total));
+    },
+    [sceneMs, total],
+  );
+
+  /** Puts the active scene's animations at the clock's place in that scene. */
+  const sync = useCallback(() => {
+    const within = clock.current - activeRef.current * sceneMs;
+    for (const a of stage.current?.children[activeRef.current]?.getAnimations({ subtree: true }) ?? []) a.currentTime = within;
+  }, [sceneMs]);
+
+  const seek = useCallback(
+    (t) => {
+      const scene = activeRef.current;
+      go(Math.min(Math.max(t, 0), total - 1));
+      if (activeRef.current === scene) sync();
+      else seeked.current = true;
+    },
+    [go, sync, total],
+  );
+
+  /* A seek into another scene syncs once that scene is active and its animations exist. */
+  useLayoutEffect(() => {
+    if (seeked.current) sync();
+    seeked.current = false;
+  }, [active, sync]);
+
+  useEffect(() => {
+    setLive(true);
+    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio >= 0.5), { threshold: [0, 0.5] });
+    io.observe(stage.current);
+    const onVisibility = () => setVisible(document.visibilityState === "visible");
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    let last = performance.now();
+    let raf = requestAnimationFrame(function frame(now) {
+      go((clock.current + now - last) % total);
+      last = now;
+      raf = requestAnimationFrame(frame);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [running, go, total]);
+
+  const seekToPointer = (e) => {
+    const box = trackBox.current;
+    seek(((e.clientX - box.left) / box.width) * total);
+  };
+  const trackProps = {
+    onKeyDown: (e) => {
+      const to = e.key === "Home" ? 0 : e.key === "End" ? count - 1 : activeRef.current + (STEP_KEYS[e.key] ?? NaN);
+      if (Number.isNaN(to)) return;
+      e.preventDefault();
+      seek(Math.min(Math.max(to, 0), count - 1) * sceneMs);
+    },
+    onPointerDown: (e) => {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      trackBox.current = e.currentTarget.getBoundingClientRect();
+      seekToPointer(e);
+    },
+    onPointerMove: (e) => e.currentTarget.hasPointerCapture(e.pointerId) && seekToPointer(e),
+  };
+
+  return { stage, steps, track, trackProps, live, playing, running, active, reduced, total, seek, setChoice };
 }

@@ -54,9 +54,9 @@ test("the in-scene motion runs only for a live player without a reduced-motion p
   for (const m of uses) {
     const chain = chainAt(css, m.index);
     assert.match(chain.join(" | "), /prefers-reduced-motion:\s*no-preference/, `not gated: ${chain.join(" | ")}`);
-    assert.match(chain.at(-1), /\.lw-player\[data-live\] \.lw-player-scene\[data-active\]/, `not scoped to the playing scene: ${chain.at(-1)}`);
+    assert.match(chain.at(-1), /:is\(\.lw-player, \.lw-film\)\[data-live\] \.lw-player-scene\[data-active\]/, `not scoped to the playing scene: ${chain.at(-1)}`);
   }
-  assert.match(css, /\.lw-player\[data-running="false"\] \.lw-player-scene\[data-active\] :is\(\.lw-story-part[^{]*\{\s*animation-play-state:\s*paused;/);
+  assert.match(css, /:is\(\.lw-player, \.lw-film\)\[data-running="false"\] \.lw-player-scene\[data-active\] :is\(\.lw-story-part[^{]*\{\s*animation-play-state:\s*paused;/);
 });
 
 test("the scroll story's gated rules reach only inside a .lw-story, never a player's frame", () => {

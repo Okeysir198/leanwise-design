@@ -1186,6 +1186,10 @@
       "sourcePath": "registry/blocks/file-upload.tsx"
     },
     {
+      "name": "FilmPlayer",
+      "sourcePath": "registry/blocks/film-player.tsx"
+    },
+    {
       "name": "Flow",
       "sourcePath": "registry/blocks/flow.tsx"
     },
@@ -1369,6 +1373,13 @@
       "viewport": "375x900",
       "subtitle": "lw-display-fit: from a 40rem container each line of a two-line hero title fills it and never wraps; on a phone it wraps at the display size; navy band and page ground",
       "name": "Fit-to-line display"
+    },
+    {
+      "path": "preview/cards/film-player.card.html",
+      "group": "Blocks",
+      "viewport": "1100x900",
+      "subtitle": "A product told as a short film of its app: chapter pill, app window per chapter, camera, subtitles, scrubber and chapters",
+      "name": "Film player"
     },
     {
       "path": "preview/cards/marketing-mobile.card.html",
