@@ -9,7 +9,7 @@ What ships:
 | Path | What it is |
 |---|---|
 | `theme.css` | The whole theme for Tailwind v4 + shadcn: every role as a CSS variable, light and `.dark`, registered as utilities (`bg-primary`, `bg-cta`, `text-muted-foreground`…), the type scale, the radius, the solid focus ring and `focus-room`, pointer cursors |
-| `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the blocks `state-view`, `file-upload`, `app-shell`, `section-nav`, `flow`, `story`, `login-card` (one-column sign-in), `site-header`, `theme-toggle`, `language-toggle`, `illustrations` |
+| `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the blocks `state-view`, `file-upload`, `app-shell`, `section-nav`, `flow`, `story`, `story-player`, `login-card` (one-column sign-in), `site-header`, `theme-toggle`, `language-toggle`, `illustrations` |
 | `marketing.css` | Plain-CSS layer for marketing sites (hero, sections, plans, footer), over theme variables only |
 | `fonts.css`, `fonts/` | Geist + Geist Mono, self-hosted, Vietnamese subsets included |
 | `assets/` | Logo mark, lockups, favicon, hero artwork |
@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.13.0
+npm i github:Okeysir198/leanwise-design#v7.14.0
 ```
 
 In your global CSS, after Tailwind:
@@ -77,7 +77,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.13.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.14.0/r/{name}.json"
   }
 }
 ```
@@ -369,6 +369,20 @@ marked `lw-story-part` (staggered by `--lw-part-i`) step in on the same range. S
 so nothing plays by itself. `--lw-story-frame-h` sets the frame height (default 20rem). Draw a
 frame with `lw-story-row` (`data-tone="brand"|"danger"`, `data-muted`), `lw-story-bubble`,
 `lw-story-pill` (`data-active`) and `lw-story-drop`.
+
+`@leanwise/story-player` (a registry block, `.lw-player*` here) tells a product as ONE app window
+that plays its scenes like a short film, beside the steps it plays through. One clock (`sceneMs`
+per scene, default 5000) advances the scene and fills the progress; it runs only while the
+window is half in view and the tab visible, never under reduced motion until the reader presses
+play, and stops on pause or when the reader presses a button inside a scene. A step plays from
+its start; the scrubber (a slider: pointer or arrow keys) seeks. Inside the playing scene,
+`lw-story-part` pieces step in by `--lw-part-i`, `lw-story-pop` pops a chip in after its piece,
+`lw-story-wipe` draws a line or types a sentence, a `data-tone="danger"` row flags itself once,
+and `lw-story-cursor` (an aria-hidden span placed inside the piece it presses, waiting for piece
+`--lw-cursor-at`) glides in and presses. A pill the reader can press is a `button.lw-story-pill`
+with `aria-pressed`. The server renders scene 1 and every scene's words; with scripting off and
+in print every scene shows in order. Inactive scenes stay in the DOM at opacity 0 (inert and
+aria-hidden once live). The scenes share one cell, so the tallest sets the window's height.
 
 `lw-reveal` fades an element in as it scrolls into view; `lw-reveal-group` staggers its
 children. Both are shown outright without view-timeline support, under reduced motion and in

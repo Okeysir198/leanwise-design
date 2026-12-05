@@ -756,9 +756,9 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 .lw-story-body { flex: 1; min-width: 0; padding: 1rem; font-size: var(--text-sm, 0.875rem); }
 
 /* Frame primitives: what a drawn app is made of. A row (a file, a list entry, a mapped
-   item), a chat bubble, a pill (a button or label drawn, never pressed) and a drop zone.
+   item), a chat bubble, a pill (a button or label, drawn or pressable) and a drop zone.
    `data-tone="brand"` marks the answer, `"danger"` the gap; `data-muted` is the dashed
-   entry that does not apply; `data-active` is the drawn choice. */
+   entry that does not apply; `data-active` (or `aria-pressed="true"` on a button pill) is the choice. */
 .lw-story-row {
   display: flex; align-items: center; gap: 0.5rem; min-width: 0; margin: 0; padding: 0.5rem 0.75rem;
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--background);
@@ -771,10 +771,10 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
   border-radius: var(--radius); background: var(--accent); color: var(--accent-foreground);
 }
 .lw-story-pill {
-  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.75rem;
+  position: relative; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.75rem;
   border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.8); font-weight: 500;
 }
-.lw-story-pill[data-active] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.lw-story-pill:is([data-active], [aria-pressed="true"]) { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
 .lw-story-drop {
   display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0; padding: 1.25rem 1rem;
   border: 1px dashed var(--primary); border-radius: calc(var(--radius) * 1.2); background: var(--accent); color: var(--accent-foreground);
@@ -782,7 +782,7 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 
 @media (min-width: 1024px) {
   .lw-story-step { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 3rem; align-items: center; }
-  .lw-story-frame { min-height: var(--lw-story-frame-h, 20rem); }
+  .lw-story .lw-story-frame { min-height: var(--lw-story-frame-h, 20rem); }
 }
 
 @supports (animation-timeline: view()) and (timeline-scope: --a) {
@@ -792,8 +792,8 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
       timeline-scope: --lw-story-1, --lw-story-2, --lw-story-3, --lw-story-4, --lw-story-5, --lw-story-6;
     }
     .lw-story-step { display: contents; }
-    .lw-story-caption { grid-column: 1; min-height: 60svh; justify-content: center; }
-    .lw-story-frame {
+    .lw-story .lw-story-caption { grid-column: 1; min-height: 60svh; justify-content: center; }
+    .lw-story .lw-story-frame {
       grid-column: 2; grid-row: 1 / span 6; align-self: start; z-index: 1;
       position: sticky; top: calc(50svh - var(--lw-story-frame-h, 20rem) / 2 + var(--header-h, 0px) / 2);
       /* In on its own caption's timeline, out on the next one's. Out fills forwards only,
@@ -806,7 +806,7 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
     .lw-story-step:first-child .lw-story-frame { animation-name: none, lwStoryOut; }
     .lw-story-step:last-child .lw-story-frame { animation-name: lwStoryIn, none; }
     .lw-story-step:only-child .lw-story-frame { animation-name: none, none; }
-    .lw-story-part {
+    .lw-story .lw-story-part {
       animation: lwReveal linear both;
       animation-range: cover calc(36% + var(--lw-part-i, 0) * 3%) cover calc(44% + var(--lw-part-i, 0) * 3%);
     }
@@ -832,6 +832,143 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 }
 @keyframes lwStoryIn { from { opacity: 0; transform: translate3d(0, 12px, 0); z-index: 0; } to { opacity: 1; transform: none; z-index: 1; } }
 @keyframes lwStoryOut { to { opacity: 0; z-index: 0; } }
+
+/* A pill the reader can press: a `button`, pressed state in `aria-pressed`. The reset has no
+   element weight, so the pill's own states win. */
+:where(button).lw-story-pill {
+  min-height: 2rem; font: inherit; color: inherit; background: transparent; cursor: pointer;
+  transition: border-color var(--dur-ui) var(--ease-ui), background-color var(--dur-ui) var(--ease-ui);
+}
+:where(button).lw-story-pill:not(:disabled):hover { border-color: var(--primary); }
+:where(button).lw-story-pill:disabled { cursor: default; }
+
+/* `.lw-player`: a product told as one app window that plays its scenes (registry block
+   `story-player`), beside the steps it plays through. The block runs one clock and writes
+   `data-live` (it has hydrated), `data-running` (playing, in view, tab visible), `--lw-player-p`
+   (how far into the scene) and `--lw-player-t` (how far into the whole film).
+
+   With scripting off, and in print, every scene shows in order in the window, numbered like its
+   step. Live, the scenes share one cell (the tallest sets the height, so nothing below moves) and
+   cross-fade; inactive ones keep their words in the DOM at opacity 0, never display: none. */
+.lw-player { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.lw-player-steps { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.lw-player-step {
+  position: relative; display: flex; flex-direction: column; gap: 0.375rem; width: 100%; padding: 0.75rem 1rem;
+  overflow: hidden; border: 1px solid transparent; border-radius: var(--radius); background: transparent;
+  font: inherit; text-align: start; color: inherit; cursor: pointer;
+  transition: background-color var(--dur-ui) var(--ease-ui), border-color var(--dur-ui) var(--ease-ui);
+}
+.lw-player-step:disabled { cursor: default; }
+.lw-player-step:not(:disabled):hover { background: var(--muted); }
+.lw-player-step[aria-current] { border-color: var(--border); background: var(--card); }
+.lw-player-step .lw-story-text { font-size: var(--text-base, 1rem); color: var(--muted-foreground); }
+.lw-player-step[aria-current] .lw-story-text { color: var(--foreground); }
+.lw-player-progress {
+  position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--primary);
+  transform: scaleX(0); transform-origin: left;
+}
+.lw-player[data-live] [aria-current] > .lw-player-progress { transform: scaleX(var(--lw-player-p, 0)); }
+/* The clock writes `--lw-player-p` on the step list and `--lw-player-t` on the track, so a
+   frame's write restyles only what shows it. */
+
+.lw-player-stage { position: relative; display: grid; flex: 1; min-width: 0; overflow: hidden; }
+.lw-player-scene { position: relative; grid-area: 1 / 1; min-width: 0; opacity: 0; z-index: 0; }
+.lw-player-scene[data-active] { opacity: 1; z-index: 1; }
+.lw-player-num { display: none; }
+/* Inline pieces need a box to move; a piece's own display wins. */
+:where(.lw-story-pop, .lw-story-wipe) { display: inline-flex; }
+.lw-player-controls {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.375rem 0.75rem;
+  border-top: 1px solid var(--border); font-size: var(--text-xs, 0.75rem); color: var(--muted-foreground);
+}
+.lw-player-play {
+  display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; padding: 0;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--foreground); cursor: pointer;
+  transition: border-color var(--dur-ui) var(--ease-ui), color var(--dur-ui) var(--ease-ui);
+}
+.lw-player-play:not(:disabled):hover { border-color: var(--primary); color: var(--primary); }
+.lw-player-play > svg { width: 1rem; height: 1rem; }
+.lw-player-track { position: relative; flex: 1; min-width: 4rem; height: 1.5rem; cursor: pointer; touch-action: none; }
+.lw-player-track::before, .lw-player-track::after {
+  content: ""; position: absolute; inset-inline-start: 0; top: calc(50% - 2px); height: 4px; border-radius: 999px;
+}
+.lw-player-track::before { inset-inline-end: 0; background: var(--muted); }
+.lw-player-track::after { inset-inline-end: 0; background: var(--primary); transform: scaleX(var(--lw-player-t, 0)); transform-origin: left; }
+.lw-player-track > i {
+  position: absolute; z-index: 1; top: calc(50% - 5px); left: calc(var(--lw-mark) * 100% - 1px);
+  width: 2px; height: 10px; background: var(--card);
+}
+
+@media (min-width: 1024px) {
+  .lw-player { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 3rem; align-items: center; }
+}
+
+@media (scripting: none), print {
+  .lw-player-stage { display: flex; flex-direction: column; }
+  .lw-player-scene { opacity: 1; }
+  .lw-player-scene + .lw-player-scene { border-top: 1px solid var(--border); }
+  .lw-player-num { display: block; padding: 0.75rem 1rem 0; font-family: var(--font-mono); color: var(--primary); }
+  .lw-player-step[aria-current] { border-color: transparent; background: transparent; }
+  .lw-player-step .lw-story-text { color: var(--foreground); }
+  .lw-player-controls, .lw-player-progress { display: none; }
+}
+
+/* The cursor: a drawn pointer placed inside the piece it presses. It glides in from below left,
+   presses, and leaves a ripple. Decoration only (aria-hidden), shown only while a scene plays. */
+.lw-story-cursor {
+  display: none; position: absolute; z-index: 2; left: 50%; top: 50%; width: 18px; height: 20px; pointer-events: none;
+  filter: drop-shadow(0 0 1px var(--background)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+}
+.lw-story-cursor::before {
+  content: ""; position: absolute; inset: 0; background: var(--foreground);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 20'%3E%3Cpath d='M1 1v16l4.5-4 3 6.5 2.6-1.2-3-6.3H14z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.lw-story-cursor::after {
+  content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px;
+  border: 2px solid var(--primary); border-radius: 999px; opacity: 0;
+}
+
+/* What plays inside a scene: pieces (`lw-story-part`) step in by `--lw-part-i`; `lw-story-pop`
+   pops a chip in after its piece; `lw-story-wipe` draws a line or types a sentence; a danger row
+   flags itself once; the cursor (`--lw-cursor-at`: the piece index it waits for) presses.
+   All of it pauses with the clock. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .lw-player[data-live] .lw-player-scene { transition: opacity 0.45s var(--ease-io); }
+  .lw-player[data-live] .lw-player-scene[data-active] .lw-story-part {
+    --lw-part-at: calc(0.3s + var(--lw-part-i, 0) * 0.35s);
+    --reveal-shift: 8px;
+    animation: lwReveal 0.5s var(--ease-ui) var(--lw-part-at) both;
+  }
+  .lw-player[data-live] .lw-player-scene[data-active] .lw-story-row.lw-story-part[data-tone="danger"] {
+    animation: lwReveal 0.5s var(--ease-ui) var(--lw-part-at) both, lwFlag 1.2s var(--ease-io) calc(var(--lw-part-at) + 0.6s) both;
+  }
+  .lw-player[data-live] .lw-player-scene[data-active] .lw-story-pop {
+    animation: lwPop 0.4s var(--ease-ui) calc(var(--lw-part-at) + 0.35s) both;
+  }
+  .lw-player[data-live] .lw-player-scene[data-active] .lw-story-wipe {
+    animation: lwWipe 0.6s steps(18, end) calc(var(--lw-part-at) + 0.2s) both;
+  }
+  .lw-player[data-live] .lw-player-scene[data-active] .lw-story-cursor {
+    --lw-cursor-start: calc(0.3s + var(--lw-cursor-at, 3) * 0.35s + 0.4s);
+    display: block; animation: lwCursor 1.4s var(--ease-io) var(--lw-cursor-start) both;
+  }
+  .lw-player[data-live] .lw-player-scene[data-active] .lw-story-cursor::after {
+    animation: lwClick 0.6s ease-out calc(var(--lw-cursor-start) + 1.1s) both;
+  }
+  .lw-player[data-running="false"] .lw-player-scene[data-active] :is(.lw-story-part, .lw-story-pop, .lw-story-wipe, .lw-story-cursor),
+  .lw-player[data-running="false"] .lw-player-scene[data-active] .lw-story-cursor::after { animation-play-state: paused; }
+}
+@keyframes lwPop { from { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes lwWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes lwFlag { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 4px var(--destructive-border); } }
+@keyframes lwCursor {
+  from { opacity: 0; transform: translate(-4.5rem, 3.5rem); }
+  15% { opacity: 1; }
+  70% { opacity: 1; transform: none; }
+  78% { transform: scale(0.85); }
+  86%, to { opacity: 1; transform: none; }
+}
+@keyframes lwClick { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(1.8); } }
 
 /* Scroll reveal, CSS only. `.lw-reveal` fades itself in as it enters the viewport;
    `.lw-reveal-group` does the same to its children in sequence.

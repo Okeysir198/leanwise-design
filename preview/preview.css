@@ -226,6 +226,9 @@
   .invisible {
     visibility: hidden;
   }
+  .visible {
+    visibility: visible;
+  }
   .sr-only {
     position: absolute;
     width: 1px;
@@ -1982,6 +1985,9 @@
   }
   .\[--cell-size\:--spacing\(7\)\] {
     --cell-size: calc(var(--spacing) * 7);
+  }
+  .running {
+    animation-play-state: running;
   }
   :is(.\*\:w-full > *) {
     width: 100%;

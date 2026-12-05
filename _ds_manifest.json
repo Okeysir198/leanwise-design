@@ -1230,6 +1230,10 @@
       "sourcePath": "registry/blocks/state-view.tsx"
     },
     {
+      "name": "StoryPlayer",
+      "sourcePath": "registry/blocks/story-player.tsx"
+    },
+    {
       "name": "Story",
       "sourcePath": "registry/blocks/story.tsx"
     },
@@ -1386,6 +1390,13 @@
       "viewport": "1280x900",
       "subtitle": "SiteHeader with a group's panel open: heading line, link cards with image, icon, status and description, a featured column and a footer link; LanguageToggle and a binary ThemeToggle in the actions",
       "name": "Site header panel"
+    },
+    {
+      "path": "preview/cards/story-player.card.html",
+      "group": "Blocks",
+      "viewport": "900x900",
+      "subtitle": "One app window that plays its scenes like a short film, beside the steps; play/pause, step and scrubber seeking",
+      "name": "Story player"
     },
     {
       "path": "preview/cards/story.card.html",
