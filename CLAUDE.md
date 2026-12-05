@@ -58,7 +58,7 @@ theme.css theme-strict.css tokens.json   GENERATED (theme-strict = theme without
 registry/ registry.json r/   shadcn registry source and its built items
 marketing.css          plain-CSS marketing layer over theme variables
 fonts.css fonts/ assets/   Geist, logo and artwork
-brand.js hooks.js      brandVars(hex, scheme); useTheme, useReducedMotion, THEME_KEY
+brand.js hooks.js      brandVars(hex, scheme); useTheme, useReducedMotion, useSpotlight, useCountUp, THEME_KEY
 theme-script.js        THEME_BOOTSTRAP (a literal) + the storedTheme/paintTheme/persistTheme useTheme runs
 bin/lw-token-lint.mjs  the consumer lint
 bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP, Node 22+)

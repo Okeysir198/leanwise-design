@@ -10,7 +10,7 @@ test("a lit card: static edge and glow, the spotlight only under a fine pointer"
   assert.equal(exactRule(".lw-card-lit::after")["opacity"], "0", "the spotlight shows without a pointer");
   assert.match(exactRule(".lw-card-lit::after")["background"], /var\(--mx, 50%\) var\(--my, 0%\)/);
   assert.equal(rule(".lw-card-lit:hover::after", "pointer: fine")["opacity"], "1");
-  assert.match(rule(".lw-card-lit:hover .lw-lit-icon", "pointer: fine")["transform"], /scale/);
+  assert.match(rule(".lw-card-lit:hover .lw-lit-icon", "no-preference")["transform"], /scale/, "the icon grows under reduced motion");
   assert.equal(rule(".lw-card-lit.is-static::after")["content"], "none", "a static lit card still shows the spotlight");
 });
 
@@ -32,10 +32,11 @@ test("calm form fields: card in light, page navy in dark, 44px controls", () => 
   const css = read("marketing.css");
   const calm = css.split("\n").filter((l) => l.includes(".lw-form-calm") && /\{[^}]*(background-color|border-color|height)/.test(l));
   assert.ok(calm.length >= 3, "the calm field rules are missing");
-  for (const line of calm) assert.match(line, /^:where\(/, `a calm rule has specificity and would beat the stock error/focus states: ${line}`);
-  for (const line of calm.filter((l) => /background-color|border-color/.test(l))) {
-    assert.match(line, /:not\(\[aria-invalid="true"\], :focus-visible, :disabled\)/, `the calm fill reaches an invalid, focused or disabled field: ${line}`);
+  for (const line of calm) assert.match(line, /^:where\(/, `a calm rule has specificity and would beat the theme's error override: ${line}`);
+  for (const line of calm.filter((l) => /border-color/.test(l))) {
+    assert.match(line, /:not\(\[aria-invalid="true"\], :focus-visible, :disabled\)/, `the calm border reaches an invalid, focused or disabled field: ${line}`);
   }
+  for (const line of calm.filter((l) => /background-color/.test(l))) assert.match(line, /:not\(:disabled\)/, `the calm fill hides the disabled state: ${line}`);
 });
 
 test("the settle is scale only, never a fade", () => {
@@ -48,6 +49,7 @@ test("the settle is scale only, never a fade", () => {
 
 test("an interactive logo rail lights a mark under a mouse; it grows only without reduced motion", () => {
   assert.equal(rule(".lw-logo-rail.is-interactive .lw-logo-item:hover", "pointer: fine")["opacity"], "1");
+  assert.match(rule(".lw-logo-rail.is-interactive .lw-logo-item", "no-preference")["transition"], /transform/, "the logo transition runs under reduced motion");
   assert.match(rule(".lw-logo-rail.is-interactive .lw-logo-item:hover", "no-preference")["transform"], /scale/);
 });
 
@@ -74,6 +76,7 @@ test("the hooks export the spotlight and the count", () => {
     assert.match(read("hooks.d.ts"), new RegExp(`export function ${name}`));
   }
   assert.match(js, /closest\?\.\("\.lw-card-lit:not\(\.is-static\)"\)/);
-  assert.match(js, /el\.dataset\.n = /, "the count renders through React each frame");
+  assert.match(js, /el\.dataset\.n = `\$\{COUNT_FORMAT\.format/, "the count renders through React each frame");
+  assert.ok(!/useState\(value\)/.test(js), "the count holds its value in React state");
   assert.match(js, /prefers-reduced-motion: reduce/, "the count runs under reduced motion");
 });

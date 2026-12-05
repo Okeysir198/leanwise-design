@@ -129,7 +129,9 @@ export function useCountUp(value, { duration = 2400 } = {}) {
   useEffect(() => {
     const el = ref.current;
     const match = /^([\d,]+)(.*)$/.exec(value);
-    if (!el || !match || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el) return;
+    el.dataset.n = value;
+    if (!match || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const target = Number(match[1].replaceAll(",", ""));
     let frame = 0;
     const io = new IntersectionObserver(
@@ -150,7 +152,6 @@ export function useCountUp(value, { duration = 2400 } = {}) {
     return () => {
       io.disconnect();
       cancelAnimationFrame(frame);
-      el.dataset.n = value;
     };
   }, [value, duration]);
   return ref;

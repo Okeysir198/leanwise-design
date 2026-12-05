@@ -14,7 +14,7 @@ What ships:
 | `fonts.css`, `fonts/` | Geist + Geist Mono, self-hosted, Vietnamese subsets included |
 | `assets/` | Logo mark, lockups, favicon, hero artwork |
 | `brand` | `brandVars(hex, scheme)` — per-tenant theming |
-| `hooks` | `useTheme`, `useReducedMotion`, `THEME_KEY` |
+| `hooks` | `useTheme`, `useReducedMotion`, `useSpotlight`, `useCountUp`, `THEME_KEY` |
 | `theme-script` | `THEME_BOOTSTRAP`, the inline script that paints the stored theme before first paint |
 | `tokens.json` | The palette as DTCG, resolved to hex, for tools that cannot read CSS |
 | `lw-token-lint` | The consumer lint (bin) |
@@ -253,15 +253,17 @@ without React.
 | Classes | For |
 |---|---|
 | `lw-container`, `lw-section`, `lw-section-head`, `lw-section-muted` | Page rhythm |
-| `lw-page-ground`, `lw-page-dark`, `lw-aurora` | Page backgrounds |
-| `lw-site-header`, `lw-site-brand`, `lw-site-nav`, `lw-site-actions`, `lw-announce` | Site chrome (the `site-header` block emits the rest) |
+| `lw-page-ground` (+ `data-ground="mist"`), `lw-page-dark`, `lw-aurora` | Page backgrounds |
+| `lw-site-header`, `lw-site-brand` (+ `img.is-ink`/`img.is-ondark` with `assets/logo-mark-ondark.svg`, `lw-site-brand-name`), `lw-site-nav`, `lw-site-actions`, `lw-announce` | Site chrome (the `site-header` block emits the rest) |
 | `lw-chip` + `data-tone` (`success`, `warning`, `danger`, `info`, `neutral`) | A status chip that wraps |
 | `lw-hero`, `lw-hero-compact`, `lw-hero-plain` (no brand mark), `lw-hero-actions`, `lw-display`, `lw-display-sm`, `lw-display-fit`, `lw-eyebrow`, `lw-lead` | Hero and display type |
 | `lw-features`, `lw-feature`, `lw-feature-icon`, `lw-steps`, `lw-step` | Feature grids and flows |
+| `lw-card-lit` (+ `is-static`, `lw-lit-icon`, `useSpotlight`) | A card with a lit top edge, a corner glow and a pointer spotlight |
+| `lw-form-calm` | Calm form fields (card in light, page in dark) and 44px controls |
 | `lw-plans`, `lw-plan`, `lw-plan-featured`, `lw-compare` | Pricing and comparison |
-| `lw-stat-row`, `lw-logo-rail`, `lw-quote`, `lw-media-plate`, `lw-prose` | Proof and content |
+| `lw-stat-row` (+ `is-centered`), `lw-logo-rail` (+ `is-interactive`), `lw-quote`, `lw-media-plate`, `lw-prose` | Proof and content |
 | `lw-footer`, `lw-cookie` | Footer and consent |
-| `lw-reveal`, `lw-reveal-group` | Scroll reveal, CSS only |
+| `lw-reveal`, `lw-reveal-group`, `lw-settle` (scale only) | Scroll reveal, CSS only |
 
 `lw-display-fit` (with `lw-display`) sets each `<br>`-separated line of a title to fill its
 container at most, and a line never wraps, once the container is at least 40rem wide; narrower
