@@ -11,6 +11,7 @@ test("a lit card: static edge and glow, the spotlight only under a fine pointer"
   assert.match(exactRule(".lw-card-lit::after")["background"], /var\(--mx, 50%\) var\(--my, 0%\)/);
   assert.equal(rule(".lw-card-lit:hover::after", "pointer: fine")["opacity"], "1");
   assert.match(rule(".lw-card-lit:hover .lw-lit-icon", "pointer: fine")["transform"], /scale/);
+  assert.equal(rule(".lw-card-lit.is-static::after")["content"], "none", "a static lit card still shows the spotlight");
 });
 
 test("the mist ground: a brand-50 mist in light, a quieter glow and lattice in dark", () => {
@@ -26,15 +27,21 @@ test("a centred stat row: 2×2 on a phone, four with hairlines from 64rem", () =
 });
 
 test("calm form fields: card in light, page navy in dark, 44px controls", () => {
-  const sel = '.lw-form-calm :is(input, textarea, select):not([type="checkbox"], [type="radio"])';
-  assert.equal(rule(sel)["background-color"], "var(--card)");
-  assert.equal(rule(`.dark ${sel}`)["background-color"], "var(--background)");
-  assert.equal(rule('.lw-form-calm :is(input:not([type="checkbox"], [type="radio"]), select, button[type="submit"])')["height"], "2.75rem");
+  assert.equal(rule(".lw-form-calm")["--calm-field"], "var(--card)");
+  assert.equal(rule(".dark .lw-form-calm")["--calm-field"], "var(--background)");
+  const css = read("marketing.css");
+  const calm = css.split("\n").filter((l) => l.includes(".lw-form-calm") && /\{[^}]*(background-color|border-color|height)/.test(l));
+  assert.ok(calm.length >= 3, "the calm field rules are missing");
+  for (const line of calm) assert.match(line, /^:where\(/, `a calm rule has specificity and would beat the stock error/focus states: ${line}`);
+  for (const line of calm.filter((l) => /background-color|border-color/.test(l))) {
+    assert.match(line, /:not\(\[aria-invalid="true"\], :focus-visible, :disabled\)/, `the calm fill reaches an invalid, focused or disabled field: ${line}`);
+  }
 });
 
 test("the settle is scale only, never a fade", () => {
   assert.equal(rule(".lw-settle", "prefers-reduced-motion: no-preference")["animation-timeline"], "view()");
-  const kf = /@keyframes lwSettle\s*{([^}]*}[^}]*})/.exec(read("marketing.css"))?.[1] ?? "";
+  const at = read("marketing.css").indexOf("@keyframes lwSettle");
+  const kf = read("marketing.css").slice(at, read("marketing.css").indexOf("\n", at));
   assert.match(kf, /scale\(0\.95\)/);
   assert.ok(!/opacity/.test(kf), "the settle fades: a figure at the fold would fail contrast");
 });
@@ -66,6 +73,7 @@ test("the hooks export the spotlight and the count", () => {
     assert.match(js, new RegExp(`export function ${name}\\(`));
     assert.match(read("hooks.d.ts"), new RegExp(`export function ${name}`));
   }
-  assert.match(js, /closest\?\.\("\.lw-card-lit"\)/);
+  assert.match(js, /closest\?\.\("\.lw-card-lit:not\(\.is-static\)"\)/);
+  assert.match(js, /el\.dataset\.n = /, "the count renders through React each frame");
   assert.match(js, /prefers-reduced-motion: reduce/, "the count runs under reduced motion");
 });

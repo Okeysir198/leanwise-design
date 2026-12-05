@@ -219,6 +219,7 @@
 /* The brand never shrinks below the mark (1.75rem); a lockup gives way to the mark on a phone
    through <picture> (README). */
 .lw-site-brand { display: inline-flex; align-items: center; gap: 0.5rem; min-inline-size: 1.75rem; flex: 0 1 auto; overflow: hidden; font-weight: 600; color: inherit; text-decoration: none; }
+@media (pointer: coarse) { .lw-site-brand { min-block-size: 2.75rem; } }
 .lw-site-brand > picture { display: contents; }
 /* --site-brand-h re-points the brand's height from 640px; a phone keeps the 1.75rem mark. */
 .lw-site-brand img { height: var(--site-brand-h, 2.25rem); width: auto; max-inline-size: 100%; object-fit: contain; object-position: left; }
@@ -287,9 +288,8 @@
 .lw-site-panel-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem 0; }
 .lw-site-panel-head .lw-chip { text-transform: none; letter-spacing: normal; }
 .lw-site-panel-cards { grid-area: cards; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
-/* A card spans four rows of the list (title, status, description, image) through subgrid,
-   so across a row of cards the titles, chips, descriptions and images line up, and a row
-   with no chip in one card keeps that slot in the others. */
+/* A card spans three rows of the list (title with its status, description, image) through
+   subgrid, so across a row of cards the titles, descriptions and images line up. */
 .lw-site-panel-cards > li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
 .lw-site-panel-featured { grid-area: featured; min-inline-size: 0; }
 .lw-site-panel-foot {
@@ -489,7 +489,7 @@ a.lw-feature:hover { border-color: var(--primary); transform: translateY(-2px); 
 /* `.lw-card-lit` on a card: a primary hairline along the top edge and a soft corner glow; under
    a mouse a spotlight follows the pointer (`--mx`/`--my`, set by `useSpotlight`) and a
    `.lw-lit-icon` inside grows. The card's own box never reacts: that would read as a link.
-   The static state is the edge and glow. */
+   `.is-static` keeps the edge and glow only (a card being filled in, such as a form). */
 .lw-card-lit {
   position: relative; overflow: hidden; isolation: isolate;
   background-image: radial-gradient(at 0% 0%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 55%);
@@ -504,18 +504,22 @@ a.lw-feature:hover { border-color: var(--primary); transform: translateY(-2px); 
   background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklch, var(--primary) 15%, transparent), transparent 70%);
   transition: opacity 0.3s;
 }
+.lw-card-lit.is-static::after { content: none; }
 .lw-lit-icon { transition: transform 0.2s; }
 @media (hover: hover) and (pointer: fine) {
   .lw-card-lit:hover::after { opacity: 1; }
   .lw-card-lit:hover .lw-lit-icon { transform: scale(1.08); }
 }
 
-/* `.lw-form-calm` around a form: fields on the card in light and on the page navy in dark (the
-   ring only on focus), 44px controls and submit, the size of the page's main action. */
-.lw-form-calm :is(input, textarea, select):not([type="checkbox"], [type="radio"]) { background-color: var(--card); }
-.dark .lw-form-calm :is(input, textarea, select):not([type="checkbox"], [type="radio"]) { background-color: var(--background); border-color: var(--border); }
-.lw-form-calm :is(input:not([type="checkbox"], [type="radio"]), select, button[type="submit"]) { height: 2.75rem; }
-.lw-form-calm button[type="submit"] { font-size: var(--text-base, 1rem); }
+/* `.lw-form-calm` around a form: fields on the card in light and on the page in dark, 44px
+   controls and submit, the size of the page's main action. Zero specificity, and never on an
+   invalid, focused or disabled field, so the stock error, focus and disabled states win. */
+.lw-form-calm { --calm-field: var(--card); }
+.dark .lw-form-calm { --calm-field: var(--background); }
+:where(.lw-form-calm :is(input:not([type="checkbox"], [type="radio"]), textarea, select):not([aria-invalid="true"], :focus-visible, :disabled)) { background-color: var(--calm-field); }
+:where(.dark .lw-form-calm :is(input:not([type="checkbox"], [type="radio"]), textarea, select):not([aria-invalid="true"], :focus-visible, :disabled)) { border-color: var(--border); }
+:where(.lw-form-calm :is(input:not([type="checkbox"], [type="radio"]), select, button[type="submit"])) { height: 2.75rem; }
+:where(.lw-form-calm button[type="submit"]) { font-size: var(--text-base, 1rem); }
 
 .lw-stat-row { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
 .lw-stat-value { font-size: var(--text-display-sm, clamp(1.75rem, 3.4vw, 3rem)); line-height: 1; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }

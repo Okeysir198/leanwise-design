@@ -102,7 +102,7 @@ export function useSpotlight() {
     };
     const onMove = (e) => {
       if (e.pointerType !== "mouse") return;
-      card = e.target?.closest?.(".lw-card-lit") ?? null;
+      card = e.target?.closest?.(".lw-card-lit:not(.is-static)") ?? null;
       x = e.clientX;
       y = e.clientY;
       if (card && !frame) frame = requestAnimationFrame(paint);
@@ -115,18 +115,17 @@ export function useSpotlight() {
   }, []);
 }
 
-const COUNT_FORMAT = canDOM() ? new Intl.NumberFormat("en-US") : null;
+const COUNT_FORMAT = new Intl.NumberFormat("en-US");
 
 /**
- * Counts a figure like "14,000+" up from zero once, when its element is 60% in view. The
- * first render (and the server's) is the final value; reduced motion never counts. Returns
- * a ref for the element to watch and the value to draw. Draw the moving value as generated
- * content (`data-n` + `content: attr(data-n)`) beside a visually hidden final value, so a
- * screen reader and any page-text read get the real figure only.
+ * Counts a figure like "14,000+" up from zero once, when its element is 60% in view, by
+ * writing `data-n` on the element the returned ref is on (no React render per frame). Render
+ * that element with `data-n={value}` and draw it as generated content (`content: attr(data-n)`)
+ * beside a visually hidden final value, so the server, a screen reader and any page-text read
+ * get the real figure only. Reduced motion never counts.
  */
 export function useCountUp(value, { duration = 2400 } = {}) {
   const ref = useRef(null);
-  const [shown, setShown] = useState(value);
   useEffect(() => {
     const el = ref.current;
     const match = /^([\d,]+)(.*)$/.exec(value);
@@ -140,7 +139,7 @@ export function useCountUp(value, { duration = 2400 } = {}) {
         const start = performance.now();
         const tick = (now) => {
           const t = Math.min(1, (now - start) / duration);
-          setShown(`${COUNT_FORMAT.format(Math.round(target * (1 - (1 - t) ** 3)))}${match[2]}`);
+          el.dataset.n = `${COUNT_FORMAT.format(Math.round(target * (1 - (1 - t) ** 3)))}${match[2]}`;
           if (t < 1) frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);
@@ -151,7 +150,8 @@ export function useCountUp(value, { duration = 2400 } = {}) {
     return () => {
       io.disconnect();
       cancelAnimationFrame(frame);
+      el.dataset.n = value;
     };
   }, [value, duration]);
-  return { ref, shown };
+  return ref;
 }

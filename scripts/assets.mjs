@@ -37,6 +37,12 @@ const ART = {
   logoCyanOnDark: "#8FEAF4",
 };
 
+/** The logo gradient's two stops, ink to on-dark, each expected `count` times. */
+const logoStops = (count) => [
+  { from: `<stop offset="0" stop-color="${ART.logoNavy}">`, to: `<stop offset="0" stop-color="${ART.logoNavyOnDark}">`, count },
+  { from: `<stop offset="1" stop-color="${ART.logoCyan}">`, to: `<stop offset="1" stop-color="${ART.logoCyanOnDark}">`, count },
+];
+
 /**
  * Each job: a source, an output, and a list of literal substitutions. `from`
  * is the colour the source must carry and `count` how many times it must occur.
@@ -56,20 +62,9 @@ const JOBS = [
       { from: `<stop offset="1" stop-color="${ART.markCyan}">`, to: `<stop offset="1" stop-color="${ART.markCyanOnDark}">`, count: 1 },
     ],
   },
-  {
-    src: "logo-lockup.svg", out: "logo-lockup-ondark.svg",
-    subs: [
-      // Two gradients (mark and wordmark sweep separately), so each stop twice.
-      { from: `<stop offset="0" stop-color="${ART.logoNavy}">`, to: `<stop offset="0" stop-color="${ART.logoNavyOnDark}">`, count: 2 },
-      { from: `<stop offset="1" stop-color="${ART.logoCyan}">`, to: `<stop offset="1" stop-color="${ART.logoCyanOnDark}">`, count: 2 },
-    ],
-  },  {
-    src: "logo-mark.svg", out: "logo-mark-ondark.svg",
-    subs: [
-      { from: `<stop offset="0" stop-color="${ART.logoNavy}">`, to: `<stop offset="0" stop-color="${ART.logoNavyOnDark}">`, count: 1 },
-      { from: `<stop offset="1" stop-color="${ART.logoCyan}">`, to: `<stop offset="1" stop-color="${ART.logoCyanOnDark}">`, count: 1 },
-    ],
-  },
+  // The lockup sweeps its mark and wordmark separately, so each stop twice.
+  { src: "logo-lockup.svg", out: "logo-lockup-ondark.svg", subs: logoStops(2) },
+  { src: "logo-mark.svg", out: "logo-mark-ondark.svg", subs: logoStops(1) },
 ];
 
 function build({ src, out, subs }) {

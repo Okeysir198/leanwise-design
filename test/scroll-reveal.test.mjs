@@ -42,7 +42,7 @@ test("the range is a percentage, never a length", () => {
 });
 
 test("each scroll-driven keyframe is defined once", () => {
-  for (const name of ["lwReveal", "lwFlowIn"]) {
+  for (const name of ["lwReveal", "lwFlowIn", "lwSettle"]) {
     assert.equal((css.match(new RegExp(`@keyframes\\s+${name}\\b`, "g")) ?? []).length, 1, name);
   }
 });
