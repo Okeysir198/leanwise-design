@@ -24,3 +24,10 @@ test("the link goes through linkAs", async () => {
   const html = await render({ linkAs: (p) => createElement("a", { ...p, "data-router": "" }) });
   assert.match(html, /<a [^>]*data-router/);
 });
+
+test("compact drops the globe and the side padding below 480px only", async () => {
+  const html = await render({ compact: true });
+  assert.match(html, /lucide-globe[^"]*max-\[479\.98px\]:hidden/, "the globe is not hidden on a phone");
+  assert.match(html, /max-\[479\.98px\]:px-2/);
+  assert.ok(!(await render()).includes("479.98px"), "the default toggle changed");
+});

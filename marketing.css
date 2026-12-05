@@ -124,6 +124,14 @@
 .lw-page-dark::after, .dark .lw-page-ground::after, .lw-page-ground.dark::after {
   background-image: url("assets/hex-lattice.svg");
 }
+/* `data-ground="mist"`: a brand-50 mist under white cards in light; in dark a quieter glow
+   and lattice, so the left-hand light does not read as a lamp. */
+.lw-page-ground[data-ground="mist"] {
+  --lattice-alpha: 0.275;
+  background: color-mix(in oklch, var(--brand-50) 50%, var(--background));
+}
+:is(.dark .lw-page-ground, .lw-page-ground.dark)[data-ground="mist"] { --lattice-alpha: 0.1; background: var(--background); }
+:is(.dark .lw-page-ground, .lw-page-ground.dark)[data-ground="mist"]::before { opacity: 0.5; }
 
 .lw-aurora { position: relative; isolation: isolate; }
 .lw-aurora::before, .lw-aurora::after {
@@ -214,6 +222,18 @@
 .lw-site-brand > picture { display: contents; }
 /* --site-brand-h re-points the brand's height from 640px; a phone keeps the 1.75rem mark. */
 .lw-site-brand img { height: var(--site-brand-h, 2.25rem); width: auto; max-inline-size: 100%; object-fit: contain; object-position: left; }
+/* A mark with the name set as text beside it: `.is-ink` (light) and `.is-ondark` (dark) mark
+   images, and `.lw-site-brand-name` in the logo's colours, shown from 360px. */
+.lw-site-brand img.is-ondark, .dark .lw-site-brand img.is-ink { display: none; }
+.dark .lw-site-brand img.is-ondark { display: block; }
+.lw-site-brand-name {
+  display: none; white-space: nowrap; font-size: var(--text-lg, 1.125rem); font-weight: 600; letter-spacing: -0.025em;
+  background: linear-gradient(90deg, var(--navy), var(--brand-500)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.dark .lw-site-brand-name { background: none; color: var(--primary); }
+@media (min-width: 360px) { .lw-site-brand-name { display: inline; } }
+@media (max-width: 479.98px) { .lw-site-brand:has(.lw-site-brand-name) { gap: 0.25rem; } .lw-site-brand-name { font-size: var(--text-sm, 0.875rem); } }
+@media (forced-colors: active) { .lw-site-brand-name { background: none; color: CanvasText; } }
 .lw-site-nav { display: flex; align-items: center; gap: 0.25rem; margin-inline-start: auto; }
 /* Bar labels: muted, foreground on hover, a 2px brand underline on the current page (or the
    group holding it); only an open group's summary is tinted. A label never wraps. */
@@ -270,7 +290,7 @@
 /* A card spans four rows of the list (title, status, description, image) through subgrid,
    so across a row of cards the titles, chips, descriptions and images line up, and a row
    with no chip in one card keeps that slot in the others. */
-.lw-site-panel-cards > li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+.lw-site-panel-cards > li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
 .lw-site-panel-featured { grid-area: featured; min-inline-size: 0; }
 .lw-site-panel-foot {
   grid-area: foot; display: flex; align-items: center; gap: 0.375rem; min-height: 2.5rem; padding-inline: 0.75rem;
@@ -287,19 +307,18 @@
   border-radius: calc(var(--radius) * 0.8); color: inherit; text-decoration: none; transition: background-color 0.15s;
 }
 :is(.lw-site-card, .lw-site-row):has(> .lw-site-link-icon) { grid-template-columns: auto minmax(0, 1fr); }
-.lw-site-card { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0.25rem; padding: 0.625rem; }
+.lw-site-card { grid-row: span 3; grid-template-rows: subgrid; row-gap: 0.25rem; padding: 0.625rem; }
 /* Parts: text in the last column, the icon beside the title, the image across the foot. The
    title is padded so its first line centres on the --lw-icon tile. */
-.lw-site-link-title, .lw-site-link-status, .lw-site-link-desc { grid-column: -2 / -1; }
-.lw-site-link-title { --lw-title-lh: 1.25rem; font-size: var(--text-sm, 0.875rem); line-height: var(--lw-title-lh); font-weight: 500; }
+.lw-site-link-title, .lw-site-link-desc { grid-column: -2 / -1; }
+.lw-site-link-title { --lw-title-lh: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; font-size: var(--text-sm, 0.875rem); line-height: var(--lw-title-lh); font-weight: 500; }
 :is(.lw-site-card, .lw-site-row):has(> .lw-site-link-icon) > .lw-site-link-title { padding-block-start: calc((var(--lw-icon) - var(--lw-title-lh)) / 2); }
 .lw-site-link-status { display: flex; }
-/* On a panel card each part keeps its row of the shared subgrid, so a missing status leaves its
-   slot; a menu row places them in order. */
+/* On a panel card each part keeps its row of the shared subgrid, so cards in a row align; a
+   status sits on its title's line; a menu row places them in order. */
 .lw-site-card > .lw-site-link-title { grid-row: 1; }
-.lw-site-card > .lw-site-link-status { grid-row: 2; }
-.lw-site-card > .lw-site-link-desc { grid-row: 3; }
-.lw-site-card > .lw-site-link-image { grid-row: 4; }
+.lw-site-card > .lw-site-link-desc { grid-row: 2; }
+.lw-site-card > .lw-site-link-image { grid-row: 3; }
 :is(.lw-site-card, .lw-site-row):is(:hover, :focus-visible, [aria-current]) { background: var(--accent); color: var(--accent-foreground); }
 .lw-site-link-image { grid-column: 1 / -1; align-self: end; margin-block-start: 0.375rem; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: calc(var(--radius) * 0.6); background: var(--muted); }
 .lw-site-link-image > :is(img, svg, picture) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
@@ -341,9 +360,10 @@
 .lw-site-menu-section { padding-block-end: 0.5rem; }
 .lw-site-row { row-gap: 0.125rem; min-height: 3rem; padding: 0.5rem 0.75rem; }
 /* A row with only a title (a plain link) centres it in the 3rem row. */
-.lw-site-row:not(:has(> .lw-site-link-status, > .lw-site-link-desc)) { align-content: center; }
+.lw-site-row:not(:has(> .lw-site-link-desc)) { align-content: center; }
 .lw-site-row .lw-site-link-title { --lw-title-lh: 1.5rem; font-size: var(--text-base, 1rem); }
 .lw-site-menu-group { padding: 0.75rem 0.75rem 0.25rem; }
+.lw-site-menu-group[data-current] { color: var(--primary); }
 .lw-site-menu-footer {
   position: sticky; inset-block-end: 0; margin-block-start: auto;
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
@@ -437,6 +457,14 @@
 .lw-logo-item.is-text { width: auto; height: auto; background: none; mask: none; opacity: 1; color: var(--muted-foreground); font-weight: 600; letter-spacing: -0.01em; }
 a.lw-logo-item { cursor: pointer; }
 a.lw-logo-item:hover { opacity: 1; color: var(--primary); }
+/* `.is-interactive`: a mark that is not a link still lights up, and grows a little, under a mouse. */
+@media (hover: hover) and (pointer: fine) {
+  .lw-logo-rail.is-interactive .lw-logo-item { transition: opacity 0.2s, color 0.2s, transform 0.2s; }
+  .lw-logo-rail.is-interactive .lw-logo-item:hover { opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lw-logo-rail.is-interactive .lw-logo-item:hover { transform: scale(1.05); }
+}
 .lw-logo-rail.marquee { flex-wrap: nowrap; overflow: hidden; mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .lw-logo-track { display: flex; align-items: center; flex: 0 0 auto; gap: 3rem; padding-inline-end: 3rem; animation: lwMarquee 40s linear infinite; animation-play-state: var(--ambient-play); }
 .lw-logo-rail.marquee:hover .lw-logo-track { animation-play-state: paused; }
@@ -458,9 +486,49 @@ a.lw-logo-item:hover { opacity: 1; color: var(--primary); }
 a.lw-feature { text-decoration: none; cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
 a.lw-feature:hover { border-color: var(--primary); transform: translateY(-2px); }
 
+/* `.lw-card-lit` on a card: a primary hairline along the top edge and a soft corner glow; under
+   a mouse a spotlight follows the pointer (`--mx`/`--my`, set by `useSpotlight`) and a
+   `.lw-lit-icon` inside grows. The card's own box never reacts: that would read as a link.
+   The static state is the edge and glow. */
+.lw-card-lit {
+  position: relative; overflow: hidden; isolation: isolate;
+  background-image: radial-gradient(at 0% 0%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 55%);
+}
+.lw-card-lit::before, .lw-card-lit::after { content: ""; position: absolute; pointer-events: none; }
+.lw-card-lit::before {
+  inset: 0 0 auto; height: 1px;
+  background: linear-gradient(90deg, var(--primary), color-mix(in oklch, var(--primary) 40%, transparent), transparent);
+}
+.lw-card-lit::after {
+  inset: 0; z-index: -1; opacity: 0;
+  background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklch, var(--primary) 15%, transparent), transparent 70%);
+  transition: opacity 0.3s;
+}
+.lw-lit-icon { transition: transform 0.2s; }
+@media (hover: hover) and (pointer: fine) {
+  .lw-card-lit:hover::after { opacity: 1; }
+  .lw-card-lit:hover .lw-lit-icon { transform: scale(1.08); }
+}
+
+/* `.lw-form-calm` around a form: fields on the card in light and on the page navy in dark (the
+   ring only on focus), 44px controls and submit, the size of the page's main action. */
+.lw-form-calm :is(input, textarea, select):not([type="checkbox"], [type="radio"]) { background-color: var(--card); }
+.dark .lw-form-calm :is(input, textarea, select):not([type="checkbox"], [type="radio"]) { background-color: var(--background); border-color: var(--border); }
+.lw-form-calm :is(input:not([type="checkbox"], [type="radio"]), select, button[type="submit"]) { height: 2.75rem; }
+.lw-form-calm button[type="submit"] { font-size: var(--text-base, 1rem); }
+
 .lw-stat-row { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
 .lw-stat-value { font-size: var(--text-display-sm, clamp(1.75rem, 3.4vw, 3rem)); line-height: 1; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .lw-stat-label { margin-top: 0.5rem; color: var(--muted-foreground); font-size: var(--text-sm, 0.875rem); }
+/* `.is-centered`: number first, centred; 2×2 on a phone (no orphan cell), one row with
+   hairlines between from 64rem. Each child is one stat. */
+.lw-stat-row.is-centered { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; text-align: center; }
+.lw-stat-row.is-centered > * { display: flex; flex-direction: column; align-items: center; padding-inline: 0.5rem; }
+.lw-stat-row.is-centered .lw-stat-label { text-wrap: balance; }
+@media (min-width: 64rem) {
+  .lw-stat-row.is-centered { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lw-stat-row.is-centered > * + * { border-inline-start: 1px solid var(--border); }
+}
 
 /* ---- Plans + compare -------------------------------------------------------- */
 
@@ -646,6 +714,12 @@ a.lw-feature:hover { border-color: var(--primary); transform: translateY(-2px); 
     .lw-reveal-group > :nth-child(7) { --reveal-i: 6; }
     .lw-reveal-group > :nth-child(8) { --reveal-i: 7; }
     .lw-reveal-group > :nth-child(n+9) { --reveal-i: 8; }
+    /* `.lw-settle`: scale only, never a fade, so a large figure at the fold stays readable. */
+    .lw-settle {
+      animation: lwSettle linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
   }
 }
 
@@ -655,6 +729,7 @@ a.lw-feature:hover { border-color: var(--primary); transform: translateY(-2px); 
 @keyframes lwAurora { to { transform: translate3d(10%, 8%, 0) scale(1.15); } }
 @keyframes lwMarquee { to { transform: translateX(-100%); } }
 @keyframes lwFlowIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes lwSettle { from { transform: scale(0.95); } to { transform: none; } }
 @keyframes lwReveal { from { opacity: 0; transform: translate3d(0, var(--reveal-shift, 12px), 0); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -663,7 +738,7 @@ a.lw-feature:hover { border-color: var(--primary); transform: translateY(-2px); 
   .lw-logo-track { animation: none; }
   .lw-logo-rail.marquee { flex-wrap: wrap; overflow: visible; mask: none; }
   .lw-logo-track + .lw-logo-track { display: none; }
-  .lw-logo-item, a.lw-feature { transition: none; }
+  .lw-logo-item, a.lw-feature, .lw-card-lit::after, .lw-lit-icon { transition: none; }
 }
 
 @media (forced-colors: active) {

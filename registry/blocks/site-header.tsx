@@ -26,6 +26,8 @@ type SiteHeaderGroup = {
   featured?: React.ReactNode
   /* A last link row: "Title →"; `current` marks it (and the group) as the page. */
   footer?: { title: string; href: string; current?: boolean }
+  /* The group's own page is the current one (its items may all be #hash links). */
+  current?: boolean
 }
 type SiteHeaderItem = SiteHeaderLink | SiteHeaderGroup
 
@@ -149,13 +151,15 @@ function SiteHeader({
     }
   }, [])
   const current = (l: SiteHeaderLink) => (l.current ? (l.href.includes("#") ? "location" : "page") : undefined)
-  /* A link with its parts, each a grid item: icon, title, status, description and, on the
-     desktop panel's card only, the image at the foot. */
+  /* A link with its parts, each a grid item: icon, title (its status on the same line),
+     description and, on the desktop panel's card only, the image at the foot. */
   const rich = (l: SiteHeaderLink, card: boolean) => (
     <Link href={l.href} className={card ? "lw-site-card" : "lw-site-row"} aria-current={current(l)}>
       {l.icon ? <span className="lw-site-link-icon">{l.icon}</span> : null}
-      <span className="lw-site-link-title">{l.title}</span>
-      {l.status ? <span className="lw-site-link-status"><Status status={l.status} /></span> : null}
+      <span className="lw-site-link-title">
+        {l.title}
+        {l.status ? <span className="lw-site-link-status"><Status status={l.status} /></span> : null}
+      </span>
       {l.description ? <span className="lw-site-link-desc">{l.description}</span> : null}
       {card && l.image ? <span className="lw-site-link-image">{l.image}</span> : null}
     </Link>
@@ -172,7 +176,7 @@ function SiteHeader({
               isGroup(item) ? (
                 <li key={item.title} className="lw-site-nav-group">
                   <details>
-                    <summary data-current={[...item.items, item.footer].some((l) => l?.current) || undefined}>{item.title}</summary>
+                    <summary data-current={item.current || [...item.items, item.footer].some((l) => l?.current) || undefined}>{item.title}</summary>
                     <div className="lw-site-nav-panel" data-featured={item.featured ? "" : undefined}>
                       {item.heading || item.status ? (
                         <p className="lw-site-panel-head">{item.heading}<Status status={item.status} /></p>
@@ -208,7 +212,7 @@ function SiteHeader({
                 {items.map((item) =>
                   isGroup(item) ? (
                     <li key={item.title} className="lw-site-menu-section">
-                      <p className="lw-site-menu-group">{item.title}</p>
+                      <p className="lw-site-menu-group" data-current={item.current || undefined}>{item.title}</p>
                       <ul>
                         {item.items.map((l) => <li key={l.href}>{rich(l, false)}</li>)}
                       </ul>

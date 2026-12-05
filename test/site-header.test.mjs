@@ -104,7 +104,7 @@ test("a group's panel holds the heading, cards, featured column and footer; a me
   assert.match(bar, /<p class="lw-site-panel-head">The platform<span class="lw-chip" data-tone="info">Beta<\/span><\/p>/);
   assert.match(bar, /<div class="lw-site-nav-panel" data-featured="">/);
   for (const mark of ["IMAGE-MARK", "ICON-MARK", "DESC-MARK", "FEATURED-MARK"]) assert.ok(bar.includes(mark), `${mark} is not in the desktop panel`);
-  assert.match(bar, /<span class="lw-site-link-title">Plans<\/span><span class="lw-site-link-status"><span class="lw-chip" data-tone="success">New<\/span><\/span><span class="lw-site-link-desc">DESC-MARK<\/span><span class="lw-site-link-image">IMAGE-MARK<\/span>/, "the card's parts are not in order, image last");
+  assert.match(bar, /<span class="lw-site-link-title">Plans<span class="lw-site-link-status"><span class="lw-chip" data-tone="success">New<\/span><\/span><\/span><span class="lw-site-link-desc">DESC-MARK<\/span><span class="lw-site-link-image">IMAGE-MARK<\/span>/, "the card's parts are not in order (status on the title line, image last)");
   assert.ok(!sheet.includes("IMAGE-MARK"), "a menu row shows the image");
   assert.ok(!sheet.includes("FEATURED-MARK"), "the menu shows the featured column");
   for (const mark of ["ICON-MARK", "DESC-MARK"]) assert.ok(sheet.includes(mark), `${mark} is not in the menu row`);
@@ -175,10 +175,20 @@ test("CSS counts the cards: one, two, else three columns", () => {
   assert.equal(exactRule(".lw-site-panel-cards:has(> li:nth-child(2):last-child)")["--lw-cards"], "2");
 });
 
-test("a card's parts share a subgrid: title, status, description, image in fixed rows", () => {
+test("a card's parts share a subgrid: title (with its status), description, image in fixed rows", () => {
   assert.equal(rule(".lw-site-panel-cards > li")["grid-template-rows"], "subgrid");
   const card = exactRule(".lw-site-card");
   assert.equal(card["grid-template-rows"], "subgrid");
-  assert.equal(card["grid-row"], "span 4");
-  ["title", "status", "desc", "image"].forEach((part, i) => assert.equal(exactRule(`.lw-site-card > .lw-site-link-${part}`)["grid-row"], String(i + 1)));
+  assert.equal(card["grid-row"], "span 3");
+  assert.ok(!marketingRules().some((r) => r.selector.includes(".lw-site-card > .lw-site-link-status")), "the status left the title line");
+  ["title", "desc", "image"].forEach((part, i) => assert.equal(exactRule(`.lw-site-card > .lw-site-link-${part}`)["grid-row"], String(i + 1)));
+});
+
+test("a group whose own page is current marks its summary and its menu label", async () => {
+  const items = [{ title: "Product", current: true, items: [{ title: "Plans", href: "/product#plans" }] }];
+  const html = await render({ items });
+  assert.match(html, /<summary data-current="true">Product/);
+  assert.match(html, /<p class="lw-site-menu-group" data-current="true">Product<\/p>/);
+  const plain = await render({ items: [{ ...items[0], current: undefined }] });
+  assert.ok(!plain.includes('data-current'), "a group that is not current is marked");
 });

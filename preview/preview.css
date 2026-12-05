@@ -3499,6 +3499,14 @@
       backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
     }
   }
+  @media (width < 479.98px) {
+    .max-\[479\.98px\]\:hidden {
+      display: none;
+    }
+    .max-\[479\.98px\]\:px-2 {
+      padding-inline: calc(var(--spacing) * 2);
+    }
+  }
   @media (width >= 40rem) {
     .sm\:block {
       display: block;

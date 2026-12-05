@@ -8,6 +8,7 @@
  *   assets/hex-lattice-ink.svg  ->  assets/hex-lattice.svg          (stroke, opacity)
  *   assets/hero-mark-ink.svg    ->  assets/hero-mark.svg            (gradient stops 0 and 1)
  *   assets/logo-lockup.svg      ->  assets/logo-lockup-ondark.svg   (both gradients' stops)
+ *   assets/logo-mark.svg        ->  assets/logo-mark-ondark.svg     (gradient stops 0 and 1)
  *
  * The geometry is shared; a variant is a literal colour substitution over the
  * source. Colours come from src/palette.mjs (the anchors) and ART below, the
@@ -62,6 +63,12 @@ const JOBS = [
       { from: `<stop offset="0" stop-color="${ART.logoNavy}">`, to: `<stop offset="0" stop-color="${ART.logoNavyOnDark}">`, count: 2 },
       { from: `<stop offset="1" stop-color="${ART.logoCyan}">`, to: `<stop offset="1" stop-color="${ART.logoCyanOnDark}">`, count: 2 },
     ],
+  },  {
+    src: "logo-mark.svg", out: "logo-mark-ondark.svg",
+    subs: [
+      { from: `<stop offset="0" stop-color="${ART.logoNavy}">`, to: `<stop offset="0" stop-color="${ART.logoNavyOnDark}">`, count: 1 },
+      { from: `<stop offset="1" stop-color="${ART.logoCyan}">`, to: `<stop offset="1" stop-color="${ART.logoCyanOnDark}">`, count: 1 },
+    ],
   },
 ];
 
@@ -77,7 +84,7 @@ function build({ src, out, subs }) {
     }
     svg = svg.split(from).join(to);
   }
-  if (out.startsWith("logo-lockup") && !svg.includes('role="img" aria-label="LeanWise AI"')) {
+  if (out.startsWith("logo-") && !svg.includes('role="img" aria-label="LeanWise AI"')) {
     throw new Error(`assets/${out}: the accessible name was lost in generation`);
   }
   return svg;
