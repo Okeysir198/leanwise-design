@@ -34,7 +34,7 @@ function LanguageToggle({
   className?: string
 }) {
   return (
-    <Button variant="ghost" size="sm" asChild className={cn("pointer-coarse:min-h-11 pointer-coarse:min-w-11", compact && "max-[479.98px]:px-2", className)}>
+    <Button variant="ghost" size="sm" asChild className={cn("text-sm pointer-coarse:min-h-11 pointer-coarse:min-w-11", compact && "max-[479.98px]:px-2", className)}>
       <Link href={href} hrefLang={hrefLang} data-slot="language-toggle">
         <GlobeIcon aria-hidden="true" className={compact ? "max-[479.98px]:hidden" : undefined} />
         <span className="text-foreground font-semibold">{other}</span>

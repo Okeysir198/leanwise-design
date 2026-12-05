@@ -100,15 +100,20 @@ export function useSpotlight() {
       card.style.setProperty("--mx", `${x - r.left}px`);
       card.style.setProperty("--my", `${y - r.top}px`);
     };
+    // The card is found once per entry (pointerover), so a move outside any card costs one check.
+    const onOver = (e) => {
+      card = e.pointerType === "mouse" ? e.target?.closest?.(".lw-card-lit:not(.is-static)") ?? null : null;
+    };
     const onMove = (e) => {
-      if (e.pointerType !== "mouse") return;
-      card = e.target?.closest?.(".lw-card-lit:not(.is-static)") ?? null;
+      if (!card) return;
       x = e.clientX;
       y = e.clientY;
-      if (card && !frame) frame = requestAnimationFrame(paint);
+      if (!frame) frame = requestAnimationFrame(paint);
     };
+    document.addEventListener("pointerover", onOver, { passive: true });
     document.addEventListener("pointermove", onMove, { passive: true });
     return () => {
+      document.removeEventListener("pointerover", onOver);
       document.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(frame);
     };
