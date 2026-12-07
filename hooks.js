@@ -140,8 +140,8 @@ export function useCountUp(value, { duration = 2400 } = {}) {
     const target = Number(match[1].replaceAll(",", ""));
     let frame = 0;
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
+      (entries) => {
+        if (!entries.at(-1)?.isIntersecting) return;
         io.disconnect();
         const start = performance.now();
         const tick = (now) => {
@@ -274,7 +274,10 @@ export function usePlayerClock({ count, sceneMs, durations, groups, loop = true,
 
   useEffect(() => {
     setLive(true);
-    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio >= 0.5), { threshold: [0, 0.5] });
+    /* The latest entry: a quick scroll away and back can arrive as one batch. */
+    const io = new IntersectionObserver((entries) => setInView(entries.at(-1).intersectionRatio >= 0.5), {
+      threshold: [0, 0.5],
+    });
     io.observe(stage.current);
     const onVisibility = () => setVisible(document.visibilityState === "visible");
     onVisibility();
