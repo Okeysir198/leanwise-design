@@ -44,7 +44,7 @@ A Tailwind v4 app with shadcn:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.17.0
+npm i github:Okeysir198/leanwise-design#v7.17.1
 ```
 
 In your global CSS, after Tailwind:

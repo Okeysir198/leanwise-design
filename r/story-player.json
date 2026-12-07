@@ -6,7 +6,7 @@
   "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
   "dependencies": [
     "lucide-react",
-    "@leanwise/design@github:Okeysir198/leanwise-design#v7.17.0"
+    "@leanwise/design@github:Okeysir198/leanwise-design#v7.17.1"
   ],
   "registryDependencies": [],
   "files": [
