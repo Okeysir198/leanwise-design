@@ -122,3 +122,56 @@ test("chain: data-align=start reaches the list, and the CSS keeps short cards sh
   assert.match(css, /\.lw-flow\[data-align="start"\]\s*\{\s*align-items:\s*start;/);
   assert.match(css, /\.lw-flow\[data-align="start"\][^{]*> \.lw-flow-edge\s*\{[^}]*align-self:\s*start/);
 });
+
+// The data map a consumer's security page draws: waypoints, a featured stage, words on the arrows.
+const MAP = {
+  "aria-label": "Where your data goes",
+  numbered: false,
+  arrows: true,
+  nodes: [
+    { id: "team", label: "Your team", size: "compact" },
+    { id: "servers", label: "Our servers", size: "wide", featured: true },
+    { id: "ai", label: "AI processing" },
+  ],
+  edges: [{ from: "team", to: "servers", label: "Encrypted in transit" }, { from: "servers", to: "ai" }],
+};
+
+test("chain: a labelled connector is read out between its cards; a bare one stays hidden", async () => {
+  const html = await render(MAP);
+  const edges = items(html).filter((li) => li.includes("lw-flow-edge"));
+  assert.equal(edges.length, 2);
+  assert.ok(!edges[0].includes("aria-hidden") && edges[0].includes("data-labelled"));
+  assert.ok(edges[1].includes('aria-hidden="true"'));
+  assert.deepEqual(text(html).match(/Your team|Encrypted in transit|Our servers|AI processing/g), ["Your team", "Encrypted in transit", "Our servers", "AI processing"]);
+});
+
+test("chain: sized cards set the row's tracks, in order, and mark themselves", async () => {
+  const html = await render(MAP);
+  assert.match(html, /--flow-chain-tracks:minmax\(0, 0\.75fr\) auto minmax\(0, 1\.35fr\) auto minmax\(0, 1fr\)/);
+  assert.match(html, /data-size="compact"/);
+  assert.match(html, /data-size="wide" data-featured=""/);
+  assert.doesNotMatch(await render({ nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }] }), /--flow-chain-tracks/);
+});
+
+test("chain: numbered=false drops the index, arrows reaches the list", async () => {
+  const html = await render(MAP);
+  assert.doesNotMatch(html, /lw-flow-index/);
+  assert.match(html, /<ol[^>]*data-arrows=""/);
+  assert.match(await render({ nodes: [{ id: "a", label: "A" }] }), /lw-flow-index">01</);
+});
+
+test("chain: the CSS applies sized tracks in a row only, and draws the new parts", async () => {
+  const { rule } = await import("./_css.mjs");
+  assert.equal(rule(".lw-flow:not(.lw-flow-vertical, .lw-flow-graph)", "min-width: 768px")["grid-template-columns"], "var(--flow-chain-tracks, none)");
+  assert.match(rule(".lw-flow-node[data-featured]")["background"], /var\(--accent\)/);
+  assert.equal(rule(".lw-flow[data-align=\"center\"]")["align-items"], "center");
+  assert.ok(rule(".lw-flow-edge-label")["position"] === "absolute");
+  assert.ok(rule(".lw-flow[data-arrows] > .lw-flow-edge::after")["content"]);
+});
+
+test("chain: data-stack=lg keeps a wide chain a column on a tablet", async () => {
+  const { rule } = await import("./_css.mjs");
+  const r = rule('.lw-flow[data-stack="lg"]', "max-width: 1023.98px");
+  assert.equal(r["--flow-flow"], "row");
+  assert.equal(r["grid-template-columns"], "none");
+});

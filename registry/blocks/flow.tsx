@@ -30,6 +30,10 @@ type FlowNode = {
   detail?: React.ReactNode
   /** Shape, drawn by radius and border — never colour alone. Graph form only. */
   kind?: "step" | "decision" | "input" | "output" | "terminal"
+  /** Chain form, in a row: `compact` is a narrow centred card, `wide` takes a larger share. */
+  size?: "compact" | "wide"
+  /** Chain form: the card the diagram is about, drawn heavier. Presentation only, no ARIA. */
+  featured?: boolean
   /** Force the layer (0-based), clamped so a node never precedes a dependency. Graph form only. */
   column?: number
   /** Force the lane within the layer. Graph form only. */
@@ -39,7 +43,8 @@ type FlowNode = {
 type FlowEdge = {
   from: string
   to: string
-  /** Named after the successor in the table. */
+  /** Graph form: named after the successor in the table. Chain form: written on the
+      connector, and the connector is then read out between the two cards. */
   label?: string
   /** `back` routes below every lane, dashed. A cycle is detected as `back` either way. */
   kind?: "forward" | "back"
@@ -68,9 +73,13 @@ type FlowProps = Omit<React.ComponentProps<"div">, "children"> & {
   tableLabels?: FlowTableLabels
   /** Chain form container. Default `ol`. */
   as?: "ol" | "ul" | "div"
+  /** Chain form: show the 01, 02… index on each card. Default true. */
+  numbered?: boolean
+  /** Chain form: an arrowhead on every connector. */
+  arrows?: boolean
 }
 
-function Flow({ nodes = [], edges, orientation = "horizontal", layout = "auto", label, tableLabels, as, className, ...props }: FlowProps) {
+function Flow({ nodes = [], edges, orientation = "horizontal", layout = "auto", label, tableLabels, as, numbered, arrows, className, ...props }: FlowProps) {
   const list = edges?.map((e) => (Array.isArray(e) ? { from: e[0], to: e[1] } : e))
   const graph =
     layout !== "chain" && list?.length && (layout === "graph" || !isChain(nodes, list))
@@ -78,16 +87,27 @@ function Flow({ nodes = [], edges, orientation = "horizontal", layout = "auto", 
       : null
 
   if (graph) return <FlowGraph graph={graph} label={label} tableLabels={tableLabels} className={className} {...props} />
-  return <FlowChain nodes={nodes} edges={list} orientation={orientation} as={as} className={className} {...props} />
+  return (
+    <FlowChain
+      nodes={nodes}
+      edges={list}
+      orientation={orientation}
+      as={as}
+      numbered={numbered}
+      arrows={arrows}
+      className={className}
+      {...props}
+    />
+  )
 }
 
-function NodeBody({ node, index }: { node: FlowNode; index: string }) {
+function NodeBody({ node, index }: { node: FlowNode; index?: string }) {
   return (
     <>
       <span className="lw-flow-head">
         {node.icon && <span className="lw-flow-icon" aria-hidden="true">{node.icon}</span>}
         {/* The index is markup, not CSS counter(): generated content is not selectable. */}
-        <span className="lw-flow-index">{index}</span>
+        {index && <span className="lw-flow-index">{index}</span>}
       </span>
       <h3 className="lw-flow-title">{node.label}</h3>
       {node.sub && <p className="lw-flow-sub">{node.sub}</p>}
@@ -98,36 +118,63 @@ function NodeBody({ node, index }: { node: FlowNode; index: string }) {
 
 const pad = (i: number) => String(i + 1).padStart(2, "0")
 
+const TRACK = { compact: "minmax(0, 0.75fr)", wide: "minmax(0, 1.35fr)" } as const
+
 function FlowChain({
   nodes,
   edges,
   orientation,
   as,
+  numbered = true,
+  arrows,
   className,
+  style,
   ...props
 }: Omit<FlowProps, "edges" | "layout" | "label" | "tableLabels"> & { nodes: FlowNode[]; edges?: FlowEdge[] }) {
   const Tag = as ?? "ol"
   const Item = Tag === "div" ? "div" : "li"
   // NUL cannot occur in an id, so no key can forge the separator.
-  const linked = edges ? new Set(edges.map((e) => `${e.from}\u0000${e.to}`)) : null
-  const hasEdge = (a: string, b: string) => (linked ? linked.has(`${a}\u0000${b}`) : true)
+  const key = (a: string, b: string) => `${a}\u0000${b}`
+  const linked = edges ? new Map(edges.map((e) => [key(e.from, e.to), e])) : null
 
   const children: React.ReactNode[] = []
+  const tracks: string[] = []
   nodes.forEach((n, i) => {
-    if (i > 0 && hasEdge(nodes[i - 1].id, n.id)) {
-      children.push(<Item key={`edge-${i}`} className="lw-flow-edge" aria-hidden="true" />)
+    const edge: Partial<FlowEdge> | undefined = i > 0 ? (linked ? linked.get(key(nodes[i - 1].id, n.id)) : {}) : undefined
+    if (edge) {
+      tracks.push("auto")
+      children.push(
+        edge.label ? (
+          <Item key={`edge-${i}`} className="lw-flow-edge" data-labelled="">
+            <span className="lw-flow-edge-label">{edge.label}</span>
+          </Item>
+        ) : (
+          <Item key={`edge-${i}`} className="lw-flow-edge" aria-hidden="true" />
+        )
+      )
     }
+    tracks.push(n.size ? TRACK[n.size] : "minmax(0, 1fr)")
     children.push(
-      <Item key={n.id} className="lw-flow-node" aria-current={n.current ? "step" : undefined}>
-        <NodeBody node={n} index={pad(i)} />
+      <Item
+        key={n.id}
+        className="lw-flow-node"
+        aria-current={n.current ? "step" : undefined}
+        data-size={n.size}
+        data-featured={n.featured ? "" : undefined}
+      >
+        <NodeBody node={n} index={numbered ? pad(i) : undefined} />
       </Item>
     )
   })
+  // Only a chain with a sized card sets its tracks; the CSS applies them in a row only.
+  const sized = nodes.some((n) => n.size)
 
   return (
     <Tag
       data-slot="flow"
       className={cn("lw-flow", orientation === "vertical" && "lw-flow-vertical", className)}
+      data-arrows={arrows ? "" : undefined}
+      style={sized ? ({ "--flow-chain-tracks": tracks.join(" "), ...style } as React.CSSProperties) : style}
       {...(props as React.HTMLAttributes<HTMLElement>)}
     >
       {children}

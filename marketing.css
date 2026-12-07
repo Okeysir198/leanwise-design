@@ -672,6 +672,18 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 .lw-flow-node[aria-current] .lw-flow-title { font-weight: 600; }
 .lw-flow-node[data-kind="input"], .lw-flow-node[data-kind="output"] { border-radius: 999px; padding-inline: 1.75rem; }
 .lw-flow-node[data-kind="terminal"] { border-style: dashed; }
+/* `featured`: the card the diagram is about, filled with the brand's soft accent. */
+.lw-flow-node[data-featured] {
+  border-color: var(--primary); background: var(--accent); color: var(--accent-foreground);
+  box-shadow: 0 0 0 1px var(--primary), 0 18px 40px -20px color-mix(in oklch, var(--primary) 45%, transparent);
+}
+.lw-flow-node[data-featured] .lw-flow-title { font-weight: 600; }
+.lw-flow-node[data-featured] .lw-flow-head { color: var(--primary); }
+/* `compact`: a waypoint, not a stage — narrow and centred in a row. */
+@media (min-width: 768px) {
+  .lw-flow:not(.lw-flow-vertical, .lw-flow-graph) { grid-template-columns: var(--flow-chain-tracks, none); }
+  .lw-flow:not(.lw-flow-vertical, .lw-flow-graph) > .lw-flow-node[data-size="compact"] { align-items: center; padding-inline: 0.875rem; text-align: center; }
+}
 
 .lw-flow-edge {
   position: relative; align-self: center; justify-self: center;
@@ -682,6 +694,54 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
   content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0;
   inline-size: var(--flow-seg-i, 45%); block-size: var(--flow-seg-b, 100%); background: var(--primary);
 }
+/* A labelled connector is wide enough to carry its words under the line in a row, and
+   carries them beside the line in a column. */
+.lw-flow-edge[data-labelled] { --flow-edge: 4.5rem; }
+.lw-flow-edge-label {
+  position: absolute; inset-block-start: calc(100% + 0.5rem); inset-inline-start: 50%; translate: -50% 0;
+  inline-size: 100%; color: var(--muted-foreground); font-size: var(--text-xs, 0.75rem); line-height: 1.35;
+  text-align: center; text-wrap: balance;
+}
+.lw-flow-vertical > .lw-flow-edge[data-labelled] { block-size: 2.5rem; }
+.lw-flow-vertical .lw-flow-edge-label {
+  inset-block-start: 50%; inset-inline-start: calc(100% + 0.75rem); translate: 0 -50%;
+  inline-size: max-content; max-inline-size: min(16rem, 40vw); text-align: start;
+}
+@media (max-width: 767.98px) {
+  .lw-flow > .lw-flow-edge[data-labelled] { block-size: 2.5rem; }
+  .lw-flow .lw-flow-edge-label {
+    inset-block-start: 50%; inset-inline-start: calc(100% + 0.75rem); translate: 0 -50%;
+    inline-size: max-content; max-inline-size: min(16rem, 40vw); text-align: start;
+  }
+}
+/* `arrows`: a chevron at the connector's far end, pointing the way the data travels. */
+.lw-flow[data-arrows] > .lw-flow-edge::after {
+  content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: 0;
+  inline-size: 0.4rem; block-size: 0.4rem; translate: 0 -50%; rotate: 45deg;
+  border-block-start: 1.5px solid var(--primary); border-inline-end: 1.5px solid var(--primary);
+}
+.lw-flow-vertical[data-arrows] > .lw-flow-edge::after {
+  inset-block: auto 0; inset-inline: 50% auto; translate: -50% 0; rotate: 135deg;
+}
+@media (max-width: 767.98px) {
+  .lw-flow[data-arrows] > .lw-flow-edge::after { inset-block: auto 0; inset-inline: 50% auto; translate: -50% 0; rotate: 135deg; }
+}
+/* `data-stack="lg"`: a chain too wide for a tablet row stays a column up to 1024px. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .lw-flow[data-stack="lg"] {
+    --flow-flow: row; --flow-edge-i: 1px; --flow-edge-b: var(--flow-edge, 28px); --flow-seg-i: 100%; --flow-seg-b: 45%;
+    grid-template-columns: none;
+  }
+  .lw-flow[data-stack="lg"] > .lw-flow-node[data-size="compact"] { align-items: stretch; padding-inline: 1.25rem; text-align: start; }
+  .lw-flow[data-stack="lg"] > .lw-flow-edge[data-labelled] { block-size: 2.5rem; }
+  .lw-flow[data-stack="lg"] .lw-flow-edge-label {
+    inset-block-start: 50%; inset-inline-start: calc(100% + 0.75rem); translate: 0 -50%;
+    inline-size: max-content; max-inline-size: min(16rem, 40vw); text-align: start;
+  }
+  .lw-flow[data-stack="lg"][data-arrows] > .lw-flow-edge::after { inset-block: auto 0; inset-inline: 50% auto; translate: -50% 0; rotate: 135deg; }
+}
+/* `data-align="center"`: cards keep their own height and centre on the row's middle. */
+.lw-flow[data-align="center"] { align-items: center; }
 /* `data-align="start"`: cards keep their own height (a chain whose cards hold very different
    amounts would otherwise stretch the short ones into empty boxes); in a row, the connector
    lines up with the cards' headings instead of the row's middle. */
