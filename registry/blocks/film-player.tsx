@@ -74,6 +74,7 @@ function FilmPlayer({
   groups,
   voice,
   loop = true,
+  playFrom,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children" | "title"> & {
@@ -104,6 +105,8 @@ function FilmPlayer({
   voice?: string
   /** `false` stops on the last chapter instead of starting again. */
   loop?: boolean
+  /** Play from this chapter (0-based). Change `key` to ask again, e.g. from a button elsewhere on the page. */
+  playFrom?: { chapter: number; key: number }
 }) {
   const n = chapters.length
   const durations = React.useMemo(() => chapters.map((c) => c.ms ?? chapterMs), [chapters, chapterMs])
@@ -149,6 +152,14 @@ function FilmPlayer({
     voice,
     onTick: camera,
   })
+  const asked = playFrom?.key
+  React.useEffect(() => {
+    if (asked == null || !playFrom) return
+    seek(starts[Math.min(Math.max(playFrom.chapter, 0), n - 1)])
+    setChoice(true)
+    // Only a new `key` asks again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked])
   const now = chapters[active]
   const current = entryOf(active)
 

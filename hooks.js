@@ -269,6 +269,11 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
 
   useEffect(() => {
     if (!running) return;
+    /* Playing a film that has ended starts it again. */
+    if (!loop && clock.current >= total - 1) {
+      go(0);
+      if (audio.current) audio.current.currentTime = 0;
+    }
     let last = performance.now();
     let raf = requestAnimationFrame(function frame(now) {
       const voiced = audio.current && !audio.current.paused && audio.current.readyState > 1;
