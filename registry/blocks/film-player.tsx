@@ -40,8 +40,9 @@ type FilmChapter = {
   focus?: [number, number]
   /** How long this chapter plays, in milliseconds. Defaults to `chapterMs`. */
   ms?: number
-  /** Draw the frame on the bare stage, without the app window. */
-  plain?: boolean
+  /** Draw the frame on the bare stage, without the app window; "center" centres it. Set a
+   *  headline in `.lw-film-title`. */
+  plain?: boolean | "center"
   /** This chapter's pill and window, where they differ from the film's. */
   number?: React.ReactNode
   title?: React.ReactNode
@@ -51,7 +52,8 @@ type FilmChapter = {
   actions?: React.ReactNode
 }
 
-/** A named run of chapters, starting at chapter `from` (0-based) and ending where the next begins. */
+/** A named run of chapters, starting at chapter `from` (0-based) and ending where the next begins.
+ *  The first group starts at 0. */
 type FilmGroup = { from: number; name: React.ReactNode; stage?: React.ReactNode }
 
 type FilmPlayerLabels = { play: string; pause: string; seek: string; sound?: string; mute?: string }
@@ -61,14 +63,14 @@ type FilmWindow = {
   rail?: React.ReactNode[]
   railActive?: number
   /** The breadcrumb; wrap the leading part in `.lw-app-crumb-root` to drop it in portrait. */
-  crumb: React.ReactNode
+  crumb?: React.ReactNode
   /** Drawn buttons at the end of the bar. */
   actions?: React.ReactNode
 }
 
 /* What a chapter draws: its frame in the app window, or on the bare stage when `plain`. */
 function FilmFrame({ chapter: c, rail = [], railActive = 0, crumb, actions }: FilmWindow & { chapter: Omit<FilmChapter, "name" | "caption"> }) {
-  if (c.plain) return <div className="lw-film-plain">{c.frame}</div>
+  if (c.plain) return <div className="lw-film-plain" data-align={c.plain === "center" ? "center" : undefined}>{c.frame}</div>
   const on = c.railActive ?? railActive
   const buttons = c.actions ?? actions
   return (
@@ -164,10 +166,8 @@ function FilmPlayer({
   transcript?: string
 }) {
   const n = chapters.length
-  const durations = React.useMemo(() => chapters.map((c) => c.ms ?? chapterMs), [chapters, chapterMs])
   /* What the list under the bar shows: the groups, or every chapter. */
   const entries = groups ?? chapters.map((c, i) => ({ from: i, name: c.name, stage: c.stage }))
-  const entryOf = (scene: number) => entries.reduce((at, g, i) => (g.from <= scene ? i : at), 0)
   /* The camera's chapter (or -1) and its window, so a frame does no DOM work until it changes. */
   const zoomedAt = React.useRef(-1)
   const zoomed = React.useRef<HTMLElement | null>(null)
@@ -175,14 +175,7 @@ function FilmPlayer({
   /* The camera: zoom the active chapter's window on its focus piece while the clock is inside
      the chapter's focus window. Positions are fractions of the box, so a scaled box measures
      the same as an unscaled one. */
-  const camera = (t: number, scene: number, within: number) => {
-    if (groups) {
-      /* The list's progress line runs over the whole group, not one chapter. */
-      const g = entryOf(scene)
-      const from = starts[entries[g].from]
-      const to = starts[entries[g + 1]?.from ?? n]
-      steps.current?.style.setProperty("--lw-player-p", String((t - from) / (to - from)))
-    }
+  const camera = (_t: number, scene: number, within: number) => {
     const range = chapters[scene]?.focus
     const at = range && within >= range[0] && within < range[1] ? scene : -1
     if (at === zoomedAt.current) return
@@ -199,33 +192,37 @@ function FilmPlayer({
     cam.setAttribute("data-zoom", "")
   }
 
-  const { stage, steps, track, trackProps, live, playing, running, active, reduced, starts, total, seek, setChoice, sound, setSound } = usePlayerClock({
+  const { stage, steps, track, trackProps, live, playing, running, active, group: current, reduced, starts, total, seek, setChoice, sound, setSound } = usePlayerClock({
     count: n,
     sceneMs: chapterMs,
-    durations,
+    durations: chapters.map((c) => c.ms),
+    groups: groups?.map((g) => g.from),
     loop,
     voice,
     onTick: camera,
   })
+  /* What a chapter button and `playFrom` both do; a reader who prefers less motion presses play. */
+  const playAt = (at: number) => {
+    seek(at)
+    if (!reduced) setChoice(true)
+  }
   const asked = playFrom?.key
   React.useEffect(() => {
-    if (asked == null || !playFrom) return
-    seek(starts[Math.min(Math.max(playFrom.chapter, 0), n - 1)])
-    setChoice(true)
+    if (playFrom) playAt(starts[Math.min(Math.max(playFrom.chapter, 0), n - 1)])
     // Only a new `key` asks again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asked])
   const now = chapters[active]
-  const current = entryOf(active)
+  const pill = { number: now?.number ?? number, title: now?.title ?? title, slogan: now?.slogan ?? slogan }
 
   return (
     <div data-slot="film-player" data-live={live || undefined} data-running={running} className={cn("lw-film", className)} {...props}>
       <div className="lw-film-world">
         <div className="lw-film-top">
           <span className="lw-film-pill">
-            {(now?.number ?? number) != null && <b aria-hidden="true">{now?.number ?? number}</b>}
-            {now?.title ?? title}
-            {(now?.slogan ?? slogan) && <span>· {now?.slogan ?? slogan}</span>}
+            {pill.number != null && <b aria-hidden="true">{pill.number}</b>}
+            {pill.title}
+            {pill.slogan && <span>· {pill.slogan}</span>}
           </span>
           {tag && <span className="lw-film-tag">{tag}</span>}
         </div>
@@ -303,10 +300,7 @@ function FilmPlayer({
                 className="lw-player-step lw-film-chapter"
                 aria-current={i === current ? "step" : undefined}
                 disabled={!live}
-                onClick={() => {
-                  seek(starts[g.from])
-                  if (!reduced) setChoice(true)
-                }}
+                onClick={() => playAt(starts[g.from])}
               >
                 <span className="lw-story-stage">
                   <span aria-hidden="true" className="lw-story-num">

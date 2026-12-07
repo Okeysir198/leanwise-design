@@ -167,7 +167,8 @@ export function useCountUp(value, { duration = 2400 } = {}) {
  * or as long as its entry in `durations`, looping unless `loop` is false (then it stops on the
  * last scene). It runs only after hydration, while `stage` is at least half in view and the tab
  * is visible, and never under reduced motion until the reader chooses to play (`setChoice(true)`).
- * Each frame it paints the progress (`--lw-player-p`, how far into the scene, on `steps`;
+ * Each frame it paints the progress (`--lw-player-p`, how far into the scene, or into its group
+ * when `groups` lists the scenes that start one, on `steps`;
  * `--lw-player-t`, how far into the whole film, on `track`) and calls `onTick(t, active, within)`;
  * React state changes only when the scene does. `seek(t)` moves the clock and puts the active
  * scene's CSS animations at the same place; `trackProps` makes `track` a scrubber (pointer drag,
@@ -179,15 +180,27 @@ export function useCountUp(value, { duration = 2400 } = {}) {
  */
 const STEP_KEYS = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
 
-export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, onTick }) {
+const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
+
+export function usePlayerClock({ count, sceneMs, durations, groups, loop = true, voice, onTick }) {
   const key = durations ? durations.join(",") : "";
+  const groupKey = groups ? groups.join(",") : "";
   /* Where each scene starts, then the film's length. */
   const starts = useMemo(() => {
     const out = [0];
-    for (let i = 0; i < count; i++) out.push(out[i] + ((key ? durations[i] : undefined) ?? sceneMs));
+    for (let i = 0; i < count; i++) out.push(out[i] + (durations?.[i] ?? sceneMs));
     return out;
   }, [count, sceneMs, key]);
   const total = starts[count];
+  /* For each scene, where its progress line starts and ends: its group, or the scene itself. */
+  const spans = useMemo(() => {
+    const from = groupKey ? groupKey.split(",").map(Number) : null;
+    return Array.from({ length: count }, (_, i) => {
+      if (!from) return [starts[i], starts[i + 1], i];
+      const g = from.reduce((at, f, k) => (f <= i ? k : at), 0);
+      return [starts[from[g]], starts[from[g + 1] ?? count], g];
+    });
+  }, [starts, count, groupKey]);
   const reduced = useReducedMotion();
   const [live, setLive] = useState(false);
   /* The reader's choice; until they make one, the player plays unless motion is reduced. */
@@ -198,7 +211,6 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
   const running = playing && inView && visible;
   const [active, setActive] = useState(0);
   const [sound, setSoundOn] = useState(false);
-  const soundRef = useRef(false);
   const audio = useRef(null);
   const activeRef = useRef(0);
   const clock = useRef(0);
@@ -223,11 +235,12 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
         setActive(next);
       }
       const within = (t - starts[next]) / (starts[next + 1] - starts[next]);
-      steps.current?.style.setProperty("--lw-player-p", String(within));
+      const [from, to] = spans[next];
+      steps.current?.style.setProperty("--lw-player-p", String((t - from) / (to - from)));
       track.current?.style.setProperty("--lw-player-t", String(t / total));
       tick.current?.(t, next, within);
     },
-    [starts, count, total],
+    [starts, spans, count, total],
   );
 
   /** Puts the active scene's animations at the clock's place in that scene. */
@@ -239,7 +252,7 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
   const seek = useCallback(
     (t) => {
       const scene = activeRef.current;
-      const to = Math.min(Math.max(t, 0), total - 1);
+      const to = clamp(t, 0, total - 1);
       go(to);
       if (audio.current) audio.current.currentTime = to / 1000;
       if (activeRef.current === scene) sync();
@@ -271,15 +284,16 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
   useEffect(() => {
     if (!running) return;
     /* Playing a film that has ended starts it again. */
-    if (!loop && clock.current >= total - 1) {
-      go(0);
-      if (audio.current) audio.current.currentTime = 0;
-    }
+    if (!loop && clock.current >= total - 1) seek(0);
+    /* With sound on the voice is the clock; while it loads, the picture waits for it. */
+    const a = sound ? audio.current : null;
+    const voiceTime = () => {
+      if (a.ended) return total;
+      return a.readyState > 1 && !a.paused ? a.currentTime * 1000 : clock.current;
+    };
     let last = performance.now();
     let raf = requestAnimationFrame(function frame(now) {
-      /* With sound on the voice is the clock; while it loads, the picture waits for it. */
-      const a = soundRef.current ? audio.current : null;
-      let t = !a ? clock.current + now - last : a.ended ? total : a.readyState > 1 && !a.paused ? a.currentTime * 1000 : clock.current;
+      let t = a ? voiceTime() : clock.current + now - last;
       last = now;
       if (t >= total) {
         if (!loop) {
@@ -297,37 +311,39 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
       raf = requestAnimationFrame(frame);
     });
     return () => cancelAnimationFrame(raf);
-  }, [running, go, total, loop]);
+  }, [running, sound, go, seek, total, loop]);
 
-  const mute = useCallback(() => {
-    soundRef.current = false;
-    setSoundOn(false);
-  }, []);
+  const mute = useCallback(() => setSoundOn(false), []);
+  /* A pause() during loading rejects the pending play() with AbortError: that is not a refusal. */
+  const refused = useCallback((e) => e?.name !== "AbortError" && mute(), [mute]);
 
   /* The voice plays exactly while the clock runs with sound on. */
   useEffect(() => {
     const a = audio.current;
     if (!a) return;
-    if (running && sound) {
+    if (!running || !sound) a.pause();
+    else if (a.paused) {
       a.currentTime = clock.current / 1000;
-      a.play().catch(mute);
-    } else a.pause();
-  }, [running, sound, mute]);
+      a.play().catch(refused);
+    }
+  }, [running, sound, refused]);
 
   /** Call from a press: browsers start sound only inside one. Turning sound on also plays. */
   const setSound = useCallback(
     (on) => {
       if (!on || !voice) return mute();
-      audio.current ??= new Audio(voice);
-      if (clock.current >= total - 1) go(0);
+      if (!audio.current) {
+        audio.current = new Audio(voice);
+        /* A voice that cannot load hands the clock back to the silent film. */
+        audio.current.addEventListener("error", mute);
+      }
       /* Started here, inside the press: a browser may refuse a play() that comes later. */
-      audio.current.currentTime = clock.current / 1000;
-      audio.current.play().catch(mute);
-      soundRef.current = true;
+      seek(clock.current >= total - 1 ? 0 : clock.current);
+      audio.current.play().catch(refused);
       setSoundOn(true);
       setChoice(true);
     },
-    [voice, total, go, mute],
+    [voice, total, seek, mute, refused],
   );
 
   const seekToPointer = (e) => {
@@ -339,7 +355,7 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
       const to = e.key === "Home" ? 0 : e.key === "End" ? count - 1 : activeRef.current + (STEP_KEYS[e.key] ?? NaN);
       if (Number.isNaN(to)) return;
       e.preventDefault();
-      seek(starts[Math.min(Math.max(to, 0), count - 1)]);
+      seek(starts[clamp(to, 0, count - 1)]);
     },
     onPointerDown: (e) => {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -349,5 +365,5 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
     onPointerMove: (e) => e.currentTarget.hasPointerCapture(e.pointerId) && seekToPointer(e),
   };
 
-  return { stage, steps, track, trackProps, live, playing, running, active, reduced, total, starts, seek, setChoice, sound, setSound };
+  return { stage, steps, track, trackProps, live, playing, running, active, group: spans[active]?.[2] ?? 0, reduced, total, starts, seek, setChoice, sound, setSound };
 }

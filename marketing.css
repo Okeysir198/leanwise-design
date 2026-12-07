@@ -597,6 +597,9 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 .lw-compare thead th { position: sticky; top: 0; background: var(--muted); font-weight: 600; }
 .lw-compare tbody th { font-weight: 400; }
 .lw-compare-group th { background: var(--muted); font-size: var(--text-xs, 0.75rem); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); }
+.lw-compare-yes { color: var(--success); font-weight: 700; }
+.lw-compare-no { color: var(--muted-foreground); }
+
 /* `.lw-spec`: a table of statements (a heading, its detail, a short reference) that stacks each
    row as a block below 768px instead of scrolling sideways. Put `data-label` on a cell to name
    it when stacked; give the parts explicit ARIA table roles, since a stacked table drops its own. */
@@ -612,8 +615,6 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
   .lw-spec tbody :is(th, td) { padding: 0.25rem 0; border: 0; }
   .lw-spec td[data-label]::before { content: attr(data-label) ": "; font-weight: 500; color: var(--foreground); }
 }
-.lw-compare-yes { color: var(--success); font-weight: 700; }
-.lw-compare-no { color: var(--muted-foreground); }
 
 /* ---- Steps, quote, media ---------------------------------------------------- */
 
@@ -1093,9 +1094,11 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 .lw-film-cam[data-zoom] [data-focus] { z-index: 3; background: var(--card); box-shadow: 0 0 0 3px var(--primary); }
 /* A chapter without the app window (`plain`): a title card, a problem, an ending. */
 .lw-film-plain {
-  display: flex; flex-direction: column; justify-content: center; gap: 1em; min-height: 100%; padding: 1.5em;
+  display: flex; flex-direction: column; justify-content: center; gap: 1em; min-height: max(100%, 18rem); padding: 1.5em;
   border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background: var(--background); color: var(--foreground);
 }
+.lw-film-plain[data-align="center"] { align-items: center; text-align: center; }
+.lw-film-title { margin: 0; font-size: 1.5em; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
 .lw-film-cap {
   display: flex; align-items: center; justify-content: center; min-height: 4.6em; margin: 0; padding: 0.6em 1em;
   font-size: 1.15em; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; text-align: center; text-wrap: balance;

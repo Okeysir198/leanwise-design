@@ -21,7 +21,9 @@ export function usePlayerClock(options: {
   count: number;
   sceneMs: number;
   /** Per-scene lengths in ms; a missing entry falls back to `sceneMs`. */
-  durations?: readonly number[];
+  durations?: readonly (number | undefined)[];
+  /** The scenes that each start a group, ascending, the first being 0; `--lw-player-p` then runs over the group, and `group` names it. */
+  groups?: readonly number[];
   /** `false` stops on the last scene instead of starting again. Default `true`. */
   loop?: boolean;
   /** URL of a voice-over as long as the film. Fetched and played only after `setSound(true)`. */
@@ -31,7 +33,7 @@ export function usePlayerClock(options: {
 }): {
   /** Attach to the element whose children are the scenes; it is also what must be in view. */
   stage: import("react").RefObject<HTMLDivElement | null>;
-  /** Gets `--lw-player-p` (how far into the scene). */
+  /** Gets `--lw-player-p` (how far into the scene, or its group). */
   steps: import("react").RefObject<HTMLOListElement | null>;
   /** Gets `--lw-player-t` (how far into the film); spread `trackProps` on it for a scrubber. */
   track: import("react").RefObject<HTMLDivElement | null>;
@@ -44,6 +46,8 @@ export function usePlayerClock(options: {
   playing: boolean;
   running: boolean;
   active: number;
+  /** The active scene's group, or the scene itself without `groups`. */
+  group: number;
   reduced: boolean;
   total: number;
   /** Where each scene starts (ms), then the film's length: `count + 1` entries. */
