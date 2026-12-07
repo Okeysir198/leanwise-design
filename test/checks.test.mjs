@@ -131,3 +131,10 @@ test("lint: ctaFiles lists the only files that may use the amber CTA", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("variants: current matches every aria-current token but false", () => {
+  for (const file of ["theme.css", "theme-strict.css"]) {
+    const css = read(file);
+    assert.match(css, /@custom-variant current \(&\[aria-current\]:not\(\[aria-current="false"\]\)\);/, file);
+  }
+});

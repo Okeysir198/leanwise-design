@@ -6,7 +6,7 @@
   "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
   "dependencies": [
     "lucide-react",
-    "@leanwise/design@github:Okeysir198/leanwise-design#v7.16.2"
+    "@leanwise/design@github:Okeysir198/leanwise-design#v7.17.0"
   ],
   "registryDependencies": [],
   "files": [

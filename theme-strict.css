@@ -6,6 +6,9 @@
    palette class compiles to nothing instead of an off-brand colour.                                  */
 
 @custom-variant dark (&:is(.dark *));
+/* current: an element marked as the current one, whatever the token (page, step, location, true);
+   one selector set for every pill, row or tab, instead of one per aria-current value. */
+@custom-variant current (&[aria-current]:not([aria-current="false"]));
 
 :root {
   --radius: 0.625rem;
