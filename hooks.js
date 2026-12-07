@@ -175,10 +175,13 @@ export function useCountUp(value, { duration = 2400 } = {}) {
  * arrow keys, Home/End by scene).
  *
  * `voice` is the URL of a voice-over as long as the film. Nothing is fetched and no sound is made
- * until the reader asks (`setSound(true)`, from a press); from then the clock follows the audio,
- * so picture and voice cannot drift, and the audio pauses and seeks with the clock.
+ * until the reader asks (`setSound(true)`, from a press). The voice is then fetched whole, so it
+ * seeks exactly even where the server ignores range requests; the picture waits for it, and from
+ * then the clock follows the audio, so picture and voice cannot drift.
  */
 const STEP_KEYS = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
+/* An empty clip, played inside the press: it lets the same element play the voice once fetched. */
+const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 
 const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
 
@@ -211,6 +214,8 @@ export function usePlayerClock({ count, sceneMs, durations, groups, loop = true,
   const running = playing && inView && visible;
   const [active, setActive] = useState(0);
   const [sound, setSoundOn] = useState(false);
+  /* The voice is fetched and loaded: until then, with sound on, the picture waits. */
+  const [voiced, setVoiced] = useState(false);
   const audio = useRef(null);
   const activeRef = useRef(0);
   const clock = useRef(0);
@@ -254,11 +259,11 @@ export function usePlayerClock({ count, sceneMs, durations, groups, loop = true,
       const scene = activeRef.current;
       const to = clamp(t, 0, total - 1);
       go(to);
-      if (audio.current) audio.current.currentTime = to / 1000;
+      if (audio.current && voiced) audio.current.currentTime = to / 1000;
       if (activeRef.current === scene) sync();
       else seeked.current = true;
     },
-    [go, sync, total],
+    [go, sync, total, voiced],
   );
 
   /* A seek into another scene syncs once that scene is active and its animations exist. */
@@ -277,7 +282,9 @@ export function usePlayerClock({ count, sceneMs, durations, groups, loop = true,
     return () => {
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
-      audio.current?.pause();
+      const a = audio.current;
+      a?.pause();
+      if (a?.src.startsWith("blob:")) URL.revokeObjectURL(a.src);
     };
   }, []);
 
@@ -288,6 +295,7 @@ export function usePlayerClock({ count, sceneMs, durations, groups, loop = true,
     /* With sound on the voice is the clock; while it loads, the picture waits for it. */
     const a = sound ? audio.current : null;
     const voiceTime = () => {
+      if (!voiced) return clock.current;
       if (a.ended) return total;
       return a.readyState > 1 && !a.paused ? a.currentTime * 1000 : clock.current;
     };
@@ -302,7 +310,7 @@ export function usePlayerClock({ count, sceneMs, durations, groups, loop = true,
           return;
         }
         t %= total;
-        if (a) {
+        if (a && voiced) {
           a.currentTime = t / 1000;
           a.play().catch(() => {});
         }
@@ -311,7 +319,7 @@ export function usePlayerClock({ count, sceneMs, durations, groups, loop = true,
       raf = requestAnimationFrame(frame);
     });
     return () => cancelAnimationFrame(raf);
-  }, [running, sound, go, seek, total, loop]);
+  }, [running, sound, voiced, go, seek, total, loop]);
 
   const mute = useCallback(() => setSoundOn(false), []);
   /* A pause() during loading rejects the pending play() with AbortError: that is not a refusal. */
@@ -320,26 +328,35 @@ export function usePlayerClock({ count, sceneMs, durations, groups, loop = true,
   /* The voice plays exactly while the clock runs with sound on. */
   useEffect(() => {
     const a = audio.current;
-    if (!a) return;
+    if (!a || !voiced) return;
     if (!running || !sound) a.pause();
     else if (a.paused) {
       a.currentTime = clock.current / 1000;
       a.play().catch(refused);
     }
-  }, [running, sound, refused]);
+  }, [running, sound, voiced, refused]);
 
   /** Call from a press: browsers start sound only inside one. Turning sound on also plays. */
   const setSound = useCallback(
     (on) => {
       if (!on || !voice) return mute();
       if (!audio.current) {
-        audio.current = new Audio(voice);
+        const a = new Audio(SILENCE);
+        audio.current = a;
+        /* Played here, inside the press: a browser may refuse a first play() that comes later. */
+        a.play().catch(() => {});
         /* A voice that cannot load hands the clock back to the silent film. */
-        audio.current.addEventListener("error", mute);
+        fetch(voice)
+          .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`voice: ${r.status}`))))
+          .then((blob) => {
+            a.addEventListener("error", mute);
+            a.addEventListener("loadeddata", () => setVoiced(true), { once: true });
+            a.src = URL.createObjectURL(blob);
+            a.load();
+          })
+          .catch(mute);
       }
-      /* Started here, inside the press: a browser may refuse a play() that comes later. */
       seek(clock.current >= total - 1 ? 0 : clock.current);
-      audio.current.play().catch(refused);
       setSoundOn(true);
       setChoice(true);
     },

@@ -1225,5 +1225,5 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 
 @media (scripting: none), print {
   .lw-film-scenes { display: flex; flex-direction: column; gap: 1em; }
-  .lw-film-controls :is(.lw-film-bar, .lw-film-transcript) { display: none; }
+  .lw-film-controls .lw-film-bar { display: none; }
 }
