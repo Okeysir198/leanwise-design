@@ -130,3 +130,18 @@ test("a transcript can carry its own lines and language (a translation of a film
   assert.match(details, /<summary>Đọc dạng văn bản<\/summary>/);
   assert.deepEqual([...details.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]), ["một", "hai"]);
 });
+
+// The app window's parts the film draws (owner, 2026-12-08): a four-column plan whose clause
+// column has one width across the header and the rows, so "§" sits over its clauses; a test
+// column read from the start, not pushed to the end like a two-column row's value; tabs with a
+// current one; a step list; a bar of work; a dialog over the window.
+test("app window parts: four-column rows, tabs, steps, bar, dialog", () => {
+  const four = decls(marketingRules().find((r) => r.selector === '.lw-app-row[data-cols="4"]')?.body ?? "");
+  const tracks = four["grid-template-columns"]?.split(/\s+(?![^(]*\))/) ?? [];
+  assert.equal(tracks.length, 4, "a plan row has four columns");
+  assert.doesNotMatch(tracks[2], /auto|fr/, "the clause column is a fixed width, the same in the header and every row");
+  const last = decls(marketingRules().find((r) => r.selector === '.lw-app-row[data-cols="4"] > span:last-child')?.body ?? "");
+  assert.equal(last["text-align"], "start", "the test column reads from the start");
+  for (const sel of [".lw-app-tabs > span[aria-current]", '.lw-app-steps > li[data-state="done"] > svg', ".lw-app-bar > i", ".lw-app-dialog > .lw-app-card", '.lw-app-row[data-cols="status"]'])
+    assert.ok(marketingRules().some((r) => splitSelectorList(r.selector).includes(sel)), `${sel} is styled`);
+});
