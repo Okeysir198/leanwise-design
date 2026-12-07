@@ -118,7 +118,7 @@ function NodeBody({ node, index }: { node: FlowNode; index?: string }) {
 
 const pad = (i: number) => String(i + 1).padStart(2, "0")
 
-const TRACK = { compact: "minmax(0, 0.75fr)", wide: "minmax(0, 1.35fr)" } as const
+const TRACK = { compact: "minmax(0, 0.9fr)", wide: "minmax(0, 1.3fr)" } as const
 
 function FlowChain({
   nodes,

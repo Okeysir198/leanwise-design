@@ -147,7 +147,7 @@ test("chain: a labelled connector is read out between its cards; a bare one stay
 
 test("chain: sized cards set the row's tracks, in order, and mark themselves", async () => {
   const html = await render(MAP);
-  assert.match(html, /--flow-chain-tracks:minmax\(0, 0\.75fr\) auto minmax\(0, 1\.35fr\) auto minmax\(0, 1fr\)/);
+  assert.match(html, /--flow-chain-tracks:minmax\(0, 0\.9fr\) auto minmax\(0, 1\.3fr\) auto minmax\(0, 1fr\)/);
   assert.match(html, /data-size="compact"/);
   assert.match(html, /data-size="wide" data-featured=""/);
   assert.doesNotMatch(await render({ nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }] }), /--flow-chain-tracks/);
@@ -174,4 +174,11 @@ test("chain: data-stack=lg keeps a wide chain a column on a tablet", async () =>
   const r = rule('.lw-flow[data-stack="lg"]', "max-width: 1023.98px");
   assert.equal(r["--flow-flow"], "row");
   assert.equal(r["grid-template-columns"], "none");
+});
+
+test("chain: data-icon=tile sets the icon on a tile beside the title, and the compact sub line runs full width", async () => {
+  const { rule } = await import("./_css.mjs");
+  assert.equal(rule('.lw-flow[data-icon="tile"] .lw-flow-icon')["display"], "grid");
+  assert.match(rule('.lw-flow[data-icon="tile"] > .lw-flow-node')["grid-template-columns"], /auto minmax\(0, 1fr\)/);
+  assert.equal(rule('.lw-flow[data-icon="tile"] > .lw-flow-node[data-size="compact"] > .lw-flow-sub')["grid-column"], "1 / -1");
 });

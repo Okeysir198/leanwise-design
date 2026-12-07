@@ -740,6 +740,27 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
   }
   .lw-flow[data-stack="lg"][data-arrows] > .lw-flow-edge::after { inset-block: auto 0; inset-inline: 50% auto; translate: -50% 0; rotate: 135deg; }
 }
+/* `data-icon="tile"`: each icon sits on a soft tile at heading size, beside the title and its
+   sub line. The featured card's tile is the brand fill. */
+.lw-flow[data-icon="tile"] .lw-flow-icon {
+  display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; flex: none;
+  border-radius: calc(var(--radius) * 1.25); background: var(--accent); color: var(--accent-foreground);
+}
+.lw-flow[data-icon="tile"] .lw-flow-icon > svg { inline-size: 1.5rem; block-size: 1.5rem; }
+.lw-flow[data-icon="tile"] .lw-flow-node[data-featured] .lw-flow-icon { background: var(--primary); color: var(--primary-foreground); }
+.lw-flow[data-icon="tile"] > .lw-flow-node {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; row-gap: 0.125rem; align-items: center;
+}
+.lw-flow[data-icon="tile"] > .lw-flow-node > .lw-flow-head { grid-row: span 2; align-self: center; }
+.lw-flow[data-icon="tile"] > .lw-flow-node > .lw-flow-title { align-self: end; }
+.lw-flow[data-icon="tile"] > .lw-flow-node > .lw-flow-sub { grid-column: 2; align-self: start; }
+.lw-flow[data-icon="tile"] > .lw-flow-node > :nth-child(n+4) { grid-column: 1 / -1; }
+.lw-flow[data-icon="tile"] > .lw-flow-node[data-size="compact"] { align-items: center; row-gap: 0.5rem; text-align: start; padding-inline: 1rem; }
+/* A compact card is too narrow for a second column of text: the icon and title share the first
+   line, and the sub line runs the card's full width below. */
+.lw-flow[data-icon="tile"] > .lw-flow-node[data-size="compact"] > .lw-flow-head { grid-row: auto; }
+.lw-flow[data-icon="tile"] > .lw-flow-node[data-size="compact"] > .lw-flow-title { align-self: center; }
+.lw-flow[data-icon="tile"] > .lw-flow-node[data-size="compact"] > .lw-flow-sub { grid-column: 1 / -1; }
 /* `data-align="center"`: cards keep their own height and centre on the row's middle. */
 .lw-flow[data-align="center"] { align-items: center; }
 /* `data-align="start"`: cards keep their own height (a chain whose cards hold very different
