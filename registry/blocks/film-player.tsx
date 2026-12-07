@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { PauseIcon, PlayIcon } from "lucide-react"
+import { PauseIcon, PlayIcon, Volume2Icon, VolumeXIcon } from "lucide-react"
 import { usePlayerClock } from "@leanwise/design/hooks"
 
 import { cn } from "@/lib/utils"
@@ -16,6 +16,11 @@ import { cn } from "@/lib/utils"
    reader presses a button inside a chapter. A chapter with `focus` has the camera move in on its
    `[data-focus]` piece for that part of the chapter, dimming the rest; on a portrait stage it
    only dims.
+
+   A chapter marked `plain` draws its frame on the bare stage instead of in the app window (a
+   title card, a problem, an ending). `groups` names runs of chapters: the list under the bar then
+   shows the groups, not every chapter. `voice` adds a sound button; no sound is fetched or made
+   until the reader presses it, and from then the clock follows the voice.
 
    The server renders chapter 1 and every chapter's words; with scripting off (and in print) the
    stylesheet shows every chapter in order. Inactive chapters stay in the DOM at opacity 0. */
@@ -33,9 +38,23 @@ type FilmChapter = {
   panes?: string
   /** When the camera holds on the `[data-focus]` piece: start and end, as fractions of the chapter. */
   focus?: [number, number]
+  /** How long this chapter plays, in milliseconds. Defaults to `chapterMs`. */
+  ms?: number
+  /** Draw the frame on the bare stage, without the app window. */
+  plain?: boolean
+  /** This chapter's pill and window, where they differ from the film's. */
+  number?: React.ReactNode
+  title?: React.ReactNode
+  slogan?: React.ReactNode
+  crumb?: React.ReactNode
+  railActive?: number
+  actions?: React.ReactNode
 }
 
-type FilmPlayerLabels = { play: string; pause: string; seek: string }
+/** A named run of chapters, starting at chapter `from` (0-based) and ending where the next begins. */
+type FilmGroup = { from: number; name: React.ReactNode; stage?: React.ReactNode }
+
+type FilmPlayerLabels = { play: string; pause: string; seek: string; sound?: string; mute?: string }
 
 const pad = (i: number) => String(i + 1).padStart(2, "0")
 
@@ -52,6 +71,9 @@ function FilmPlayer({
   label,
   labels,
   chapterMs = 7000,
+  groups,
+  voice,
+  loop = true,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children" | "title"> & {
@@ -76,8 +98,18 @@ function FilmPlayer({
   labels: FilmPlayerLabels
   /** How long each chapter plays, in milliseconds. */
   chapterMs?: number
+  /** Show these in the list under the bar instead of every chapter. */
+  groups?: FilmGroup[]
+  /** URL of a voice-over as long as the film; needs `labels.sound` and `labels.mute`. */
+  voice?: string
+  /** `false` stops on the last chapter instead of starting again. */
+  loop?: boolean
 }) {
   const n = chapters.length
+  const durations = React.useMemo(() => chapters.map((c) => c.ms ?? chapterMs), [chapters, chapterMs])
+  /* What the list under the bar shows: the groups, or every chapter. */
+  const entries = groups ?? chapters.map((c, i) => ({ from: i, name: c.name, stage: c.stage }))
+  const entryOf = (scene: number) => entries.reduce((at, g, i) => (g.from <= scene ? i : at), 0)
   /* The camera's chapter (or -1) and its window, so a frame does no DOM work until it changes. */
   const zoomedAt = React.useRef(-1)
   const zoomed = React.useRef<HTMLElement | null>(null)
@@ -85,7 +117,14 @@ function FilmPlayer({
   /* The camera: zoom the active chapter's window on its focus piece while the clock is inside
      the chapter's focus window. Positions are fractions of the box, so a scaled box measures
      the same as an unscaled one. */
-  const camera = (_t: number, scene: number, within: number) => {
+  const camera = (t: number, scene: number, within: number) => {
+    if (groups) {
+      /* The list's progress line runs over the whole group, not one chapter. */
+      const g = entryOf(scene)
+      const from = starts[entries[g].from]
+      const to = starts[entries[g + 1]?.from ?? n]
+      steps.current?.style.setProperty("--lw-player-p", String((t - from) / (to - from)))
+    }
     const range = chapters[scene]?.focus
     const at = range && within >= range[0] && within < range[1] ? scene : -1
     if (at === zoomedAt.current) return
@@ -102,20 +141,25 @@ function FilmPlayer({
     cam.setAttribute("data-zoom", "")
   }
 
-  const { stage, steps, track, trackProps, live, playing, running, active, reduced, seek, setChoice } = usePlayerClock({
+  const { stage, steps, track, trackProps, live, playing, running, active, reduced, starts, seek, setChoice, sound, setSound } = usePlayerClock({
     count: n,
     sceneMs: chapterMs,
+    durations,
+    loop,
+    voice,
     onTick: camera,
   })
+  const now = chapters[active]
+  const current = entryOf(active)
 
   return (
     <div data-slot="film-player" data-live={live || undefined} data-running={running} className={cn("lw-film", className)} {...props}>
       <div className="lw-film-world">
         <div className="lw-film-top">
           <span className="lw-film-pill">
-            {number != null && <b aria-hidden="true">{number}</b>}
-            {title}
-            {slogan && <span>· {slogan}</span>}
+            {(now?.number ?? number) != null && <b aria-hidden="true">{now?.number ?? number}</b>}
+            {now?.title ?? title}
+            {(now?.slogan ?? slogan) && <span>· {now?.slogan ?? slogan}</span>}
           </span>
           {tag && <span className="lw-film-tag">{tag}</span>}
         </div>
@@ -136,22 +180,26 @@ function FilmPlayer({
               <div className="lw-film-view">
                 <div className="lw-film-cam">
                   <span aria-hidden="true" className="lw-film-dim" />
-                  <div className="lw-app">
-                    <div aria-hidden="true" className="lw-app-rail">
-                      {rail.map((icon, k) => (
-                        <i key={k} data-active={k === railActive || undefined}>
-                          {icon}
-                        </i>
-                      ))}
+                  {c.plain ? (
+                    <div className="lw-film-plain">{c.frame}</div>
+                  ) : (
+                    <div className="lw-app">
+                      <div aria-hidden="true" className="lw-app-rail">
+                        {rail.map((icon, k) => (
+                          <i key={k} data-active={k === (c.railActive ?? railActive) || undefined}>
+                            {icon}
+                          </i>
+                        ))}
+                      </div>
+                      <div className="lw-app-head">
+                        <span>{c.crumb ?? crumb}</span>
+                        {(c.actions ?? actions) && <span className="lw-app-actions">{c.actions ?? actions}</span>}
+                      </div>
+                      <div className="lw-app-body" style={c.panes ? ({ "--lw-app-cols": c.panes } as React.CSSProperties) : undefined}>
+                        {c.frame}
+                      </div>
                     </div>
-                    <div className="lw-app-head">
-                      <span>{crumb}</span>
-                      {actions && <span className="lw-app-actions">{actions}</span>}
-                    </div>
-                    <div className="lw-app-body" style={c.panes ? ({ "--lw-app-cols": c.panes } as React.CSSProperties) : undefined}>
-                      {c.frame}
-                    </div>
-                  </div>
+                  )}
                 </div>
               </div>
               <p className="lw-film-cap">{c.caption}</p>
@@ -170,6 +218,18 @@ function FilmPlayer({
           >
             {playing ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
           </button>
+          {voice && (
+            <button
+              type="button"
+              className="lw-player-play"
+              disabled={!live}
+              aria-pressed={sound}
+              aria-label={sound ? labels.mute : labels.sound}
+              onClick={() => setSound(!sound)}
+            >
+              {sound ? <Volume2Icon aria-hidden="true" /> : <VolumeXIcon aria-hidden="true" />}
+            </button>
+          )}
           <div
             ref={track}
             role="slider"
@@ -189,15 +249,15 @@ function FilmPlayer({
           </div>
         </div>
         <ol ref={steps} role="list" aria-label={label} className="lw-film-chapters">
-          {chapters.map((c, i) => (
+          {entries.map((g, i) => (
             <li key={i}>
               <button
                 type="button"
                 className="lw-player-step lw-film-chapter"
-                aria-current={i === active ? "step" : undefined}
+                aria-current={i === current ? "step" : undefined}
                 disabled={!live}
                 onClick={() => {
-                  seek(i * chapterMs)
+                  seek(starts[g.from])
                   if (!reduced) setChoice(true)
                 }}
               >
@@ -205,9 +265,9 @@ function FilmPlayer({
                   <span aria-hidden="true" className="lw-story-num">
                     {pad(i)}
                   </span>
-                  {c.stage}
+                  {g.stage}
                 </span>
-                <span className="lw-story-text">{c.name}</span>
+                <span className="lw-story-text">{g.name}</span>
                 <span aria-hidden="true" className="lw-player-progress" />
               </button>
             </li>
@@ -218,4 +278,4 @@ function FilmPlayer({
   )
 }
 
-export { FilmPlayer, type FilmChapter }
+export { FilmPlayer, type FilmChapter, type FilmGroup }

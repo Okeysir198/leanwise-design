@@ -59,3 +59,37 @@ test("the camera's transitions run only for a live film without a reduced-motion
   for (const r of marketingRules().filter((r) => /lw-film-dim|\[data-focus\]/.test(r.selector) && /opacity:\s*1|box-shadow/.test(r.body)))
     assert.match(r.selector, /\[data-zoom\]|\[data-live\]/, `${r.selector} shows the camera without the clock`);
 });
+
+test("a plain chapter draws on the bare stage, and each chapter may carry its own window", async () => {
+  const chapters = [{ ...CHAPTERS[0], plain: true }, { ...CHAPTERS[1], crumb: "Home › Other" }, CHAPTERS[2]];
+  const html = await render({ ...PROPS, chapters });
+  assert.equal((html.match(/class="lw-film-plain"/g) ?? []).length, 1);
+  assert.equal((html.match(/class="lw-app"/g) ?? []).length, 2, "a plain chapter has no app window");
+  assert.equal((html.match(/Home › Other/g) ?? []).length, 1);
+  assert.equal((html.match(/Home › App/g) ?? []).length, 1);
+});
+
+test("groups replace the chapter list, and every chapter's words stay in the HTML", async () => {
+  const groups = [{ from: 0, name: "Group A" }, { from: 2, name: "Group B" }];
+  const html = await render({ ...PROPS, groups });
+  assert.equal((html.match(/class="lw-player-step lw-film-chapter"/g) ?? []).length, groups.length);
+  for (const g of groups) assert.ok(html.includes(g.name), `${g.name} missing`);
+  for (const c of CHAPTERS) assert.ok(html.includes(c.caption) && html.includes(c.frame), `${c.caption} missing`);
+  assert.equal((html.match(/aria-current="step"/g) ?? []).length, 1);
+});
+
+test("a voice adds a sound button, off, and the server sends no audio", async () => {
+  const labels = { ...PROPS.labels, sound: "Sound on", mute: "Sound off" };
+  const html = await render({ ...PROPS, labels, voice: "/voice.mp3" });
+  assert.match(html, /aria-pressed="false"[^>]*aria-label="Sound on"|aria-label="Sound on"[^>]*aria-pressed="false"/);
+  assert.doesNotMatch(html, /<audio|voice\.mp3|autoplay/i, "nothing fetches or plays the voice before a press");
+  assert.doesNotMatch(await render(PROPS), /Sound on/, "no voice, no button");
+});
+
+test("the scan line plays only in a live film without a reduced-motion preference", () => {
+  const uses = [...css.matchAll(/\.lw-app-scan::after \{\s*animation:/g)];
+  assert.equal(uses.length, 1);
+  assert.match(chainAt(css, uses[0].index).join(" | "), /prefers-reduced-motion:\s*no-preference/);
+  const rest = marketingRules().find((r) => r.selector === ".lw-app-scan::after");
+  assert.equal(decls(rest.body).opacity, "0", "the static state shows no scan line");
+});

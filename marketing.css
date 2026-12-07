@@ -597,6 +597,21 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 .lw-compare thead th { position: sticky; top: 0; background: var(--muted); font-weight: 600; }
 .lw-compare tbody th { font-weight: 400; }
 .lw-compare-group th { background: var(--muted); font-size: var(--text-xs, 0.75rem); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); }
+/* `.lw-spec`: a table of statements (a heading, its detail, a short reference) that stacks each
+   row as a block below 768px instead of scrolling sideways. Put `data-label` on a cell to name
+   it when stacked; give the parts explicit ARIA table roles, since a stacked table drops its own. */
+.lw-spec { width: 100%; border-collapse: collapse; font-size: var(--text-sm, 0.875rem); overflow-wrap: anywhere; }
+.lw-spec :is(th, td) { padding: 0.75rem; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
+.lw-spec thead th { font-weight: 600; }
+.lw-spec tbody th { font-weight: 500; }
+.lw-spec td { color: var(--muted-foreground); }
+@media (max-width: 767.98px) {
+  .lw-spec, .lw-spec :is(tbody, tr, th, td) { display: block; }
+  .lw-spec thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lw-spec tr { padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+  .lw-spec tbody :is(th, td) { padding: 0.25rem 0; border: 0; }
+  .lw-spec td[data-label]::before { content: attr(data-label) ": "; font-weight: 500; color: var(--foreground); }
+}
 .lw-compare-yes { color: var(--success); font-weight: 700; }
 .lw-compare-no { color: var(--muted-foreground); }
 
@@ -940,7 +955,7 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
     --reveal-shift: 8px;
     animation: lwReveal 0.5s var(--ease-ui) var(--lw-part-at) both;
   }
-  :is(.lw-player, .lw-film)[data-live] .lw-player-scene[data-active] .lw-story-row.lw-story-part[data-tone="danger"] {
+  :is(.lw-player, .lw-film)[data-live] .lw-player-scene[data-active] :is(.lw-story-row, .lw-app-row, .lw-app-item, .lw-app-card).lw-story-part[data-tone="danger"] {
     animation: lwReveal 0.5s var(--ease-ui) var(--lw-part-at) both, lwFlag 1.2s var(--ease-io) calc(var(--lw-part-at) + 0.6s) both;
   }
   :is(.lw-player, .lw-film)[data-live] .lw-player-scene[data-active] .lw-story-pop {
@@ -956,11 +971,15 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
   :is(.lw-player, .lw-film)[data-live] .lw-player-scene[data-active] .lw-story-cursor::after {
     animation: lwClick 0.6s ease-out calc(var(--lw-cursor-start) + 1.1s) both;
   }
+  :is(.lw-player, .lw-film)[data-live] .lw-player-scene[data-active] .lw-app-scan::after {
+    animation: lwScan 2.2s var(--ease-io) calc(0.3s + var(--lw-part-i, 1) * 0.35s) 2 both;
+  }
   :is(.lw-player, .lw-film)[data-running="false"] .lw-player-scene[data-active] :is(.lw-story-part, .lw-story-pop, .lw-story-wipe, .lw-story-cursor),
-  :is(.lw-player, .lw-film)[data-running="false"] .lw-player-scene[data-active] .lw-story-cursor::after { animation-play-state: paused; }
+  :is(.lw-player, .lw-film)[data-running="false"] .lw-player-scene[data-active] :is(.lw-story-cursor, .lw-app-scan)::after { animation-play-state: paused; }
 }
 @keyframes lwPop { from { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; transform: scale(1.06); } to { opacity: 1; transform: none; } }
 @keyframes lwWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes lwScan { 0% { top: 0; opacity: 0; } 12%, 88% { opacity: 1; } 100% { top: 82%; opacity: 0; } }
 @keyframes lwFlag { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 4px var(--destructive-border); } }
 @keyframes lwCursor {
   from { opacity: 0; transform: translate(-4.5rem, 3.5rem); }
@@ -1071,6 +1090,11 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 .lw-film-cam [data-focus] { position: relative; border-radius: var(--radius); }
 .lw-film-cam[data-zoom] > .lw-film-dim { opacity: 1; }
 .lw-film-cam[data-zoom] [data-focus] { z-index: 3; background: var(--card); box-shadow: 0 0 0 3px var(--primary); }
+/* A chapter without the app window (`plain`): a title card, a problem, an ending. */
+.lw-film-plain {
+  display: flex; flex-direction: column; justify-content: center; gap: 1em; min-height: 100%; padding: 1.5em;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background: var(--background); color: var(--foreground);
+}
 .lw-film-cap {
   display: flex; align-items: center; justify-content: center; min-height: 4.6em; margin: 0; padding: 0.6em 1em;
   font-size: 1.15em; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; text-align: center; text-wrap: balance;
@@ -1161,6 +1185,12 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 .lw-app-page > i { display: block; height: 0.4em; margin: 0.55em 0; border-radius: 2px; background: var(--muted); }
 .lw-app-page > i:nth-of-type(2n) { width: 82%; }
 .lw-app-page > i:nth-of-type(3n) { width: 64%; }
+/* A page being read: a line sweeps down it while its chapter plays. Decoration only. */
+.lw-app-scan { position: relative; }
+.lw-app-scan::after {
+  content: ""; position: absolute; inset-inline: 0; top: 0; height: 18%; pointer-events: none; opacity: 0;
+  border-bottom: 2px solid var(--primary); background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--primary) 18%, transparent));
+}
 
 @container (min-width: 880px) {
   .lw-film-world { padding: 0.92em 1.85em 0; font-size: clamp(12px, 100cqw / 73.85, 15px); }

@@ -20,6 +20,12 @@ export function useCountUp<T extends HTMLElement = HTMLElement>(
 export function usePlayerClock(options: {
   count: number;
   sceneMs: number;
+  /** Per-scene lengths in ms; a missing entry falls back to `sceneMs`. */
+  durations?: readonly number[];
+  /** `false` stops on the last scene instead of starting again. Default `true`. */
+  loop?: boolean;
+  /** URL of a voice-over as long as the film. Fetched and played only after `setSound(true)`. */
+  voice?: string;
   /** Called every frame with the clock (ms), the active scene and how far into it (0–1). */
   onTick?: (t: number, active: number, within: number) => void;
 }): {
@@ -40,6 +46,12 @@ export function usePlayerClock(options: {
   active: number;
   reduced: boolean;
   total: number;
+  /** Where each scene starts (ms), then the film's length: `count + 1` entries. */
+  starts: number[];
   seek(t: number): void;
   setChoice(play: boolean | null): void;
+  /** Whether the voice is on. */
+  sound: boolean;
+  /** Call from a press: turning sound on also plays, and the clock then follows the voice. */
+  setSound(on: boolean): void;
 };
