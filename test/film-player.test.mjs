@@ -122,3 +122,11 @@ test("a still draws one chapter's window with no clock or controls", async () =>
   assert.equal((html.match(/class="lw-app"/g) ?? []).length, 1);
   assert.doesNotMatch(html, /<button|role="slider"|data-live|data-zoom/);
 });
+
+test("a transcript can carry its own lines and language (a translation of a film in another language)", async () => {
+  const html = await render({ ...PROPS, transcript: { label: "Đọc dạng văn bản", lang: "vi", lines: ["một", "hai"] } });
+  const details = html.match(/<details[^>]*class="lw-film-transcript"[^>]*>[\s\S]*?<\/details>/)?.[0] ?? "";
+  assert.match(details, /^<details[^>]*lang="vi"/);
+  assert.match(details, /<summary>Đọc dạng văn bản<\/summary>/);
+  assert.deepEqual([...details.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]), ["một", "hai"]);
+});

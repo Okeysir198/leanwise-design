@@ -162,10 +162,14 @@ function FilmPlayer({
   loop?: boolean
   /** Play from this chapter (0-based). Change `key` to ask again, e.g. from a button elsewhere on the page. */
   playFrom?: { chapter: number; key: number }
-  /** Names a closed "read as text" list of every caption under the controls, e.g. "Read as text". */
-  transcript?: string
+  /** Names a closed "read as text" list of every caption under the controls, e.g. "Read as text".
+   *  As an object it can carry its own `lines` (one per chapter, e.g. a translation of a film
+   *  that plays in another language) and their `lang`. */
+  transcript?: string | { label: string; lines?: React.ReactNode[]; lang?: string }
 }) {
   const n = chapters.length
+  const script: { label: string; lines?: React.ReactNode[]; lang?: string } | undefined =
+    typeof transcript === "string" ? { label: transcript } : transcript
   /* What the list under the bar shows: the groups, or every chapter. */
   const entries = groups ?? chapters.map((c, i) => ({ from: i, name: c.name, stage: c.stage }))
   /* The camera's chapter (or -1) and its window, so a frame does no DOM work until it changes. */
@@ -314,12 +318,12 @@ function FilmPlayer({
             </li>
           ))}
         </ol>
-        {transcript && (
-          <details className="lw-film-transcript">
-            <summary>{transcript}</summary>
+        {script?.label && (
+          <details className="lw-film-transcript" lang={script.lang}>
+            <summary>{script.label}</summary>
             <ol>
-              {chapters.map((c, i) => (
-                <li key={i}>{c.caption}</li>
+              {(script.lines ?? chapters.map((c) => c.caption)).map((line, i) => (
+                <li key={i}>{line}</li>
               ))}
             </ol>
           </details>
