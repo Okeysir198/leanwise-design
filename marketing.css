@@ -682,6 +682,15 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
   content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0;
   inline-size: var(--flow-seg-i, 45%); block-size: var(--flow-seg-b, 100%); background: var(--primary);
 }
+/* `data-align="start"`: cards keep their own height (a chain whose cards hold very different
+   amounts would otherwise stretch the short ones into empty boxes); in a row, the connector
+   lines up with the cards' headings instead of the row's middle. */
+.lw-flow[data-align="start"] { align-items: start; }
+@media (min-width: 768px) {
+  .lw-flow[data-align="start"]:not(.lw-flow-vertical, .lw-flow-graph) > .lw-flow-edge {
+    align-self: start; margin-block-start: calc(1.25rem + 0.5lh);
+  }
+}
 
 .lw-flow-graph {
   grid-auto-flow: unset; grid-template-columns: var(--flow-tracks); grid-template-rows: var(--flow-row-tracks);

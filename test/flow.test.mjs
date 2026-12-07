@@ -113,3 +113,12 @@ test("chain: a link left out of edges is not drawn", async () => {
   });
   assert.equal((html.match(/lw-flow-edge/g) ?? []).length, 1);
 });
+
+test("chain: data-align=start reaches the list, and the CSS keeps short cards short", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await render({ "aria-label": "Steps", "data-align": "start", nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }] });
+  assert.match(html, /<ol[^>]*data-align="start"/);
+  const css = await readFile(new URL("../marketing.css", import.meta.url), "utf8");
+  assert.match(css, /\.lw-flow\[data-align="start"\]\s*\{\s*align-items:\s*start;/);
+  assert.match(css, /\.lw-flow\[data-align="start"\][^{]*> \.lw-flow-edge\s*\{[^}]*align-self:\s*start/);
+});
