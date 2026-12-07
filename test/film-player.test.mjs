@@ -93,3 +93,27 @@ test("the scan line plays only in a live film without a reduced-motion preferenc
   const rest = marketingRules().find((r) => r.selector === ".lw-app-scan::after");
   assert.equal(decls(rest.body).opacity, "0", "the static state shows no scan line");
 });
+
+test("the track's marks follow each chapter's own length", async () => {
+  const chapters = CHAPTERS.map((c, i) => ({ ...c, ms: [1000, 3000, 4000][i] }));
+  const html = await render({ ...PROPS, chapters });
+  assert.deepEqual([...html.matchAll(/--lw-mark:([\d.]+)/g)].map((m) => Number(m[1])), [0.125, 0.5]);
+});
+
+test("a transcript lists every caption, closed, and is hidden where every chapter already shows", async () => {
+  const html = await render({ ...PROPS, transcript: "Read as text" });
+  const list = html.slice(html.indexOf("<details"), html.indexOf("</details>"));
+  assert.match(list, /^<details class="lw-film-transcript"><summary>Read as text<\/summary>/);
+  for (const c of CHAPTERS) assert.ok(list.includes(c.caption), `${c.caption} missing`);
+  const at = css.indexOf(".lw-film-controls :is(.lw-film-bar, .lw-film-transcript) { display: none; }");
+  assert.ok(at > 0);
+  assert.match(chainAt(css, at).join(" | "), /@media \(scripting: none\), print/);
+});
+
+test("the spec table stacks below 768px and keeps its head for assistive tech", () => {
+  const at = css.indexOf(".lw-spec, .lw-spec :is(tbody, tr, th, td) { display: block; }");
+  assert.ok(at > 0, "the stacking rule is missing");
+  assert.match(chainAt(css, at).join(" | "), /max-width: 767\.98px/);
+  const head = marketingRules().find((r) => r.selector === ".lw-spec thead" );
+  assert.notEqual(decls(head.body).display, "none", "a hidden head would leave the cells unnamed");
+});

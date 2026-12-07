@@ -198,6 +198,7 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
   const running = playing && inView && visible;
   const [active, setActive] = useState(0);
   const [sound, setSoundOn] = useState(false);
+  const soundRef = useRef(false);
   const audio = useRef(null);
   const activeRef = useRef(0);
   const clock = useRef(0);
@@ -276,8 +277,9 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
     }
     let last = performance.now();
     let raf = requestAnimationFrame(function frame(now) {
-      const voiced = audio.current && !audio.current.paused && audio.current.readyState > 1;
-      let t = voiced ? audio.current.currentTime * 1000 : clock.current + now - last;
+      /* With sound on the voice is the clock; while it loads, the picture waits for it. */
+      const a = soundRef.current ? audio.current : null;
+      let t = !a ? clock.current + now - last : a.ended ? total : a.readyState > 1 && !a.paused ? a.currentTime * 1000 : clock.current;
       last = now;
       if (t >= total) {
         if (!loop) {
@@ -286,7 +288,10 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
           return;
         }
         t %= total;
-        if (audio.current) audio.current.currentTime = t / 1000;
+        if (a) {
+          a.currentTime = t / 1000;
+          a.play().catch(() => {});
+        }
       }
       go(t);
       raf = requestAnimationFrame(frame);
@@ -294,27 +299,35 @@ export function usePlayerClock({ count, sceneMs, durations, loop = true, voice, 
     return () => cancelAnimationFrame(raf);
   }, [running, go, total, loop]);
 
+  const mute = useCallback(() => {
+    soundRef.current = false;
+    setSoundOn(false);
+  }, []);
+
   /* The voice plays exactly while the clock runs with sound on. */
   useEffect(() => {
     const a = audio.current;
     if (!a) return;
     if (running && sound) {
       a.currentTime = clock.current / 1000;
-      a.play().catch(() => setSoundOn(false));
+      a.play().catch(mute);
     } else a.pause();
-  }, [running, sound]);
+  }, [running, sound, mute]);
 
   /** Call from a press: browsers start sound only inside one. Turning sound on also plays. */
   const setSound = useCallback(
     (on) => {
-      if (on && voice) {
-        audio.current ??= new Audio(voice);
-        if (clock.current >= total - 1) go(0);
-        setChoice(true);
-      }
-      setSoundOn(Boolean(on && voice));
+      if (!on || !voice) return mute();
+      audio.current ??= new Audio(voice);
+      if (clock.current >= total - 1) go(0);
+      /* Started here, inside the press: a browser may refuse a play() that comes later. */
+      audio.current.currentTime = clock.current / 1000;
+      audio.current.play().catch(mute);
+      soundRef.current = true;
+      setSoundOn(true);
+      setChoice(true);
     },
-    [voice, total, go],
+    [voice, total, go, mute],
   );
 
   const seekToPointer = (e) => {

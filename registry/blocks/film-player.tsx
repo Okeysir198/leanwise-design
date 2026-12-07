@@ -75,6 +75,7 @@ function FilmPlayer({
   voice,
   loop = true,
   playFrom,
+  transcript,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children" | "title"> & {
@@ -107,6 +108,8 @@ function FilmPlayer({
   loop?: boolean
   /** Play from this chapter (0-based). Change `key` to ask again, e.g. from a button elsewhere on the page. */
   playFrom?: { chapter: number; key: number }
+  /** Names a closed "read as text" list of every caption under the controls, e.g. "Read as text". */
+  transcript?: string
 }) {
   const n = chapters.length
   const durations = React.useMemo(() => chapters.map((c) => c.ms ?? chapterMs), [chapters, chapterMs])
@@ -144,7 +147,7 @@ function FilmPlayer({
     cam.setAttribute("data-zoom", "")
   }
 
-  const { stage, steps, track, trackProps, live, playing, running, active, reduced, starts, seek, setChoice, sound, setSound } = usePlayerClock({
+  const { stage, steps, track, trackProps, live, playing, running, active, reduced, starts, total, seek, setChoice, sound, setSound } = usePlayerClock({
     count: n,
     sceneMs: chapterMs,
     durations,
@@ -254,8 +257,8 @@ function FilmPlayer({
             className="lw-player-track"
             {...trackProps}
           >
-            {chapters.slice(1).map((_, i) => (
-              <i key={i} aria-hidden="true" style={{ "--lw-mark": (i + 1) / n } as React.CSSProperties} />
+            {entries.slice(1).map((g, i) => (
+              <i key={i} aria-hidden="true" style={{ "--lw-mark": starts[g.from] / total } as React.CSSProperties} />
             ))}
           </div>
         </div>
@@ -284,6 +287,16 @@ function FilmPlayer({
             </li>
           ))}
         </ol>
+        {transcript && (
+          <details className="lw-film-transcript">
+            <summary>{transcript}</summary>
+            <ol>
+              {chapters.map((c, i) => (
+                <li key={i}>{c.caption}</li>
+              ))}
+            </ol>
+          </details>
+        )}
       </div>
     </div>
   )
