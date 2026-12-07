@@ -117,3 +117,10 @@ test("the spec table stacks below 768px and keeps its head for assistive tech", 
   const head = marketingRules().find((r) => r.selector === ".lw-spec thead" );
   assert.notEqual(decls(head.body).display, "none", "a hidden head would leave the cells unnamed");
 });
+
+test("a still draws one chapter's window with no clock or controls", async () => {
+  const html = await renderBlock("registry/blocks/film-player.tsx", "FilmStill", { chapter: CHAPTERS[1], crumb: "Home › App" });
+  assert.ok(html.includes("Frame Two") && html.includes("Home › App"));
+  assert.equal((html.match(/class="lw-app"/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /<button|role="slider"|data-live|data-zoom/);
+});

@@ -56,6 +56,65 @@ type FilmGroup = { from: number; name: React.ReactNode; stage?: React.ReactNode 
 
 type FilmPlayerLabels = { play: string; pause: string; seek: string; sound?: string; mute?: string }
 
+type FilmWindow = {
+  /** The rail's icons (decorative). */
+  rail?: React.ReactNode[]
+  railActive?: number
+  /** The breadcrumb; wrap the leading part in `.lw-app-crumb-root` to drop it in portrait. */
+  crumb: React.ReactNode
+  /** Drawn buttons at the end of the bar. */
+  actions?: React.ReactNode
+}
+
+/* What a chapter draws: its frame in the app window, or on the bare stage when `plain`. */
+function FilmFrame({ chapter: c, rail = [], railActive = 0, crumb, actions }: FilmWindow & { chapter: Omit<FilmChapter, "name" | "caption"> }) {
+  if (c.plain) return <div className="lw-film-plain">{c.frame}</div>
+  const on = c.railActive ?? railActive
+  const buttons = c.actions ?? actions
+  return (
+    <div className="lw-app">
+      <div aria-hidden="true" className="lw-app-rail">
+        {rail.map((icon, k) => (
+          <i key={k} data-active={k === on || undefined}>
+            {icon}
+          </i>
+        ))}
+      </div>
+      <div className="lw-app-head">
+        <span>{c.crumb ?? crumb}</span>
+        {buttons && <span className="lw-app-actions">{buttons}</span>}
+      </div>
+      <div className="lw-app-body" style={c.panes ? ({ "--lw-app-cols": c.panes } as React.CSSProperties) : undefined}>
+        {c.frame}
+      </div>
+    </div>
+  )
+}
+
+/* One chapter's picture as a still, with no clock or controls: a poster for the film. Its words
+   are in the DOM; hide it from assistive tech where the film itself is a click away. */
+function FilmStill({
+  chapter,
+  rail,
+  railActive,
+  crumb,
+  actions,
+  className,
+  ...props
+}: Omit<React.ComponentProps<"div">, "children"> & FilmWindow & { chapter: Omit<FilmChapter, "name" | "caption"> }) {
+  return (
+    <div data-slot="film-still" className={cn("lw-film", className)} {...props}>
+      <div className="lw-film-world lw-film-still">
+        <div className="lw-film-view">
+          <div className="lw-film-cam">
+            <FilmFrame chapter={chapter} rail={rail} railActive={railActive} crumb={crumb} actions={actions} />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const pad = (i: number) => String(i + 1).padStart(2, "0")
 
 function FilmPlayer({
@@ -64,8 +123,8 @@ function FilmPlayer({
   title,
   slogan,
   tag,
-  rail = [],
-  railActive = 0,
+  rail,
+  railActive,
   crumb,
   actions,
   label,
@@ -78,7 +137,7 @@ function FilmPlayer({
   transcript,
   className,
   ...props
-}: Omit<React.ComponentProps<"div">, "children" | "title"> & {
+}: Omit<React.ComponentProps<"div">, "children" | "title"> & FilmWindow & {
   chapters: FilmChapter[]
   /** The pill's number, e.g. 2 for the second solution. */
   number?: React.ReactNode
@@ -88,13 +147,6 @@ function FilmPlayer({
   slogan?: React.ReactNode
   /** A note opposite the pill, e.g. "Illustrative data". */
   tag?: React.ReactNode
-  /** The rail's icons (decorative). */
-  rail?: React.ReactNode[]
-  railActive?: number
-  /** The breadcrumb; wrap the leading part in `.lw-app-crumb-root` to drop it in portrait. */
-  crumb: React.ReactNode
-  /** Drawn buttons at the end of the bar. */
-  actions?: React.ReactNode
   /** Names the chapter list for assistive tech, e.g. "AI Cross-check, chapter by chapter". */
   label: string
   labels: FilmPlayerLabels
@@ -194,26 +246,7 @@ function FilmPlayer({
               <div className="lw-film-view">
                 <div className="lw-film-cam">
                   <span aria-hidden="true" className="lw-film-dim" />
-                  {c.plain ? (
-                    <div className="lw-film-plain">{c.frame}</div>
-                  ) : (
-                    <div className="lw-app">
-                      <div aria-hidden="true" className="lw-app-rail">
-                        {rail.map((icon, k) => (
-                          <i key={k} data-active={k === (c.railActive ?? railActive) || undefined}>
-                            {icon}
-                          </i>
-                        ))}
-                      </div>
-                      <div className="lw-app-head">
-                        <span>{c.crumb ?? crumb}</span>
-                        {(c.actions ?? actions) && <span className="lw-app-actions">{c.actions ?? actions}</span>}
-                      </div>
-                      <div className="lw-app-body" style={c.panes ? ({ "--lw-app-cols": c.panes } as React.CSSProperties) : undefined}>
-                        {c.frame}
-                      </div>
-                    </div>
-                  )}
+                  <FilmFrame chapter={c} rail={rail} railActive={railActive} crumb={crumb} actions={actions} />
                 </div>
               </div>
               <p className="lw-film-cap">{c.caption}</p>
@@ -302,4 +335,4 @@ function FilmPlayer({
   )
 }
 
-export { FilmPlayer, type FilmChapter, type FilmGroup }
+export { FilmPlayer, FilmStill, type FilmChapter, type FilmGroup }

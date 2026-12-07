@@ -1190,6 +1190,10 @@
       "sourcePath": "registry/blocks/film-player.tsx"
     },
     {
+      "name": "FilmStill",
+      "sourcePath": "registry/blocks/film-player.tsx"
+    },
+    {
       "name": "Flow",
       "sourcePath": "registry/blocks/flow.tsx"
     },
