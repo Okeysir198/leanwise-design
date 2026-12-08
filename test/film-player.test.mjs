@@ -78,6 +78,18 @@ test("groups replace the chapter list, and every chapter's words stay in the HTM
   assert.equal((html.match(/aria-current="step"/g) ?? []).length, 1);
 });
 
+test("an unlisted group keeps its track mark but no button; the listed ones become numbered jumps", async () => {
+  const groups = [{ from: 0, name: "Opening", listed: false }, { from: 1, name: "Group A" }, { from: 2, name: "Group B" }];
+  const html = await render({ ...PROPS, groups });
+  assert.match(html, /class="lw-film-controls" data-jumps="true"/);
+  assert.equal((html.match(/class="lw-player-step lw-film-chapter"/g) ?? []).length, 2);
+  assert.ok(!html.includes("Opening"), "an unlisted group has no button");
+  assert.ok(html.includes("1 · <!-- -->") || html.includes("1 · "), "the first listed jump is numbered 1");
+  assert.equal((html.match(/style="--lw-mark/g) ?? []).length, 2, "every group after the first keeps its mark");
+  /* The opening is current, and it is unlisted: no jump claims it. */
+  assert.equal((html.match(/aria-current="step"/g) ?? []).length, 0);
+});
+
 test("a voice adds a sound button, off, and the server sends no audio", async () => {
   const labels = { ...PROPS.labels, sound: "Sound on", mute: "Sound off" };
   const html = await render({ ...PROPS, labels, voice: "/voice.mp3" });

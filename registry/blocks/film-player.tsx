@@ -53,8 +53,10 @@ type FilmChapter = {
 }
 
 /** A named run of chapters, starting at chapter `from` (0-based) and ending where the next begins.
- *  The first group starts at 0. */
-type FilmGroup = { from: number; name: React.ReactNode; stage?: React.ReactNode }
+ *  The first group starts at 0. `listed: false` keeps a group off the list (it still has its
+ *  mark on the track); when any group is unlisted, the listed ones sit in the bar beside the track
+ *  as "1 · name" jump buttons. */
+type FilmGroup = { from: number; name: React.ReactNode; stage?: React.ReactNode; listed?: boolean }
 
 type FilmPlayerLabels = { play: string; pause: string; seek: string; sound?: string; mute?: string }
 
@@ -171,7 +173,11 @@ function FilmPlayer({
   const script: { label: string; lines?: React.ReactNode[]; lang?: string } | undefined =
     typeof transcript === "string" ? { label: transcript } : transcript
   /* What the list under the bar shows: the groups, or every chapter. */
-  const entries = groups ?? chapters.map((c, i) => ({ from: i, name: c.name, stage: c.stage }))
+  const entries: FilmGroup[] = groups ?? chapters.map((c, i) => ({ from: i, name: c.name, stage: c.stage }))
+  /* Jumps: only some groups listed, drawn as buttons in the bar. */
+  const jumps = entries.some((g) => g.listed === false)
+  /* Each listed group's number among the listed ones, from 1. */
+  const numbers = entries.reduce<number[]>((acc, g) => [...acc, (acc.at(-1) ?? 0) + (g.listed === false ? 0 : 1)], [])
   /* The camera's chapter (or -1) and its window, so a frame does no DOM work until it changes. */
   const zoomedAt = React.useRef(-1)
   const zoomed = React.useRef<HTMLElement | null>(null)
@@ -255,7 +261,7 @@ function FilmPlayer({
           ))}
         </div>
       </div>
-      <div className="lw-film-controls">
+      <div className="lw-film-controls" data-jumps={jumps || undefined}>
         <div className="lw-film-bar">
           <button
             type="button"
@@ -297,26 +303,37 @@ function FilmPlayer({
           </div>
         </div>
         <ol ref={steps} role="list" aria-label={label} className="lw-film-chapters">
-          {entries.map((g, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                className="lw-player-step lw-film-chapter"
-                aria-current={i === current ? "step" : undefined}
-                disabled={!live}
-                onClick={() => playAt(starts[g.from])}
-              >
-                <span className="lw-story-stage">
-                  <span aria-hidden="true" className="lw-story-num">
-                    {pad(i)}
-                  </span>
-                  {g.stage}
-                </span>
-                <span className="lw-story-text">{g.name}</span>
-                <span aria-hidden="true" className="lw-player-progress" />
-              </button>
-            </li>
-          ))}
+          {entries.map((g, i) =>
+            g.listed === false ? null : (
+              <li key={i}>
+                <button
+                  type="button"
+                  className="lw-player-step lw-film-chapter"
+                  aria-current={i === current ? "step" : undefined}
+                  disabled={!live}
+                  onClick={() => playAt(starts[g.from])}
+                >
+                  {jumps ? (
+                    <span className="lw-story-text">
+                      <span aria-hidden="true">{numbers[i]} · </span>
+                      {g.name}
+                    </span>
+                  ) : (
+                    <>
+                      <span className="lw-story-stage">
+                        <span aria-hidden="true" className="lw-story-num">
+                          {pad(i)}
+                        </span>
+                        {g.stage}
+                      </span>
+                      <span className="lw-story-text">{g.name}</span>
+                    </>
+                  )}
+                  <span aria-hidden="true" className="lw-player-progress" />
+                </button>
+              </li>
+            ),
+          )}
         </ol>
         {script?.label && (
           <details className="lw-film-transcript" lang={script.lang}>
