@@ -269,6 +269,15 @@ ${FOCUS_CONTROLS}:focus-visible {
 @utility focus-room {
 ${css(FOCUS_ROOM)}
 }
+/* A scroll area that rests quiet (a chat log, a side panel): a thin, faint thumb that takes the
+   full thumb role while the pointer or focus is inside it. */
+@utility scrollbar-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-subtle) transparent;
+  &:hover, &:focus-within {
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+}
 ${FOCUS_FIELDS} {
   outline: none;
   border-color: var(--ring);

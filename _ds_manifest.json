@@ -1942,6 +1942,12 @@
       "definedIn": "theme.css"
     },
     {
+      "name": "--scrollbar-subtle",
+      "value": "oklch(0.87 0.025 211)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
       "name": "--info-soft",
       "value": "oklch(0.93 0.05 240)",
       "kind": "color",

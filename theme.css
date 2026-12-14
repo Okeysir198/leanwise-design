@@ -88,6 +88,7 @@
   --selected-foreground: oklch(0.21 0.05 245);
   --row-hover: oklch(0.972 0.012 205);
   --scrollbar: oklch(0.76 0.04 211);
+  --scrollbar-subtle: oklch(0.87 0.025 211);
   --info-soft: oklch(0.93 0.05 240);
   --info-soft-foreground: oklch(0.4 0.1 245);
   --info-border: oklch(0.87 0.045 240);
@@ -183,6 +184,7 @@
   --selected-foreground: oklch(0.965 0.01 211);
   --row-hover: oklch(0.4 0.052 225);
   --scrollbar: oklch(0.52 0.06 214);
+  --scrollbar-subtle: oklch(0.43 0.045 214);
   --info-soft: oklch(0.4 0.075 238);
   --info-soft-foreground: oklch(0.93 0.05 235);
   --info-border: oklch(0.55 0.1 238);
@@ -277,6 +279,7 @@
   --color-selected-foreground: var(--selected-foreground);
   --color-row-hover: var(--row-hover);
   --color-scrollbar: var(--scrollbar);
+  --color-scrollbar-subtle: var(--scrollbar-subtle);
   --color-info-soft: var(--info-soft);
   --color-info-soft-foreground: var(--info-soft-foreground);
   --color-info-border: var(--info-border);
@@ -504,6 +507,15 @@
   padding: 4px;
   margin: -4px;
   scroll-padding: 4px;
+}
+/* A scroll area that rests quiet (a chat log, a side panel): a thin, faint thumb that takes the
+   full thumb role while the pointer or focus is inside it. */
+@utility scrollbar-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-subtle) transparent;
+  &:hover, &:focus-within {
+    scrollbar-color: var(--scrollbar) transparent;
+  }
 }
 :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="native-select"], [data-slot="sidebar-input"], input:not([data-slot]):not([type="checkbox"]):not([type="radio"]), textarea:not([data-slot]), select:not([data-slot])):focus-visible, [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible) {
   outline: none;

@@ -46,7 +46,7 @@ async function presence() {
   const classes = [
     ...colors.flatMap((c) => [`bg-${c}`, `text-${c}`, `border-${c}`, `ring-${c}`, `fill-${c}`]),
     ...Object.keys(TYPE).map((k) => `text-${k}`),
-    "focus-room", "font-sans", "font-mono", "rounded-sm", "rounded-md", "rounded-lg", "rounded-xl", "dark:bg-primary",
+    "focus-room", "scrollbar-subtle", "font-sans", "font-mono", "rounded-sm", "rounded-md", "rounded-lg", "rounded-xl", "dark:bg-primary",
   ];
   const css = await compile(ROOT, classes);
   /* Exact selector: `.bg-cta` must not be satisfied by `.bg-cta-foreground`. */

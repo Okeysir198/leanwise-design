@@ -145,6 +145,8 @@ registry's tag.
   and dropdowns keep the stock tint.
 - **Scrollbars** use the `scrollbar` role: `theme.css` points native scrollbars and the stock
   `ScrollArea` thumb at it, so no component is edited.
+  A scroll area that should rest quiet (a chat log, a side panel) takes the `scrollbar-subtle`
+  utility: a thin thumb in the `scrollbar-subtle` role that turns to `scrollbar` under the pointer or focus.
 - **Switch off** uses the neutral `switch-track` role, keyed on the stock class, no component edited.
 - **Ink follows the fill.** White on cyan and on navy; navy on amber and on warning.
 - **Focus is a solid brand ring**, never faded. `theme.css` states it unlayered, so it wins
@@ -197,6 +199,7 @@ Every role is a CSS variable in `:root` and `.dark`, and a Tailwind colour: `bg-
 | `selected` (+ `-foreground`) | A selected table row or list item; distinct from `row-hover` |
 | `row-hover` | The tint of a table row or list item under the pointer: `hover:bg-row-hover`, paler than `selected` |
 | `scrollbar` | Scroll thumbs (native and `ScrollArea`); set by `theme.css` |
+| `scrollbar-subtle` | The resting thumb of a `scrollbar-subtle` scroll area |
 | `diff-add` / `diff-del` / `diff-mod` (+ `-line`) | Opaque diff and heatmap cell grounds: matched, mismatched, not found. Body text sits on them |
 | `review` (+ `-foreground`, `-soft`, `-soft-foreground`, `-border`) | Fifth status, violet: a second-phase / review state |
 | `cta` (+ `-foreground`) | The amber call to action — one per view |
