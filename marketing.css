@@ -553,6 +553,12 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 :where(.dark .lw-form-calm :is(input:not([type="checkbox"], [type="radio"]), textarea, select):not([aria-invalid="true"], :focus-visible, :disabled)) { border-color: var(--border); }
 :where(.lw-form-calm :is(input:not([type="checkbox"], [type="radio"]), select, button[type="submit"])) { height: 2.75rem; }
 :where(.lw-form-calm button[type="submit"]) { font-size: var(--text-base, 1rem); }
+/* A stock input group is one field: the group takes the height, the fill and the dark border,
+   with the same exceptions; its control stays a transparent, borderless part of it. */
+:where(.lw-form-calm [data-slot="input-group"]:not(:has(> [data-align^="block-"], > textarea))) { height: 2.75rem; }
+:where(.lw-form-calm [data-slot="input-group"]:not(:has(:disabled))) { background-color: var(--calm-field); }
+:where(.dark .lw-form-calm [data-slot="input-group"]:not(:has([aria-invalid="true"], :focus-visible, :disabled))) { border-color: var(--border); }
+:where(.lw-form-calm [data-slot="input-group-control"]) { height: auto; align-self: stretch; background-color: transparent; border-color: transparent; }
 
 .lw-stat-row { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
 .lw-stat-value { font-size: var(--text-display-sm, clamp(1.75rem, 3.4vw, 3rem)); line-height: 1; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }

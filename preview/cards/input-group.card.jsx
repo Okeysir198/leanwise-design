@@ -1,6 +1,6 @@
 // @dsCard group="Components" name="Input group, Button group, Kbd, Item" subtitle="Addons around an input, joined buttons, key hints and list rows with actions" viewport="1200x760"
 const {
-  Button, Kbd, KbdGroup,
+  Button, Kbd, KbdGroup, Input, Label,
   InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputGroupButton, InputGroupTextarea,
   ButtonGroup, ButtonGroupSeparator,
   Item, ItemGroup, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions,
@@ -92,6 +92,28 @@ lwCard("Input group, Button group, Kbd, Item", "Four stock primitives for compos
           <ItemActions><ChevronRightIcon className="size-4" /></ItemActions>
         </a>
       </Item>
+      <Section title="Units inside a calm form">
+        <form className="lw-form-calm grid gap-3 sm:grid-cols-3" onSubmit={(e) => e.preventDefault()}>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="calm-team">Team size</Label>
+            <Input id="calm-team" type="number" defaultValue="12" />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="calm-cost">Hourly cost</Label>
+            <InputGroup>
+              <InputGroupInput id="calm-cost" type="number" defaultValue="3" />
+              <InputGroupAddon align="inline-end">USD</InputGroupAddon>
+            </InputGroup>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="calm-saved">Time saved</Label>
+            <InputGroup>
+              <InputGroupInput id="calm-saved" type="number" defaultValue="50" />
+              <InputGroupAddon align="inline-end">%</InputGroupAddon>
+            </InputGroup>
+          </div>
+        </form>
+      </Section>
     </Section>
   </div>
 ));

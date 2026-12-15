@@ -33,10 +33,22 @@ test("calm form fields: card in light, page navy in dark, 44px controls", () => 
   const calm = css.split("\n").filter((l) => l.includes(".lw-form-calm") && /\{[^}]*(background-color|border-color|height)/.test(l));
   assert.ok(calm.length >= 3, "the calm field rules are missing");
   for (const line of calm) assert.match(line, /^:where\(/, `a calm rule has specificity and would beat the theme's error override: ${line}`);
-  for (const line of calm.filter((l) => /border-color/.test(l))) {
-    assert.match(line, /:not\(\[aria-invalid="true"\], :focus-visible, :disabled\)/, `the calm border reaches an invalid, focused or disabled field: ${line}`);
+  for (const line of calm.filter((l) => /border-color: var\(--border\)/.test(l))) {
+    assert.match(line, /:not\((:has\()?\[aria-invalid="true"\], :focus-visible, :disabled\)/, `the calm border reaches an invalid, focused or disabled field: ${line}`);
   }
-  for (const line of calm.filter((l) => /background-color/.test(l))) assert.match(line, /:not\(:disabled\)/, `the calm fill hides the disabled state: ${line}`);
+  for (const line of calm.filter((l) => /background-color: var\(--calm-field\)/.test(l))) assert.match(line, /:not\((:has\()?:disabled\)/, `the calm fill hides the disabled state: ${line}`);
+});
+
+test("a stock input group inside a calm form is one calm field", () => {
+  const css = read("marketing.css");
+  const line = (needle) => css.split("\n").find((l) => l.startsWith(":where(") && l.includes(needle)) ?? "";
+  const group = '.lw-form-calm [data-slot="input-group"]';
+  assert.match(line(group + ':not(:has(> [data-align^="block-"]'), /height: 2\.75rem/, "the group keeps h-8 while its input is 44px");
+  assert.match(line(group + ":not(:has(:disabled))"), /background-color: var\(--calm-field\)/, "the addon area shows another fill than the input");
+  assert.match(line(".dark " + group), /border-color: var\(--border\)/, "the group keeps border-input in dark");
+  const control = line('.lw-form-calm [data-slot="input-group-control"]');
+  for (const decl of ["height: auto", "background-color: transparent", "border-color: transparent"]) assert.ok(control.includes(decl), `the group's control lacks ${decl}`);
+  assert.ok(css.indexOf(control) > css.indexOf(".lw-form-calm :is(input"), "the control rule comes before the calm input rules, which then win at equal specificity");
 });
 
 test("the settle is scale only, never a fade", () => {
