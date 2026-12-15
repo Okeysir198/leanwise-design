@@ -6,8 +6,8 @@
 stock shadcn on Tailwind v4, import `theme.css`, and install `@leanwise/*` registry items.
 `package.json` is the authority for the version. README.md is the user-facing doc.
 
-The repo is also the working copy of a Claude Design project
-(`d0a984d2-b71b-40df-b4b8-e3e7d03f41ee`); see "Claude Design sync".
+The repo is also the source of a Design System artifact in Claude
+(`b7e08530-4786-458d-9270-005dfe7bd242`); see "Claude Design sync".
 
 ## Rules
 
@@ -140,25 +140,26 @@ Never move a published tag — cut the next version.
 
 ## Claude Design sync
 
-`DesignSync` reads and writes the project. It is not reachable from subagents — main loop only,
-and it needs `/design-login` first. A fresh project takes every tracked file except
-`CLAUDE.md`, `.claude/`, `.github/`, `.gitignore` and `.mcp.json`; drop them from step 2's diff too.
+The design system is an artifact made from the Design System type, reached with the
+`claude-artifacts` tools (main loop). Its files sit under `project/` at their repo paths, except
+`package.json`, `package-lock.json` and `tsconfig.json`, carried as `*.from-standalone.json`;
+`project/migration-map.json` maps each. The type's rules are its `SKILL.md` (`read_file`); read
+them before a sync.
 
-1. **Version probe first**: `get_file package.json`, read `version`.
-2. **The plan**: `git diff --name-status v<that>..HEAD`. `A`/`M` lines are writes, `D` lines
-   are deletes — a delete is never implied by a write glob.
-3. `list_files` for the structural diff (it sees adds/deletes only, never content drift).
-4. `finalize_plan` — globs for writes, exact paths for deletes (pass `deletes: []` when none;
-   it is required); the user approves.
-5. `write_files` in batches of ≤256 with `localPath`, so contents never enter context.
-6. `delete_files`.
+1. **Version probe**: `read_file project/package.from-standalone.json`, read `version`.
+2. **The plan**: `git diff --name-status v<that>..HEAD`, minus `CLAUDE.md`, `.claude/`, `.github/`,
+   `.gitignore`, `.mcp.json`. `A`/`M` are writes, `D` are `remove` entries.
+3. Stage each file under a scratch `project/` at its moved path. `project/README.md` is the repo
+   README plus the "Moved to Claude" section the move appended: keep that section.
+4. `project/design-system.json` is the index: read it right before, keep every key, set
+   `lastChange`, and send it in the LAST call.
+5. `publish_files` with `mode: "patch"` and `base_version` from `list_files`.
 
-`CLAUDE.md` and `.claude/` are reserved there and rejected. Do not push `dist/` or
-`node_modules/`. Push generated files (`theme.css`, `tokens.json`, `r/`, `registry.json`)
-with their sources. `get_file` caps at 256 KiB. Anything computed in the project is a
-claim: re-derive every colour here and run `npm run check` before trusting it.
-`NAMESPACE` in `scripts/lib/bundle.mjs` is the global every card and template resolves; it is
-a fixed name, not the project id, and renaming it regenerates all of them.
+`editing: "off"` and `source` in the index mean the move's clean-up ("Finish setting up") is still
+open; it reorganises the files into the type's format and is its own planned job. Do not push
+`dist/` or `node_modules/`. Anything computed there is a claim: re-derive every colour here and
+run `npm run check` before trusting it. `NAMESPACE` in `scripts/lib/bundle.mjs` is the global every
+card and template resolves; renaming it regenerates all of them.
 
 ## Consumers
 
