@@ -141,25 +141,29 @@ Never move a published tag — cut the next version.
 ## Claude Design sync
 
 The design system is an artifact made from the Design System type, reached with the
-`claude-artifacts` tools (main loop). Its files sit under `project/` at their repo paths, except
-`package.json`, `package-lock.json` and `tsconfig.json`, carried as `*.from-standalone.json`;
-`project/migration-map.json` maps each. The type's rules are its `SKILL.md` (`read_file`); read
-them before a sync.
+`claude-artifacts` tools (main loop); its rules are the type's `SKILL.md` (`read_file`), read
+before a sync. Files sit under `project/` at their repo paths, with these differences, which a sync
+keeps:
 
-1. **Version probe**: `read_file project/package.from-standalone.json`, read `version`.
-2. **The plan**: `git diff --name-status v<that>..HEAD`, minus `CLAUDE.md`, `.claude/`, `.github/`,
-   `.gitignore`, `.mcp.json`. `A`/`M` are writes, `D` are `remove` entries.
-3. Stage each file under a scratch `project/` at its moved path. `project/README.md` is the repo
-   README plus the "Moved to Claude" section the move appended: keep that section.
-4. `project/design-system.json` is the index: read it right before, keep every key, set
-   `lastChange`, and send it in the LAST call.
-5. `publish_files` with `mode: "patch"` and `base_version` from `list_files`.
+| repo | artifact |
+|---|---|
+| `_ds_bundle.js` | `project/components/bundle.js` (header's component list rewritten; code identical) |
+| `preview/_vendor/react*.js` | `project/components/lib/react*.js` (paths to them repaired in templates and `scripts/lib/bundle.mjs`) |
+| `package.json`, `package-lock.json`, `tsconfig.json` | `project/*.from-standalone.json` |
+| `tokens.json` (DTCG) | `project/tokens.json` in the type's list shape, with `project/tokens.css`: never overwrite with ours; edit the changed entries |
+| `README.md` | `project/README.md` + a generated "Consuming this system" tail: keep the tail |
+| `preview/cards/*` | `project/components/<Comp>/{README.md,preview.html}`; old cards in `project/archived/` |
 
-`editing: "off"` and `source` in the index mean the move's clean-up ("Finish setting up") is still
-open; it reorganises the files into the type's format and is its own planned job. Do not push
-`dist/` or `node_modules/`. Anything computed there is a claim: re-derive every colour here and
-run `npm run check` before trusting it. `NAMESPACE` in `scripts/lib/bundle.mjs` is the global every
-card and template resolves; renaming it regenerates all of them.
+1. **What changed**: compare `list_files` sha256 with the repo (the artifact has no version file);
+   `git diff --name-status` from the last synced commit gives the writes and removes.
+2. Stage each changed file at its artifact path, applying the table.
+3. `project/design-system.json` is the index: read it right before, keep every key, set
+   `lastChange`, send it in the LAST call.
+4. `publish_files`, `mode: "patch"`, `base_version` from `list_files`.
+
+Anything computed there is a claim: re-derive every colour here and run `npm run check` before
+trusting it. `NAMESPACE` in `scripts/lib/bundle.mjs` is the global every card and template
+resolves; renaming it regenerates all of them.
 
 ## Consumers
 
