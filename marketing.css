@@ -89,8 +89,14 @@
 .lw-prose ol { list-style: decimal; }
 .lw-prose code { font-family: var(--font-mono); font-size: 0.9em; padding: 0.1em 0.35em; border-radius: calc(var(--radius) * 0.6); background: var(--muted); }
 .lw-prose blockquote { border-inline-start: 3px solid var(--primary); padding-inline-start: 1rem; color: var(--muted-foreground); }
-.lw-prose table { width: 100%; border-collapse: collapse; }
-.lw-prose :is(th, td) { padding-block: 0.5rem; padding-inline-end: 1rem; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
+/* An article table is a bordered card with a labelled header row. A table wider than the column
+   sits in `.lw-table-scroll` (a focusable region), which scrolls it instead of clipping it. */
+.lw-prose table { width: 100%; border: 1px solid var(--border); border-radius: var(--radius); border-collapse: separate; border-spacing: 0; overflow: hidden; }
+.lw-prose :is(th, td) { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
+.lw-prose th { padding-block: 0.6rem; background: var(--muted); color: var(--muted-foreground); font-family: var(--font-mono); font-size: 0.75em; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.lw-prose td:first-child { color: var(--foreground); font-weight: 500; }
+@media (max-width: 639.98px) { .lw-prose :is(th, td) { padding-inline: 0.375rem; } }
+.lw-table-scroll { overflow-x: auto; }
 
 /* ---- Page grounds -----------------------------------------------------------
    Content WRAPPERS that paint through ::before (glow) and ::after (hex lattice).
