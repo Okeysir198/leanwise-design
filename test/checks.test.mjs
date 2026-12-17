@@ -59,6 +59,19 @@ test("contrast: the extended chart ramp and the syntax roles are required", () =
   fails(p, /light: --syntax-number on --muted .* \(< 4\.5\)/);
 });
 
+test("contrast: the film accents hold their floors on the fixed dark ground", () => {
+  let p = clone(); p.themes.dark["film-accent-2"] = "oklch(0.6 0.11 216)";
+  fails(p, /dark: --film-accent-2 on --card .* \(< 4\.5\)/);
+  p = clone(); p.themes.dark["film-accent-1-soft"] = "oklch(0.6 0.06 194)";
+  fails(p, /dark: --film-accent-1 on --film-accent-1-soft .* \(< 4\.5\)/);
+  p = clone(); p.themes.dark["film-accent-3-border"] = p.themes.dark.card;
+  fails(p, /dark: --film-accent-3-border on --card .* \(< 3\)/);
+  p = clone(); p.themes.light["film-accent-1-border"] = p.themes.light["film-accent-1-soft"];
+  fails(p, /light: --film-accent-1-border on --film-accent-1-soft .* \(< 3\)/);
+  p = clone(); for (const t of Object.values(p.themes)) for (const s of ["-soft", "-border"]) for (const n of [1, 2, 3, 4]) delete t[`film-accent-${n}${s}`];
+  fails(p, /expected film-accent-1\.\.4 each with -soft and -border/);
+});
+
 test("lint: catches each rule, passes clean source, refuses nothing", () => {
   const dir = mkdtempSync(join(tmpdir(), "lw-lint-"));
   try {

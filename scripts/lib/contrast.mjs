@@ -9,6 +9,8 @@ const SURFACES = ["background", "card", "popover", "muted", "secondary", "sideba
 const NON_TEXT = ["input", "ring", "sidebar-ring", "primary"];
 const STATUS = /^(cta|warning|success|info|destructive|diff|review)(-|$)/
 const CHART = /^chart-[1-5]$/;
+const FILM = /^film-accent-\d+$/;
+const FILM_SET = /^film-accent-\d+(-soft|-border)?$/;
 /* Series 6..12 and the code colours: outside the brand hue band by design. */
 const CHART_EXT = /^chart-(?:[6-9]|1[0-2])$/;
 const SYNTAX = /^syntax-/;
@@ -45,6 +47,18 @@ export function pairsFor(t) {
     for (const s of [...SURFACES, "accent"]) if (t[s]) pairs.push([`${c}-foreground`, s, FLOORS.text]);
   /* Code colours are text on the code surface (muted), its lowest-contrast ground. */
   for (const c of Object.keys(t).filter((k) => SYNTAX.test(k))) pairs.push([c, "muted", FLOORS.text]);
+  /* Film accents are ink on the ONE fixed dark ground every film renders on — the dark
+     theme's background and card — and on their own soft tile fill; the border is non-text
+     UI on that ground. The values are identical in both themes, so the ground pairs run
+     in the dark theme only. */
+  for (const f of Object.keys(t).filter((k) => FILM.test(k))) {
+    for (const s of ["background", "card"]) {
+      pairs.push([f, s, FLOORS.text, 1, "dark"]);
+      pairs.push([`${f}-border`, s, FLOORS.nonText, 1, "dark"]);
+    }
+    pairs.push([f, `${f}-soft`, FLOORS.text]);
+    pairs.push([`${f}-border`, `${f}-soft`, FLOORS.nonText]);
+  }
   for (const link of ["primary", "destructive"]) pairs.push([link, "background", FLOORS.text]);
   /* Heatmap / diff cells carry body text (text-foreground) on their ground. */
   for (const d of ["diff-add", "diff-del", "diff-mod"]) if (t[d]) pairs.push(["foreground", d, FLOORS.text]);
@@ -101,6 +115,8 @@ export function checkContrast({ ANCHORS, ramp, themes, themeCss }) {
     const ext = Object.keys(t).filter((k) => CHART_EXT.test(k));
     need(ext.length === 7, `${name}: expected chart-6..12, found ${ext.length}`);
     need(Object.keys(t).filter((k) => SYNTAX.test(k)).length === 6, `${name}: expected syntax-* roles keyword, string, function, number, variable, builtin`);
+    const film = Object.keys(t).filter((k) => FILM_SET.test(k));
+    need(film.length === 12, `${name}: expected film-accent-1..4 each with -soft and -border, found ${film.length}`);
 
     /* Code colours must tell apart, in colour and for colour-blind readers (a role may repeat another's value, e.g. builtin and function). */
     const syn = Object.keys(t).filter((k) => SYNTAX.test(k)).sort();

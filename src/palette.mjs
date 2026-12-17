@@ -22,6 +22,26 @@ export const ramp = {
   900: "#024576",
 };
 
+/* Film accents: the narrated-article films vary by topic hue (teal, cyan, sky, periwinkle,
+   all in the brand band) on the ONE ground every film renders on — the dark theme's
+   background and card. One copy, spread into both theme maps: the ink (>=4.5:1 on that
+   ground and on the soft tile fill), the border (>=3:1) and the twelve-role presence are
+   checked in scripts/lib/contrast.mjs. */
+const filmAccents = {
+  "film-accent-1": "oklch(0.795 0.105 194)",
+  "film-accent-1-soft": "oklch(0.4 0.06 194)",
+  "film-accent-1-border": "oklch(0.68 0.073 194)",
+  "film-accent-2": "oklch(0.795 0.115 216)",
+  "film-accent-2-soft": "oklch(0.4 0.06 216)",
+  "film-accent-2-border": "oklch(0.68 0.081 216)",
+  "film-accent-3": "oklch(0.795 0.105 238)",
+  "film-accent-3-soft": "oklch(0.4 0.06 238)",
+  "film-accent-3-border": "oklch(0.68 0.073 238)",
+  "film-accent-4": "oklch(0.795 0.095 258)",
+  "film-accent-4-soft": "oklch(0.4 0.06 258)",
+  "film-accent-4-border": "oklch(0.68 0.066 258)",
+};
+
 export const themes = {
   light: {
     "background": "oklch(1 0 0)",
@@ -76,6 +96,7 @@ export const themes = {
     "chart-10": "oklch(0.53 0.11 165)",
     "chart-11": "#FC9D03",
     "chart-12": "oklch(0.85 0.075 211)",
+    ...filmAccents,
     /* Code colours: brand teal, blue and the amber anchor's hue, as text on the muted surface (>=4.5:1). */
     "syntax-keyword": "oklch(0.52 0.14 75)",
     "syntax-string": "oklch(0.4 0.08 75)",
@@ -175,6 +196,7 @@ export const themes = {
     "chart-10": "oklch(0.76 0.13 165)",
     "chart-11": "oklch(0.8 0.15 65)",
     "chart-12": "oklch(0.915 0.05 211)",
+    ...filmAccents,
     "syntax-keyword": "oklch(0.82 0.14 75)",
     "syntax-string": "oklch(0.88 0.08 75)",
     "syntax-function": "oklch(0.88 0.11 205)",

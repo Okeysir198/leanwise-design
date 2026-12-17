@@ -1834,6 +1834,78 @@
       "definedIn": "theme.css"
     },
     {
+      "name": "--film-accent-1",
+      "value": "oklch(0.795 0.105 194)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-1-soft",
+      "value": "oklch(0.4 0.06 194)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-1-border",
+      "value": "oklch(0.68 0.073 194)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-2",
+      "value": "oklch(0.795 0.115 216)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-2-soft",
+      "value": "oklch(0.4 0.06 216)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-2-border",
+      "value": "oklch(0.68 0.081 216)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-3",
+      "value": "oklch(0.795 0.105 238)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-3-soft",
+      "value": "oklch(0.4 0.06 238)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-3-border",
+      "value": "oklch(0.68 0.073 238)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-4",
+      "value": "oklch(0.795 0.095 258)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-4-soft",
+      "value": "oklch(0.4 0.06 258)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--film-accent-4-border",
+      "value": "oklch(0.68 0.066 258)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
       "name": "--syntax-keyword",
       "value": "oklch(0.52 0.14 75)",
       "kind": "color",

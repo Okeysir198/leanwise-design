@@ -82,6 +82,18 @@
           "chart-10": "oklch(0.53 0.11 165)",
           "chart-11": "#FC9D03",
           "chart-12": "oklch(0.85 0.075 211)",
+          "film-accent-1": "oklch(0.795 0.105 194)",
+          "film-accent-1-soft": "oklch(0.4 0.06 194)",
+          "film-accent-1-border": "oklch(0.68 0.073 194)",
+          "film-accent-2": "oklch(0.795 0.115 216)",
+          "film-accent-2-soft": "oklch(0.4 0.06 216)",
+          "film-accent-2-border": "oklch(0.68 0.081 216)",
+          "film-accent-3": "oklch(0.795 0.105 238)",
+          "film-accent-3-soft": "oklch(0.4 0.06 238)",
+          "film-accent-3-border": "oklch(0.68 0.073 238)",
+          "film-accent-4": "oklch(0.795 0.095 258)",
+          "film-accent-4-soft": "oklch(0.4 0.06 258)",
+          "film-accent-4-border": "oklch(0.68 0.066 258)",
           "syntax-keyword": "oklch(0.52 0.14 75)",
           "syntax-string": "oklch(0.4 0.08 75)",
           "syntax-function": "oklch(0.52 0.11 205)",
@@ -176,6 +188,18 @@
           "chart-10": "oklch(0.76 0.13 165)",
           "chart-11": "oklch(0.8 0.15 65)",
           "chart-12": "oklch(0.915 0.05 211)",
+          "film-accent-1": "oklch(0.795 0.105 194)",
+          "film-accent-1-soft": "oklch(0.4 0.06 194)",
+          "film-accent-1-border": "oklch(0.68 0.073 194)",
+          "film-accent-2": "oklch(0.795 0.115 216)",
+          "film-accent-2-soft": "oklch(0.4 0.06 216)",
+          "film-accent-2-border": "oklch(0.68 0.081 216)",
+          "film-accent-3": "oklch(0.795 0.105 238)",
+          "film-accent-3-soft": "oklch(0.4 0.06 238)",
+          "film-accent-3-border": "oklch(0.68 0.073 238)",
+          "film-accent-4": "oklch(0.795 0.095 258)",
+          "film-accent-4-soft": "oklch(0.4 0.06 258)",
+          "film-accent-4-border": "oklch(0.68 0.066 258)",
           "syntax-keyword": "oklch(0.82 0.14 75)",
           "syntax-string": "oklch(0.88 0.08 75)",
           "syntax-function": "oklch(0.88 0.11 205)",
@@ -343,6 +367,18 @@
           "chart-10": "oklch(0.53 0.11 165)",
           "chart-11": "#FC9D03",
           "chart-12": "oklch(0.85 0.075 211)",
+          "film-accent-1": "oklch(0.795 0.105 194)",
+          "film-accent-1-soft": "oklch(0.4 0.06 194)",
+          "film-accent-1-border": "oklch(0.68 0.073 194)",
+          "film-accent-2": "oklch(0.795 0.115 216)",
+          "film-accent-2-soft": "oklch(0.4 0.06 216)",
+          "film-accent-2-border": "oklch(0.68 0.081 216)",
+          "film-accent-3": "oklch(0.795 0.105 238)",
+          "film-accent-3-soft": "oklch(0.4 0.06 238)",
+          "film-accent-3-border": "oklch(0.68 0.073 238)",
+          "film-accent-4": "oklch(0.795 0.095 258)",
+          "film-accent-4-soft": "oklch(0.4 0.06 258)",
+          "film-accent-4-border": "oklch(0.68 0.066 258)",
           "syntax-keyword": "oklch(0.52 0.14 75)",
           "syntax-string": "oklch(0.4 0.08 75)",
           "syntax-function": "oklch(0.52 0.11 205)",
@@ -437,6 +473,18 @@
           "chart-10": "oklch(0.76 0.13 165)",
           "chart-11": "oklch(0.8 0.15 65)",
           "chart-12": "oklch(0.915 0.05 211)",
+          "film-accent-1": "oklch(0.795 0.105 194)",
+          "film-accent-1-soft": "oklch(0.4 0.06 194)",
+          "film-accent-1-border": "oklch(0.68 0.073 194)",
+          "film-accent-2": "oklch(0.795 0.115 216)",
+          "film-accent-2-soft": "oklch(0.4 0.06 216)",
+          "film-accent-2-border": "oklch(0.68 0.081 216)",
+          "film-accent-3": "oklch(0.795 0.105 238)",
+          "film-accent-3-soft": "oklch(0.4 0.06 238)",
+          "film-accent-3-border": "oklch(0.68 0.073 238)",
+          "film-accent-4": "oklch(0.795 0.095 258)",
+          "film-accent-4-soft": "oklch(0.4 0.06 258)",
+          "film-accent-4-border": "oklch(0.68 0.066 258)",
           "syntax-keyword": "oklch(0.82 0.14 75)",
           "syntax-string": "oklch(0.88 0.08 75)",
           "syntax-function": "oklch(0.88 0.11 205)",
@@ -649,7 +697,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.21.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.22.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -667,7 +715,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.21.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.22.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -701,7 +749,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.21.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.22.0"
       ],
       "registryDependencies": [
         "button"

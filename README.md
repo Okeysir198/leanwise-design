@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.21.0
+npm i github:Okeysir198/leanwise-design#v7.22.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.21.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.22.0/r/{name}.json"
   }
 }
 ```
@@ -220,6 +220,7 @@ Every role is a CSS variable in `:root` and `.dark`, and a Tailwind colour: `bg-
 | `ring` | Focus |
 | `chart-1` … `chart-5` | Data series |
 | `chart-1-foreground` … `chart-5-foreground` | A series colour as text or icon on any surface (legend labels, KPI deltas), 4.5:1. Not ink on the chart fill |
+| `film-accent-1` … `film-accent-4` (+ `-soft`, `-border`) | Accent hues for the narrated-article films, one per topic. Ink on the fixed dark film ground (the dark theme's `background`/`card`), a soft tile fill that keeps the ink at 4.5:1, and a 3:1 border. The same values in both themes |
 | `sidebar`, `sidebar-foreground`, `sidebar-primary`(`-foreground`), `sidebar-accent`(`-foreground`), `sidebar-border`, `sidebar-ring` | shadcn's sidebar |
 | `brand-50` … `brand-900`, `brand` | The cyan ramp (`brand` = 600). For illustration and data, not UI state |
 
