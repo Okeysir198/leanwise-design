@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.20.1
+npm i github:Okeysir198/leanwise-design#v7.21.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.20.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.21.0/r/{name}.json"
   }
 }
 ```
