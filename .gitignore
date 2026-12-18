@@ -1,5 +1,6 @@
 node_modules/
 .visual/
+.verify/
 .claude/worktrees/
 .remember/
 *.log
