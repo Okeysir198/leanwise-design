@@ -467,6 +467,36 @@
   .ml-auto {
     margin-left: auto;
   }
+  .scrollbar-subtle {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-subtle) transparent;
+    &:hover, &:focus-within {
+      scrollbar-color: var(--scrollbar) transparent;
+    }
+    @supports selector(::-webkit-scrollbar) {
+      &, &:hover, &:focus-within {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+      }
+      &::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      &::-webkit-scrollbar-button {
+        display: none;
+      }
+      &::-webkit-scrollbar-track, &::-webkit-scrollbar-corner {
+        background: transparent;
+      }
+      &::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background: var(--scrollbar-subtle);
+      }
+      &:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
+        background: var(--scrollbar);
+      }
+    }
+  }
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -961,13 +991,6 @@
   }
   .scroll-py-1 {
     scroll-padding-block: var(--spacing);
-  }
-  .scrollbar-subtle {
-    scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-subtle) transparent;
-    &:hover, &:focus-within {
-      scrollbar-color: var(--scrollbar) transparent;
-    }
   }
   .list-disc {
     list-style-type: disc;
