@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chat-frame",
+  "type": "registry:block",
+  "title": "Chat frame",
+  "description": "The chat block's frame, header and title alone (ChatFrame, ChatHeader, ChatTitle, CHAT_LINK_CLASS), for a loading stand-in that should not carry the rest. Styled by marketing.css.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/blocks/chat-frame.tsx",
+      "type": "registry:component",
+      "target": "components/chat-frame.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Slot } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\n/* The chat's frame and bar, apart from the rest of the `chat` block so a loading stand-in\n   (a native <dialog> in a site's entry chunk) carries only these. The frame's geometry,\n   radius and entrance are `.lw-chat-frame` in marketing.css. */\n\ntype ChatFrameProps = React.ComponentProps<\"div\"> & {\n  /** `compact` (no messages yet): min(34rem, 68% of the visual viewport) on a phone, growing to\n      `full` while the composer has focus. `full`: the visual viewport less 1.5rem. */\n  size?: \"compact\" | \"full\"\n  /** Put the frame on the child: a SheetContent, a DrawerContent or a <dialog>. */\n  asChild?: boolean\n}\n\nfunction ChatFrame({ size = \"full\", asChild = false, className, ...props }: ChatFrameProps) {\n  const Comp = asChild ? Slot.Root : \"div\"\n  return (\n    <Comp\n      data-size={size}\n      className={cn(\"lw-chat-frame border bg-popover text-sm text-popover-foreground\", className)}\n      {...props}\n    />\n  )\n}\n\n/* The bar: the mark, the title and the icon buttons (new chat, close) as children. */\nfunction ChatHeader({\n  title,\n  mark,\n  className,\n  children,\n  ...props\n}: Omit<React.ComponentProps<\"div\">, \"title\"> & {\n  /** A ChatTitle, or one wrapping the overlay's own title (`<ChatTitle asChild><SheetTitle>`). */\n  title: React.ReactNode\n  /** Replaces the brand mark (ink in light, on-dark under `.dark`). */\n  mark?: React.ReactNode\n}) {\n  return (\n    <div\n      data-slot=\"chat-header\"\n      className={cn(\n        \"flex shrink-0 items-center gap-2 border-b bg-linear-to-r from-primary/15 via-primary/5 to-transparent px-3 py-2 rtl:bg-linear-to-l\",\n        className\n      )}\n      {...props}\n    >\n      {mark ?? <span aria-hidden=\"true\" className=\"lw-chat-mark\" />}\n      {title}\n      {children}\n    </div>\n  )\n}\n\nfunction ChatTitle({ asChild = false, className, ...props }: React.ComponentProps<\"h2\"> & { asChild?: boolean }) {\n  const Comp = asChild ? Slot.Root : \"h2\"\n  return <Comp data-slot=\"chat-title\" className={cn(\"me-auto text-sm font-semibold text-primary\", className)} {...props} />\n}\n\n/* An underlined link, a 44px target on touch. Every link without a data-slot inside the frame\n   already looks like this (marketing.css); the class is for one outside it. */\nconst CHAT_LINK_CLASS = \"underline underline-offset-3 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center\"\n\nexport { ChatFrame, ChatHeader, ChatTitle, CHAT_LINK_CLASS, type ChatFrameProps }\n"
+    }
+  ]
+}

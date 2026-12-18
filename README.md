@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.23.1
+npm i github:Okeysir198/leanwise-design#v7.24.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.23.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.24.0/r/{name}.json"
   }
 }
 ```
@@ -267,7 +267,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `story` **mkt** | A product told as app frames beside their captions, driven by scroll |
 | `story-player` **mkt** | A product told as one app window that plays its scenes |
 | `film-player` **mkt** | A product told as a short film of its app |
-| `chat` **mkt** | A chat panel's markup and styling: frame, header, messages, chips, sources, actions, notices and composer |
+| `chat`, `chat-frame` **mkt** | A chat panel's markup and styling: frame, header, messages, chips, sources, actions, notices and composer |
 
 ### section-nav
 
@@ -353,15 +353,15 @@ Presentational only: your app keeps sending, streaming, scroll pinning, focus an
       <ChatEmpty title="Ask about LeanWise"><ChatChips label="Try asking" chips={starters} /></ChatEmpty>
       <ChatMessage from="user" label="You">…</ChatMessage>
       <ChatMessage from="assistant" label="LeanWise AI">
-        …<ChatSources label="Sources" links={links} linkAs={RouterLink} />
+        …<ChatSources label="Sources" links={links} linkAs={RouterLink} onLinkClick={(event, link) => …} />
         <ChatActions aria-label="Answer actions"><ChatAction label="Helpful" pressed={vote === "up"}><ThumbsUpIcon /></ChatAction></ChatActions>
         <ChatChips label="Ask next" chips={followUps} />
       </ChatMessage>
       <ChatThinking>Thinking…</ChatThinking>
       <ChatNotice tone="error" role="alert" action={<Button variant="outline" size="sm">Try again</Button>}>…</ChatNotice>
     </ChatLog>
-    <ChatComposer onSubmit={submit} status={reconnecting} disclosure={<>AI-generated answers. <a className={CHAT_LINK_CLASS} href="/privacy">Read about privacy</a></>}>
-      <ChatTextarea aria-label="Ask a question" value={draft} onChange={…} />
+    <ChatComposer onSubmit={submit} status={reconnecting} hint={counter} disclosure={<>AI-generated answers. <a href="/privacy">Read about privacy</a></>}>
+      <ChatTextarea label="Ask a question" value={draft} onChange={…} />
       <ChatSubmit label="Send" ready={canSend} />   {/* mode="stop" in the same slot while answering */}
     </ChatComposer>
   </SheetContent>
@@ -373,7 +373,17 @@ Presentational only: your app keeps sending, streaming, scroll pinning, focus an
   end corner, `min(40rem, 100dvh - 2rem)` tall. On a phone `size="full"` is the visual viewport
   less 1.5rem and `size="compact"` is `min(34rem, 68%)` of it until the composer has focus; set
   `--vv-height` and `--vv-bottom` from `visualViewport` (without them, `100dvh`). It hides vaul's
-  drag handle, rings itself inset only on keyboard focus (a pointer focus draws none), and a closed `<dialog>` stays hidden.
+  drag handle, sets its own 1rem radius, rings itself inset only on keyboard focus (a pointer
+  focus draws none), and a closed `<dialog>` stays hidden. A `<dialog>` frame enters with the
+  Sheet's and Drawer's slide and fade (none under reduced motion); a Sheet or Drawer keeps its own.
+- **Two modules.** `chat-frame` (`ChatFrame`, `ChatHeader`, `ChatTitle`, `CHAT_LINK_CLASS`) is
+  apart, so a loading stand-in imports only it; `chat` re-exports it with every other piece.
+- **Links.** Any link without a `data-slot` inside the frame is underlined; in a notice or the
+  disclosure it is also a 44px target on touch, while one in an answer stays inline so it wraps
+  (layered, so a utility still wins). `CHAT_LINK_CLASS` is the 44px form for a link outside it.
+- **Composer.** `hint` (a counter; `false` or `""` shows none) is a muted line under the input that
+  describes the textarea;
+  `ChatTextarea`'s `label` renders its visually hidden `<label>`.
 - **Pieces.** The empty state is one title line above its chips, anchored to the composer. Chips
   are full-width rows (follow-ups: two at most). An answer is full width below 640px. Send is
   never `disabled`, only `aria-disabled` until `ready`. Every control is 44px on touch.

@@ -1,7 +1,7 @@
 // @dsCard group="Blocks" name="Chat" subtitle="The chat block from 640px: a card at the bottom end corner, answering (thinking row, Stop in the send slot), with the error and limit notices" viewport="1100x800"
 const {
   ChatFrame, ChatHeader, ChatTitle, ChatLog, ChatMessage, ChatActions, ChatAction, ChatThinking, ChatNotice,
-  ChatComposer, ChatTextarea, ChatSubmit, CHAT_LINK_CLASS, Button, CopyIcon, ThumbsUpIcon, ThumbsDownIcon, SquarePenIcon, XIcon,
+  ChatComposer, ChatTextarea, ChatSubmit, Button, CopyIcon, ThumbsUpIcon, ThumbsDownIcon, SquarePenIcon, XIcon,
 } = window.LeanWiseDesign_f2d907;
 
 lwCard("Chat", "From 640px the frame is a 24rem card at the bottom end corner; the page beside it stays usable. Error and limit share one notice.", (
@@ -9,10 +9,10 @@ lwCard("Chat", "From 640px the frame is a 24rem card at the bottom end corner; t
     <div className="flex w-80 shrink-0 flex-col gap-4">
       <h2 className="text-sm font-medium">Notices</h2>
       <ChatNotice tone="error" role="alert" action={<Button variant="outline" size="sm">Try again</Button>}>
-        Something went wrong. <a href="#contact" className={CHAT_LINK_CLASS}>Contact us</a> if it keeps happening.
+        Something went wrong. <a href="#contact">Contact us</a> if it keeps happening.
       </ChatNotice>
       <ChatNotice action={<Button variant="outline" size="sm">Start a new chat</Button>}>
-        This chat has reached its limit. <a href="#contact" className={CHAT_LINK_CLASS}>Talk to our team</a>
+        This chat has reached its limit. <a href="#contact">Talk to our team</a>
       </ChatNotice>
     </div>
     {/* The frame is position: fixed; a transformed box stands in for the page. */}
@@ -35,8 +35,8 @@ lwCard("Chat", "From 640px the frame is a 24rem card at the bottom end corner; t
           <ChatMessage from="user" label="You">Which file formats can it read?</ChatMessage>
           <ChatThinking>Thinking…</ChatThinking>
         </ChatLog>
-        <ChatComposer onSubmit={(e) => e.preventDefault()} disclosure={<>AI-generated answers. <a href="#privacy" className={CHAT_LINK_CLASS}>Read about privacy</a></>}>
-          <ChatTextarea aria-label="Ask a question" placeholder="Ask about LeanWise" />
+        <ChatComposer onSubmit={(e) => e.preventDefault()} disclosure={<>AI-generated answers. <a href="#privacy">Read about privacy</a></>}>
+          <ChatTextarea label="Ask a question" placeholder="Ask about LeanWise" />
           <ChatSubmit mode="stop" label="Stop" />
         </ChatComposer>
       </ChatFrame>

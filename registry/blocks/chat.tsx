@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { Slot } from "radix-ui"
 import { ArrowRightIcon, ArrowUpIcon, ArrowUpRightIcon, SquareIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -17,63 +16,11 @@ import { Spinner } from "@/components/ui/spinner"
                          | ChatThinking | ChatNotice
                > ChatComposer (ChatTextarea + ChatSubmit)
 
-   The frame's geometry is `.lw-chat-frame` in marketing.css, so it lands on a stock SheetContent
+   ChatFrame, ChatHeader, ChatTitle and CHAT_LINK_CLASS are in chat-frame.tsx (re-exported
+   here). The frame's geometry is `.lw-chat-frame` in marketing.css, so it lands on a stock SheetContent
    or DrawerContent (`asChild`) or a native <dialog> alike: below 640px an inset card 8px from the
    edges, from 640px a 24rem card at the bottom end corner. On a phone it reads --vv-height and
    --vv-bottom (the visual viewport, set by the consumer) and falls back to 100dvh. */
-
-type ChatFrameProps = React.ComponentProps<"div"> & {
-  /** `compact` (no messages yet): min(34rem, 68% of the visual viewport) on a phone, growing to
-      `full` while the composer has focus. `full`: the visual viewport less 1.5rem. */
-  size?: "compact" | "full"
-  /** Put the frame on the child: a SheetContent, a DrawerContent or a <dialog>. */
-  asChild?: boolean
-}
-
-function ChatFrame({ size = "full", asChild = false, className, ...props }: ChatFrameProps) {
-  const Comp = asChild ? Slot.Root : "div"
-  return (
-    <Comp
-      data-size={size}
-      className={cn("lw-chat-frame rounded-2xl border bg-popover text-sm text-popover-foreground", className)}
-      {...props}
-    />
-  )
-}
-
-/* The bar: the mark, the title and the icon buttons (new chat, close) as children. */
-function ChatHeader({
-  title,
-  mark,
-  className,
-  children,
-  ...props
-}: Omit<React.ComponentProps<"div">, "title"> & {
-  /** A ChatTitle, or one wrapping the overlay's own title (`<ChatTitle asChild><SheetTitle>`). */
-  title: React.ReactNode
-  /** Replaces the brand mark (ink in light, on-dark under `.dark`). */
-  mark?: React.ReactNode
-}) {
-  return (
-    <div
-      data-slot="chat-header"
-      className={cn(
-        "flex shrink-0 items-center gap-2 border-b bg-linear-to-r from-primary/15 via-primary/5 to-transparent px-3 py-2 rtl:bg-linear-to-l",
-        className
-      )}
-      {...props}
-    >
-      {mark ?? <span aria-hidden="true" className="lw-chat-mark" />}
-      {title}
-      {children}
-    </div>
-  )
-}
-
-function ChatTitle({ asChild = false, className, ...props }: React.ComponentProps<"h2"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h2"
-  return <Comp data-slot="chat-title" className={cn("me-auto text-sm font-semibold text-primary", className)} {...props} />
-}
 
 /* The scrolling conversation. Not a live region: announce the finished answer elsewhere.
    scroll-p-4: a control focused at the edge scrolls in with its ring's room. */
@@ -165,23 +112,29 @@ function ChatMessage({
   )
 }
 
-/* A link inside a sentence (the disclosure, a notice): still a 44px target on touch. */
-const CHAT_LINK_CLASS = "underline underline-offset-3 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+type ChatLinkProps = {
+  href: string
+  className?: string
+  title?: string
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>
+  children?: React.ReactNode
+}
+type ChatSourceLink = { href: string; label: string }
 
-type ChatLinkProps = { href: string; className?: string; title?: string; children?: React.ReactNode }
-
-/* The pages an answer came from: one truncating link each. `linkAs` renders them (a router's Link). */
+/* The pages an answer came from: one truncating link each. `linkAs` renders them (a router's Link);
+   `onLinkClick` runs on a link's own click, the anchor as currentTarget. */
 function ChatSources({
   label,
   links,
   linkAs: Link = "a",
+  onLinkClick,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   label: React.ReactNode
-  links: readonly { href: string; label: string }[]
-  /** A click on any link bubbles to this element's onClick. */
+  links: readonly ChatSourceLink[]
   linkAs?: React.ElementType<ChatLinkProps>
+  onLinkClick?: (event: React.MouseEvent<HTMLAnchorElement>, link: ChatSourceLink) => void
 }) {
   const id = React.useId()
   return (
@@ -195,7 +148,8 @@ function ChatSources({
             <Link
               href={link.href}
               title={link.label}
-              className={cn(CHAT_LINK_CLASS, "inline-flex min-h-6 max-w-full gap-1 hover:text-primary")}
+              onClick={onLinkClick && ((event: React.MouseEvent<HTMLAnchorElement>) => onLinkClick(event, link))}
+              className="inline-flex min-h-6 max-w-full items-center gap-1 hover:text-primary pointer-coarse:min-h-11"
             >
               <span className="truncate">{link.label}</span>
               <ArrowUpRightIcon aria-hidden="true" className="size-3.5 shrink-0 rtl:-scale-x-100" />
@@ -243,7 +197,7 @@ function ChatThinking({ className, children, ...props }: React.ComponentProps<"d
   )
 }
 
-/* An error or a limit: the text (with a CHAT_LINK_CLASS link), then an optional `action` button. */
+/* An error or a limit: the text (a link in it is styled by the frame), then an optional `action` button. */
 function ChatNotice({
   tone = "neutral",
   action,
@@ -268,8 +222,12 @@ function ChatNotice({
   )
 }
 
+/* The hint's id, so ChatTextarea describes itself by it. */
+const ComposerContext = React.createContext<{ hintId?: string }>({})
+
 /* The input row: ChatTextarea and ChatSubmit as children. `status` (reconnecting) is a live line
-   above it, `hint` (a character counter) and `disclosure` (one centred line) sit below. */
+   above it; `hint` (a character counter) and `disclosure` (one centred line) sit below, and the
+   textarea is described by the hint while there is one. */
 function ChatComposer({
   status,
   hint,
@@ -278,6 +236,10 @@ function ChatComposer({
   children,
   ...props
 }: React.ComponentProps<"form"> & { status?: React.ReactNode; hint?: React.ReactNode; disclosure?: React.ReactNode }) {
+  const hintId = React.useId()
+  /* `showCounter && counter` passes false: no hint then. */
+  const hasHint = hint != null && hint !== false && hint !== ""
+  const context = React.useMemo(() => ({ hintId: hasHint ? hintId : undefined }), [hasHint, hintId])
   return (
     <form
       data-slot="chat-composer"
@@ -287,27 +249,52 @@ function ChatComposer({
       <p role="status" className="text-xs text-muted-foreground empty:hidden">
         {status}
       </p>
-      <InputGroup className="items-end rounded-3xl bg-background shadow-xs">{children}</InputGroup>
-      {hint}
+      <InputGroup className="items-end rounded-3xl bg-background shadow-xs">
+        <ComposerContext.Provider value={context}>{children}</ComposerContext.Provider>
+      </InputGroup>
+      {hasHint && (
+        <div id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </div>
+      )}
       {disclosure != null && <p className="text-center text-xs text-muted-foreground">{disclosure}</p>}
     </form>
   )
 }
 
-/* One line to start, centred on the button, growing to 8rem; 16px so iOS does not zoom. */
-function ChatTextarea({ className, ...props }: React.ComponentProps<typeof InputGroupTextarea>) {
+/* One line to start, centred on the button, growing to 8rem; 16px so iOS does not zoom.
+   `label` is its visually hidden <label>; the composer's hint describes it. */
+function ChatTextarea({
+  label,
+  id,
+  className,
+  ...props
+}: React.ComponentProps<typeof InputGroupTextarea> & { label?: React.ReactNode }) {
+  const ownId = React.useId()
+  const { hintId } = React.useContext(ComposerContext)
+  const inputId = id ?? ownId
   return (
-    <InputGroupTextarea
-      rows={1}
-      enterKeyHint="send"
-      className={cn("max-h-32 min-h-10 ps-4 leading-6 md:text-base pointer-coarse:py-2.5", className)}
-      {...props}
-    />
+    <>
+      {label != null && (
+        <label htmlFor={inputId} className="sr-only">
+          {label}
+        </label>
+      )}
+      <InputGroupTextarea
+        id={inputId}
+        rows={1}
+        enterKeyHint="send"
+        aria-describedby={hintId}
+        className={cn("max-h-32 min-h-10 ps-4 leading-6 md:text-base pointer-coarse:py-3", className)}
+        {...props}
+      />
+    </>
   )
 }
 
 /* Send (submit; muted while not `ready`, never `disabled`, so focus can stay on it) or Stop,
-   in the same round slot: one element whose mode changes, so focus stays on it from Send to Stop. */
+   in the same round slot: one element whose mode changes, so focus stays on it from Send to Stop.
+   2px of room above and below it on touch, where it is 44px and the textarea 48px. */
 function ChatSubmit({
   mode = "send",
   ready = false,
@@ -321,7 +308,7 @@ function ChatSubmit({
 }) {
   const stop = mode === "stop"
   return (
-    <InputGroupAddon align="inline-end" className="py-1 pointer-coarse:py-0">
+    <InputGroupAddon align="inline-end" className="py-1 pointer-coarse:py-0.5">
       <InputGroupButton
         type={stop ? "button" : "submit"}
         variant={stop ? "secondary" : "default"}
@@ -342,10 +329,8 @@ function ChatSubmit({
   )
 }
 
+export { ChatFrame, ChatHeader, ChatTitle, CHAT_LINK_CLASS, type ChatFrameProps } from "./chat-frame"
 export {
-  ChatFrame,
-  ChatHeader,
-  ChatTitle,
   ChatLog,
   ChatEmpty,
   ChatChips,
@@ -358,8 +343,7 @@ export {
   ChatComposer,
   ChatTextarea,
   ChatSubmit,
-  CHAT_LINK_CLASS,
-  type ChatFrameProps,
   type ChatChip,
   type ChatLinkProps,
+  type ChatSourceLink,
 }

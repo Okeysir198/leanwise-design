@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderBlock } from "./_render.mjs";
-import { exactRule, rule } from "./_css.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { renderBlock, renderTree } from "./_render.mjs";
+import { ROOT } from "./_root.mjs";
+import { chainAt, exactRule, marketingCss, rule } from "./_css.mjs";
 
 // Renders the shipped block. Each test pins one defect of the chat stand-in it replaces.
 const FILE = "registry/blocks/chat.tsx";
@@ -83,6 +86,7 @@ test("sources truncate, text-sm on a phone; a pressed action fills its icon", as
   const src = await render("ChatSources", { label: "Sources", links: [{ href: "/a", label: "A" }] });
   assert.ok(classesOf(src, "div").includes("text-sm"));
   assert.match(src, /<span class="truncate">A<\/span>/);
+  assert.ok(classesOf(src, "a").includes("pointer-coarse:min-h-11"), "a source link is under 44px on touch");
   const pressed = await render("ChatAction", { label: "Helpful", pressed: true });
   assert.match(pressed, /aria-pressed="true"/);
   assert.ok(classesOf(pressed, "button").includes("aria-pressed:[&_svg]:fill-current"));
@@ -103,4 +107,68 @@ test("thinking is framed as an answer, still under reduced motion; error and lim
 test("the log scrolls a focused control in with room for its ring", async () => {
   const log = classesOf(await render("ChatLog", {}), "div");
   assert.ok(log.includes("p-4") && log.includes("scroll-p-4"), log.join(" "));
+});
+
+test("the frame module carries the frame, bar and title only: no stock control lands in a stand-in", () => {
+  const src = fs.readFileSync(path.join(ROOT, "registry/blocks/chat-frame.tsx"), "utf8");
+  assert.doesNotMatch(src, /@\/components\/ui\//, "chat-frame.tsx imports a stock component");
+  assert.match(src, /export \{ ChatFrame, ChatHeader, ChatTitle, CHAT_LINK_CLASS/);
+  const chat = fs.readFileSync(path.join(ROOT, "registry/blocks/chat.tsx"), "utf8");
+  assert.match(chat, /^export \{ ChatFrame, ChatHeader, ChatTitle, CHAT_LINK_CLASS, type ChatFrameProps \} from "\.\/chat-frame"$/m, "chat.tsx does not re-export the frame");
+});
+
+test("the frame sets its own radius, so a drawer's rounded-t does not win", async () => {
+  assert.equal(rule(".lw-chat-frame")["border-radius"], "1rem");
+  const cls = classesOf(await render("ChatFrame", {}), "div");
+  assert.ok(!cls.some((c) => c.startsWith("rounded")), cls.join(" "));
+});
+
+test("on touch the 44px send button has 2px of room in a 48px row", async () => {
+  const addon = classesOf(await render("ChatSubmit", { label: "Send" }), "div");
+  assert.ok(addon.includes("pointer-coarse:py-0.5"), addon.join(" "));
+  const ta = classesOf(await render("ChatTextarea", {}), "textarea");
+  assert.ok(ta.includes("pointer-coarse:py-3"), ta.join(" "));
+});
+
+test("a <dialog> frame enters with a slide and fade, none under reduced motion", () => {
+  assert.match(rule("dialog.lw-chat-frame[open]", "prefers-reduced-motion: no-preference").animation, /^lw-chat-enter /);
+});
+
+test("links in the frame are underlined; notice and disclosure links are 44px on touch; all layered", () => {
+  const css = marketingCss();
+  const at = css.indexOf(".lw-chat-frame :where(a:not([data-slot])) { text-decoration-line: underline");
+  assert.ok(at > 0, "no default link rule");
+  assert.deepEqual(chainAt(css, at), ["@layer base"]);
+  const touch = css.indexOf('.lw-chat-frame :where([data-slot="chat-notice"], [data-slot="chat-composer"]) :where(a:not([data-slot])) { display: inline-flex; min-block-size: 2.75rem');
+  assert.ok(touch > 0, "no 44px touch rule for the notice and disclosure links");
+  assert.doesNotMatch(css, /\.lw-chat-frame :where\(a:not\(\[data-slot\]\)\) \{[^}]*inline-flex/, "a link in an answer is an unbreakable box");
+  assert.deepEqual(chainAt(css, touch), ["@layer base", "@media (pointer: coarse)"]);
+});
+
+test("the hint is styled and describes the textarea; label renders the textarea's hidden label", async () => {
+  const html = await renderTree(FILE, (M, h) =>
+    h(M.ChatComposer, { hint: "120 / 500" }, h(M.ChatTextarea, { label: "Ask a question" }), h(M.ChatSubmit, { label: "Send" })));
+  const hintId = /<div id="([^"]+)" class="text-xs text-muted-foreground">120 \/ 500<\/div>/.exec(html)?.[1];
+  assert.ok(hintId, "the hint is not a styled line with an id");
+  const ta = /<textarea[^>]*>/.exec(html)[0];
+  assert.match(ta, new RegExp(`aria-describedby="${hintId}"`));
+  const taId = /\sid="([^"]+)"/.exec(ta)[1];
+  assert.match(html, new RegExp(`<label for="${taId}" class="sr-only">Ask a question</label>`));
+  for (const hint of [undefined, false, ""]) {
+    const bare = await renderTree(FILE, (M, h) => h(M.ChatComposer, { hint }, h(M.ChatTextarea, {})));
+    assert.doesNotMatch(bare, /aria-describedby|<label|text-xs text-muted-foreground"><\/div>/, `hint=${JSON.stringify(hint)}`);
+  }
+});
+
+test("onLinkClick gets each source link's own click", async () => {
+  const seen = [];
+  const html = await renderTree(FILE, (M, h) =>
+    h(M.ChatSources, {
+      label: "Sources",
+      links: [{ href: "/a", label: "A" }],
+      linkAs: (p) => { seen.push(typeof p.onClick); return h("a", p); },
+      onLinkClick: () => {},
+    }));
+  assert.match(html, /href="\/a"/);
+  assert.deepEqual(seen, ["function"]);
 });

@@ -1536,7 +1536,7 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 }
 
 /* ---- Chat ------------------------------------------------------------------- */
-/* The `chat` block's frame geometry (its fill, border and radius are utilities on ChatFrame),
+/* The `chat` block's frame geometry and radius (its fill and border are utilities on ChatFrame),
    unlayered so it beats a stock SheetContent's or DrawerContent's own
    geometry (`asChild`) and a native <dialog>'s UA box alike. Below 640px an inset card 8px from
    the edges over the visual viewport (--vv-height, --vv-bottom, set by the consumer; 100dvh
@@ -1553,6 +1553,7 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
   max-inline-size: none;
   max-block-size: none;
   overflow: clip;
+  border-radius: 1rem;
   box-shadow: 0 24px 48px -12px var(--popover-shadow);
 }
 .lw-chat-frame:focus:not(:focus-visible) { outline: none; }
@@ -1582,6 +1583,27 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   .lw-chat-frame[data-size="compact"] { transition: block-size 300ms ease-out; }
+}
+/* A native <dialog> frame (a loading stand-in) enters as the Sheet (from 640px) and the Drawer
+   (below) do: a 2.5rem slide with a fade. A Sheet and a Drawer keep their own motion: vaul moves
+   the drawer by inline transforms while it is dragged. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  dialog.lw-chat-frame[open] { animation: lw-chat-enter 200ms ease-in-out; }
+}
+dialog.lw-chat-frame { --lw-chat-from: 0 2.5rem; }
+@media (min-width: 640px) {
+  dialog.lw-chat-frame { --lw-chat-from: 2.5rem 0; }
+  dialog.lw-chat-frame:dir(rtl) { --lw-chat-from: -2.5rem 0; }
+}
+@keyframes lw-chat-enter { from { opacity: 0; translate: var(--lw-chat-from); } }
+/* Links in the chat are underlined. On touch a notice's and the disclosure's link is a 44px
+   target; a link in an answer stays inline, so a long one wraps. Layered, so a call-site
+   utility still wins; a link with a data-slot (a Button) is left alone. */
+@layer base {
+  .lw-chat-frame :where(a:not([data-slot])) { text-decoration-line: underline; text-underline-offset: 3px; }
+  @media (pointer: coarse) {
+    .lw-chat-frame :where([data-slot="chat-notice"], [data-slot="chat-composer"]) :where(a:not([data-slot])) { display: inline-flex; min-block-size: 2.75rem; align-items: center; }
+  }
 }
 /* The header's brand mark: ink in light, the on-dark mark under `.dark`. */
 .lw-chat-mark { flex: none; inline-size: 1.25rem; block-size: calc(1.25rem * 7 / 6); background: url("assets/logo-mark.svg") no-repeat center / contain; }

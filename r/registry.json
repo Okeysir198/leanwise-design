@@ -697,7 +697,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.23.1"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.24.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -715,7 +715,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.23.1"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.24.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -749,7 +749,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.23.1"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.24.0"
       ],
       "registryDependencies": [
         "button"
@@ -780,6 +780,23 @@
       ]
     },
     {
+      "name": "chat-frame",
+      "type": "registry:block",
+      "title": "Chat frame",
+      "description": "The chat block's frame, header and title alone (ChatFrame, ChatHeader, ChatTitle, CHAT_LINK_CLASS), for a loading stand-in that should not carry the rest. Styled by marketing.css.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/chat-frame.tsx",
+          "type": "registry:component",
+          "target": "components/chat-frame.tsx"
+        }
+      ]
+    },
+    {
       "name": "chat",
       "type": "registry:block",
       "title": "Chat",
@@ -791,7 +808,8 @@
       "registryDependencies": [
         "button",
         "input-group",
-        "spinner"
+        "spinner",
+        "@leanwise/chat-frame"
       ],
       "files": [
         {

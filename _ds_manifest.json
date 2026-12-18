@@ -1203,6 +1203,22 @@
     },
     {
       "name": "CHAT_LINK_CLASS",
+      "sourcePath": "registry/blocks/chat-frame.tsx"
+    },
+    {
+      "name": "ChatFrame",
+      "sourcePath": "registry/blocks/chat-frame.tsx"
+    },
+    {
+      "name": "ChatHeader",
+      "sourcePath": "registry/blocks/chat-frame.tsx"
+    },
+    {
+      "name": "ChatTitle",
+      "sourcePath": "registry/blocks/chat-frame.tsx"
+    },
+    {
+      "name": "CHAT_LINK_CLASS",
       "sourcePath": "registry/blocks/chat.tsx"
     },
     {

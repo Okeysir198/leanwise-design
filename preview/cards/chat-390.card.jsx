@@ -2,7 +2,7 @@
 const NAME = "Chat, 390px";
 const {
   ChatFrame, ChatHeader, ChatTitle, ChatLog, ChatEmpty, ChatChips, ChatMessage, ChatSources, ChatActions, ChatAction,
-  ChatComposer, ChatTextarea, ChatSubmit, CHAT_LINK_CLASS, Button, Card, CopyIcon, ThumbsUpIcon, ThumbsDownIcon, SquarePenIcon, XIcon,
+  ChatComposer, ChatTextarea, ChatSubmit, Button, Card, CopyIcon, ThumbsUpIcon, ThumbsDownIcon, SquarePenIcon, XIcon,
 } = window.LeanWiseDesign_f2d907;
 
 const STARTERS = ["What does LeanWise do for test planning?", "How does cross-checking work on a 400-page requirements pack?", "Can I try it on my own documents?"];
@@ -15,9 +15,9 @@ const Header = ({ newChat }) => (
   </ChatHeader>
 );
 
-const Composer = ({ draft = "" }) => (
-  <ChatComposer onSubmit={(e) => e.preventDefault()} disclosure={<>AI-generated answers. <a href="#privacy" className={CHAT_LINK_CLASS}>Read about privacy</a></>}>
-    <ChatTextarea aria-label="Ask a question" placeholder="Ask about LeanWise" defaultValue={draft} />
+const Composer = ({ draft = "", hint }) => (
+  <ChatComposer onSubmit={(e) => e.preventDefault()} hint={hint} disclosure={<>AI-generated answers. <a href="#privacy">Read about privacy</a></>}>
+    <ChatTextarea label="Ask a question" placeholder="Ask about LeanWise" defaultValue={draft} />
     <ChatSubmit label="Send" ready={draft !== ""} />
   </ChatComposer>
 );
@@ -47,7 +47,7 @@ lwCard(NAME, "The chat block on a phone: an inset card. Empty (compact, starters
       <ChatFrame size="full">
         <Header />
         <EmptyLog />
-        <Composer draft="Which regulations do you check against?" />
+        <Composer draft="Which regulations do you check against?" hint="40 / 500 characters" />
       </ChatFrame>
     </Screen>
     <Screen title="Conversation">

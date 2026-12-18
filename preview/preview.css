@@ -4012,11 +4012,11 @@
     .pointer-coarse\:items-center {
       align-items: center;
     }
-    .pointer-coarse\:py-0 {
-      padding-block: 0px;
+    .pointer-coarse\:py-0\.5 {
+      padding-block: calc(var(--spacing) * 0.5);
     }
-    .pointer-coarse\:py-2\.5 {
-      padding-block: calc(var(--spacing) * 2.5);
+    .pointer-coarse\:py-3 {
+      padding-block: calc(var(--spacing) * 3);
     }
   }
   .data-open\:animate-accordion-down:where([data-state="open"]), .data-open\:animate-accordion-down:where([data-open]:not([data-open="false"])) {
