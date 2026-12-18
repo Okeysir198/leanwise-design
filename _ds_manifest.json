@@ -34,6 +34,10 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "CheckIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "ChevronRightIcon",
       "sourcePath": "node_modules/lucide-react"
     },
@@ -94,6 +98,18 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "SquarePenIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "ThumbsDownIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "ThumbsUpIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "TrendingDownIcon",
       "sourcePath": "node_modules/lucide-react"
     },
@@ -107,6 +123,10 @@
     },
     {
       "name": "UsersIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "XIcon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
@@ -1182,6 +1202,70 @@
       "sourcePath": "registry/blocks/app-shell.tsx"
     },
     {
+      "name": "CHAT_LINK_CLASS",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatAction",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatActions",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatChips",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatComposer",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatEmpty",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatFrame",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatHeader",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatLog",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatMessage",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatNotice",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatSources",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatSubmit",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatTextarea",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatThinking",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
+      "name": "ChatTitle",
+      "sourcePath": "registry/blocks/chat.tsx"
+    },
+    {
       "name": "FileUpload",
       "sourcePath": "registry/blocks/file-upload.tsx"
     },
@@ -1370,6 +1454,34 @@
       "viewport": "1100x900",
       "subtitle": "Stock dashboard-01 section cards, StateView (loading / empty / error) and FileUpload",
       "name": "Section cards, state, upload"
+    },
+    {
+      "path": "preview/cards/chat-320.card.html",
+      "group": "Blocks",
+      "viewport": "320x2300",
+      "subtitle": "The chat block at 320px: empty, input focused and a conversation, each in a phone screen",
+      "name": "Chat, 320px"
+    },
+    {
+      "path": "preview/cards/chat-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x2300",
+      "subtitle": "The chat block at 375px: empty, input focused and a conversation, each in a phone screen",
+      "name": "Chat, 375px"
+    },
+    {
+      "path": "preview/cards/chat-390.card.html",
+      "group": "Blocks",
+      "viewport": "390x2300",
+      "subtitle": "The chat block at 390px: empty, input focused and a conversation, each in a phone screen",
+      "name": "Chat, 390px"
+    },
+    {
+      "path": "preview/cards/chat.card.html",
+      "group": "Blocks",
+      "viewport": "1100x800",
+      "subtitle": "The chat block from 640px: a card at the bottom end corner, answering (thinking row, Stop in the send slot), with the error and limit notices",
+      "name": "Chat"
     },
     {
       "path": "preview/cards/display-fit.card.html",

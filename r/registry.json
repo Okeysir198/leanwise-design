@@ -697,7 +697,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.22.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.23.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -715,7 +715,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.22.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.23.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -749,7 +749,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.22.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.23.0"
       ],
       "registryDependencies": [
         "button"
@@ -776,6 +776,28 @@
           "path": "registry/blocks/site-header.tsx",
           "type": "registry:component",
           "target": "components/site-header.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chat",
+      "type": "registry:block",
+      "title": "Chat",
+      "description": "A presentational chat panel: frame (an inset card on a phone, a bottom-end card from 640px; on a Sheet, Drawer or native <dialog>), header, log, bottom-anchored empty state, full-width question chips, user and assistant messages, sources, answer actions, thinking row, notices and the composer. Markup and styling only; the consumer owns behaviour. Styled by marketing.css.",
+      "dependencies": [
+        "lucide-react",
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "button",
+        "input-group",
+        "spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/chat.tsx",
+          "type": "registry:component",
+          "target": "components/chat.tsx"
         }
       ]
     },

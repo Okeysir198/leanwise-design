@@ -46,6 +46,7 @@ follow its component guidance.
   of link cards with `description`/`status`/`icon`/`image`, `menuFooter` in the phone sheet,
   links through `linkAs`), `@leanwise/language-toggle`, `@leanwise/theme-toggle` (`binary` for a
   light/dark switch, `defaultTheme` with `<html data-theme-default>`), `@leanwise/illustrations`,
+  `@leanwise/chat` (a chat panel's markup on a Sheet, Drawer or `<dialog>`; your app keeps the behaviour),
   `THEME_BOOTSTRAP` from `@leanwise/design/theme-script` first in `<head>`, `<SectionNav sticky>`
   for a contents rail. Never keep a local copy of a block to add a field: ask for it upstream.
 - **A title that must keep its lines takes `lw-display-fit`** (with `lw-display`, lines split by

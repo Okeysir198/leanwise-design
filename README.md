@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.22.0
+npm i github:Okeysir198/leanwise-design#v7.23.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.22.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.23.0/r/{name}.json"
   }
 }
 ```
@@ -267,6 +267,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `story` **mkt** | A product told as app frames beside their captions, driven by scroll |
 | `story-player` **mkt** | A product told as one app window that plays its scenes |
 | `film-player` **mkt** | A product told as a short film of its app |
+| `chat` **mkt** | A chat panel's markup and styling: frame, header, messages, chips, sources, actions, notices and composer |
 
 ### section-nav
 
@@ -338,6 +339,45 @@ any other edge gives a graph laid on a grid whose connectors are CSS borders, so
 server with no SVG and no measurement. A graph also renders a visually hidden successors table for
 screen readers, so it needs `label` and `tableLabels`. Below 768px both forms stack.
 
+### chat
+
+Presentational only: your app keeps sending, streaming, scroll pinning, focus and history. Compose:
+
+```tsx
+<ChatFrame asChild size={messages.length ? "full" : "compact"} style={{ "--vv-height": ..., "--vv-bottom": ... }}>
+  <SheetContent side="right" showCloseButton={false}>        {/* or DrawerContent, or a <dialog> */}
+    <ChatHeader title={<ChatTitle asChild><SheetTitle>LeanWise AI</SheetTitle></ChatTitle>}>
+      <Button variant="ghost" size="icon-sm" aria-label="Close"><XIcon /></Button>
+    </ChatHeader>
+    <ChatLog aria-label="Conversation">
+      <ChatEmpty title="Ask about LeanWise"><ChatChips label="Try asking" chips={starters} /></ChatEmpty>
+      <ChatMessage from="user" label="You">…</ChatMessage>
+      <ChatMessage from="assistant" label="LeanWise AI">
+        …<ChatSources label="Sources" links={links} linkAs={RouterLink} />
+        <ChatActions aria-label="Answer actions"><ChatAction label="Helpful" pressed={vote === "up"}><ThumbsUpIcon /></ChatAction></ChatActions>
+        <ChatChips label="Ask next" chips={followUps} />
+      </ChatMessage>
+      <ChatThinking>Thinking…</ChatThinking>
+      <ChatNotice tone="error" role="alert" action={<Button variant="outline" size="sm">Try again</Button>}>…</ChatNotice>
+    </ChatLog>
+    <ChatComposer onSubmit={submit} status={reconnecting} disclosure={<>AI-generated answers. <a className={CHAT_LINK_CLASS} href="/privacy">Read about privacy</a></>}>
+      <ChatTextarea aria-label="Ask a question" value={draft} onChange={…} />
+      <ChatSubmit label="Send" ready={canSend} />   {/* mode="stop" in the same slot while answering */}
+    </ChatComposer>
+  </SheetContent>
+</ChatFrame>
+```
+
+- **The frame** (`.lw-chat-frame`, unlayered in `marketing.css`, so it beats the overlay's own
+  geometry): below 640px an inset card 8px from the edges, from 640px a 24rem card at the bottom
+  end corner, `min(40rem, 100dvh - 2rem)` tall. On a phone `size="full"` is the visual viewport
+  less 1.5rem and `size="compact"` is `min(34rem, 68%)` of it until the composer has focus; set
+  `--vv-height` and `--vv-bottom` from `visualViewport` (without them, `100dvh`). It hides vaul's
+  drag handle, draws no focus ring of its own, and a closed `<dialog>` stays hidden.
+- **Pieces.** The empty state is one title line above its chips, anchored to the composer. Chips
+  are full-width rows (follow-ups: two at most). An answer is full width below 640px. Send is
+  never `disabled`, only `aria-disabled` until `ready`. Every control is 44px on touch.
+
 ### story, story-player and film-player
 
 Three ways to tell a product in app drawings whose words stay in the page. All three render every
@@ -385,6 +425,7 @@ JavaScript. Draw frames with `lw-story-row` (`data-tone="brand"|"danger"`, `data
 | `lw-container`, `lw-section`, `lw-section-head`, `lw-section-muted` | Page rhythm |
 | `lw-page-ground` (+ `data-ground="mist"`), `lw-page-dark`, `lw-aurora` | Page backgrounds |
 | `lw-site-header`, `lw-site-brand` (+ `img.is-ink`/`img.is-ondark`, `lw-site-brand-name`), `lw-site-nav`, `lw-site-actions`, `lw-announce` | Site chrome (the `site-header` block emits the rest) |
+| `lw-chat-frame` (+ `data-size`), `lw-chat-mark` | The chat panel's frame and mark (the `chat` block emits them) |
 | `lw-chip` + `data-tone` (`success`, `warning`, `danger`, `info`, `neutral`) | A status chip that wraps |
 | `lw-hero`, `lw-hero-compact`, `lw-hero-plain`, `lw-hero-actions`, `lw-display`, `lw-display-sm`, `lw-display-fit`, `lw-eyebrow`, `lw-lead` | Hero and display type |
 | `lw-features`, `lw-feature`, `lw-feature-icon`, `lw-steps`, `lw-step` | Feature grids and flows |
