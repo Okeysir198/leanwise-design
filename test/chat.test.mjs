@@ -12,8 +12,11 @@ const classesOf = (html, tag) => {
   return m[1].replaceAll("&amp;", "&").split(" ");
 };
 
-test("the frame draws no focus ring of its own; a closed <dialog> or [hidden] frame stays hidden", () => {
-  assert.equal(exactRule(".lw-chat-frame:focus").outline, "none");
+test("the frame rings inset on keyboard focus only; a closed <dialog> or [hidden] frame stays hidden", () => {
+  assert.equal(exactRule(".lw-chat-frame:focus:not(:focus-visible)").outline, "none");
+  const ring = exactRule(".lw-chat-frame:focus-visible");
+  assert.equal(ring.outline, "2px solid var(--ring)");
+  assert.equal(ring["outline-offset"], "-2px", "an outer ring doubles the border and overflow: clip cuts it");
   assert.equal(exactRule(".lw-chat-frame:is(dialog:not([open]), [hidden])").display, "none");
 });
 

@@ -1540,8 +1540,7 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
    unlayered so it beats a stock SheetContent's or DrawerContent's own
    geometry (`asChild`) and a native <dialog>'s UA box alike. Below 640px an inset card 8px from
    the edges over the visual viewport (--vv-height, --vv-bottom, set by the consumer; 100dvh
-   without them); from 640px a 24rem card at the bottom end corner. The frame takes programmatic
-   focus on open and draws no ring: its controls keep theirs. */
+   without them); from 640px a 24rem card at the bottom end corner. */
 .lw-chat-frame {
   position: fixed;
   z-index: 50;
@@ -1556,7 +1555,10 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
   overflow: clip;
   box-shadow: 0 24px 48px -12px var(--popover-shadow);
 }
-.lw-chat-frame:focus { outline: none; }
+.lw-chat-frame:focus:not(:focus-visible) { outline: none; }
+/* Keyboard focus on the frame itself (a phone-width open keeps the soft keyboard shut by
+   focusing it): the theme's 2px ring, inset, so it neither doubles the border nor is clipped. */
+.lw-chat-frame:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 /* The host's own hidden state beats the frame's display. */
 .lw-chat-frame:is(dialog:not([open]), [hidden]) { display: none; }
 /* vaul's drag handle: the frame looks like the desktop card; Back or the close button closes it. */

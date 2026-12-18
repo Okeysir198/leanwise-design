@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.23.0
+npm i github:Okeysir198/leanwise-design#v7.23.1
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.23.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.23.1/r/{name}.json"
   }
 }
 ```
@@ -373,7 +373,7 @@ Presentational only: your app keeps sending, streaming, scroll pinning, focus an
   end corner, `min(40rem, 100dvh - 2rem)` tall. On a phone `size="full"` is the visual viewport
   less 1.5rem and `size="compact"` is `min(34rem, 68%)` of it until the composer has focus; set
   `--vv-height` and `--vv-bottom` from `visualViewport` (without them, `100dvh`). It hides vaul's
-  drag handle, draws no focus ring of its own, and a closed `<dialog>` stays hidden.
+  drag handle, rings itself inset only on keyboard focus (a pointer focus draws none), and a closed `<dialog>` stays hidden.
 - **Pieces.** The empty state is one title line above its chips, anchored to the composer. Chips
   are full-width rows (follow-ups: two at most). An answer is full width below 640px. Send is
   never `disabled`, only `aria-disabled` until `ready`. Every control is 44px on touch.
