@@ -555,8 +555,9 @@
 /* A scroll area that rests quiet (a chat log, a side panel): a thin, faint thumb that takes the
    full thumb role while the pointer or focus is inside it. Where ::-webkit-scrollbar exists
    (Chromium, Safari), `thin` still draws a 10px bar with arrow buttons on a fine pointer, so
-   the bar is a 6px rounded thumb there; Chromium reads those pseudo-elements only while
-   scrollbar-width and scrollbar-color are auto (scrollbar-color also inherits from html). */
+   the bar is a 6px rounded thumb there; a touch device keeps its native overlay. Chromium reads
+   those pseudo-elements only while scrollbar-width and scrollbar-color are auto
+   (scrollbar-color also inherits from html). */
 @utility scrollbar-subtle {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-subtle) transparent;
@@ -564,26 +565,28 @@
     scrollbar-color: var(--scrollbar) transparent;
   }
   @supports selector(::-webkit-scrollbar) {
-    &, &:hover, &:focus-within {
-      scrollbar-width: auto;
-      scrollbar-color: auto;
-    }
-    &::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    &::-webkit-scrollbar-button {
-      display: none;
-    }
-    &::-webkit-scrollbar-track, &::-webkit-scrollbar-corner {
-      background: transparent;
-    }
-    &::-webkit-scrollbar-thumb {
-      border-radius: 9999px;
-      background: var(--scrollbar-subtle);
-    }
-    &:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
-      background: var(--scrollbar);
+    @media (pointer: fine) {
+      &, &:hover, &:focus-within {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+      }
+      &::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      &::-webkit-scrollbar-button {
+        display: none;
+      }
+      &::-webkit-scrollbar-track, &::-webkit-scrollbar-corner {
+        background: transparent;
+      }
+      &::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background: var(--scrollbar-subtle);
+      }
+      &:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
+        background: var(--scrollbar);
+      }
     }
   }
 }

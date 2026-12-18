@@ -7,11 +7,11 @@ import { decls } from "./_css.mjs";
 /* `scrollbar-subtle` as Tailwind emits it (nested, as it ships): Firefox keeps the thin,
    coloured bar; where ::-webkit-scrollbar exists the standard properties reset to auto
    (Chromium ignores the pseudo-elements otherwise) and the bar is a 6px rounded thumb with
-   no arrow buttons. */
+   no arrow buttons, on a fine pointer only (a phone keeps its 0px overlay). */
 const out = await compile(ROOT, ["scrollbar-subtle"]);
 const start = out.indexOf(".scrollbar-subtle {");
 const util = out.slice(start);
-const at = util.indexOf("@supports selector(::-webkit-scrollbar) {");
+const at = util.indexOf("@supports selector(::-webkit-scrollbar) {\n      @media (pointer: fine) {");
 /** Declarations of the nested rule `sel {` found after `from` in the utility. */
 const body = (sel, from = 0) => {
   const i = util.indexOf(sel + " {", from);
@@ -29,7 +29,7 @@ test("scrollbar-subtle: Firefox path is thin with the subtle thumb", () => {
 });
 
 test("scrollbar-subtle: the webkit path resets to auto and draws a 6px rounded thumb, no buttons", () => {
-  assert.ok(at > 0, "an @supports selector(::-webkit-scrollbar) block inside the utility");
+  assert.ok(at > 0, "an @supports selector(::-webkit-scrollbar) block with @media (pointer: fine) inside the utility: a touch device keeps its native overlay");
   const reset = body("&, &:hover, &:focus-within", at);
   assert.deepEqual([reset["scrollbar-width"], reset["scrollbar-color"]], ["auto", "auto"]);
   const bar = body("&::-webkit-scrollbar", at);

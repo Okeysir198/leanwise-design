@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.24.1
+npm i github:Okeysir198/leanwise-design#v7.24.2
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.24.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.24.2/r/{name}.json"
   }
 }
 ```
@@ -184,7 +184,8 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   density. **Pointer cursor** on everything interactive. **Scrollbars** use the `scrollbar` role
   (native and `ScrollArea`); a scroll area that should rest quiet (a chat log, a side panel)
   takes the `scrollbar-subtle` utility: a thin faint thumb in Firefox, a 6px rounded thumb with no
-  arrow buttons where `::-webkit-scrollbar` exists (Chromium, Safari), full strength on hover or focus. **Switch off** uses the `switch-track` role. `theme.css`
+  arrow buttons on a fine pointer where `::-webkit-scrollbar` exists (Chromium, Safari; touch keeps
+  its native overlay), full strength on hover or focus. **Switch off** uses the `switch-track` role. `theme.css`
   sets all of these; no component is edited.
 
 ## Roles
