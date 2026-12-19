@@ -1470,6 +1470,13 @@
       "name": "Sheet"
     },
     {
+      "path": "preview/cards/table-stack-375.card.html",
+      "group": "Components",
+      "viewport": "375x1060",
+      "subtitle": "table-stack on the stock Table: below 40rem each row is a card and each cell shows its data-label",
+      "name": "Stacked table, 375px"
+    },
+    {
       "path": "preview/cards/app-bars-375.card.html",
       "group": "Blocks",
       "viewport": "375x1500",

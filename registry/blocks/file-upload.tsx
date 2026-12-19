@@ -37,6 +37,10 @@ type FileUploadProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   progress?: (number | undefined)[]
   label?: React.ReactNode
   hint?: React.ReactNode
+  browseLabel?: React.ReactNode
+  /** Accessible names, from the file's name. */
+  removeLabel?: (name: string) => string
+  uploadingLabel?: (name: string) => string
 }
 
 const formatSize = (n: number) =>
@@ -53,6 +57,9 @@ function FileUpload({
   progress,
   label = "Drop files here or browse",
   hint,
+  browseLabel = "Browse",
+  removeLabel = (name) => `Remove ${name}`,
+  uploadingLabel = (name) => `Uploading ${name}`,
   className,
   ...props
 }: FileUploadProps) {
@@ -95,7 +102,7 @@ function FileUpload({
         </EmptyHeader>
         <EmptyContent>
           <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => inputRef.current?.click()}>
-            Browse
+            {browseLabel}
           </Button>
           <input
             ref={inputRef}
@@ -128,7 +135,7 @@ function FileUpload({
                     {formatSize(file.size)}
                     {pct != null && pct < 100 && ` · ${pct}%`}
                   </ItemDescription>
-                  {pct != null && pct < 100 && <Progress value={pct} aria-label={`Uploading ${file.name}`} />}
+                  {pct != null && pct < 100 && <Progress value={pct} aria-label={uploadingLabel(file.name)} />}
                 </ItemContent>
                 <ItemActions>
                   <Button
@@ -136,7 +143,7 @@ function FileUpload({
                     variant="ghost"
                     size="icon"
                     className="size-7"
-                    aria-label={`Remove ${file.name}`}
+                    aria-label={removeLabel(file.name)}
                     disabled={disabled}
                     onClick={() => onValueChange(value.filter((_, j) => j !== i))}
                   >

@@ -100,6 +100,16 @@ export const STOCK_OVERRIDES = [
     layer: "base",
     sel: ['[data-slot="sidebar-inset"]'], decl: { "min-width": "0" },
     keys: [["sidebar", 'data-slot="sidebar-inset"']] },
+  { why: "Sonner's `richColors` paints its own green, blue, yellow and red; these are the soft status trios. Its --success/info/warning-border share our role names, so `inherit` takes the role back from the page. It also sets its own font stack.",
+    sel: ["[data-sonner-toaster].toaster[data-sonner-theme]"],
+    decl: {
+      "font-family": "inherit",
+      "--success-bg": "var(--success-soft)", "--success-border": "inherit", "--success-text": "var(--success-soft-foreground)",
+      "--info-bg": "var(--info-soft)", "--info-border": "inherit", "--info-text": "var(--info-soft-foreground)",
+      "--warning-bg": "var(--warning-soft)", "--warning-border": "inherit", "--warning-text": "var(--warning-soft-foreground)",
+      "--error-bg": "var(--destructive-soft)", "--error-border": "var(--destructive-border)", "--error-text": "var(--destructive-soft-foreground)",
+    },
+    keys: [["sonner", "toaster group"]] },
 ];
 
 /** `{selector: declarations}` for the registry's cssVars/css object. */
@@ -141,6 +151,44 @@ export const BOTTOM_BARS = {
   },
   'html:has([data-slot="save-bar"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)" },
   'html:has([data-slot="bottom-nav"], [data-slot="save-bar"])': { "scroll-padding-bottom": "var(--bottom-clear, auto)" },
+};
+
+/* A table that reads as a list of cards below 40rem: `table-stack` on the stock Table, `data-label`
+   on each cell. One DOM at both widths; the hidden column heading becomes the cell's label.
+   Plain rules, not an @utility: the shadcn CLI breaks `&` under a media query. The layout is in
+   @layer base, so a call-site utility (`hidden`, `p-4`) wins; what must beat a stock utility is
+   unlayered and keyed on that class. */
+const STACK_MEDIA = "@media (width < 40rem)";
+const ROWS = '.table-stack > :is([data-slot="table-body"], [data-slot="table-footer"])';
+const ROW = `${ROWS} > [data-slot="table-row"]`;
+const CELL = `${ROW} > :is([data-slot="table-cell"], [data-slot="table-head"])`;
+export const TABLE_STACK = {
+  base: {
+    [STACK_MEDIA]: {
+      [`.table-stack, ${ROWS}`]: { display: "flex", "flex-direction": "column", gap: "0.75rem" },
+      '.table-stack > [data-slot="table-header"]': { display: "none" },
+      /* Below the cards, as caption-bottom puts it below the table. */
+      '.table-stack > [data-slot="table-caption"]': { display: "block", order: "1" },
+      [ROW]: { display: "flex", "flex-direction": "column", gap: "0.375rem", padding: "0.75rem 1rem", "border-radius": "var(--radius)" },
+      [CELL]: { "overflow-wrap": "anywhere" },
+      [`${CELL}[data-label]::before`]: {
+        content: "attr(data-label)", display: "block", "font-size": "var(--text-xs)",
+        "line-height": "var(--text-xs--line-height)", "font-weight": "400", color: "var(--muted-foreground)",
+      },
+    },
+  },
+  unlayered: {
+    [STACK_MEDIA]: {
+      '.table-stack > [data-slot="table-footer"].border-t': { border: "0" },
+      '.table-stack > [data-slot="table-footer"].bg-muted\\/50': { "background-color": "transparent" },
+      [`${ROW}.border-b`]: { border: "1px solid var(--border)" },
+      [`${CELL}.p-2`]: { padding: "0" },
+      [`${CELL}.px-2`]: { "padding-inline": "0" },
+      [`${CELL}.h-10`]: { height: "auto" },
+      [`${CELL}.whitespace-nowrap`]: { "white-space": "normal" },
+      [`${CELL}[data-label]`]: { "text-align": "start" },
+    },
+  },
 };
 
 export const FONTS = {
@@ -292,6 +340,11 @@ ${FOCUS_CONTROLS}:focus-visible {
 @utility focus-room {
 ${css(FOCUS_ROOM)}
 }
+/* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */
+@layer base {
+${css(TABLE_STACK.base)}
+}
+${css(TABLE_STACK.unlayered, "")}
 /* A scroll area that rests quiet (a chat log, a side panel): a thin, faint thumb that takes the
    full thumb role while the pointer or focus is inside it. Where ::-webkit-scrollbar exists
    (Chromium, Safari), \`thin\` still draws a 10px bar with arrow buttons on a fine pointer, so

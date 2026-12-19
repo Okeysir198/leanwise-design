@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.25.0
+npm i github:Okeysir198/leanwise-design#v7.26.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.25.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.26.0/r/{name}.json"
   }
 }
 ```
@@ -299,6 +299,22 @@ the marketing header). Mark the item whose section is on screen `current`; a `#h
   `scroll-pb-(--bottom-clear)`.
 - **Every word is a prop**: `note`, `undoLabel`, `saveLabel`; `progress(done, total)` and `doneLabel`.
   `BottomNav` and `SetupChecklist` take `linkAs`.
+
+### Toasts, loading and tables on a phone
+
+- **Toasts are stock Sonner** (`npx shadcn add sonner`). With `richColors`, `toast.success`, `.error`,
+  `.warning` and `.info` take the soft status trios. `--bottom-clear` keeps them above a
+  `bottom-nav` and a `save-bar`; pass one offset for both widths:
+
+  ```tsx
+  const offset = { bottom: "var(--bottom-clear, 1rem)" }
+  <Toaster theme={theme} richColors position="bottom-right" duration={5000} offset={offset} mobileOffset={offset} />
+  ```
+- **Loading placeholders are the stock `Skeleton`**, laid out in the app like the content they stand in
+  for, inside one `<div role="status" aria-busy="true" aria-label="…">`. With no shape to hold, use
+  `state-view`.
+- **A table that becomes cards below 40rem**: `<Table className="table-stack">`, and `data-label` (the
+  column's heading) on each `TableCell`. A cell with no `data-label` shows no label.
 
 ### language-toggle and illustrations
 

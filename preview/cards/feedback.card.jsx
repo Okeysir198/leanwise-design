@@ -8,6 +8,7 @@ const {
 function Toasts() {
   React.useEffect(() => {
     toast.success("Source re-indexed", { description: "1,284 documents in 42 s", duration: Infinity });
+    toast.error("Legacy wiki not reachable", { duration: Infinity });
     toast("Invite sent to jamie@acme.com", { duration: Infinity });
   }, []);
   const [dark, setDark] = React.useState(document.documentElement.classList.contains("dark"));
@@ -17,7 +18,7 @@ function Toasts() {
     mo.observe(html, { attributes: true, attributeFilter: ["class"] });
     return () => mo.disconnect();
   }, []);
-  return <Toaster theme={dark ? "dark" : "light"} position="bottom-right" expand />;
+  return <Toaster theme={dark ? "dark" : "light"} position="bottom-right" expand richColors />;
 }
 
 lwCard("Feedback", "Inline alerts sit in the flow; toasts confirm what already happened and never ask a question.", (
@@ -57,7 +58,7 @@ lwCard("Feedback", "Inline alerts sit in the flow; toasts confirm what already h
       </EmptyHeader>
       <EmptyContent><Button>Add a source</Button></EmptyContent>
     </Empty>
-    <div className="relative col-span-2 h-60 overflow-hidden rounded-xl border border-dashed [transform:translateZ(0)]">
+    <div className="relative col-span-2 h-72 overflow-hidden rounded-xl border border-dashed [transform:translateZ(0)]">
       <p className="text-muted-foreground p-4 text-sm">Toasts appear in the corner of the page.</p>
       <Toasts />
     </div>

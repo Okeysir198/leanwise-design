@@ -538,6 +538,23 @@
   }
 }
 
+/* Sonner's `richColors` paints its own green, blue, yellow and red; these are the soft status trios. Its --success/info/warning-border share our role names, so `inherit` takes the role back from the page. It also sets its own font stack. */
+[data-sonner-toaster].toaster[data-sonner-theme] {
+  font-family: inherit;
+  --success-bg: var(--success-soft);
+  --success-border: inherit;
+  --success-text: var(--success-soft-foreground);
+  --info-bg: var(--info-soft);
+  --info-border: inherit;
+  --info-text: var(--info-soft-foreground);
+  --warning-bg: var(--warning-soft);
+  --warning-border: inherit;
+  --warning-text: var(--warning-soft-foreground);
+  --error-bg: var(--destructive-soft);
+  --error-border: var(--destructive-border);
+  --error-text: var(--destructive-soft-foreground);
+}
+
 /* Focus is a SOLID brand ring, never faded.
    1. The generic outline sits in @layer base, so a stock `outline-hidden` on a menu,
       popover or command list still wins: content surfaces show no ring.
@@ -563,6 +580,67 @@
   padding: 4px;
   margin: -4px;
   scroll-padding: 4px;
+}
+/* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */
+@layer base {
+  @media (width < 40rem) {
+    .table-stack, .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .table-stack > [data-slot="table-header"] {
+      display: none;
+    }
+    .table-stack > [data-slot="table-caption"] {
+      display: block;
+      order: 1;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"]) {
+      overflow-wrap: anywhere;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"])[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      font-weight: 400;
+      color: var(--muted-foreground);
+    }
+  }
+}
+@media (width < 40rem) {
+  .table-stack > [data-slot="table-footer"].border-t {
+    border: 0;
+  }
+  .table-stack > [data-slot="table-footer"].bg-muted\/50 {
+    background-color: transparent;
+  }
+  .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"].border-b {
+    border: 1px solid var(--border);
+  }
+  .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"]).p-2 {
+    padding: 0;
+  }
+  .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"]).px-2 {
+    padding-inline: 0;
+  }
+  .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"]).h-10 {
+    height: auto;
+  }
+  .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"]).whitespace-nowrap {
+    white-space: normal;
+  }
+  .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"])[data-label] {
+    text-align: start;
+  }
 }
 /* A scroll area that rests quiet (a chat log, a side panel): a thin, faint thumb that takes the
    full thumb role while the pointer or focus is inside it. Where ::-webkit-scrollbar exists
