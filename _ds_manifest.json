@@ -1202,6 +1202,10 @@
       "sourcePath": "registry/blocks/app-shell.tsx"
     },
     {
+      "name": "BottomNav",
+      "sourcePath": "registry/blocks/bottom-nav.tsx"
+    },
+    {
       "name": "CHAT_LINK_CLASS",
       "sourcePath": "registry/blocks/chat-frame.tsx"
     },
@@ -1322,8 +1326,16 @@
       "sourcePath": "registry/blocks/login-card.tsx"
     },
     {
+      "name": "SaveBar",
+      "sourcePath": "registry/blocks/save-bar.tsx"
+    },
+    {
       "name": "SectionNav",
       "sourcePath": "registry/blocks/section-nav.tsx"
+    },
+    {
+      "name": "SetupChecklist",
+      "sourcePath": "registry/blocks/setup-checklist.tsx"
     },
     {
       "name": "SiteHeader",
@@ -1458,6 +1470,13 @@
       "name": "Sheet"
     },
     {
+      "path": "preview/cards/app-bars-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x1500",
+      "subtitle": "Bottom nav and save bar at 375px: the save bar sits on the nav; alone, 1rem above the bottom",
+      "name": "App bars, 375px"
+    },
+    {
       "path": "preview/cards/app-shell.card.html",
       "group": "Blocks",
       "viewport": "1200x760",
@@ -1526,6 +1545,13 @@
       "viewport": "1200x900",
       "subtitle": "SiteHeader (no-JS <details> nav), ThemeToggle, wrapping lw-chip status tones, sticky SectionNav",
       "name": "Marketing chrome"
+    },
+    {
+      "path": "preview/cards/setup-checklist.card.html",
+      "group": "Blocks",
+      "viewport": "1000x900",
+      "subtitle": "Setup checklist, the bottom nav's desktop row and the save bar",
+      "name": "Setup checklist"
     },
     {
       "path": "preview/cards/site-header-panel.card.html",

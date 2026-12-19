@@ -258,11 +258,26 @@
         "outline": "2px solid var(--ring)",
         "outline-offset": "2px"
       },
+      "@media (width < 48rem)": {
+        "html:has([data-slot=\"bottom-nav\"])": {
+          "--bottom-nav-h": "calc(3.5rem + 1px + env(safe-area-inset-bottom))",
+          "--bottom-clear": "calc(var(--bottom-nav-h) + 0.5rem)"
+        }
+      },
+      "html:has([data-slot=\"save-bar\"])": {
+        "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)"
+      },
+      "html:has([data-slot=\"bottom-nav\"], [data-slot=\"save-bar\"])": {
+        "scroll-padding-bottom": "var(--bottom-clear, auto)"
+      },
       "[data-slot=\"table-row\"]:focus-visible": {
         "outline-offset": "-4px"
       },
       "[data-slot=\"table-container\"]": {
         "scroll-padding": "4px"
+      },
+      "[data-slot=\"sidebar-inset\"]": {
+        "min-width": "0"
       }
     },
     "[data-slot=\"scroll-area-thumb\"]": {

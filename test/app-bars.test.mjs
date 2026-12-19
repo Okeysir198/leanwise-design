@@ -1,0 +1,85 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { ROOT, read } from "./_root.mjs";
+import { renderBlock } from "./_render.mjs";
+import { decls } from "./_css.mjs";
+import { compile } from "../scripts/lib/tw.mjs";
+import { splitRules, stripComments } from "../scripts/lib/css.mjs";
+import { transformCss } from "@shadcn/registry/internal/updaters/update-css";
+
+const Icon = () => null;
+const render = (name, component, props) => renderBlock(`registry/blocks/${name}.tsx`, component, props);
+const cls = (html, slot) => {
+  const tag = new RegExp(`<[^>]*data-slot="${slot}"[^>]*>`).exec(html);
+  assert.ok(tag, `no data-slot="${slot}" in the markup`);
+  return tag[0].match(/class="([^"]*)"/)[1].split(" ");
+};
+const count = (html, re) => [...html.matchAll(re)].length;
+
+test("bottom-nav: one current page, hidden from md up unless it is a row", async () => {
+  const items = [{ title: "One", href: "#1", icon: Icon, current: true }, { title: "Two", href: "#2", icon: Icon }];
+  const bar = await render("bottom-nav", "BottomNav", { items });
+  assert.equal(count(bar, /aria-current="page"/g), 1);
+  assert.match(bar, /<a[^>]*href="#1"[^>]*aria-current="page"/);
+  assert.ok(cls(bar, "bottom-nav").includes("md:hidden"));
+  assert.ok(!cls(await render("bottom-nav", "BottomNav", { items, row: true }), "bottom-nav").includes("md:hidden"));
+});
+
+test("save-bar: absent until something changed, its status line always there", async () => {
+  const idle = await render("save-bar", "SaveBar", { changed: false, onUndo() {} });
+  assert.ok(!idle.includes('data-slot="save-bar"'));
+  assert.match(idle, /<p role="status"[^>]*><\/p>/);
+  const html = await render("save-bar", "SaveBar", { changed: true, onUndo() {}, note: "Not saved" });
+  assert.match(html, /<p role="status"[^>]*>Not saved<\/p>/);
+  assert.deepEqual([...html.matchAll(/<button[^>]*type="(\w+)"/g)].map((m) => m[1]), ["button", "submit"]);
+  const saving = await render("save-bar", "SaveBar", { changed: true, saving: true, onUndo() {} });
+  assert.equal(count(saving, /<button[^>]*aria-disabled="true"/g), 2);
+  assert.ok(!/\sdisabled=""/.test(saving), "a disabled button drops the focus");
+});
+
+test("setup-checklist: the first step not done is the next one, with the only primary button", async () => {
+  const action = { label: "Go", href: "#go" };
+  const steps = [{ title: "A", detail: "a", done: true, action }, { title: "B", detail: "b", action }, { title: "C", detail: "c", action: { label: "Go", onClick() {} } }];
+  const html = await render("setup-checklist", "SetupChecklist", { title: "Start", steps });
+  assert.match(html, /1 of 3 done/);
+  assert.equal(count(html, /aria-current="step"/g), 1);
+  assert.match(html.split("<li")[2], /aria-current="step"/);
+  assert.deepEqual([...html.matchAll(/data-variant="(\w+)"/g)].map((m) => m[1]), ["default", "outline"]);
+  const all = await render("setup-checklist", "SetupChecklist", { title: "Start", steps: steps.map((s) => ({ ...s, done: true })) });
+  assert.ok(!all.includes("aria-current") && !all.includes("<button") && !all.includes("<a "));
+});
+
+const rules = splitRules(stripComments(await compile(ROOT, ["flex"])));
+const at = (sel) => {
+  const i = rules.findIndex((r) => r.selector === sel);
+  assert.ok(i >= 0, `theme.css has no rule for ${sel}`);
+  return { i, atRule: rules[i].atRule, ...decls(rules[i].body) };
+};
+
+test("sidebar-inset may shrink, so a wide child scrolls inside it", () => {
+  assert.equal(at('[data-slot="sidebar-inset"]')["min-width"], "0");
+});
+
+test("theme.css publishes the nav's height on phones and clears a focused field of both bars", () => {
+  const nav = at('html:has([data-slot="bottom-nav"])');
+  const save = at('html:has([data-slot="save-bar"])');
+  assert.match(nav.atRule, /width < 48rem/);
+  assert.equal(nav["--bottom-nav-h"], "calc(3.5rem + 1px + env(safe-area-inset-bottom))");
+  assert.equal(nav["--bottom-clear"], "calc(var(--bottom-nav-h) + 0.5rem)");
+  assert.equal(save["--bottom-clear"], "calc(var(--bottom-nav-h, 1rem) + 4.5rem)");
+  assert.ok(nav.i < save.i, "the save-bar rule counts the nav in, so it comes second");
+  assert.match(at('html:has([data-slot="bottom-nav"], [data-slot="save-bar"])')["scroll-padding-bottom"], /^var\(--bottom-clear/);
+});
+
+test("the shadcn CLI writes the same rules from leanwise-base", async () => {
+  const css = splitRules(stripComments(await transformCss("", JSON.parse(read("r/leanwise-base.json")).css)));
+  for (const [sel, media, prop] of [
+    ['html:has([data-slot="bottom-nav"])', /width < 48rem/, "--bottom-nav-h"],
+    ['html:has([data-slot="save-bar"])', /^(?!.*@media)/, "--bottom-clear"],
+    ['[data-slot="sidebar-inset"]', /^(?!.*@media)/, "min-width"],
+  ]) {
+    const rule = css.find((r) => r.selector === sel && prop in decls(r.body));
+    assert.ok(rule, `no ${sel} with ${prop} in the CLI's output`);
+    assert.match(rule.atRule, media);
+  }
+});

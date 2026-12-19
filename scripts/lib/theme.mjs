@@ -96,6 +96,10 @@ export const STOCK_OVERRIDES = [
     layer: "base",
     sel: ['[data-slot="table-container"]'], decl: { "scroll-padding": `${FOCUS_REACH}px` },
     keys: [["table", 'data-slot="table-container"']] },
+  { why: "Stock SidebarInset is a flex item at min-width auto, so a wide child (a tab row, a long code line) widens the page instead of scrolling inside it.",
+    layer: "base",
+    sel: ['[data-slot="sidebar-inset"]'], decl: { "min-width": "0" },
+    keys: [["sidebar", 'data-slot="sidebar-inset"']] },
 ];
 
 /** `{selector: declarations}` for the registry's cssVars/css object. */
@@ -109,9 +113,10 @@ export const stockOverridesObject = () => {
   return out;
 };
 
-/* Declarations, one per line; `decl` writes custom properties. */
+/* Declarations, one per line, an object value as a nested rule; `decl` writes custom properties. */
 const css = (obj, indent = "  ", pre = "") =>
-  Object.entries(obj).map(([k, v]) => `${indent}${pre}${k}: ${v};`).join("\n");
+  Object.entries(obj).map(([k, v]) =>
+    typeof v === "object" ? `${indent}${k} {\n${css(v, indent + "  ")}\n${indent}}` : `${indent}${pre}${k}: ${v};`).join("\n");
 const decl = (obj, indent) => css(obj, indent, "--");
 
 const ruleCss = (r, pad) =>
@@ -121,6 +126,22 @@ const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => {
   const at = r.media ? `@media ${r.media}` : r.layer ? `@layer ${r.layer}` : null;
   return `${r.why ? `/* ${r.why} */\n` : ""}${at ? `${at} {\n${ruleCss(r, "  ")}}\n` : ruleCss(r, "")}`;
 }).join("\n");
+
+/* The bars of the bottom-nav and save-bar blocks cover the foot of the page. --bottom-nav-h is
+   the nav's height (save-bar sits on it); --bottom-clear is what a focused field must scroll
+   clear of, read by html here and by an inner scroller as scroll-pb-(--bottom-clear). In
+   @layer base, so a page's own value wins. The save-bar rule comes second: it counts the nav in. */
+export const BOTTOM_BARS = {
+  /* The media query is outermost: the shadcn CLI drops one nested inside a selector. */
+  "@media (width < 48rem)": {
+    'html:has([data-slot="bottom-nav"])': {
+      "--bottom-nav-h": "calc(3.5rem + 1px + env(safe-area-inset-bottom))",
+      "--bottom-clear": "calc(var(--bottom-nav-h) + 0.5rem)",
+    },
+  },
+  'html:has([data-slot="save-bar"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)" },
+  'html:has([data-slot="bottom-nav"], [data-slot="save-bar"])': { "scroll-padding-bottom": "var(--bottom-clear, auto)" },
+};
 
 export const FONTS = {
   sans: '"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
@@ -243,6 +264,8 @@ ${decl(typeScale)}
   html {
     scrollbar-color: var(--scrollbar) transparent;
   }
+  /* A focused field scrolls clear of the bottom-nav and save-bar blocks. */
+${css(BOTTOM_BARS, "  ")}
 }
 
 ${STOCK_OVERRIDES_CSS}

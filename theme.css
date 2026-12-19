@@ -403,6 +403,19 @@
   html {
     scrollbar-color: var(--scrollbar) transparent;
   }
+  /* A focused field scrolls clear of the bottom-nav and save-bar blocks. */
+  @media (width < 48rem) {
+    html:has([data-slot="bottom-nav"]) {
+      --bottom-nav-h: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+      --bottom-clear: calc(var(--bottom-nav-h) + 0.5rem);
+    }
+  }
+  html:has([data-slot="save-bar"]) {
+    --bottom-clear: calc(var(--bottom-nav-h, 1rem) + 4.5rem);
+  }
+  html:has([data-slot="bottom-nav"], [data-slot="save-bar"]) {
+    scroll-padding-bottom: var(--bottom-clear, auto);
+  }
 }
 
 /* The stock ScrollArea thumb paints bg-border, too faint to find on a card. */
@@ -515,6 +528,13 @@
 @layer base {
   [data-slot="table-container"] {
     scroll-padding: 4px;
+  }
+}
+
+/* Stock SidebarInset is a flex item at min-width auto, so a wide child (a tab row, a long code line) widens the page instead of scrolling inside it. */
+@layer base {
+  [data-slot="sidebar-inset"] {
+    min-width: 0;
   }
 }
 

@@ -38,6 +38,8 @@ follow its component guidance.
 - **Selected states**: app sidebar = stock `isActive`; a selected row/list item =
   `bg-selected` (never `bg-accent`); a row under the pointer = `hover:bg-row-hover`; in-content sections =
   `@leanwise/section-nav`; menus keep the stock tint.
+- **App furniture is the registry's**: `@leanwise/bottom-nav` (phone section bar, `row` for the desktop
+  row), `@leanwise/save-bar` (unsaved changes), `@leanwise/setup-checklist` (first-run steps).
 - **Alerts and callouts are soft**: `bg-info-soft text-info-soft-foreground border-info-border`,
   and the `success-soft`, `warning-soft`, `destructive-soft` trios; status chips use the
   same trios. Solid status fills are for badges. On a marketing page a status label that can

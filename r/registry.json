@@ -543,11 +543,26 @@
             "outline": "2px solid var(--ring)",
             "outline-offset": "2px"
           },
+          "@media (width < 48rem)": {
+            "html:has([data-slot=\"bottom-nav\"])": {
+              "--bottom-nav-h": "calc(3.5rem + 1px + env(safe-area-inset-bottom))",
+              "--bottom-clear": "calc(var(--bottom-nav-h) + 0.5rem)"
+            }
+          },
+          "html:has([data-slot=\"save-bar\"])": {
+            "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)"
+          },
+          "html:has([data-slot=\"bottom-nav\"], [data-slot=\"save-bar\"])": {
+            "scroll-padding-bottom": "var(--bottom-clear, auto)"
+          },
           "[data-slot=\"table-row\"]:focus-visible": {
             "outline-offset": "-4px"
           },
           "[data-slot=\"table-container\"]": {
             "scroll-padding": "4px"
+          },
+          "[data-slot=\"sidebar-inset\"]": {
+            "min-width": "0"
           }
         },
         "[data-slot=\"scroll-area-thumb\"]": {
@@ -663,6 +678,57 @@
       ]
     },
     {
+      "name": "bottom-nav",
+      "type": "registry:block",
+      "title": "Bottom nav",
+      "description": "An app's three to five sections as a bar fixed to the bottom of a phone, icon above label, clear of the safe area; hidden from md up, or an underlined row with `row`. Links render through linkAs.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/bottom-nav.tsx",
+          "type": "registry:component",
+          "target": "components/bottom-nav.tsx"
+        }
+      ]
+    },
+    {
+      "name": "save-bar",
+      "type": "registry:block",
+      "title": "Save bar",
+      "description": "A sticky bar shown only while a form differs from what was saved: a note, Undo and Save; sits above a bottom-nav on a phone.",
+      "registryDependencies": [
+        "button",
+        "spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/save-bar.tsx",
+          "type": "registry:component",
+          "target": "components/save-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "setup-checklist",
+      "type": "registry:block",
+      "title": "Setup checklist",
+      "description": "Getting started in three or four steps on a Card: number or check, title, detail and action; the next step is highlighted and has the only primary button.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "card"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/setup-checklist.tsx",
+          "type": "registry:component",
+          "target": "components/setup-checklist.tsx"
+        }
+      ]
+    },
+    {
       "name": "flow",
       "type": "registry:block",
       "title": "Flow",
@@ -697,7 +763,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.24.2"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.25.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -715,7 +781,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.24.2"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.25.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -749,7 +815,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.24.2"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v7.25.0"
       ],
       "registryDependencies": [
         "button"
