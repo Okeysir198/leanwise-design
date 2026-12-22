@@ -20,15 +20,21 @@ export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH
 export const HOVER_FILL = { primary: 90, destructive: 12, destructiveDark: 22 };
 /* Added to the stock utility of the same name, so Tailwind sorts it with that class: --tw-sort puts
    it right after the stock fill, and every other variant background (dark:, active:, aria-*:) after
-   both. A rule outside the utility would beat those. */
-const hoverFill = (role, pct, scope = "") => ({
-  "--tw-sort": "background-image",
-  [`&:where(:hover)${scope}`]: { "background-color": `color-mix(in oklab, var(--${role}) ${pct}%, transparent)` },
-});
+   both. A rule outside the utility would beat those. Only an element carrying the utility under
+   `hover:` itself is meant: a plain, active: or group-hover: use keeps the stock fill. */
+const hoverFill = (utility, role, pct, scope = "") => {
+  const own = ["^=\"", "*=\" ", "*=\":"].map((at) => `[class${at}hover:${utility}"]`).join(", ");
+  return {
+    [`@utility ${utility}`]: {
+      "--tw-sort": "background-image",
+      [`&:where(:hover):where(${own})${scope}`]: { "background-color": `color-mix(in oklab, var(--${role}) ${pct}%, transparent)` },
+    },
+  };
+};
 export const HOVER_UTILITIES = {
-  "@utility bg-primary/80": hoverFill("primary", HOVER_FILL.primary),
-  "@utility bg-destructive/20": hoverFill("destructive", HOVER_FILL.destructive, ":where(:not(.dark *))"),
-  "@utility bg-destructive/30": hoverFill("destructive", HOVER_FILL.destructiveDark, ":where(.dark *)"),
+  ...hoverFill("bg-primary/80", "primary", HOVER_FILL.primary),
+  ...hoverFill("bg-destructive/20", "destructive", HOVER_FILL.destructive, ":where(:not(.dark *))"),
+  ...hoverFill("bg-destructive/30", "destructive", HOVER_FILL.destructiveDark, ":where(.dark *)"),
 };
 
 /**

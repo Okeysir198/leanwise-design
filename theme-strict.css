@@ -604,19 +604,19 @@
 /* The label of a hovered primary or destructive Button stays at 4.5:1. */
 @utility bg-primary/80 {
   --tw-sort: background-image;
-  &:where(:hover) {
+  &:where(:hover):where([class^="hover:bg-primary/80"], [class*=" hover:bg-primary/80"], [class*=":hover:bg-primary/80"]) {
     background-color: color-mix(in oklab, var(--primary) 90%, transparent);
   }
 }
 @utility bg-destructive/20 {
   --tw-sort: background-image;
-  &:where(:hover):where(:not(.dark *)) {
+  &:where(:hover):where([class^="hover:bg-destructive/20"], [class*=" hover:bg-destructive/20"], [class*=":hover:bg-destructive/20"]):where(:not(.dark *)) {
     background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
   }
 }
 @utility bg-destructive/30 {
   --tw-sort: background-image;
-  &:where(:hover):where(.dark *) {
+  &:where(:hover):where([class^="hover:bg-destructive/30"], [class*=" hover:bg-destructive/30"], [class*=":hover:bg-destructive/30"]):where(.dark *) {
     background-color: color-mix(in oklab, var(--destructive) 22%, transparent);
   }
 }

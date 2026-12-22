@@ -55,3 +55,12 @@ test("a hovered button's fill beats the stock one and loses to a call-site backg
       assert.ok(css.indexOf(selectorOf(c)) > now, `${c} is missing, or sorts before the ${stock} fill and loses to it`);
   }
 });
+
+/* The fill lives in the bare utility, so its guard is what keeps a static or pressed use of it stock. */
+test("the hover fill is limited to an element with the stock hover class", async () => {
+  const css = await compile(ROOT, ["bg-primary/80", "active:bg-primary/80", "group-hover:bg-primary/80"]);
+  const rules = [...css.matchAll(/^.*bg-primary\\\/80.*:where\(:hover\).*$/gm)].map((m) => m[0]);
+  assert.equal(rules.length, 3);
+  for (const r of rules)
+    assert.ok(r.includes(':where([class^="hover:bg-primary/80"], [class*=" hover:bg-primary/80"], [class*=":hover:bg-primary/80"])'), r);
+});
