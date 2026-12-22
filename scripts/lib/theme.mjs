@@ -14,6 +14,20 @@ export const FOCUS_RING_SHADOW = `0 0 0 ${RING_PX}px var(--background), 0 0 0 ${
    it to the nearest edge instead. */
 export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH}px`, "scroll-padding": `${FOCUS_REACH}px` };
 
+/* The fill, in percent, a stock Button (and a link Badge) keeps under the pointer. Stock fades to
+   primary/80 and deepens to destructive/20 (dark /30): the label falls under 4.5:1. `check contrast`
+   measures the label on these same numbers. */
+export const HOVER_FILL = { primary: 90, destructive: 12, destructiveDark: 22 };
+/* In the utilities layer at the stock class's own specificity, after Tailwind's utilities: it beats
+   the stock fill and loses to a call-site `dark:hover:bg-*`. A call-site pressed or open background
+   ties on specificity, so an element carrying one is left alone. */
+const OWN_STATE_BG = ':where(:not([class*="active:bg-"], [class*="aria-expanded:bg-"], [class*="]:bg-"]))';
+const hoverFill = (sels, role, pct) => ({
+  layer: "utilities", media: "(hover: hover)",
+  sel: sels.map((s) => s + OWN_STATE_BG),
+  decl: { "background-color": `color-mix(in oklab, var(--${role}) ${pct}%, transparent)` },
+});
+
 /**
  * Overrides of STOCK shadcn defaults, keyed on the stock class so a call-site utility
  * (tailwind-merge drops the default) still wins. ONE table: theme.css prints it,
@@ -21,7 +35,7 @@ export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH
  * `keys` class disappears from the stock source (a shadcn bump would otherwise make the
  * rule silently match nothing). `media` wraps a rule in that media query; `layer` puts
  * it in that cascade layer (unlayered otherwise): a rule keyed on a slot alone, which a
- * call-site utility on the same element must still beat.
+ * call-site utility on the same element must still beat. With both, the layer is outermost.
  */
 export const STOCK_OVERRIDES = [
   { why: "The stock ScrollArea thumb paints bg-border, too faint to find on a card.",
@@ -41,6 +55,15 @@ export const STOCK_OVERRIDES = [
     sel: ['[class*="alert-description"] [data-slot="alert-description"]'],
     decl: { color: "var(--destructive)" },
     keys: [["alert", "text-destructive/90"]] },
+  { why: "Stock primary Button and link Badge fade to primary/80 on hover: white on it is 3.8:1 in light.",
+    ...hoverFill(['.hover\\:bg-primary\\/80:hover', 'a.\\[a\\]\\:hover\\:bg-primary\\/80:hover'], "primary", HOVER_FILL.primary),
+    keys: [["button", " hover:bg-primary/80"], ["badge", "[a]:hover:bg-primary/80"]] },
+  { why: "Stock destructive Button and link Badge deepen their tint to destructive/20 on hover: the label on it is 4.2:1 in light.",
+    ...hoverFill(['.hover\\:bg-destructive\\/20:hover:where(:not(.dark *))', 'a.\\[a\\]\\:hover\\:bg-destructive\\/20:hover:where(:not(.dark *))'], "destructive", HOVER_FILL.destructive),
+    keys: [["button", " hover:bg-destructive/20"], ["badge", "[a]:hover:bg-destructive/20"]] },
+  { why: "The same tint in dark is destructive/30: 4.1:1 on a card.",
+    ...hoverFill(['.dark .dark\\:hover\\:bg-destructive\\/30:hover'], "destructive", HOVER_FILL.destructiveDark),
+    keys: [["button", "dark:hover:bg-destructive/30"]] },
   { why: "Stock Command search icon is opacity-50: 2.0:1 on the popover, under the 3:1 an icon needs.",
     sel: ['[data-slot="command-input-wrapper"] svg.opacity-50'], decl: { opacity: "1" },
     keys: [["command", "size-4 shrink-0 opacity-50"]] },
@@ -112,12 +135,13 @@ export const STOCK_OVERRIDES = [
     keys: [["sonner", "toaster group"]] },
 ];
 
+const atRules = (r) => [r.layer && `@layer ${r.layer}`, r.media && `@media ${r.media}`].filter(Boolean);
+
 /** `{selector: declarations}` for the registry's cssVars/css object. */
 export const stockOverridesObject = () => {
   const out = {};
   for (const r of STOCK_OVERRIDES) {
-    const at = r.media ? `@media ${r.media}` : r.layer ? `@layer ${r.layer}` : null;
-    const into = at ? (out[at] ??= {}) : out;
+    const into = atRules(r).reduce((o, at) => (o[at] ??= {}), out);
     into[r.sel.join(", ")] = r.decl;
   }
   return out;
@@ -129,13 +153,11 @@ const css = (obj, indent = "  ", pre = "") =>
     typeof v === "object" ? `${indent}${k} {\n${css(v, indent + "  ")}\n${indent}}` : `${indent}${pre}${k}: ${v};`).join("\n");
 const decl = (obj, indent) => css(obj, indent, "--");
 
-const ruleCss = (r, pad) =>
-  `${r.sel.map((s) => pad + s).join(",\n")} {\n${css(r.decl, pad + "  ")}\n${pad}}\n`;
+const ruleCss = (r, ats = atRules(r), pad = "") => ats.length
+  ? `${pad}${ats[0]} {\n${ruleCss(r, ats.slice(1), pad + "  ")}${pad}}\n`
+  : `${r.sel.map((s) => pad + s).join(",\n")} {\n${css(r.decl, pad + "  ")}\n${pad}}\n`;
 
-const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => {
-  const at = r.media ? `@media ${r.media}` : r.layer ? `@layer ${r.layer}` : null;
-  return `${r.why ? `/* ${r.why} */\n` : ""}${at ? `${at} {\n${ruleCss(r, "  ")}}\n` : ruleCss(r, "")}`;
-}).join("\n");
+const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => `${r.why ? `/* ${r.why} */\n` : ""}${ruleCss(r)}`).join("\n");
 
 /* The bars of the bottom-nav and save-bar blocks cover the foot of the page. --bottom-nav-h is
    the nav's height (save-bar sits on it); --bottom-clear is what a focused field must scroll

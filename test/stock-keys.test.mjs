@@ -36,3 +36,16 @@ test("theme.css gives every stock control a 44px target on a coarse pointer", ()
     assert.ok(widthSel.includes(sel), `${sel} is not 44px wide on touch`);
   assert.ok(blocks.some((b) => b.includes('[data-slot="checkbox"]::after') && b.includes("inset: -0.875rem")), "checkbox hit area is not 44px on touch");
 });
+
+/* Unlayered, or stronger than one class and :hover, the fill would beat a call-site `dark:hover:bg-*`. */
+test("the hover fills stay in the utilities layer and skip an element with its own state background", () => {
+  const fills = STOCK_OVERRIDES.filter((r) => r.sel.some((s) => s.includes("hover\\:bg-")));
+  assert.equal(fills.length, 3);
+  for (const r of fills) {
+    assert.equal(r.layer, "utilities", r.why);
+    for (const s of r.sel) {
+      assert.match(s, /:where\(:not\(\[class\*="active:bg-"\].*\)\)$/, s);
+      assert.doesNotMatch(s.replace(/:where\(.*$/, ""), /:not\(/, `${s} is stronger than the stock class`);
+    }
+  }
+});
