@@ -2715,6 +2715,18 @@
     .hover\:bg-sidebar-accent:hover {
       background-color: var(--sidebar-accent);
     }
+    .hover\:bg-destructive\/20:hover:where(:hover):where(:not(.dark *)) {
+      background-color: var(--destructive);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
+      }
+    }
+    .hover\:bg-primary\/80:hover:where(:hover) {
+      background-color: var(--primary);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--primary) 90%, transparent);
+      }
+    }
     .hover\:text-foreground:hover {
       color: var(--foreground);
     }
@@ -4042,6 +4054,12 @@
   .dark\:bg-transparent:is(.dark *) {
     background-color: transparent;
   }
+  .dark\:bg-destructive\/20:is(.dark *):where(:hover):where(:not(.dark *)) {
+    background-color: var(--destructive);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
+    }
+  }
   .dark\:text-muted-foreground:is(.dark *) {
     color: var(--muted-foreground);
   }
@@ -4080,6 +4098,12 @@
     @supports (color: color-mix(in lab, red, red)) {
       .dark\:hover\:bg-muted\/50:is(.dark *):hover {
         background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+      }
+    }
+    .dark\:hover\:bg-destructive\/30:is(.dark *):hover:where(:hover):where(.dark *) {
+      background-color: var(--destructive);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--destructive) 22%, transparent);
       }
     }
     .dark\:hover\:text-foreground:is(.dark *):hover {
@@ -4162,6 +4186,12 @@
     background-color: var(--destructive);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--destructive) 20%, transparent);
+    }
+  }
+  .dark\:data-\[variant\=destructive\]\:focus\:bg-destructive\/20:is(.dark *)[data-variant="destructive"]:focus:where(:hover):where(:not(.dark *)) {
+    background-color: var(--destructive);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
     }
   }
   @media (pointer: coarse) {
@@ -4701,6 +4731,18 @@
     @supports (color: color-mix(in lab, red, red)) {
       .\[a\]\:hover\:bg-secondary\/80:is(a):hover {
         background-color: color-mix(in oklab, var(--secondary) 80%, transparent);
+      }
+    }
+    .\[a\]\:hover\:bg-destructive\/20:is(a):hover:where(:hover):where(:not(.dark *)) {
+      background-color: var(--destructive);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
+      }
+    }
+    .\[a\]\:hover\:bg-primary\/80:is(a):hover:where(:hover) {
+      background-color: var(--primary);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--primary) 90%, transparent);
       }
     }
     .\[a\]\:hover\:text-muted-foreground:is(a):hover {
@@ -5353,28 +5395,6 @@
 [class*="alert-description"] [data-slot="alert-description"] {
   color: var(--destructive);
 }
-@layer utilities {
-  @media (hover: hover) {
-    .hover\:bg-primary\/80:hover:where(:not([class*="active:bg-"], [class*="aria-expanded:bg-"], [class*="]:bg-"])), a.\[a\]\:hover\:bg-primary\/80:hover:where(:not([class*="active:bg-"], [class*="aria-expanded:bg-"], [class*="]:bg-"])) {
-      background-color: var(--primary);
-      @supports (color: color-mix(in lab, red, red)) {
-        background-color: color-mix(in oklab, var(--primary) 90%, transparent);
-      }
-    }
-    .hover\:bg-destructive\/20:hover:where(:not(.dark *)):where(:not([class*="active:bg-"], [class*="aria-expanded:bg-"], [class*="]:bg-"])), a.\[a\]\:hover\:bg-destructive\/20:hover:where(:not(.dark *)):where(:not([class*="active:bg-"], [class*="aria-expanded:bg-"], [class*="]:bg-"])) {
-      background-color: var(--destructive);
-      @supports (color: color-mix(in lab, red, red)) {
-        background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
-      }
-    }
-    .dark .dark\:hover\:bg-destructive\/30:hover:where(:not([class*="active:bg-"], [class*="aria-expanded:bg-"], [class*="]:bg-"])) {
-      background-color: var(--destructive);
-      @supports (color: color-mix(in lab, red, red)) {
-        background-color: color-mix(in oklab, var(--destructive) 22%, transparent);
-      }
-    }
-  }
-}
 [data-slot="command-input-wrapper"] svg.opacity-50 {
   opacity: 1;
 }
@@ -5428,6 +5448,9 @@
   overflow: clip;
 }
 @layer base {
+  [data-slot="card"]:has([data-slot="save-bar"]) {
+    min-width: 0;
+  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

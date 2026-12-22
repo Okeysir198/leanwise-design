@@ -316,6 +316,8 @@ the marketing header). Mark the item whose section is on screen `current`; a `#h
   `state-view`.
 - **A table that becomes cards below 40rem**: `<Table className="table-stack">`, and `data-label` (the
   column's heading) on each `TableCell`. A cell with no `data-label` shows no label.
+  The column headings are hidden there; Chromium still exposes the table, its rows and cells, and reads
+  each `data-label` as part of its cell.
 
 ### language-toggle and illustrations
 

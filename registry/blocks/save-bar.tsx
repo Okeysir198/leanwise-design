@@ -16,7 +16,7 @@ function SaveBar({ changed, note = "Unsaved changes", ...props }: SaveBarProps &
   return (
     <>
       <p ref={status} role="status" tabIndex={-1} className="sr-only">{changed ? note : ""}</p>
-      {changed && <Bar note={note} onLeave={() => status.current?.focus({ preventScroll: true })} {...props} />}
+      {changed && <Bar note={note} status={status} {...props} />}
     </>
   )
 }
@@ -37,18 +37,17 @@ function Bar({
   undoLabel = "Undo",
   saveLabel = "Save",
   onUndo,
-  onLeave,
+  status,
   className,
   ...props
-}: SaveBarProps & { onLeave: () => void }) {
+}: SaveBarProps & { status: React.RefObject<HTMLParagraphElement | null> }) {
   const bar = React.useRef<HTMLDivElement>(null)
-  const leave = React.useRef(onLeave)
   React.useLayoutEffect(() => {
     const el = bar.current
     return () => {
-      if (el?.contains(document.activeElement)) leave.current()
+      if (el?.contains(document.activeElement)) status.current?.focus({ preventScroll: true })
     }
-  }, [])
+  }, [status])
   const busy = { "aria-disabled": saving || undefined, size: "lg" } as const
   return (
     <div

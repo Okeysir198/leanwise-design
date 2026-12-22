@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "./_root.mjs";
-import { STOCK_OVERRIDES } from "../scripts/lib/theme.mjs";
+import { compile, selectorOf } from "../scripts/lib/tw.mjs";
+import { HOVER_FILL, STOCK_OVERRIDES } from "../scripts/lib/theme.mjs";
 
 /* An override keyed on a stock class matches NOTHING once shadcn renames that class, and
    nothing else notices: the page just drifts back to the stock look. */
@@ -37,15 +38,20 @@ test("theme.css gives every stock control a 44px target on a coarse pointer", ()
   assert.ok(blocks.some((b) => b.includes('[data-slot="checkbox"]::after') && b.includes("inset: -0.875rem")), "checkbox hit area is not 44px on touch");
 });
 
-/* Unlayered, or stronger than one class and :hover, the fill would beat a call-site `dark:hover:bg-*`. */
-test("the hover fills stay in the utilities layer and skip an element with its own state background", () => {
-  const fills = STOCK_OVERRIDES.filter((r) => r.sel.some((s) => s.includes("hover\\:bg-")));
-  assert.equal(fills.length, 3);
-  for (const r of fills) {
-    assert.equal(r.layer, "utilities", r.why);
-    for (const s of r.sel) {
-      assert.match(s, /:where\(:not\(\[class\*="active:bg-"\].*\)\)$/, s);
-      assert.doesNotMatch(s.replace(/:where\(.*$/, ""), /:not\(/, `${s} is stronger than the stock class`);
-    }
+/* Tailwind must sort the hover fill after the stock one and before every call-site variant. */
+test("a hovered button's fill beats the stock one and loses to a call-site background", async () => {
+  const src = ["button", "badge"].map((f) => fs.readFileSync(path.join(ROOT, "preview/src/ui", `${f}.tsx`), "utf8")).join("\n");
+  const own = ["md:hover:bg-navy", "focus:bg-navy", "active:bg-navy", "aria-pressed:bg-navy", "data-open:bg-navy", "data-[state=open]:bg-navy", "dark:bg-navy", "dark:hover:bg-navy", "dark:active:bg-navy"];
+  const fills = [["hover:bg-primary/80", HOVER_FILL.primary], ["hover:bg-destructive/20", HOVER_FILL.destructive], ["dark:hover:bg-destructive/30", HOVER_FILL.destructiveDark]];
+  const css = await compile(ROOT, [...fills.map(([stock]) => stock), ...own]);
+  for (const [stock, pct] of fills) {
+    assert.ok(src.includes(stock), `the stock source lacks ${stock}`);
+    const role = /bg-(\w+)/.exec(stock)[1];
+    const fill = (n) => css.indexOf(`color-mix(in oklab, var(--${role}) ${n}%`, css.indexOf("@layer utilities"));
+    const [was, now] = [fill(stock.split("/")[1]), fill(pct)];
+    assert.ok(was > 0 && now > was, `${stock}: the ${pct}% fill does not follow the stock one`);
+    /* Against the dark fill only dark:active competes: tailwind-merge drops it for a call-site dark:hover. */
+    for (const c of stock.startsWith("dark:") ? ["dark:active:bg-navy"] : own)
+      assert.ok(css.indexOf(selectorOf(c)) > now, `${c} is missing, or sorts before the ${stock} fill and loses to it`);
   }
 });

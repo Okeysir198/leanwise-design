@@ -1,9 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ROOT, read } from "./_root.mjs";
+import { read } from "./_root.mjs";
 import { renderBlock } from "./_render.mjs";
 import { decls } from "./_css.mjs";
-import { compile } from "../scripts/lib/tw.mjs";
 import { splitRules, stripComments } from "../scripts/lib/css.mjs";
 import { transformCss } from "@shadcn/registry/internal/updaters/update-css";
 
@@ -49,7 +48,7 @@ test("setup-checklist: the first step not done is the next one, with the only pr
   assert.ok(!all.includes("aria-current") && !all.includes("<button") && !all.includes("<a "));
 });
 
-const rules = splitRules(stripComments(await compile(ROOT, ["flex"])));
+const rules = splitRules(stripComments(read("theme.css")));
 const at = (sel) => {
   const i = rules.findIndex((r) => r.selector === sel);
   assert.ok(i >= 0, `theme.css has no rule for ${sel}`);
@@ -78,8 +77,9 @@ test("theme.css publishes the nav's height on phones and clears a focused field 
   assert.match(at('html:has([data-slot="bottom-nav"], [data-slot="save-bar"])')["scroll-padding-bottom"], /^var\(--bottom-clear/);
 });
 
-test("the shadcn CLI writes the same rules from leanwise-base", async () => {
-  const css = splitRules(stripComments(await transformCss("", JSON.parse(read("r/leanwise-base.json")).css)));
+const cli = await transformCss("", JSON.parse(read("r/leanwise-base.json")).css);
+test("the shadcn CLI writes the same rules from leanwise-base", () => {
+  const css = splitRules(stripComments(cli));
   for (const [sel, media, prop] of [
     ['html:has([data-slot="bottom-nav"])', /width < 48rem/, "--bottom-nav-h"],
     ['html:has([data-slot="save-bar"])', /^(?!.*@media)/, "--bottom-clear"],
@@ -90,4 +90,10 @@ test("the shadcn CLI writes the same rules from leanwise-base", async () => {
     assert.ok(rule, `no ${sel} with ${prop} in the CLI's output`);
     assert.match(rule.atRule, media);
   }
+});
+
+test("the shadcn CLI writes the hover fills as theme.css does", () => {
+  const fills = (css) => [...stripComments(css).matchAll(/@utility bg-[^{]+\{[^{}]*\{[^}]*\}\s*\}/g)].map((m) => m[0].replace(/\s+/g, " "));
+  assert.equal(fills(cli).length, 3);
+  assert.deepEqual(fills(cli), fills(read("theme.css")));
 });

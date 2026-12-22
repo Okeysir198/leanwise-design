@@ -22,4 +22,4 @@ export async function compile(ROOT, classes) {
 }
 
 /* Tailwind escapes selectors; this is the form a class takes in the output. */
-export const selectorOf = (cls) => "." + cls.replace(/[:/[\]().%]/g, (c) => "\\" + c);
+export const selectorOf = (cls) => "." + cls.replace(/[:/[\]().%=]/g, (c) => "\\" + c);

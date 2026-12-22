@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ramp, themes } from "../../src/palette.mjs";
-import { RADIUS, BOTTOM_BARS, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, TABLE_STACK, stockOverridesObject } from "./theme.mjs";
+import { RADIUS, BOTTOM_BARS, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, HOVER_UTILITIES, TABLE_STACK, stockOverridesObject } from "./theme.mjs";
 
 const HOMEPAGE = "https://github.com/Okeysir198/leanwise-design";
 const { version: VERSION } = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
@@ -105,6 +105,7 @@ export const ITEMS = [
       },
       /* Room for the ring inside a scroll/clip container that sits flush to its controls. */
       "@utility focus-room": FOCUS_ROOM,
+      ...HOVER_UTILITIES,
       ...TABLE_STACK.unlayered,
       [FOCUS_FIELDS]: {
         outline: "none",

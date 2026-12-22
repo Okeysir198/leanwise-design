@@ -47,15 +47,13 @@ test("contrast: sabotage goes red", () => {
 
 /* Stock's own hover fills must stay red, or the override that replaces them proves nothing. */
 test("contrast: the label of a hovered button is measured on its hover fill", () => {
-  const shipped = { ...HOVER_FILL };
-  const stock = { primary: 80, destructive: 20, destructiveDark: 30 };
-  const want = {
-    primary: /light: --primary-foreground on --primary\/80@background is 3\.8/,
-    destructive: /light: --destructive on --destructive\/20@card/,
-    destructiveDark: /dark: --destructive on --destructive\/30@card/,
-  };
-  for (const [k, re] of Object.entries(want)) {
-    try { HOVER_FILL[k] = stock[k]; fails(clone(), re); } finally { HOVER_FILL[k] = shipped[k]; }
+  for (const [k, stock, re] of [
+    ["primary", 80, /light: --primary-foreground on --primary\/80@background is 3\.8/],
+    ["destructive", 20, /light: --destructive on --destructive\/20@card/],
+    ["destructiveDark", 30, /dark: --destructive on --destructive\/30@card/],
+  ]) {
+    const shipped = HOVER_FILL[k];
+    try { HOVER_FILL[k] = stock; fails(clone(), re); } finally { HOVER_FILL[k] = shipped; }
   }
 });
 
