@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ramp, themes } from "../../src/palette.mjs";
-import { RADIUS, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, stockOverridesObject } from "./theme.mjs";
+import { RADIUS, BOTTOM_BARS, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, HOVER_UTILITIES, TABLE_STACK, stockOverridesObject } from "./theme.mjs";
 
 const HOMEPAGE = "https://github.com/Okeysir198/leanwise-design";
 const { version: VERSION } = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
@@ -92,6 +92,8 @@ export const ITEMS = [
         html: { "scrollbar-color": "var(--scrollbar) transparent" },
         /* Layered so a stock outline-hidden (menus, popovers, command lists) still wins. */
         ":focus-visible": FOCUS_OUTLINE,
+        ...BOTTOM_BARS,
+        ...TABLE_STACK.base,
         ...baseOverrides,
       },
       ...overrides,
@@ -103,6 +105,8 @@ export const ITEMS = [
       },
       /* Room for the ring inside a scroll/clip container that sits flush to its controls. */
       "@utility focus-room": FOCUS_ROOM,
+      ...HOVER_UTILITIES,
+      ...TABLE_STACK.unlayered,
       [FOCUS_FIELDS]: {
         outline: "none",
         "border-color": "var(--ring)",
@@ -114,6 +118,9 @@ export const ITEMS = [
   block("state-view", "State view", "Empty, loading and error states on shadcn Empty.", ["empty", "spinner"], ["lucide-react"]),
   block("file-upload", "File upload", "Drop zone on Empty + browse button + removable file list on Item, with optional Progress.", ["button", "empty", "item", "progress"], ["lucide-react"]),
   block("section-nav", "Section nav", "In-page section navigation: a thin rail, the current section marked by a brand segment; `sticky` pins it at --anchor-offset.", []),
+  block("bottom-nav", "Bottom nav", "An app's three to five sections as a bar fixed to the bottom of a phone, icon above label, clear of the safe area; hidden from md up, or an underlined row with `row`. Links render through linkAs.", []),
+  block("save-bar", "Save bar", "A sticky bar shown only while a form differs from what was saved: a note, Undo and Save; sits above a bottom-nav on a phone.", ["button", "spinner"]),
+  block("setup-checklist", "Setup checklist", "Getting started in three or four steps on a Card: number or check, title, detail and action; the next step is highlighted and has the only primary button.", ["button", "card"], ["lucide-react"]),
   block("flow", "Flow", "A pipeline or workflow diagram: a chain of cards, or a branching graph drawn with CSS on a grid, server-rendered, with a hidden successors table. Styled by marketing.css.", []),
   block("story", "Story", "A product told as a few app frames beside their captions: static and complete without motion, scroll-scrubbed with a sticky frame on wide screens. Styled by marketing.css.", []),
   block("story-player", "Story player", "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.", [], ["lucide-react", SELF]),

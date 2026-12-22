@@ -14,6 +14,29 @@ export const FOCUS_RING_SHADOW = `0 0 0 ${RING_PX}px var(--background), 0 0 0 ${
    it to the nearest edge instead. */
 export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH}px`, "scroll-padding": `${FOCUS_REACH}px` };
 
+/* The fill, in percent, a stock Button (and a link Badge) keeps under the pointer. Stock fades to
+   primary/80 (white on it is 3.8:1 in light) and deepens to destructive/20, dark /30 (4.2:1, 4.1:1 on
+   a card). `check contrast` measures the label on these same numbers. */
+export const HOVER_FILL = { primary: 90, destructive: 12, destructiveDark: 22 };
+/* Added to the stock utility of the same name, so Tailwind sorts it with that class: --tw-sort puts
+   it right after the stock fill, and every other variant background (dark:, active:, aria-*:) after
+   both. A rule outside the utility would beat those. Only an element carrying the utility under
+   `hover:` itself is meant: a plain, active: or group-hover: use keeps the stock fill. */
+const hoverFill = (utility, role, pct, scope = "") => {
+  const own = ["^=\"", "*=\" ", "*=\":"].map((at) => `[class${at}hover:${utility}"]`).join(", ");
+  return {
+    [`@utility ${utility}`]: {
+      "--tw-sort": "background-image",
+      [`&:where(:hover):where(${own})${scope}`]: { "background-color": `color-mix(in oklab, var(--${role}) ${pct}%, transparent)` },
+    },
+  };
+};
+export const HOVER_UTILITIES = {
+  ...hoverFill("bg-primary/80", "primary", HOVER_FILL.primary),
+  ...hoverFill("bg-destructive/20", "destructive", HOVER_FILL.destructive, ":where(:not(.dark *))"),
+  ...hoverFill("bg-destructive/30", "destructive", HOVER_FILL.destructiveDark, ":where(.dark *)"),
+};
+
 /**
  * Overrides of STOCK shadcn defaults, keyed on the stock class so a call-site utility
  * (tailwind-merge drops the default) still wins. ONE table: theme.css prints it,
@@ -96,6 +119,27 @@ export const STOCK_OVERRIDES = [
     layer: "base",
     sel: ['[data-slot="table-container"]'], decl: { "scroll-padding": `${FOCUS_REACH}px` },
     keys: [["table", 'data-slot="table-container"']] },
+  { why: "Stock SidebarInset is a flex item at min-width auto, so a wide child (a tab row, a long code line) widens the page instead of scrolling inside it.",
+    layer: "base",
+    sel: ['[data-slot="sidebar-inset"]'], decl: { "min-width": "0" },
+    keys: [["sidebar", 'data-slot="sidebar-inset"']] },
+  { why: "Sonner's `richColors` paints its own green, blue, yellow and red; these are the soft status trios. Its --success/info/warning-border share our role names, so `inherit` takes the role back from the page. It also sets its own font stack.",
+    sel: ["[data-sonner-toaster].toaster[data-sonner-theme]"],
+    decl: {
+      "font-family": "inherit",
+      "--success-bg": "var(--success-soft)", "--success-border": "inherit", "--success-text": "var(--success-soft-foreground)",
+      "--info-bg": "var(--info-soft)", "--info-border": "inherit", "--info-text": "var(--info-soft-foreground)",
+      "--warning-bg": "var(--warning-soft)", "--warning-border": "inherit", "--warning-text": "var(--warning-soft-foreground)",
+      "--error-bg": "var(--destructive-soft)", "--error-border": "var(--destructive-border)", "--error-text": "var(--destructive-soft-foreground)",
+    },
+    keys: [["sonner", "toaster group"]] },
+  { why: "Stock Card is overflow-hidden, which makes it the scroll container of a sticky child: a save-bar in it would never pin to the screen. clip still cuts at the rounded corner and is no scroll container.",
+    sel: ['[data-slot="card"].overflow-hidden:has([data-slot="save-bar"])'], decl: { overflow: "clip" },
+    keys: [["card", "overflow-hidden rounded-xl"]] },
+  { why: "overflow-hidden also let that Card shrink in a grid or flex row; clip does not.",
+    layer: "base",
+    sel: ['[data-slot="card"]:has([data-slot="save-bar"])'], decl: { "min-width": "0" },
+    keys: [["card", 'data-slot="card"']] },
 ];
 
 /** `{selector: declarations}` for the registry's cssVars/css object. */
@@ -109,9 +153,10 @@ export const stockOverridesObject = () => {
   return out;
 };
 
-/* Declarations, one per line; `decl` writes custom properties. */
+/* Declarations, one per line, an object value as a nested rule; `decl` writes custom properties. */
 const css = (obj, indent = "  ", pre = "") =>
-  Object.entries(obj).map(([k, v]) => `${indent}${pre}${k}: ${v};`).join("\n");
+  Object.entries(obj).map(([k, v]) =>
+    typeof v === "object" ? `${indent}${k} {\n${css(v, indent + "  ")}\n${indent}}` : `${indent}${pre}${k}: ${v};`).join("\n");
 const decl = (obj, indent) => css(obj, indent, "--");
 
 const ruleCss = (r, pad) =>
@@ -121,6 +166,60 @@ const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => {
   const at = r.media ? `@media ${r.media}` : r.layer ? `@layer ${r.layer}` : null;
   return `${r.why ? `/* ${r.why} */\n` : ""}${at ? `${at} {\n${ruleCss(r, "  ")}}\n` : ruleCss(r, "")}`;
 }).join("\n");
+
+/* The bars of the bottom-nav and save-bar blocks cover the foot of the page. --bottom-nav-h is
+   the nav's height (save-bar sits on it); --bottom-clear is what a focused field must scroll
+   clear of, read by html here and by an inner scroller as scroll-pb-(--bottom-clear). In
+   @layer base, so a page's own value wins. The save-bar rule comes second: it counts the nav in. */
+export const BOTTOM_BARS = {
+  /* The media query is outermost: the shadcn CLI drops one nested inside a selector. */
+  "@media (width < 48rem)": {
+    'html:has([data-slot="bottom-nav"])': {
+      "--bottom-nav-h": "calc(3.5rem + 1px + env(safe-area-inset-bottom))",
+      "--bottom-clear": "calc(var(--bottom-nav-h) + 0.5rem)",
+    },
+  },
+  'html:has([data-slot="save-bar"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)" },
+  'html:has([data-slot="bottom-nav"], [data-slot="save-bar"])': { "scroll-padding-bottom": "var(--bottom-clear, auto)" },
+};
+
+/* A table that reads as a list of cards below 40rem: `table-stack` on the stock Table, `data-label`
+   on each cell. One DOM at both widths; the hidden column heading becomes the cell's label.
+   Plain rules, not an @utility: the shadcn CLI breaks `&` under a media query. The layout is in
+   @layer base, so a call-site utility (`hidden`, `p-4`) wins; what must beat a stock utility is
+   unlayered and keyed on that class. */
+const STACK_MEDIA = "@media (width < 40rem)";
+const ROWS = '.table-stack > :is([data-slot="table-body"], [data-slot="table-footer"])';
+const ROW = `${ROWS} > [data-slot="table-row"]`;
+const CELL = `${ROW} > :is([data-slot="table-cell"], [data-slot="table-head"])`;
+export const TABLE_STACK = {
+  base: {
+    [STACK_MEDIA]: {
+      [`.table-stack, ${ROWS}`]: { display: "flex", "flex-direction": "column", gap: "0.75rem" },
+      '.table-stack > [data-slot="table-header"]': { display: "none" },
+      /* Below the cards, as caption-bottom puts it below the table. */
+      '.table-stack > [data-slot="table-caption"]': { display: "block", order: "1" },
+      [ROW]: { display: "flex", "flex-direction": "column", gap: "0.375rem", padding: "0.75rem 1rem", "border-radius": "var(--radius)" },
+      [CELL]: { "overflow-wrap": "anywhere" },
+      [`${CELL}[data-label]::before`]: {
+        content: "attr(data-label)", display: "block", "font-size": "var(--text-xs)",
+        "line-height": "var(--text-xs--line-height)", "font-weight": "400", color: "var(--muted-foreground)",
+      },
+    },
+  },
+  unlayered: {
+    [STACK_MEDIA]: {
+      '.table-stack > [data-slot="table-footer"].border-t': { border: "0" },
+      '.table-stack > [data-slot="table-footer"].bg-muted\\/50': { "background-color": "transparent" },
+      [`${ROW}.border-b`]: { border: "1px solid var(--border)" },
+      [`${CELL}.p-2`]: { padding: "0" },
+      [`${CELL}.px-2`]: { "padding-inline": "0" },
+      [`${CELL}.h-10`]: { height: "auto" },
+      [`${CELL}.whitespace-nowrap`]: { "white-space": "normal" },
+      [`${CELL}[data-label]`]: { "text-align": "start" },
+    },
+  },
+};
 
 export const FONTS = {
   sans: '"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
@@ -243,6 +342,8 @@ ${decl(typeScale)}
   html {
     scrollbar-color: var(--scrollbar) transparent;
   }
+  /* A focused field scrolls clear of the bottom-nav and save-bar blocks. */
+${css(BOTTOM_BARS, "  ")}
 }
 
 ${STOCK_OVERRIDES_CSS}
@@ -269,6 +370,13 @@ ${FOCUS_CONTROLS}:focus-visible {
 @utility focus-room {
 ${css(FOCUS_ROOM)}
 }
+/* The label of a hovered primary or destructive Button stays at 4.5:1. */
+${css(HOVER_UTILITIES, "")}
+/* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */
+@layer base {
+${css(TABLE_STACK.base)}
+}
+${css(TABLE_STACK.unlayered, "")}
 /* A scroll area that rests quiet (a chat log, a side panel): a thin, faint thumb that takes the
    full thumb role while the pointer or focus is inside it. Where ::-webkit-scrollbar exists
    (Chromium, Safari), \`thin\` still draws a 10px bar with arrow buttons on a fine pointer, so

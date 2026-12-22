@@ -49,6 +49,7 @@ The repo is also the source of a Design System artifact in Claude
 src/palette.mjs        THE source: ANCHORS, the cyan ramp, themes.light/.dark role maps
 scripts/gen.mjs        every generated file; --check fails on a stale one
 scripts/check.mjs      the checks: lint | contrast | presence | a11y | rendered | focus | visual | pack
+scripts/qa/smoke.mjs   the release smoke: L1 (no browser) | L2, writes .verify/<sha>.json
 scripts/{assets,favicon,affordance,forced-colors,templates}.mjs   standalone generators/checks
 scripts/lib/           oklch, theme (theme.css), tokens-json, registry (r/), bundle (preview
                        bundle + preview.css + manifest), card-build, tw, contrast, lint, color,
@@ -63,8 +64,8 @@ theme-script.js        THEME_BOOTSTRAP (a literal) + the storedTheme/paintTheme/
 bin/lw-token-lint.mjs  the consumer lint
 bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP, Node 22+)
 skills/leanwise-ui/    the agent skill consumers copy
-registry/blocks/       OUR blocks (app-shell, state-view, file-upload, section-nav, login-card, flow, story, story-player, film-player,
-                       site-header, chat (+ chat-frame), theme-toggle, language-toggle, illustrations):
+registry/blocks/       OUR blocks (app-shell, state-view, file-upload, section-nav, bottom-nav, save-bar, setup-checklist,
+                       login-card, flow, story, story-player, film-player, site-header, chat (+ chat-frame), theme-toggle, language-toggle, illustrations):
                        the one copy; the preview compiles them directly
 preview/src/ui/        stock radix-nova shadcn (lucide), UNMODIFIED; shadcn-blocks/ = stock blocks
                        (sidebar-07, login-04), unmodified; index.ts = the bundle namespace
@@ -79,6 +80,7 @@ npm run gen         # theme.css, tokens.json, r/, preview bundle + cards + manif
 npm run check       # gen/assets --check, tests, tsc, lint, contrast, presence, affordance, templates
 npm run check:ci    # + pack, a11y, rendered, focus, forced-colors, visual --self-test (needs `npx playwright install chromium`)
 npm run lint -- <dir>   # token lint (default: registry/)
+node scripts/qa/smoke.mjs L1   # check + pack on the committed HEAD, recorded (skill: verify-leanwise-design)
 node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
 ```
 
@@ -128,11 +130,12 @@ node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
 
 The git tag, `package.json#version` and the content must agree.
 
-1. `npm run check` green; `npm run check:ci` green.
+1. `npm run check` green.
 2. Bump `package.json#version`, README's install `#vX.Y.Z` and registry `/vX.Y.Z/r/` URLs, then
    `npm run gen` (`r/theme-toggle.json` pins the package at `#v<version>`), in one commit.
-3. `git tag vX.Y.Z`, `git push && git push --tags`.
-4. Bump each consumer's pin and verify its lockfile resolved the new tag's SHA
+3. Run the `verify-leanwise-design` skill on that commit: L1, or L2 when a browser can see the change.
+4. `git tag vX.Y.Z`, `git push && git push --tags`.
+5. Bump each consumer's pin and verify its lockfile resolved the new tag's SHA
    (`grep leanwise-design <lockfile>`). npm can report "up to date" on the old commit; the fix
    is `npm install github:Okeysir198/leanwise-design#vX.Y.Z` explicitly.
 

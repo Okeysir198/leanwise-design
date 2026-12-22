@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.24.2
+npm i github:Okeysir198/leanwise-design#v7.26.1
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.24.2/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.26.1/r/{name}.json"
   }
 }
 ```
@@ -260,6 +260,9 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `state-view` | Empty, loading and error states on stock `Empty` |
 | `file-upload` | Drop zone, browse button and removable file list, with optional progress |
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
+| `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |
+| `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes |
+| `setup-checklist` | Getting started in three or four steps, the next one highlighted |
 | `login-card` | One-column sign-in page: a single card on the muted ground |
 | `theme-toggle` | The theme button ([Dark mode](#dark-mode)) |
 | `language-toggle` | One link to the other locale |
@@ -276,6 +279,45 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 `<SectionNav sticky>` pins the rail at `--anchor-offset` (the line a `#fragment` lands on under
 the marketing header). Mark the item whose section is on screen `current`; a `#hash` item renders
 `aria-current="location"`.
+
+### bottom-nav, save-bar and setup-checklist
+
+```tsx
+<BottomNav row aria-label="Sections" items={[{ title: "Customers", href: "#customers", icon: UsersIcon, current: true }, …]} />
+<form onSubmit={save}>… <SaveBar changed={changed} saving={busy} onUndo={reset} /></form>
+<SetupChecklist title="Get started" steps={[{ title: "Add a site", detail: "…", done: true }, { title: "Try it", detail: "…", action: { label: "Try", href: "#try" } }]} />
+```
+
+- **One `BottomNav` per page**, placed where the desktop row belongs: the phone bar is fixed, so its
+  place in the markup does not matter, as long as no ancestor has a transform. While it is on the page
+  `theme.css` sets `--bottom-nav-h` below 48rem; give the page content
+  `max-md:pb-(--bottom-nav-h)` so its end is not under the bar.
+- **`SaveBar` is the form's last child.** Save submits the form, as Enter in a field does. It sits on the
+  bottom nav on a phone, 1rem above the bottom elsewhere. A stock `Card` around the form is fine; any other
+  `overflow-hidden` ancestor keeps it from sticking (use `overflow-clip`).
+- **A focused field scrolls clear of both bars** when the page itself scrolls (`scroll-padding-bottom`
+  on `html`, in `@layer base`). A scroll area of your own takes
+  `scroll-pb-(--bottom-clear)`.
+- **Every word is a prop**: `note`, `undoLabel`, `saveLabel`; `progress(done, total)` and `doneLabel`.
+  `BottomNav` and `SetupChecklist` take `linkAs`.
+
+### Toasts, loading and tables on a phone
+
+- **Toasts are stock Sonner** (`npx shadcn add sonner`). With `richColors`, `toast.success`, `.error`,
+  `.warning` and `.info` take the soft status trios. `--bottom-clear` keeps them above a
+  `bottom-nav` and a `save-bar`; pass one offset for both widths:
+
+  ```tsx
+  const offset = { bottom: "var(--bottom-clear, 1rem)" }
+  <Toaster theme={theme} richColors position="bottom-right" duration={5000} offset={offset} mobileOffset={offset} />
+  ```
+- **Loading placeholders are the stock `Skeleton`**, laid out in the app like the content they stand in
+  for, inside one `<div role="status" aria-busy="true" aria-label="…">`. With no shape to hold, use
+  `state-view`.
+- **A table that becomes cards below 40rem**: `<Table className="table-stack">`, and `data-label` (the
+  column's heading) on each `TableCell`. A cell with no `data-label` shows no label.
+  The column headings are hidden there; Chromium still exposes the table, its rows and cells, and reads
+  each `data-label` as part of its cell.
 
 ### language-toggle and illustrations
 

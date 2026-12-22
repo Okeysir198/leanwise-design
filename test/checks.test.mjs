@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as palette from "../src/palette.mjs";
 import { checkContrast } from "../scripts/lib/contrast.mjs";
+import { HOVER_FILL } from "../scripts/lib/theme.mjs";
 import { ctaConfig, ctaLines, lint } from "../scripts/lib/lint.mjs";
 import { buildTokensJson } from "../scripts/lib/tokens-json.mjs";
 import { read } from "./_root.mjs";
@@ -42,6 +43,18 @@ test("contrast: sabotage goes red", () => {
   fails(p, /dark: --accent-border vs --accent/);
   p = clone(); delete p.themes.dark.info;
   fails(p, /dark: role --info is missing/);
+});
+
+/* Stock's own hover fills must stay red, or the override that replaces them proves nothing. */
+test("contrast: the label of a hovered button is measured on its hover fill", () => {
+  for (const [k, stock, re] of [
+    ["primary", 80, /light: --primary-foreground on --primary\/80@background is 3\.8/],
+    ["destructive", 20, /light: --destructive on --destructive\/20@card/],
+    ["destructiveDark", 30, /dark: --destructive on --destructive\/30@card/],
+  ]) {
+    const shipped = HOVER_FILL[k];
+    try { HOVER_FILL[k] = stock; fails(clone(), re); } finally { HOVER_FILL[k] = shipped; }
+  }
 });
 
 test("contrast: the extended chart ramp and the syntax roles are required", () => {

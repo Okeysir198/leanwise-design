@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "setup-checklist",
+  "type": "registry:block",
+  "title": "Setup checklist",
+  "description": "Getting started in three or four steps on a Card: number or check, title, detail and action; the next step is highlighted and has the only primary button.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "button",
+    "card"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/setup-checklist.tsx",
+      "type": "registry:component",
+      "target": "components/setup-checklist.tsx",
+      "content": "import * as React from \"react\"\nimport { CheckIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Card, CardContent, CardDescription, CardHeader, CardTitle } from \"@/components/ui/card\"\nimport { cn } from \"@/lib/utils\"\n\ntype SetupStep = {\n  title: string\n  detail: string\n  done?: boolean\n  /** A link (`href`) or a button (`onClick`); a done step shows none. */\n  action?: { label: string; href?: string; onClick?: () => void }\n}\n\n/* Getting started in three or four steps. The first step not done is the next one: it is\n   aria-current=\"step\", takes the selected tint and the only primary button. `progress` words\n   the count under the title, `doneLabel` names the check for a screen reader. */\nfunction SetupChecklist({\n  title,\n  steps,\n  progress = (done, total) => `${done} of ${total} done`,\n  doneLabel = \"Done\",\n  linkAs: Link = \"a\",\n  ...props\n}: Omit<React.ComponentProps<typeof Card>, \"title\" | \"children\"> & {\n  title: React.ReactNode\n  steps: SetupStep[]\n  progress?: (done: number, total: number) => React.ReactNode\n  doneLabel?: string\n  linkAs?: React.ElementType<{ href: string; children?: React.ReactNode }>\n}) {\n  const next = steps.findIndex((step) => !step.done)\n  return (\n    <Card {...props}>\n      <CardHeader>\n        <CardTitle>{title}</CardTitle>\n        <CardDescription>{progress(steps.filter((step) => step.done).length, steps.length)}</CardDescription>\n      </CardHeader>\n      <CardContent className=\"@container\">\n        <ol className={cn(\"grid gap-3\", steps.length === 4 ? \"@lg:grid-cols-2 @4xl:grid-cols-4\" : \"@2xl:grid-cols-3\")}>\n          {steps.map(({ title, detail, done, action }, i) => {\n            const isNext = i === next\n            return (\n              <li\n                key={title}\n                data-slot=\"setup-step\"\n                aria-current={isNext ? \"step\" : undefined}\n                className={cn(\"flex flex-col gap-3 rounded-lg border p-4\", isNext && \"border-primary-border bg-selected text-selected-foreground\")}\n              >\n                <div className=\"flex items-center gap-3\">\n                  <span\n                    className={cn(\n                      \"flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold\",\n                      done && \"border-primary bg-primary text-primary-foreground\",\n                      isNext && \"border-current\"\n                    )}\n                  >\n                    {done ? <CheckIcon role=\"img\" aria-label={doneLabel} className=\"size-4\" /> : i + 1}\n                  </span>\n                  <span className=\"font-medium\">{title}</span>\n                </div>\n                <p className={cn(\"text-sm\", !isNext && \"text-muted-foreground\")}>{detail}</p>\n                {!done && action && (\n                  <Button asChild={action.href != null} type={action.href == null ? \"button\" : undefined} variant={isNext ? \"default\" : \"outline\"} size=\"lg\" className=\"mt-auto self-start\" onClick={action.onClick}>\n                    {action.href != null ? <Link href={action.href}>{action.label}</Link> : action.label}\n                  </Button>\n                )}\n              </li>\n            )\n          })}\n        </ol>\n      </CardContent>\n    </Card>\n  )\n}\n\nexport { SetupChecklist, type SetupStep }\n"
+    }
+  ]
+}

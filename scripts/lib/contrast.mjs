@@ -3,6 +3,7 @@
 import { cr } from "./oklch.mjs";
 import { toRgb, toOk, toHex, obj } from "./parse.mjs";
 import { deltaE76, deltaE76Cvd } from "./color.mjs";
+import { HOVER_FILL } from "./theme.mjs";
 
 const SURFACES = ["background", "card", "popover", "muted", "secondary", "sidebar"];
 /* Non-text UI (WCAG 1.4.11): control boundaries and the focus ring. */
@@ -72,8 +73,17 @@ export function pairsFor(t) {
   /* The stock destructive Button/Badge in dark: text-destructive on dark:bg-destructive/20,
      over the page and over a card or popover. */
   for (const s of ["background", "card", "popover"]) pairs.push(["destructive", `destructive/20@${s}`, FLOORS.text, 1, "dark"]);
+  /* The label of a hovered primary or destructive Button, on the fill HOVER_UTILITIES gives it.
+     Stock card and dialog footers, where a Delete button sits, are muted/50 over their surface. */
+  for (const s of ["background", "card", "popover", "muted/50@card", "muted/50@popover"]) {
+    pairs.push(["primary-foreground", `primary/${HOVER_FILL.primary}@${s}`, FLOORS.text]);
+    pairs.push(["destructive", `destructive/${HOVER_FILL.destructive}@${s}`, FLOORS.text, 1, "light"]);
+    pairs.push(["destructive", `destructive/${HOVER_FILL.destructiveDark}@${s}`, FLOORS.text, 1, "dark"]);
+  }
   return pairs;
 }
+
+const over = (top, a, ground) => top.map((c, i) => a * c + (1 - a) * ground[i]);
 
 export function checkContrast({ ANCHORS, ramp, themes, themeCss }) {
   const problems = [];
@@ -85,12 +95,18 @@ export function checkContrast({ ANCHORS, ramp, themes, themeCss }) {
     for (const other of Object.keys(themes)) for (const k of Object.keys(themes[other]))
       need(k in t, `${name}: role --${k} is missing (present in ${other})`);
 
+    /* `tint/pct@ground`, nested to any depth: a fill at that alpha over the ground. */
+    const paint = (spec) => {
+      const [, tint, pct, base] = spec.match(/^([a-z-]+)\/(\d+)@(.+)$/) ?? [];
+      if (!tint) return spec in t ? toRgb(t[spec]) : null;
+      const ground = paint(base), top = paint(tint);
+      return ground && top && over(top, pct / 100, ground);
+    };
     for (const [fg, bg, floor, alpha = 1, only] of pairsFor(t)) {
-      const [tint, pct, base] = bg.match(/^([a-z-]+)\/(\d+)@([a-z-]+)$/)?.slice(1) ?? [];
-      if (!(fg in t) || !((tint ? base : bg) in t) || (only && only !== name)) continue;
-      const b = tint
-        ? toRgb(t[tint]).map((c, i) => (pct / 100) * c + (1 - pct / 100) * toRgb(t[base])[i])
-        : toRgb(t[bg]), f = toRgb(t[fg]).map((c, i) => alpha * c + (1 - alpha) * b[i]);
+      if (!(fg in t) || (only && only !== name)) continue;
+      const b = paint(bg);
+      if (!b) continue;
+      const f = over(toRgb(t[fg]), alpha, b);
       const r = cr(f, b);
       need(r >= floor, `${name}: --${fg}${alpha < 1 ? `/${alpha * 100}` : ""} on --${bg} is ${r.toFixed(2)}:1 (< ${floor})`);
     }

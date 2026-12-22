@@ -1,5 +1,7 @@
 node_modules/
 .visual/
+.verify/
+.forced-colors.html
 .claude/worktrees/
 .remember/
 *.log
