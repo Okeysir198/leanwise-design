@@ -45,11 +45,21 @@ const checks = [];
 const notTested = [];
 const since = (t) => Math.round((Date.now() - t) / 100) / 10;
 
-/* Runs a shell command in its own process group, so a timeout ends the whole tree. */
+/* Runs a shell command in its own process group, so a timeout or a signal ends the whole tree. */
+let group = null, server = null;
+const killGroup = () => { try { if (group) process.kill(-group, "SIGKILL"); } catch { /* already gone */ } };
+for (const [sig, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]])
+  process.on(sig, () => {
+    killGroup();
+    server?.kill();
+    console.error(`${sig}: stopped, nothing recorded`);
+    process.exit(code);
+  });
 const sh = (cmd, fd, env = {}) => new Promise((done) => {
   const child = spawn(cmd, { cwd: ROOT, shell: true, detached: true, stdio: ["ignore", fd, fd], env: { ...process.env, ...env } });
-  const timer = setTimeout(() => process.kill(-child.pid, "SIGKILL"), 600_000);
-  child.on("close", (code) => { clearTimeout(timer); done(code === 0); });
+  group = child.pid;
+  const timer = setTimeout(killGroup, 600_000);
+  child.on("close", (code) => { clearTimeout(timer); group = null; done(code === 0); });
 });
 const run = async (name, cmd, env) => {
   const t = Date.now();
@@ -91,13 +101,13 @@ const serve = async () => {
   await new Promise((ok) => probe.listen(0, "127.0.0.1", ok));
   const { port } = probe.address();
   await new Promise((ok) => probe.close(ok));
-  const child = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" });
+  server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" });
   const url = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 50; i++) {
-    if (await fetch(`${url}/package.json`).then((r) => r.ok, () => false)) return { url, stop: () => child.kill() };
+    if (await fetch(`${url}/package.json`).then((r) => r.ok, () => false)) return url;
     await new Promise((ok) => setTimeout(ok, 100));
   }
-  child.kill();
+  server.kill();
   return die(`the card server did not start on ${url}`);
 };
 
@@ -112,13 +122,13 @@ if (layer === "L1") {
   if (base && sameToBrowser(base)) {
     for (const name of Object.keys(BROWSER)) skip(name, `nothing a browser can see changed since ${base.slice(0, 12)}`);
   } else {
-    const server = await serve();
+    const cards = await serve();
     for (const [name, cmd] of Object.entries(BROWSER)) {
       /* A refusal is not a defect: the check is untested, and the run counts as L1. */
-      if (await sh(process.env.LW_BROWSER_GATE, "ignore")) await run(name, cmd, { LW_CARDS_URL: server.url });
+      if (await sh(process.env.LW_BROWSER_GATE, "ignore")) await run(name, cmd, { LW_CARDS_URL: cards });
       else { skip(name, "LW_BROWSER_GATE refused browser work"); reached = "L1"; }
     }
-    server.stop();
+    server.kill();
   }
 }
 skip("safari", "no WebKit browser in any layer");

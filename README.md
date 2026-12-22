@@ -293,7 +293,8 @@ the marketing header). Mark the item whose section is on screen `current`; a `#h
   `theme.css` sets `--bottom-nav-h` below 48rem; give the page content
   `max-md:pb-(--bottom-nav-h)` so its end is not under the bar.
 - **`SaveBar` is the form's last child.** Save submits the form, as Enter in a field does. It sits on the
-  bottom nav on a phone, 1rem above the bottom elsewhere.
+  bottom nav on a phone, 1rem above the bottom elsewhere. A stock `Card` around the form is fine; any other
+  `overflow-hidden` ancestor keeps it from sticking (use `overflow-clip`).
 - **A focused field scrolls clear of both bars** when the page itself scrolls (`scroll-padding-bottom`
   on `html`, in `@layer base`). A scroll area of your own takes
   `scroll-pb-(--bottom-clear)`.

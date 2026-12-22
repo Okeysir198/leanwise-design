@@ -60,6 +60,13 @@ test("sidebar-inset may shrink, so a wide child scrolls inside it", () => {
   assert.equal(at('[data-slot="sidebar-inset"]')["min-width"], "0");
 });
 
+/* Unlayered: it must beat the stock overflow-hidden utility on the same element. */
+const CARD = '[data-slot="card"].overflow-hidden:has([data-slot="save-bar"])';
+test("a Card holding a save-bar is no scroll container, so the bar pins to the screen", () => {
+  assert.equal(at(CARD).overflow, "clip");
+  assert.ok(!/@layer/.test(at(CARD).atRule ?? ""), "layered, the stock overflow-hidden wins");
+});
+
 test("theme.css publishes the nav's height on phones and clears a focused field of both bars", () => {
   const nav = at('html:has([data-slot="bottom-nav"])');
   const save = at('html:has([data-slot="save-bar"])');
@@ -77,6 +84,7 @@ test("the shadcn CLI writes the same rules from leanwise-base", async () => {
     ['html:has([data-slot="bottom-nav"])', /width < 48rem/, "--bottom-nav-h"],
     ['html:has([data-slot="save-bar"])', /^(?!.*@media)/, "--bottom-clear"],
     ['[data-slot="sidebar-inset"]', /^(?!.*@media)/, "min-width"],
+    [CARD, /^(?!.*@(media|layer))/, "overflow"],
   ]) {
     const rule = css.find((r) => r.selector === sel && prop in decls(r.body));
     assert.ok(rule, `no ${sel} with ${prop} in the CLI's output`);

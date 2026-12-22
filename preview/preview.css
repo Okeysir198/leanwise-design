@@ -5424,6 +5424,9 @@
   --error-border: var(--destructive-border);
   --error-text: var(--destructive-soft-foreground);
 }
+[data-slot="card"].overflow-hidden:has([data-slot="save-bar"]) {
+  overflow: clip;
+}
 @layer base {
   :focus-visible {
     outline: 2px solid var(--ring);

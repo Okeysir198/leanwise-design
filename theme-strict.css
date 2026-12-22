@@ -592,6 +592,11 @@
   --error-text: var(--destructive-soft-foreground);
 }
 
+/* Stock Card is overflow-hidden, which makes it the scroll container of a sticky child: a save-bar in it would never pin to the screen. clip still cuts at the rounded corner and is no scroll container. */
+[data-slot="card"].overflow-hidden:has([data-slot="save-bar"]) {
+  overflow: clip;
+}
+
 /* Focus is a SOLID brand ring, never faded.
    1. The generic outline sits in @layer base, so a stock `outline-hidden` on a menu,
       popover or command list still wins: content surfaces show no ring.

@@ -133,6 +133,9 @@ export const STOCK_OVERRIDES = [
       "--error-bg": "var(--destructive-soft)", "--error-border": "var(--destructive-border)", "--error-text": "var(--destructive-soft-foreground)",
     },
     keys: [["sonner", "toaster group"]] },
+  { why: "Stock Card is overflow-hidden, which makes it the scroll container of a sticky child: a save-bar in it would never pin to the screen. clip still cuts at the rounded corner and is no scroll container.",
+    sel: ['[data-slot="card"].overflow-hidden:has([data-slot="save-bar"])'], decl: { overflow: "clip" },
+    keys: [["card", "overflow-hidden rounded-xl"]] },
 ];
 
 const atRules = (r) => [r.layer && `@layer ${r.layer}`, r.media && `@media ${r.media}`].filter(Boolean);
