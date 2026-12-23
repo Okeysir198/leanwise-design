@@ -33,6 +33,8 @@ The repo is also the source of a Design System artifact in Claude
   `test/stock-keys.test.mjs` fails if shadcn renames a key. Add new overrides there, never in two places.
   An entry is unlayered unless it sets `layer: "base"`: a rule keyed on a slot alone (the table row's
   inset outline) must stay beatable by a call-site utility.
+- **The button hover fills (`HOVER_UTILITIES`) rest on `--tw-sort`, a Tailwind internal.** After a Tailwind
+  bump, run `test/stock-keys.test.mjs`: it goes red when Tailwind sorts them differently.
 - **Under Tailwind v4 an unknown utility emits NOTHING.** Presence (does it compile?) is the
   only honest test; `check presence` does it for every role.
 - **Every check refuses to pass vacuously**, and every check was sabotaged (break → red →
