@@ -212,7 +212,7 @@ Every role is a CSS variable in `:root` and `.dark`, and a Tailwind colour: `bg-
 | `success-soft`, `warning-soft` (+ `-soft-foreground`, `-border`) | Status chips and callouts |
 | `review` (+ `-foreground`, `-soft`, `-soft-foreground`, `-border`) | Fifth status, violet: a second-phase / review state |
 | `selected` (+ `-foreground`) | A selected table row or list item |
-| `selected-muted-foreground`, `selected-link` | Muted text and links on `selected`; `bg-selected` applies them |
+| `selected-muted-foreground`, `selected-link` | Muted text and links on `selected`; `bg-selected` applies them (`theme.css` and `leanwise-base`) |
 | `row-hover` | A table row or list item under the pointer, paler than `selected` |
 | `scrollbar`, `scrollbar-subtle` | Scroll thumbs; set by `theme.css` and the `scrollbar-subtle` utility |
 | `diff-add` / `diff-del` / `diff-mod` (+ `-line`) | Opaque diff and heatmap cell grounds: matched, mismatched, not found. Body text sits on them |
@@ -530,7 +530,8 @@ import { brandVars } from "@leanwise/design/brand"
 One hex in; `--primary`, `--primary-foreground`, `--ring`, the sidebar twins, `--selected-link` and the
 `--brand-50..900` ramp out, with lightness clamped so white ink still clears AA. It returns `{}`
 for no usable colour, so the LeanWise theme applies unchanged. Scope it to the workspace element,
-not `<html>`. The CTA, navy and status roles never change per tenant.
+not `<html>`. An app that sets `--primary` itself sets `--selected-link` too, the link ink inside
+`bg-selected`. The CTA, navy and status roles never change per tenant.
 
 ## Checks for your app
 

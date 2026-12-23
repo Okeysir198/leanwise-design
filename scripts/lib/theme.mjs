@@ -37,13 +37,13 @@ export const HOVER_UTILITIES = {
   ...hoverFill("bg-destructive/30", "destructive", HOVER_FILL.destructiveDark, ":where(.dark *)"),
 };
 
-/* On the selected ground the page's muted ink and link cyan fall under 4.5:1. bg-selected re-points
+/* On the selected ground the link cyan falls under 4.5:1, in dark the muted ink too. bg-selected re-points
    both for everything inside it, under any variant (data-[state=selected]:bg-selected). --primary
    itself stays, so a checkbox or button in the row keeps its fill: only text-primary reads --primary-ink. */
 export const SELECTED_INKS = {
   "@utility bg-selected": { "--muted-foreground": "var(--selected-muted-foreground)", "--primary-ink": "var(--selected-link)" },
 };
-/* A dark panel inside a light selected row starts afresh. Layered, so an element that is both keeps the inks. */
+/* A dark panel inside a light selected row starts afresh. Layered, so an element that is both keeps the link ink. */
 export const DARK_INK_RESET = { ".dark": { "--primary-ink": "initial" } };
 export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--primary))" };
 

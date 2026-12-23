@@ -26,7 +26,8 @@ function isShadcnCn(file) {
   for (let dir = dirname(resolve(file)); ; dir = dirname(dir)) {
     const pkg = join(dir, "node_modules", "cn", "package.json");
     if (existsSync(pkg)) {
-      const { repository } = JSON.parse(readFileSync(pkg, "utf8"));
+      let repository;
+      try { ({ repository } = JSON.parse(readFileSync(pkg, "utf8"))); } catch { return false; }
       return SHADCN_CN.test(repository?.url ?? repository ?? "");
     }
     if (dir === dirname(dir)) return false;

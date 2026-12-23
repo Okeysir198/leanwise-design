@@ -124,6 +124,8 @@ test("lint: catches each rule, passes clean source, refuses nothing", () => {
       assert.equal(cnHits(own), 0, `shadcn's own cn is reported: ${JSON.stringify(own)}`);
     for (const other of [{ url: "git://github.com/rumpl/cn.git" }, { url: "https://github.com/evil/shadcn-ui/cn" }, { url: "https://github.com/shadcn-ui/cn-x" }, undefined])
       assert.equal(cnHits(other), 2, `an unrelated cn passes: ${JSON.stringify(other)}`);
+    writeFileSync(join(dir, "node_modules", "cn", "package.json"), "{");
+    assert.equal(lint([dir], dir).problems.filter((p) => p.includes("[cn-import]")).length, 2, "an unreadable cn passes");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
