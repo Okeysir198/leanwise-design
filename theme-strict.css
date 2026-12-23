@@ -372,7 +372,7 @@
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-xl: calc(var(--radius) * 1.6);
 }
 
 @theme static {
@@ -435,6 +435,57 @@
   .dark {
     --primary-ink: initial;
   }
+}
+
+/* Stock breadcrumbs set the current page in the same weight as the trail; it is where the reader is. */
+[data-slot="breadcrumb-page"].font-normal {
+  font-weight: 600;
+}
+
+/* Stock Card padding is 16px at every width; from a tablet up 20px gives the content air. A smaller Card and a call-site --card-spacing keep theirs. */
+@media (width >= 48rem) {
+  [data-slot="card"].\[--card-spacing\:--spacing\(4\)\]:not([data-size="sm"]) {
+    --card-spacing: 1.25rem;
+  }
+}
+
+/* Stock table rows are 36px and touch each other; 44px reads and taps better. A cell's height is a minimum, and a call-site height wins. Figures line up in every table. */
+@layer base {
+  [data-slot="table-cell"] {
+    height: 2.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Stock table headings look like the rows under them; a tinted band and the quiet ink set them apart. */
+@layer base {
+  [data-slot="table-header"] {
+    background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+  }
+}
+
+/* The ink of those headings. */
+[data-slot="table-head"].text-foreground {
+  color: var(--muted-foreground);
+}
+
+/* A stock Card is a hairline on the page's own white: it reads as an outline, not a sheet. A soft navy shadow lifts it; a call-site shadow utility still wins. */
+@layer base {
+  [data-slot="card"] {
+    --tw-shadow: 0 1px 2px color-mix(in oklch, var(--brand-900) 6%, transparent), 0 12px 24px -16px color-mix(in oklch, var(--brand-900) 28%, transparent);
+  }
+}
+
+/* Stock Card titles are medium at body size, so a page of cards has no headings to scan; semibold gives it some. */
+[data-slot="card-title"].font-medium {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* The current page in the sidebar is a tint alone, a weak sign on its own: it also gets a bar in the primary (not while focused, where the ring wins). */
+[data-slot="sidebar-menu-button"][data-active="true"]:not(:focus-visible) {
+  box-shadow: inset 3px 0 0 var(--sidebar-primary);
+  font-weight: 600;
 }
 
 /* The stock ScrollArea thumb paints bg-border, too faint to find on a card. */
@@ -662,6 +713,7 @@
       border-radius: var(--radius);
     }
     .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"]) {
+      height: auto;
       overflow-wrap: anywhere;
     }
     .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"])[data-label]::before {
@@ -699,6 +751,19 @@
   .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"])[data-label] {
     text-align: start;
   }
+}
+/* item-rows on an ItemGroup: one list with a hairline between rows. */
+.item-rows[data-slot="item-group"] {
+  gap: 0;
+}
+.item-rows[data-slot="item-group"] [data-slot="item"] {
+  border-radius: 0;
+  border-width: 0;
+  padding-inline: 0;
+  padding-block: 0.75rem;
+}
+.item-rows[data-slot="item-group"] > :not(:first-child) {
+  border-top: 1px solid var(--border);
 }
 /* A scroll area that rests quiet (a chat log, a side panel): a thin, faint thumb that takes the
    full thumb role while the pointer or focus is inside it. Where ::-webkit-scrollbar exists

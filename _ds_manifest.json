@@ -1302,6 +1302,18 @@
       "sourcePath": "registry/blocks/flow.tsx"
     },
     {
+      "name": "HexBoard",
+      "sourcePath": "registry/blocks/hex-board.tsx"
+    },
+    {
+      "name": "HexLegend",
+      "sourcePath": "registry/blocks/hex-board.tsx"
+    },
+    {
+      "name": "HexMark",
+      "sourcePath": "registry/blocks/hex-board.tsx"
+    },
+    {
       "name": "CrossCheckIcon",
       "sourcePath": "registry/blocks/illustrations.tsx"
     },
@@ -1324,6 +1336,10 @@
     {
       "name": "LoginCard",
       "sourcePath": "registry/blocks/login-card.tsx"
+    },
+    {
+      "name": "PasswordInput",
+      "sourcePath": "registry/blocks/password-input.tsx"
     },
     {
       "name": "SaveBar",
@@ -1360,6 +1376,10 @@
     {
       "name": "ThemeToggle",
       "sourcePath": "registry/blocks/theme-toggle.tsx"
+    },
+    {
+      "name": "Timeline",
+      "sourcePath": "registry/blocks/timeline.tsx"
     }
   ],
   "startingPoints": [],
@@ -1547,6 +1567,20 @@
       "name": "Film player"
     },
     {
+      "path": "preview/cards/hex-board.card.html",
+      "group": "Blocks",
+      "viewport": "1100x760",
+      "subtitle": "HexBoard, HexLegend and HexMark: one cell per piece of work in the logo's hexagon; a waiting cell has a dot, an alert a cross",
+      "name": "Hex board"
+    },
+    {
+      "path": "preview/cards/login-card.card.html",
+      "group": "Blocks",
+      "viewport": "1200x1240",
+      "subtitle": "LoginCard alone, and with aside: the form beside the navy brand panel; PasswordInput shows and hides what is typed",
+      "name": "Sign-in page"
+    },
+    {
       "path": "preview/cards/marketing-mobile.card.html",
       "group": "Blocks",
       "viewport": "320x900",
@@ -1587,6 +1621,13 @@
       "viewport": "900x1400",
       "subtitle": "A product told as app frames beside their captions; static below 1024px, scroll-scrubbed and sticky above",
       "name": "Story"
+    },
+    {
+      "path": "preview/cards/timeline.card.html",
+      "group": "Blocks",
+      "viewport": "1100x640",
+      "subtitle": "Timeline as a vertical history and, with milestones, side by side; solid line up to the current step, dashed after it",
+      "name": "Timeline and milestones"
     },
     {
       "path": "preview/cards/charts.card.html",

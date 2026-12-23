@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { cn } from "@/lib/utils"
 import { Separator } from "@/components/ui/separator"
 import {
   Sidebar,
@@ -39,14 +40,19 @@ type AppShellProps = React.ComponentProps<typeof SidebarProvider> & {
   breadcrumb?: React.ReactNode
   /** Header, right side: search, theme toggle, primary action. */
   actions?: React.ReactNode
+  /** "navy": the sidebar is the brand's dark panel in both themes. */
+  tone?: "default" | "navy"
 }
 
-/* The shape of the stock sidebar-07 block, with the nav passed in as data. */
-function AppShell({ brand, nav, footer, breadcrumb, actions, children, ...props }: AppShellProps) {
+/* The shape of the stock sidebar-07 block, with the nav passed in as data. The content stands on a
+   soft tint, so a Card in it reads as a sheet. `.dark` on the sidebar swaps every role in it. */
+function AppShell({ brand, nav, footer, breadcrumb, actions, tone = "default", children, ...props }: AppShellProps) {
   return (
     <TooltipProvider>
       <SidebarProvider {...props}>
-      <Sidebar collapsible="icon">
+      <Sidebar collapsible="icon" className={cn(tone === "navy" && "dark text-sidebar-foreground")}>
+        {/* On a phone the stock Sidebar is a sheet that ignores className, so the scope is here too. */}
+        <div className={cn("flex size-full min-h-0 flex-col", tone === "navy" && "dark bg-sidebar text-sidebar-foreground")}>
         {brand != null && <SidebarHeader>{brand}</SidebarHeader>}
         <SidebarContent>
           {nav.map((group, i) => (
@@ -69,16 +75,17 @@ function AppShell({ brand, nav, footer, breadcrumb, actions, children, ...props 
           ))}
         </SidebarContent>
         {footer != null && <SidebarFooter>{footer}</SidebarFooter>}
+        </div>
         <SidebarRail />
       </Sidebar>
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+      <SidebarInset className="bg-muted/40 dark:bg-background">
+        <header className="flex h-16 shrink-0 items-center gap-2 px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <SidebarTrigger className="-ml-1" />
-          <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+          <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center" />
           {breadcrumb}
           {actions != null && <div className="ml-auto flex items-center gap-2">{actions}</div>}
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0 md:gap-6 md:p-6 md:pt-2">{children}</div>
       </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

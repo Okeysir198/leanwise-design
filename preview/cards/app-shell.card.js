@@ -47,6 +47,7 @@
     AppShell,
     {
       className: "min-h-[560px]",
+      tone: "navy",
       brand: /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 p-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-primary text-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg" }, /* @__PURE__ */ React.createElement(GalleryVerticalEndIcon, { className: "size-4" })), /* @__PURE__ */ React.createElement("div", { className: "grid flex-1 text-left text-sm leading-tight" }, /* @__PURE__ */ React.createElement("span", { className: "truncate font-medium" }, "LeanWise AI"), /* @__PURE__ */ React.createElement("span", { className: "text-muted-foreground truncate text-xs" }, "Acme Legal"))),
       nav: NAV,
       footer: /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 p-2 text-sm" }, /* @__PURE__ */ React.createElement(Avatar, { className: "size-7" }, /* @__PURE__ */ React.createElement(AvatarFallback, { className: "text-xs" }, "JT")), "Jamie Tran"),

@@ -54,9 +54,9 @@ lwCard("Charts", "Five series maximum; beyond that, group into Other. Colour com
               <XAxis dataKey="day" tickLine={false} tickMargin={10} axisLine={false} />
               <ChartTooltip content={<ChartTooltipContent />} />
               <ChartLegend content={<ChartLegendContent />} />
-              <Bar dataKey="contracts" fill="var(--color-contracts)" radius={4} />
-              <Bar dataKey="policy" fill="var(--color-policy)" radius={4} />
-              <Bar dataKey="support" fill="var(--color-support)" radius={4} />
+              <Bar dataKey="contracts" fill="var(--color-contracts)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+              <Bar dataKey="policy" fill="var(--color-policy)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+              <Bar dataKey="support" fill="var(--color-support)" radius={[4, 4, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ChartContainer>
         </CardContent>
@@ -67,13 +67,19 @@ lwCard("Charts", "Five series maximum; beyond that, group into Other. Colour com
           <CardDescription>January to June</CardDescription>
         </CardHeader>
         <CardContent>
-          <ChartContainer config={areaConfig} className="min-h-[240px] w-full" role="img" aria-label="Stacked area chart of answered and escalated questions per month">
+          <ChartContainer config={areaConfig} className="min-h-[240px] w-full" role="img" aria-label="Line chart of answered and escalated questions per month">
             <AreaChart accessibilityLayer data={areaData} margin={{ left: 12, right: 12 }}>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(v) => v.slice(0, 3)} />
               <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
-              <Area dataKey="escalated" type="natural" fill="var(--color-escalated)" fillOpacity={0.4} stroke="var(--color-escalated)" stackId="a" />
-              <Area dataKey="answered" type="natural" fill="var(--color-answered)" fillOpacity={0.4} stroke="var(--color-answered)" stackId="a" />
+              <defs>
+                <linearGradient id="fill-answered" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="var(--color-answered)" stopOpacity="0.28" />
+                  <stop offset="1" stopColor="var(--color-answered)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <Area dataKey="answered" type="monotone" fill="url(#fill-answered)" stroke="var(--color-answered)" strokeWidth={2} />
+              <Area dataKey="escalated" type="monotone" fill="none" stroke="var(--color-escalated)" strokeWidth={2} />
               <ChartLegend content={<ChartLegendContent />} />
             </AreaChart>
           </ChartContainer>

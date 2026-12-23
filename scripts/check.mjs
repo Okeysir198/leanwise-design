@@ -66,7 +66,7 @@ async function a11y() {
   const cards = collectCards(ROOT);
   const browser = await openBrowser();
   const problems = [];
-  let scanned = 0;
+  let scanned = 0, templates = 0;
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     for (const card of cards) {
@@ -92,10 +92,15 @@ async function a11y() {
         }
       }
     }
+    const { renderTemplates } = await import("./lib/templates-render.mjs");
+    const t = await renderTemplates(ROOT, page);
+    templates = t.checked;
+    problems.push(...t.problems);
   } finally {
     await browser.close();
   }
-  return report("a11y", { problems, checked: scanned, minChecked: 2, summary: `a11y: ${cards.length} card(s) x light/dark clean.` });
+  if (!templates) problems.push("no template was opened");
+  return report("a11y", { problems, checked: scanned, minChecked: 2, summary: `a11y: ${cards.length} card(s) x light/dark clean; ${templates} template(s) render.` });
 }
 
 /* ------------------------------------------------------------ rendered
