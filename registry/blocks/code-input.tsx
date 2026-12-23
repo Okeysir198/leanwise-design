@@ -23,7 +23,7 @@ function CodeInput({ value, onChange, invalid = false, disabled, label = "Code, 
   const bad = invalid || undefined
   return (
     <div data-slot="code-input" className={cn("flex flex-col gap-4", className)}>
-      <svg viewBox="11.5 1.5 87 77" aria-hidden="true" className="h-24 self-start" fill="none" strokeLinecap="round" strokeWidth="7">
+      <svg viewBox="11.5 1.5 87 77" aria-hidden="true" className="h-24 self-center" fill="none" strokeLinecap="round" strokeWidth="7">
         {SIDES.map((d) => <path key={d} d={d} className={invalid ? "stroke-destructive/40" : "stroke-border"} />)}
         {SIDES.map((d, i) => (
           <path
@@ -38,7 +38,7 @@ function CodeInput({ value, onChange, invalid = false, disabled, label = "Code, 
       </svg>
       <InputOTP
         id={id} name={name} autoFocus={autoFocus} maxLength={DIGITS} value={value} onChange={onChange} disabled={disabled}
-        inputMode="numeric" autoComplete="one-time-code" pattern="^[0-9]+$" pasteTransformer={(s) => s.replace(/\D/g, "")} aria-label={label} aria-invalid={bad}
+        containerClassName="justify-center" inputMode="numeric" autoComplete="one-time-code" pattern="^[0-9]+$" pasteTransformer={(s) => s.replace(/\D/g, "")} aria-label={label} aria-invalid={bad}
       >
         <InputOTPGroup>{SIDES.map((d, i) => <InputOTPSlot key={d} index={i} aria-invalid={bad} className="size-11 text-lg" />)}</InputOTPGroup>
       </InputOTP>

@@ -23,13 +23,13 @@ type LoginCardProps = Omit<React.ComponentProps<"div">, "title"> & {
 /**
  * The sign-in page. Alone: a single max-w-sm Card centred on the muted ground (the shadcn
  * login-02 frame without the image column). With `aside`: the page splits, the form stands on
- * the plain ground and the brand panel is white, navy in dark. Inputs and buttons stay stock.
+ * the plain ground and the brand panel is white, navy in dark. Title, description and footer are centred like the buttons; field labels stay left. Inputs and buttons stay stock.
  */
 function LoginCard({ logo, title, description, notice, children, aside, corner, footer, className, ...props }: LoginCardProps) {
-  const links = "text-muted-foreground flex flex-wrap items-center gap-x-5 text-sm"
+  const links = "text-muted-foreground flex flex-wrap items-center justify-center gap-x-5 text-sm"
   const foot = footer == null ? null
     : aside != null ? <footer className="px-5 pb-3 lg:px-6"><div className={cn(links, "mx-auto max-w-sm")}>{footer}</div></footer>
-    : <footer className={cn(links, "justify-center px-4 pb-3")}>{footer}</footer>
+    : <footer className={cn(links, "px-4 pb-3")}>{footer}</footer>
   if (aside != null)
     return (
       <div data-slot="login-card" data-split="" className={cn("grid min-h-svh w-full grid-rows-[auto_1fr] lg:grid-cols-[1.1fr_1fr] lg:grid-rows-1", className)} {...props}>
@@ -41,10 +41,10 @@ function LoginCard({ logo, title, description, notice, children, aside, corner, 
           {corner != null ? <div className="flex items-center justify-end gap-1 px-8 pt-7.5 pb-4 max-lg:hidden">{corner}</div> : null}
           <div className="flex flex-1 justify-center px-5 py-7 lg:items-center lg:px-6 lg:py-4">
             <div className="flex w-full max-w-sm flex-col gap-6">
-              {logo}
-              <div className="flex flex-col gap-1.5">
+              {logo ? <div className="flex justify-center">{logo}</div> : null}
+              <div className="flex flex-col gap-1.5 text-center">
                 <div className="text-3xl font-semibold tracking-tight">{title}</div>
-                {description ? <div className="text-muted-foreground text-base">{description}</div> : null}
+                {description ? <div className="text-muted-foreground text-base text-balance">{description}</div> : null}
               </div>
               <div className="flex flex-col gap-4">
                 {notice}
