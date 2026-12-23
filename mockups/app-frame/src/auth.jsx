@@ -1,7 +1,9 @@
 import * as React from "react"
 import { AlertCircleIcon, CheckIcon, ChevronRightIcon, ClockIcon, MailIcon, PlusIcon } from "lucide-react"
 
-import { HexBoard } from "@/blocks/hex-board"
+import { CodeInput } from "@/blocks/code-input"
+import { CompanyLine } from "@/blocks/company-switcher"
+import { HexBoard, HexMark } from "@/blocks/hex-board"
 import { LoginCard } from "@/blocks/login-card"
 import { PasswordInput } from "@/blocks/password-input"
 import { Timeline } from "@/blocks/timeline"
@@ -9,10 +11,9 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
 
 import { APPS, cellsOf, COMPANIES, USER } from "./data.js"
-import { Brand, CompanyLine, Initials, Language, Theme, useMock } from "./shared.jsx"
+import { Brand, Language, Theme, useMock, companiesOf } from "./shared.jsx"
 
 const BIG = "h-11 w-full text-base md:text-sm"
 const LINK = "h-auto p-0 underline underline-offset-4"
@@ -93,21 +94,6 @@ function Form({ fields, submit, onDone, children }) {
   )
 }
 
-/* Six digits, six sides: each digit draws one side of the logo's hexagon. */
-const SIDES = ["M35 5H75", "M75 5L95 40", "M95 40L75 75", "M75 75H35", "M35 75L15 40", "M15 40L35 5"]
-function HexCode({ count, wrong }) {
-  const full = count === 6
-  return (
-    <svg viewBox="8 -2 94 84" aria-hidden="true" className="h-24 self-start" fill="none" strokeLinecap="round" strokeWidth="7">
-      {SIDES.map((d) => <path key={d} d={d} className={wrong ? "stroke-destructive/40" : "stroke-border"} />)}
-      {SIDES.map((d, i) => (
-        <path key={d} d={d} pathLength="1" strokeDasharray="1.2" strokeDashoffset={i < count ? 0 : 1.2} opacity={i < count ? 1 : 0} className="stroke-primary transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none" />
-      ))}
-      <path d={wrong ? "M46 31L64 49M64 31L46 49" : "M42 41L51 50L69 31"} opacity={full || wrong ? 1 : 0} className={`transition-opacity duration-200 ${wrong ? "stroke-destructive" : "stroke-primary"}`} />
-    </svg>
-  )
-}
-
 const useGo = () => { const { send } = useMock(); return (screen, more) => send({ screen, ...more }) }
 
 function SignIn({ error }) {
@@ -120,10 +106,10 @@ function SignIn({ error }) {
     body: (
       <>
         <Providers next={{ screen: "choose" }} />
-        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">{t("or with a code by email", "hoặc nhận mã qua email")}</FieldSeparator>
+        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">{t("or with a code by email", "hoặc nhận mã qua email")}</FieldSeparator>
         <Form fields={[{ id: "email", type: "email", label: "Email", auto: "email", value: s.email, hint: t("name@company.com", "ten@congty.com") }]}
           submit={t("Send me a code", "Gửi mã cho tôi")} onDone={(d) => go("code", { email: d.email, after: "choose" })} />
-        <p className="text-muted-foreground text-center text-sm">
+        <p className="text-muted-foreground text-sm">
           {t("New here?", "Chưa có tài khoản?")} <Button variant="link" className={LINK} onClick={() => go("newco")}>{t("Register your company", "Đăng ký công ty")}</Button>
         </p>
       </>
@@ -155,11 +141,7 @@ function Code({ error, locked }) {
       : wrong ? <Problem title={t("This code is not right", "Mã không đúng")}>{t("Check the newest email from us and type it again.", "Hãy xem email mới nhất của chúng tôi và nhập lại.")}</Problem> : null,
     body: (
       <>
-        <HexCode count={code.length} wrong={wrong || locked} />
-        <InputOTP maxLength={6} value={code} onChange={type} disabled={locked} inputMode="numeric" autoComplete="one-time-code" pattern="^[0-9]+$"
-          aria-label={t("Code, 6 digits", "Mã 6 chữ số")} aria-invalid={wrong || undefined} containerClassName="">
-          <InputOTPGroup>{[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} aria-invalid={wrong || undefined} className="size-11 text-lg" />)}</InputOTPGroup>
-        </InputOTP>
+        <CodeInput value={code} onChange={type} invalid={wrong || locked} disabled={locked} label={t("Code, 6 digits", "Mã 6 chữ số")} />
         <p className="text-muted-foreground text-sm">{t("The code works for 10 minutes. Look in your spam folder too.", "Mã có hiệu lực trong 10 phút. Hãy xem cả thư mục thư rác.")}</p>
         <div className="flex flex-col gap-2">
           <Button variant="outline" className={BIG} disabled={locked || sent} onClick={() => { clearTimeout(timer.current); setSent(true); setCode(""); setWrong(false) }}>
@@ -182,19 +164,19 @@ function Password({ error }) {
     body: (
       <>
         <Providers next={HOME} />
-        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">{t("or with your password", "hoặc dùng mật khẩu")}</FieldSeparator>
+        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">{t("or with your password", "hoặc dùng mật khẩu")}</FieldSeparator>
         <Form submit={t("Sign in", "Đăng nhập")} onDone={() => go("home", HOME)} fields={[
           { id: "email", type: "email", label: "Email", auto: "username", value: s.email },
           { id: "password", type: "password", label: t("Password", "Mật khẩu"), auto: "off" },
         ]} />
-        <p className="text-center text-sm"><Button variant="link" className={LINK} onClick={() => go("code", { after: "home" })}>{t("No password? Get a code by email", "Không nhớ mật khẩu? Nhận mã qua email")}</Button></p>
+        <p className="text-sm"><Button variant="link" className={LINK} onClick={() => go("code", { after: "home" })}>{t("No password? Get a code by email", "Không nhớ mật khẩu? Nhận mã qua email")}</Button></p>
       </>
     ),
   }
 }
 
 function Choose() {
-  const { t } = useMock()
+  const { t, x } = useMock()
   const go = useGo()
   return {
     title: t("Choose a company", "Chọn công ty"),
@@ -202,7 +184,7 @@ function Choose() {
     body: (
       <>
         <ul className="flex flex-col gap-2">
-          {COMPANIES.map((c) => (
+          {companiesOf(t, x).map((c) => (
             <li key={c.id}>
               <Button variant="outline" disabled={c.pending} className="h-auto min-h-16! w-full justify-start gap-3 px-3 text-left" onClick={() => go("home", { co: c.id, page: null })}>
                 <CompanyLine company={c} />
@@ -233,7 +215,7 @@ function NewCompany() {
         ]}>
           <p className="text-muted-foreground text-sm">{t("By sending this you accept the terms and the privacy notice below.", "Khi gửi, bạn đồng ý với điều khoản và chính sách riêng tư bên dưới.")}</p>
         </Form>
-        <p className="text-muted-foreground text-center text-sm">
+        <p className="text-muted-foreground text-sm">
           {t("Colleagues already here? Ask them for an invitation.", "Đồng nghiệp đã dùng? Hãy nhờ họ gửi lời mời.")}{" "}
           <Button variant="link" className={LINK} onClick={() => go("signin")}>{t("Sign in", "Đăng nhập")}</Button>
         </p>
@@ -279,14 +261,14 @@ function Invite({ expired }) {
     body: (
       <>
         <div className="bg-muted flex items-center gap-3 rounded-lg p-3">
-          <Initials >{COMPANIES[0].short}</Initials>
+          <HexMark aria-hidden="true">{COMPANIES[0].short}</HexMark>
           <span className="grid min-w-0 text-sm leading-snug">
             <span className="truncate font-medium">{COMPANIES[0].name}</span>
             <span className="text-muted-foreground truncate text-xs">{t("As a member, at Factory 2", "Là thành viên, tại Nhà máy 2")}</span>
           </span>
         </div>
         <Providers next={HOME} />
-        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">{t("or with a code by email", "hoặc nhận mã qua email")}</FieldSeparator>
+        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">{t("or with a code by email", "hoặc nhận mã qua email")}</FieldSeparator>
         <Form submit={t("Send me a code", "Gửi mã cho tôi")} onDone={() => go("code", { email: USER.email, after: "home" })}
           fields={[{ id: "email", type: "email", label: "Email", value: USER.email, readOnly: true, help: t("The invitation is for this address only.", "Lời mời chỉ dành cho địa chỉ này.") }]} />
       </>
@@ -328,7 +310,7 @@ function Aside() {
   const app = APPS[s.app]
   const cells = cellsOf(app, "minh", x)
   return (
-    <div className="flex h-full flex-col justify-between gap-5 p-5 lg:gap-10 lg:p-12">
+    <div className="flex h-full flex-col justify-between gap-5 p-5 lg:gap-10 lg:p-12 lg:pt-8">
       <Brand name={app.name} className="[&_.lw-site-brand-name]:text-lg! lg:[&_.lw-site-brand-name]:text-xl!" />
       <h2 className={`headline max-w-[18ch] text-2xl leading-[1.15] lg:order-last lg:text-5xl ${later}`}>{x(app.line)}</h2>
       <HexBoard key={s.app} cells={cells} rows={3} label={x(app.board.title)} className={`lg:hidden ${later}`} />

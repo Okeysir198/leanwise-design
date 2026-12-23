@@ -1,11 +1,11 @@
 import * as React from "react"
-import { CheckIcon } from "lucide-react"
 import mark from "@/assets/logo-mark.svg"
 import markOnDark from "@/assets/logo-mark-ondark.svg"
 
-import { HexMark } from "@/blocks/hex-board"
 import { LanguageToggle } from "@/blocks/language-toggle"
 import { ThemeToggle } from "@/blocks/theme-toggle"
+
+import { COMPANIES } from "./data.js"
 
 /* s: the shared state (app, screen, lang, theme, ...); send(patch) changes it; t picks the language. */
 export const Ctx = React.createContext(null)
@@ -38,22 +38,8 @@ export function Theme() {
   )
 }
 
-/* A company has the logo's shape; a person stays round. */
-export const Initials = (props) => <HexMark aria-hidden="true" {...props} />
-
-const sitesOf = (c, t) => t(c.sites === 1 ? "1 site" : `${c.sites} sites`, `${c.sites} cơ sở`)
-
-/* Initials, name, sites and role: one row for the switcher and for the choice after sign-in. */
-export function CompanyLine({ company, current }) {
-  const { t, x } = useMock()
-  return (
-    <>
-      <Initials>{company.short}</Initials>
-      <span className="grid min-w-0 flex-1 text-left leading-tight">
-        <span className="truncate font-medium">{company.name}</span>
-        <span className="text-muted-foreground truncate text-xs font-normal">{company.pending ? t("Waiting for approval", "Chờ duyệt") : `${sitesOf(company, t)}, ${x(company.role)}`}</span>
-      </span>
-      {current ? <CheckIcon aria-label={t("Current", "Đang chọn")} className="text-primary size-4" /> : null}
-    </>
-  )
-}
+/* The companies as the switcher and the choice after sign-in take them. */
+export const companiesOf = (t, x) => COMPANIES.map((c) => ({
+  ...c, disabled: c.pending,
+  detail: c.pending ? t("Waiting for approval", "Chờ duyệt") : `${t(c.sites === 1 ? "1 site" : `${c.sites} sites`, `${c.sites} cơ sở`)}, ${x(c.role)}`,
+}))

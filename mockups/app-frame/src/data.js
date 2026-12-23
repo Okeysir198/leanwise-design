@@ -153,9 +153,6 @@ export function cellsOf(app, co, x) {
 
 /* The screens of the switch: id, name, and what to try there. */
 export const SCREENS = [
-  ["Website", [
-    ["site", "New first impression", "A proposal for leanwise.ai. Move over the cells on the right."],
-  ]],
   ["In the app", [
     ["home", "Start page", "Move over the cells. Open a row in the list, the company or the user picture."],
     ["menu", "Menu open", "Phone: the full-screen menu. Computer: the user menu."],

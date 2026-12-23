@@ -10,7 +10,6 @@ python3 -m http.server -d mockups/app-frame/dist     # then open /
 
 - `src/data.js`: the five apps (name, main action, pages, sample rows), the companies and the list of screens
 - `src/frame.jsx`: the phone header and menu, the sidebar, the company switcher, the user menu, the bottom tabs
-- `src/site.jsx`: a proposal for the first two screens of the website
 - `src/auth.jsx`: sign-in, code, password variant, sign-up, invitation, company choice, errors
 - `src/main.jsx`: the page with the switches; it shows `app.html` in a 390 px and a 1280 px frame
 
