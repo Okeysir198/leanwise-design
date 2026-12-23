@@ -37,11 +37,14 @@ export const HOVER_UTILITIES = {
   ...hoverFill("bg-destructive/30", "destructive", HOVER_FILL.destructiveDark, ":where(.dark *)"),
 };
 
-/* On the selected ground the link cyan falls under 4.5:1, in dark the muted ink too. bg-selected re-points
-   both for everything inside it, under any variant (data-[state=selected]:bg-selected). --primary
-   itself stays, so a checkbox or button in the row keeps its fill: only text-primary reads --primary-ink. */
-export const SELECTED_INKS = {
-  "@utility bg-selected": { "--muted-foreground": "var(--selected-muted-foreground)", "--primary-ink": "var(--selected-link)" },
+/* The link cyan falls under 4.5:1 on a selected row, and in dark on a hovered one; the muted ink in dark
+   on a selected one. Each ground utility re-points what fails for everything inside it, under any variant
+   (data-[state=selected]:bg-selected, hover:bg-row-hover). --primary itself stays, so a checkbox or
+   button in the row keeps its fill: only text-primary reads --primary-ink. */
+const LINK_INK = { "--primary-ink": "var(--selected-link)" };
+export const ROW_INKS = {
+  "@utility bg-selected": { "--muted-foreground": "var(--selected-muted-foreground)", ...LINK_INK },
+  "@utility bg-row-hover": LINK_INK,
 };
 /* A dark panel inside a light selected row starts afresh. Layered, so an element that is both keeps the link ink. */
 export const DARK_INK_RESET = { ".dark": { "--primary-ink": "initial" } };
@@ -385,8 +388,8 @@ ${css(FOCUS_ROOM)}
 }
 /* The label of a hovered primary or destructive Button stays at 4.5:1. */
 ${css(HOVER_UTILITIES, "")}
-/* bg-selected also sets the muted and link inks that read on it. */
-${css(SELECTED_INKS, "")}
+/* bg-selected and bg-row-hover also set the inks that read on them. */
+${css(ROW_INKS, "")}
 /* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */
 @layer base {
 ${css(TABLE_STACK.base)}

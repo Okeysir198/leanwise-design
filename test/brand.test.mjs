@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { brandRamp, brandVars, clampedHex, isInBand, parseHex, contrast, rgbToOklch, oklchToRgb, toHex } from "../brand.js";
 import { themes } from "../src/palette.mjs";
+import { toRgb } from "../scripts/lib/parse.mjs";
 
 test("no usable colour returns {} so the theme applies unchanged", () => {
   assert.deepEqual(brandVars(null), {});
@@ -58,7 +59,7 @@ test("a tenant's chart-1 ink stays readable on the page (>= 4.5:1)", () => {
 
 test("a tenant's link stays readable on the selected ground (>= 4.5:1)", () => {
   for (const scheme of ["light", "dark"]) {
-    const ground = oklchToRgb(themes[scheme].selected.match(/[\d.]+/g).map(Number));
+    const ground = toRgb(themes[scheme].selected);
     for (let h = 0; h < 360; h += 15) {
       const hex = toHex(oklchToRgb([0.5, 0.09, h]));
       const ink = brandVars(hex, scheme)["--selected-link"];

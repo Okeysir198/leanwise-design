@@ -631,9 +631,12 @@
     background-color: color-mix(in oklab, var(--destructive) 22%, transparent);
   }
 }
-/* bg-selected also sets the muted and link inks that read on it. */
+/* bg-selected and bg-row-hover also set the inks that read on them. */
 @utility bg-selected {
   --muted-foreground: var(--selected-muted-foreground);
+  --primary-ink: var(--selected-link);
+}
+@utility bg-row-hover {
   --primary-ink: var(--selected-link);
 }
 /* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */

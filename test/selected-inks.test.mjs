@@ -8,7 +8,7 @@ import { decls } from "./_css.mjs";
 
 const INKS = { "--muted-foreground": "var(--selected-muted-foreground)", "--primary-ink": "var(--selected-link)" };
 const LINK = "var(--primary-ink, var(--primary))";
-const css = stripComments(await compile(ROOT, ["bg-selected", "data-[state=selected]:bg-selected", "text-primary", "bg-primary", "bg-row-hover"]));
+const css = stripComments(await compile(ROOT, ["bg-selected", "data-[state=selected]:bg-selected", "text-primary", "bg-primary", "hover:bg-row-hover"]));
 const of = (sel) => Object.assign({}, ...splitRules(css).filter((r) => r.selector.startsWith(sel)).map((r) => decls(r.body)));
 
 test("bg-selected brings its muted and link inks, under a variant too", () => {
@@ -17,7 +17,7 @@ test("bg-selected brings its muted and link inks, under a variant too", () => {
     assert.equal(d["background-color"], "var(--selected)", cls);
     for (const [k, v] of Object.entries(INKS)) assert.equal(d[k], v, `${cls} ${k}`);
   }
-  assert.deepEqual(of(".bg-row-hover"), { "background-color": "var(--row-hover)" });
+  assert.deepEqual(of(".hover\\:bg-row-hover"), { "background-color": "var(--row-hover)", "--primary-ink": INKS["--primary-ink"] }, "a hovered row brings the link ink");
 });
 
 test("only the text reads the link ink: a primary fill keeps --primary", () => {
@@ -35,6 +35,8 @@ test("the registry carries the same inks as theme.css", async () => {
   const item = JSON.parse(read("r/leanwise-base.json"));
   assert.equal(item.cssVars.theme["text-color-primary"], LINK);
   assert.deepEqual(item.css["@layer base"][".dark"], { "--primary-ink": "initial" });
-  const cli = splitRules(stripComments(await transformCss("", item.css))).find((r) => r.selector === "@utility bg-selected" || r.atRule.includes("@utility bg-selected"));
-  assert.deepEqual(decls(cli?.body ?? ""), INKS);
+  const cli = splitRules(stripComments(await transformCss("", item.css)));
+  const utility = (name) => decls(cli.find((r) => `${r.atRule} ${r.selector}`.includes(`@utility ${name}`))?.body ?? "");
+  assert.deepEqual(utility("bg-selected"), INKS);
+  assert.deepEqual(utility("bg-row-hover"), { "--primary-ink": INKS["--primary-ink"] });
 });

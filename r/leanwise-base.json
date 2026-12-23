@@ -411,6 +411,9 @@
       "--muted-foreground": "var(--selected-muted-foreground)",
       "--primary-ink": "var(--selected-link)"
     },
+    "@utility bg-row-hover": {
+      "--primary-ink": "var(--selected-link)"
+    },
     "@media (width < 40rem)": {
       ".table-stack > [data-slot=\"table-footer\"].border-t": {
         "border": "0"

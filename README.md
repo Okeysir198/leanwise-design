@@ -158,8 +158,9 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
 - **Selected states.** App sidebar: stock `isActive` (the `sidebar-accent` tint). A selected table
   row or list item: `data-[state=selected]:bg-selected`, distinct from the `hover:bg-row-hover`
   tint under the pointer. `text-muted-foreground` and `text-primary` inside `bg-selected` take inks
-  that read on it, with no extra class; `bg-selected/50` and other opacities do not. In-page navigation: the `@leanwise/section-nav` block. Menus and
-  dropdowns keep the stock tint.
+  that read on it, with no extra class, as links do on `bg-row-hover`; `bg-selected/50` and other
+  opacities do not. In-page navigation: the `@leanwise/section-nav` block. Menus and dropdowns keep
+  the stock tint.
 - **Surfaces are white in light mode.** The page, cards, popovers, the sidebar, panes, toolbars and
   panel headers sit on `background`/`card` and separate by `border`, never by a tint. `muted` is
   for small recessed things only (table header rows, quote boxes, placeholders, idle states). The
@@ -212,7 +213,7 @@ Every role is a CSS variable in `:root` and `.dark`, and a Tailwind colour: `bg-
 | `success-soft`, `warning-soft` (+ `-soft-foreground`, `-border`) | Status chips and callouts |
 | `review` (+ `-foreground`, `-soft`, `-soft-foreground`, `-border`) | Fifth status, violet: a second-phase / review state |
 | `selected` (+ `-foreground`) | A selected table row or list item |
-| `selected-muted-foreground`, `selected-link` | Muted text and links on `selected`; `bg-selected` applies them (`theme.css` and `leanwise-base`) |
+| `selected-muted-foreground`, `selected-link` | Muted text on `selected`, links on `selected` and `row-hover`; `bg-selected` and `bg-row-hover` apply them (`theme.css` and `leanwise-base`) |
 | `row-hover` | A table row or list item under the pointer, paler than `selected` |
 | `scrollbar`, `scrollbar-subtle` | Scroll thumbs; set by `theme.css` and the `scrollbar-subtle` utility |
 | `diff-add` / `diff-del` / `diff-mod` (+ `-line`) | Opaque diff and heatmap cell grounds: matched, mismatched, not found. Body text sits on them |
@@ -531,7 +532,7 @@ One hex in; `--primary`, `--primary-foreground`, `--ring`, the sidebar twins, `-
 `--brand-50..900` ramp out, with lightness clamped so white ink still clears AA. It returns `{}`
 for no usable colour, so the LeanWise theme applies unchanged. Scope it to the workspace element,
 not `<html>`. An app that sets `--primary` itself sets `--selected-link` too, the link ink inside
-`bg-selected`. The CTA, navy and status roles never change per tenant.
+`bg-selected` and `bg-row-hover`. The CTA, navy and status roles never change per tenant.
 
 ## Checks for your app
 
