@@ -17,6 +17,8 @@ import { Brand, Language, Theme, useMock, companiesOf } from "./shared.jsx"
 
 const BIG = "h-11 w-full text-base md:text-sm"
 const LINK = "h-auto p-0 underline underline-offset-4"
+/* The label is centred in the button; the two icons stand in one column at the left. */
+const PROVIDER = `${BIG} relative [&>svg]:absolute [&>svg]:left-3 [&>svg]:size-5`
 
 const Google = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
@@ -27,7 +29,7 @@ const Google = () => (
   </svg>
 )
 const Microsoft = () => (
-  <svg viewBox="0 0 21 21" aria-hidden="true" className="size-4.5">
+  <svg viewBox="0 0 21 21" aria-hidden="true" className="size-5">
     <path fill="#F25022" d="M0 0h10v10H0z" /><path fill="#7FBA00" d="M11 0h10v10H11z" />
     <path fill="#00A4EF" d="M0 11h10v10H0z" /><path fill="#FFB900" d="M11 11h10v10H11z" />
   </svg>
@@ -44,8 +46,8 @@ function Providers({ next }) {
   const { send, t } = useMock()
   return (
     <div className="flex flex-col gap-2">
-      <Button variant="outline" className={BIG} onClick={() => send(next)}><Google />{t("Continue with Google", "Tiếp tục với Google")}</Button>
-      <Button variant="outline" className={BIG} onClick={() => send(next)}><Microsoft />{t("Continue with Microsoft", "Tiếp tục với Microsoft")}</Button>
+      <Button variant="outline" className={PROVIDER} onClick={() => send(next)}><Google />{t("Continue with Google", "Tiếp tục với Google")}</Button>
+      <Button variant="outline" className={PROVIDER} onClick={() => send(next)}><Microsoft />{t("Continue with Microsoft", "Tiếp tục với Microsoft")}</Button>
     </div>
   )
 }
@@ -106,10 +108,10 @@ function SignIn({ error }) {
     body: (
       <>
         <Providers next={{ screen: "choose" }} />
-        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">{t("or with a code by email", "hoặc nhận mã qua email")}</FieldSeparator>
+        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or with a code by email", "hoặc nhận mã qua email")}</FieldSeparator>
         <Form fields={[{ id: "email", type: "email", label: "Email", auto: "email", value: s.email, hint: t("name@company.com", "ten@congty.com") }]}
           submit={t("Send me a code", "Gửi mã cho tôi")} onDone={(d) => go("code", { email: d.email, after: "choose" })} />
-        <p className="text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-center text-sm text-balance">
           {t("New here?", "Chưa có tài khoản?")} <Button variant="link" className={LINK} onClick={() => go("newco")}>{t("Register your company", "Đăng ký công ty")}</Button>
         </p>
       </>
@@ -142,7 +144,7 @@ function Code({ error, locked }) {
     body: (
       <>
         <CodeInput value={code} onChange={type} invalid={wrong || locked} disabled={locked} label={t("Code, 6 digits", "Mã 6 chữ số")} />
-        <p className="text-muted-foreground text-sm">{t("The code works for 10 minutes. Look in your spam folder too.", "Mã có hiệu lực trong 10 phút. Hãy xem cả thư mục thư rác.")}</p>
+        <p className="text-muted-foreground text-center text-sm text-balance">{t("The code works for 10 minutes. Look in your spam folder too.", "Mã có hiệu lực trong 10 phút. Hãy xem cả thư mục thư rác.")}</p>
         <div className="flex flex-col gap-2">
           <Button variant="outline" className={BIG} disabled={locked || sent} onClick={() => { clearTimeout(timer.current); setSent(true); setCode(""); setWrong(false) }}>
             {sent ? <><CheckIcon />{t("New code sent", "Đã gửi mã mới")}</> : t("Send a new code", "Gửi mã mới")}
@@ -164,12 +166,12 @@ function Password({ error }) {
     body: (
       <>
         <Providers next={HOME} />
-        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">{t("or with your password", "hoặc dùng mật khẩu")}</FieldSeparator>
+        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or with your password", "hoặc dùng mật khẩu")}</FieldSeparator>
         <Form submit={t("Sign in", "Đăng nhập")} onDone={() => go("home", HOME)} fields={[
           { id: "email", type: "email", label: "Email", auto: "username", value: s.email },
           { id: "password", type: "password", label: t("Password", "Mật khẩu"), auto: "off" },
         ]} />
-        <p className="text-sm"><Button variant="link" className={LINK} onClick={() => go("code", { after: "home" })}>{t("No password? Get a code by email", "Không nhớ mật khẩu? Nhận mã qua email")}</Button></p>
+        <p className="text-center text-sm"><Button variant="link" className={LINK} onClick={() => go("code", { after: "home" })}>{t("No password? Get a code by email", "Không nhớ mật khẩu? Nhận mã qua email")}</Button></p>
       </>
     ),
   }
@@ -213,9 +215,9 @@ function NewCompany() {
           { id: "email", type: "email", label: t("Work email", "Email công việc"), auto: "email", value: s.email },
           { id: "phone", type: "tel", label: t("Phone (optional)", "Điện thoại (không bắt buộc)"), auto: "tel", optional: true },
         ]}>
-          <p className="text-muted-foreground text-sm">{t("By sending this you accept the terms and the privacy notice below.", "Khi gửi, bạn đồng ý với điều khoản và chính sách riêng tư bên dưới.")}</p>
+          <p className="text-muted-foreground text-center text-sm text-balance">{t("By sending this you accept the terms and the privacy notice below.", "Khi gửi, bạn đồng ý với điều khoản và chính sách riêng tư bên dưới.")}</p>
         </Form>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-center text-sm text-balance">
           {t("Colleagues already here? Ask them for an invitation.", "Đồng nghiệp đã dùng? Hãy nhờ họ gửi lời mời.")}{" "}
           <Button variant="link" className={LINK} onClick={() => go("signin")}>{t("Sign in", "Đăng nhập")}</Button>
         </p>
@@ -268,7 +270,7 @@ function Invite({ expired }) {
           </span>
         </div>
         <Providers next={HOME} />
-        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">{t("or with a code by email", "hoặc nhận mã qua email")}</FieldSeparator>
+        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or with a code by email", "hoặc nhận mã qua email")}</FieldSeparator>
         <Form submit={t("Send me a code", "Gửi mã cho tôi")} onDone={() => go("code", { email: USER.email, after: "home" })}
           fields={[{ id: "email", type: "email", label: "Email", value: USER.email, readOnly: true, help: t("The invitation is for this address only.", "Lời mời chỉ dành cho địa chỉ này.") }]} />
       </>
