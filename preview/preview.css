@@ -1920,7 +1920,7 @@
     color: var(--popover-foreground);
   }
   .text-primary {
-    color: var(--primary);
+    color: var(--primary-ink, var(--primary));
   }
   .text-primary-foreground {
     color: var(--primary-foreground);
@@ -2145,6 +2145,10 @@
   .ease-linear {
     --tw-ease: linear;
     transition-timing-function: linear;
+  }
+  .bg-selected {
+    --muted-foreground: var(--selected-muted-foreground);
+    --primary-ink: var(--selected-link);
   }
   .outline-none {
     --tw-outline-style: none;
@@ -2712,6 +2716,9 @@
         background-color: color-mix(in oklab, var(--primary) 80%, transparent);
       }
     }
+    .hover\:bg-row-hover:hover {
+      background-color: var(--row-hover);
+    }
     .hover\:bg-sidebar-accent:hover {
       background-color: var(--sidebar-accent);
     }
@@ -2734,7 +2741,7 @@
       color: var(--muted-foreground);
     }
     .hover\:text-primary:hover {
-      color: var(--primary);
+      color: var(--primary-ink, var(--primary));
     }
     .hover\:text-sidebar-accent-foreground:hover {
       color: var(--sidebar-accent-foreground);
@@ -3222,7 +3229,7 @@
     background-color: var(--muted);
   }
   .aria-pressed\:text-primary[aria-pressed="true"] {
-    color: var(--primary);
+    color: var(--primary-ink, var(--primary));
   }
   .aria-selected\:text-muted-foreground[aria-selected="true"] {
     color: var(--muted-foreground);
@@ -3235,7 +3242,7 @@
     font-weight: var(--font-weight-medium);
   }
   .aria-\[current\=location\]\:text-primary[aria-current="location"] {
-    color: var(--primary);
+    color: var(--primary-ink, var(--primary));
   }
   .aria-\[current\=page\]\:border-primary[aria-current="page"] {
     border-color: var(--primary);
@@ -3245,7 +3252,7 @@
     font-weight: var(--font-weight-medium);
   }
   .aria-\[current\=page\]\:text-primary[aria-current="page"] {
-    color: var(--primary);
+    color: var(--primary-ink, var(--primary));
   }
   .data-inset\:pl-7[data-inset] {
     padding-left: calc(var(--spacing) * 7);
@@ -3677,6 +3684,11 @@
   .data-\[state\=selected\]\:bg-muted[data-state="selected"] {
     background-color: var(--muted);
   }
+  .data-\[state\=selected\]\:bg-selected[data-state="selected"] {
+    background-color: var(--selected);
+    --muted-foreground: var(--selected-muted-foreground);
+    --primary-ink: var(--selected-link);
+  }
   .data-\[state\=visible\]\:animate-in[data-state="visible"] {
     animation: enter var(--tw-animation-duration,var(--tw-duration,.15s))var(--tw-ease,ease)var(--tw-animation-delay,0s)var(--tw-animation-iteration-count,1)var(--tw-animation-direction,normal)var(--tw-animation-fill-mode,none);
   }
@@ -3797,7 +3809,7 @@
       line-height: var(--tw-leading, var(--text-xs--line-height));
     }
     .max-md\:aria-\[current\=page\]\:text-primary[aria-current="page"] {
-      color: var(--primary);
+      color: var(--primary-ink, var(--primary));
     }
   }
   @media (width < 40rem) {
@@ -4861,7 +4873,7 @@
     text-underline-offset: 4px;
   }
   .\[\&\>a\:hover\]\:text-primary > a:hover {
-    color: var(--primary);
+    color: var(--primary-ink, var(--primary));
   }
   .\[\&\>button\]\:hidden > button {
     display: none;
@@ -5212,6 +5224,8 @@
   --sidebar-ring: #0C727B;
   --selected: oklch(0.915 0.045 205);
   --selected-foreground: oklch(0.21 0.05 245);
+  --selected-muted-foreground: oklch(0.48 0.03 215);
+  --selected-link: oklch(0.46 0.075 205);
   --row-hover: oklch(0.972 0.012 205);
   --scrollbar: oklch(0.76 0.04 211);
   --scrollbar-subtle: oklch(0.87 0.025 211);
@@ -5319,6 +5333,8 @@
   --sidebar-ring: oklch(0.7 0.09 205);
   --selected: oklch(0.46 0.055 214);
   --selected-foreground: oklch(0.965 0.01 211);
+  --selected-muted-foreground: oklch(0.88 0.03 211);
+  --selected-link: oklch(0.88 0.09 205);
   --row-hover: oklch(0.4 0.052 225);
   --scrollbar: oklch(0.52 0.06 214);
   --scrollbar-subtle: oklch(0.43 0.045 214);
@@ -5378,6 +5394,9 @@
   }
   html:has([data-slot="bottom-nav"], [data-slot="save-bar"]) {
     scroll-padding-bottom: var(--bottom-clear, auto);
+  }
+  .dark {
+    --primary-ink: initial;
   }
 }
 [data-slot="scroll-area-thumb"] {

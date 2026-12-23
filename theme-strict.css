@@ -100,6 +100,8 @@
   --sidebar-ring: #0C727B;
   --selected: oklch(0.915 0.045 205);
   --selected-foreground: oklch(0.21 0.05 245);
+  --selected-muted-foreground: oklch(0.48 0.03 215);
+  --selected-link: oklch(0.46 0.075 205);
   --row-hover: oklch(0.972 0.012 205);
   --scrollbar: oklch(0.76 0.04 211);
   --scrollbar-subtle: oklch(0.87 0.025 211);
@@ -208,6 +210,8 @@
   --sidebar-ring: oklch(0.7 0.09 205);
   --selected: oklch(0.46 0.055 214);
   --selected-foreground: oklch(0.965 0.01 211);
+  --selected-muted-foreground: oklch(0.88 0.03 211);
+  --selected-link: oklch(0.88 0.09 205);
   --row-hover: oklch(0.4 0.052 225);
   --scrollbar: oklch(0.52 0.06 214);
   --scrollbar-subtle: oklch(0.43 0.045 214);
@@ -321,6 +325,8 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-selected: var(--selected);
   --color-selected-foreground: var(--selected-foreground);
+  --color-selected-muted-foreground: var(--selected-muted-foreground);
+  --color-selected-link: var(--selected-link);
   --color-row-hover: var(--row-hover);
   --color-scrollbar: var(--scrollbar);
   --color-scrollbar-subtle: var(--scrollbar-subtle);
@@ -360,6 +366,7 @@
   --color-brand-800: var(--brand-800);
   --color-brand-900: var(--brand-900);
   --color-brand: var(--brand-600);
+  --text-color-primary: var(--primary-ink, var(--primary));
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -423,6 +430,10 @@
   }
   html:has([data-slot="bottom-nav"], [data-slot="save-bar"]) {
     scroll-padding-bottom: var(--bottom-clear, auto);
+  }
+  /* A dark panel inside a light selected row takes its own link ink. */
+  .dark {
+    --primary-ink: initial;
   }
 }
 
@@ -619,6 +630,11 @@
   &:where(:hover):where([class^="hover:bg-destructive/30"], [class*=" hover:bg-destructive/30"], [class*=":hover:bg-destructive/30"]):where(.dark *) {
     background-color: color-mix(in oklab, var(--destructive) 22%, transparent);
   }
+}
+/* bg-selected also sets the muted and link inks that read on it. */
+@utility bg-selected {
+  --muted-foreground: var(--selected-muted-foreground);
+  --primary-ink: var(--selected-link);
 }
 /* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */
 @layer base {

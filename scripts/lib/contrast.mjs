@@ -60,6 +60,9 @@ export function pairsFor(t) {
     pairs.push([f, `${f}-soft`, FLOORS.text]);
     pairs.push([`${f}-border`, `${f}-soft`, FLOORS.nonText]);
   }
+  /* The inks bg-selected brings along (SELECTED_INKS), on it and on the hover tint a row may put over it. */
+  for (const ink of ["selected-muted-foreground", "selected-link"])
+    for (const s of ["selected", "row-hover"]) pairs.push([ink, s, FLOORS.text]);
   for (const link of ["primary", "destructive"]) pairs.push([link, "background", FLOORS.text]);
   /* Heatmap / diff cells carry body text (text-foreground) on their ground. */
   for (const d of ["diff-add", "diff-del", "diff-mod"]) if (t[d]) pairs.push(["foreground", d, FLOORS.text]);

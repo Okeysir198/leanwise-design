@@ -5,7 +5,7 @@ export type Oklch = [number, number, number];
 export type Scheme = "light" | "dark";
 export type BrandTier = 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
 
-/** Tenant overrides of --primary, --ring, their sidebar twins and --brand-*; {} when there is no usable colour. */
+/** Tenant overrides of --primary, --ring, their sidebar twins, --selected-link and --brand-*; {} when there is no usable colour. */
 export function brandVars(hex?: string | null, scheme?: Scheme): CSSProperties;
 /** The --brand-50..900 ramp as hex; 600 is the clamped anchor. */
 export function brandRamp(hex?: string | null): Record<BrandTier, string> | null;

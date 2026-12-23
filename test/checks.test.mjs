@@ -41,6 +41,12 @@ test("contrast: sabotage goes red", () => {
   fails(p, /light: --chart-3-foreground on --background/);
   p = clone(); p.themes.dark["accent-border"] = p.themes.dark.accent;
   fails(p, /dark: --accent-border vs --accent/);
+  p = clone(); p.themes.dark["selected-muted-foreground"] = p.themes.dark["muted-foreground"];
+  fails(p, /dark: --selected-muted-foreground on --selected is 3\.7/);
+  for (const t of ["light", "dark"]) {
+    p = clone(); p.themes[t]["selected-link"] = p.themes[t].primary;
+    fails(p, new RegExp(`${t}: --selected-link on --selected `));
+  }
   p = clone(); delete p.themes.dark.info;
   fails(p, /dark: role --info is missing/);
 });

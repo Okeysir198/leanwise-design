@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { brandRamp, brandVars, clampedHex, isInBand, parseHex, contrast, rgbToOklch, oklchToRgb, toHex } from "../brand.js";
+import { themes } from "../src/palette.mjs";
 
 test("no usable colour returns {} so the theme applies unchanged", () => {
   assert.deepEqual(brandVars(null), {});
@@ -44,7 +45,7 @@ test("the ramp has ten tiers, light to dark", () => {
 test("a tenant never owns --accent, and emits only known vars", () => {
   const v = brandVars("#8A2BE2", "dark");
   for (const k of Object.keys(v)) {
-    assert.match(k, /^--(brand-\d+|primary|primary-foreground|ring|sidebar-primary|sidebar-primary-foreground|sidebar-ring|chart-1|chart-1-foreground|primary-border)$/);
+    assert.match(k, /^--(brand-\d+|primary|primary-foreground|ring|sidebar-primary|sidebar-primary-foreground|sidebar-ring|chart-1|chart-1-foreground|primary-border|selected-link)$/);
   }
 });
 
@@ -52,5 +53,16 @@ test("a tenant's chart-1 ink stays readable on the page (>= 4.5:1)", () => {
   for (const hex of ["#8A2BE2", "#E4572E", "#2E8B57", "#1E90FF", "#FFD700"]) {
     const ink = brandVars(hex, "light")["--chart-1-foreground"];
     assert.ok(contrast(ink, "#FFFFFF") >= 4.5, `${hex}: ${ink} ${contrast(ink, "#FFFFFF").toFixed(2)}`);
+  }
+});
+
+test("a tenant's link stays readable on the selected ground (>= 4.5:1)", () => {
+  for (const scheme of ["light", "dark"]) {
+    const ground = oklchToRgb(themes[scheme].selected.match(/[\d.]+/g).map(Number));
+    for (let h = 0; h < 360; h += 15) {
+      const hex = toHex(oklchToRgb([0.5, 0.09, h]));
+      const ink = brandVars(hex, scheme)["--selected-link"];
+      assert.ok(contrast(ink, ground) >= 4.5, `${hex} ${scheme}: ${ink} ${contrast(ink, ground).toFixed(2)}`);
+    }
   }
 });
