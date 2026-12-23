@@ -120,12 +120,16 @@ export function useSpotlight() {
   }, []);
 }
 
+/* A figure and what follows it. A full stop with three digits after it groups thousands ("14.000"), unless the
+   figure starts with 0; in "4.5" or "0.125" it starts the suffix. */
+const COUNT = /^([1-9]\d{0,2}(?:\.\d{3})+(?!\d)|[\d,]+)(.*)$/;
 const COUNT_FORMAT = new Intl.NumberFormat("en-US");
 
 /**
- * Counts a figure like "14,000+" up from zero once, when its element is 60% in view, by
- * writing `data-n` on the element the returned ref is on (no React render per frame). Render
- * that element with `data-n={value}` and draw it as generated content (`content: attr(data-n)`)
+ * Counts a figure like "14,000+" or "14.000+" up from zero once, in its own grouping, when its
+ * element is 60% in view. Three digits after a full stop always read as thousands, so do not pass
+ * a decimal with three places ("99.999%"). It counts by writing `data-n` on the element the
+ * returned ref is on (no React render per frame). Render that element with `data-n={value}` and draw it as generated content (`content: attr(data-n)`)
  * beside a visually hidden final value, so the server, a screen reader and any page-text read
  * get the real figure only. Reduced motion never counts.
  */
@@ -133,11 +137,12 @@ export function useCountUp(value, { duration = 2400 } = {}) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
-    const match = /^([\d,]+)(.*)$/.exec(value);
+    const match = COUNT.exec(value);
     if (!el) return;
     el.dataset.n = value;
     if (!match || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const target = Number(match[1].replaceAll(",", ""));
+    const separator = match[1].includes(".") ? "." : ",";
+    const target = Number(match[1].replaceAll(separator, ""));
     let frame = 0;
     const io = new IntersectionObserver(
       (entries) => {
@@ -146,8 +151,9 @@ export function useCountUp(value, { duration = 2400 } = {}) {
         const start = performance.now();
         const tick = (now) => {
           const t = Math.min(1, (now - start) / duration);
-          el.dataset.n = `${COUNT_FORMAT.format(Math.round(target * (1 - (1 - t) ** 3)))}${match[2]}`;
-          if (t < 1) frame = requestAnimationFrame(tick);
+          if (t === 1) return void (el.dataset.n = value);
+          el.dataset.n = `${COUNT_FORMAT.format(Math.round(target * (1 - (1 - t) ** 3))).replaceAll(",", separator)}${match[2]}`;
+          frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);
       },
