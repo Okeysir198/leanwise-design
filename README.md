@@ -544,8 +544,8 @@ npx lw-token-lint src
 
 It fails on a raw hex, a Tailwind palette class (`bg-blue-500`), a role reached through an
 arbitrary value (`bg-[var(--primary)]`), the amber CTA used more than once in a file, and
-`import { cn } from "cn"` unless the installed `cn` is shadcn's own (its `repository` is
-`shadcn-ui/cn`); otherwise import it from `@/lib/utils`. A "cta" string
+`import { cn } from "cn"` unless your `package.json` lists `cn` and the installed one is shadcn's
+own (its `repository` is `shadcn-ui/cn`); otherwise import it from `@/lib/utils`. A "cta" string
 anywhere in a JSX `variant=` value counts, once per attribute; a value built elsewhere
 (`variant={v}`) is not seen. Files under `components/ui/` are stock shadcn, so the colour rules
 skip them. It fails when it finds no source files, so a wrong path cannot pass.

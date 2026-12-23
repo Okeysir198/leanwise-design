@@ -19,16 +19,20 @@ const PREFIX = "bg|text|border|ring|ring-offset|fill|stroke|from|to|via|accent|c
    arbitrary value; that is shadcn's design, not the app's. */
 const STOCK = /(^|[\\/])components[\\/]ui[\\/]/;
 
-/* Is the "cn" that `file` resolves shadcn's own package? Read from the nearest installed copy's
-   repository, the way Node looks it up: the name alone also fits an unrelated package. */
+/* May `file` import "cn"? Only when the app declares it and the nearest installed copy, looked up the
+   way Node does, is shadcn's own by its repository. The name alone also fits an unrelated package, and
+   an undeclared copy is only there because npm hoisted it for `shadcn`. */
 const SHADCN_CN = /^(?:github:|(?:git\+)?(?:https?|ssh|git):\/\/(?:[^/@]+@)?github\.com\/)?shadcn-ui\/cn(?:\.git)?(?:#.*)?$/;
-function isShadcnCn(file) {
+const readPkg = (file) => { try { return JSON.parse(readFileSync(file, "utf8")); } catch { return {}; } };
+function mayImportCn(file) {
+  let declared = false;
   for (let dir = dirname(resolve(file)); ; dir = dirname(dir)) {
-    const pkg = join(dir, "node_modules", "cn", "package.json");
-    if (existsSync(pkg)) {
-      let repository;
-      try { ({ repository } = JSON.parse(readFileSync(pkg, "utf8"))); } catch { return false; }
-      return SHADCN_CN.test(repository?.url ?? repository ?? "");
+    const own = readPkg(join(dir, "package.json"));
+    declared ||= [own.dependencies, own.devDependencies, own.peerDependencies].some((d) => d?.cn);
+    const installed = join(dir, "node_modules", "cn", "package.json");
+    if (existsSync(installed)) {
+      const { repository } = readPkg(installed);
+      return declared && SHADCN_CN.test(repository?.url ?? repository ?? "");
     }
     if (dir === dirname(dir)) return false;
   }
@@ -44,8 +48,8 @@ export const RULES = [
     msg: "theme colour reached through an arbitrary value — use the registered utility (bg-primary)" },
   /* Stock radix-nova files import `cn` from a bare "cn" that some shadcn CLI runs leave as
      written: right with shadcn's `cn` package installed, wrong without it. Stock files too. */
-  { id: "cn-import", re: /\bfrom\s+["']cn["']/g, stock: true, keep: (m, file) => !isShadcnCn(file),
-    msg: '"cn" is not installed here, or is not the package from shadcn-ui/cn — install that one, or import cn from your utils alias ("@/lib/utils")' },
+  { id: "cn-import", re: /\bfrom\s+["']cn["']/g, stock: true, keep: (m, file) => !mayImportCn(file),
+    msg: '"cn" is not a dependency of this app, not installed, or not the package from shadcn-ui/cn — add that one, or import cn from your utils alias ("@/lib/utils")' },
 ];
 
 export function walk(p, out = []) {

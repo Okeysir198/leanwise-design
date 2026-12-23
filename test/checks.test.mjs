@@ -120,6 +120,9 @@ test("lint: catches each rule, passes clean source, refuses nothing", () => {
       writeFileSync(join(dir, "node_modules", "cn", "package.json"), text);
       return lint([dir], dir).problems.filter((p) => p.includes("[cn-import]")).length;
     };
+    const own = JSON.stringify({ name: "cn", repository: "shadcn-ui/cn" });
+    assert.equal(cnHits(own), 2, "a cn hoisted for shadcn passes undeclared");
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ dependencies: { cn: "^0.4.0" } }));
     for (const own of [{ type: "git", url: "git+https://github.com/shadcn-ui/cn.git", directory: "packages/cn" }, "github:shadcn-ui/cn", "shadcn-ui/cn"])
       assert.equal(cnHits(JSON.stringify({ name: "cn", repository: own })), 0, `shadcn's own cn is reported: ${JSON.stringify(own)}`);
     for (const other of [{ url: "git://github.com/rumpl/cn.git" }, { url: "https://github.com/evil/shadcn-ui/cn" }, { url: "https://github.com/shadcn-ui/cn-x" }, undefined])
