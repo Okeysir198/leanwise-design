@@ -1,0 +1,13 @@
+{
+  "prod": [
+    "git push .*(--tags|--follow-tags|--mirror|refs/tags/|\\bv\\d)",
+    "npm publish( |$)",
+    "gh release create( |$)"
+  ],
+  "critical": [
+    "package.json",
+    ".github/workflows/*",
+    ".claude/settings.json",
+    ".claude/repo-workflow.json"
+  ]
+}
