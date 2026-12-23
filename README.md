@@ -262,7 +262,12 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 
 | Block | What it is |
 |---|---|
-| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; `tone="navy"` for the brand's dark sidebar in both themes |
+| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive` |
+| `app-header` | An app's header on a phone: brand, one action, the person, and a full-screen menu; `app-shell` takes over from `md` |
+| `company-switcher` | Which company the app shows: a dropdown in the sidebar, or `inline` in a phone's menu |
+| `user-menu` | The person signed in and their menu: a sidebar row, or `compact` for the phone's header |
+| `work-panel` | The top of a start page: what needs the person, one button, and all the work as a `hex-board` |
+| `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
 | `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
 | `state-view` | Empty, loading and error states on stock `Empty` |
 | `file-upload` | Drop zone, browse button and removable file list, with optional progress |
@@ -271,7 +276,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it |
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
-| `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a navy brand panel; `corner` and `footer` slots |
+| `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel; `corner` and `footer` slots |
 | `timeline` | What happened and what comes next, in order: a vertical history, or `milestones`, side by side from `md` up |
 | `theme-toggle` | The theme button ([Dark mode](#dark-mode)) |
 | `language-toggle` | One link to the other locale |

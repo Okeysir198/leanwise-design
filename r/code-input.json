@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-input",
+  "type": "registry:block",
+  "title": "Code input",
+  "description": "A 6-digit sign-in code on the stock InputOTP; each digit draws one side of the logo's hexagon.",
+  "registryDependencies": [
+    "input-otp"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/code-input.tsx",
+      "type": "registry:component",
+      "target": "components/code-input.tsx",
+      "content": "import * as React from \"react\"\n\nimport { InputOTP, InputOTPGroup, InputOTPSlot } from \"@/components/ui/input-otp\"\nimport { cn } from \"@/lib/utils\"\n\nconst DIGITS = 6\n/* The six sides of the logo's hexagon, clockwise from the top. */\nconst SIDES = [\"M35 5H75\", \"M75 5L95 40\", \"M95 40L75 75\", \"M75 75H35\", \"M35 75L15 40\", \"M15 40L35 5\"]\n\n/* A 6-digit sign-in code on the stock InputOTP: each digit draws one side of the logo's hexagon,\n   the sixth closes it. The drawing is hidden from a screen reader; say what is wrong in words. */\nfunction CodeInput({ value, onChange, invalid = false, disabled, label = \"Code, 6 digits\", id, name, autoFocus, className }: {\n  value: string\n  onChange: (value: string) => void\n  invalid?: boolean\n  disabled?: boolean\n  label?: string\n  id?: string\n  name?: string\n  autoFocus?: boolean\n  className?: string\n}) {\n  const bad = invalid || undefined\n  return (\n    <div data-slot=\"code-input\" className={cn(\"flex flex-col gap-4\", className)}>\n      <svg viewBox=\"11.5 1.5 87 77\" aria-hidden=\"true\" className=\"h-24 self-start\" fill=\"none\" strokeLinecap=\"round\" strokeWidth=\"7\">\n        {SIDES.map((d) => <path key={d} d={d} className={invalid ? \"stroke-destructive/40\" : \"stroke-border\"} />)}\n        {SIDES.map((d, i) => (\n          <path\n            key={d} d={d} pathLength=\"1\" strokeDasharray=\"1.2\" strokeDashoffset={i < value.length ? 0 : 1.2} opacity={i < value.length ? 1 : 0}\n            className=\"stroke-primary transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none\"\n          />\n        ))}\n        <path\n          d={invalid ? \"M46 31L64 49M64 31L46 49\" : \"M42 41L51 50L69 31\"} opacity={invalid || value.length === DIGITS ? 1 : 0}\n          className={cn(\"transition-opacity duration-200 motion-reduce:transition-none\", invalid ? \"stroke-destructive\" : \"stroke-primary\")}\n        />\n      </svg>\n      <InputOTP\n        id={id} name={name} autoFocus={autoFocus} maxLength={DIGITS} value={value} onChange={onChange} disabled={disabled}\n        inputMode=\"numeric\" autoComplete=\"one-time-code\" pattern=\"^[0-9]+$\" pasteTransformer={(s) => s.replace(/\\D/g, \"\")} aria-label={label} aria-invalid={bad}\n      >\n        <InputOTPGroup>{SIDES.map((d, i) => <InputOTPSlot key={d} index={i} aria-invalid={bad} className=\"size-11 text-lg\" />)}</InputOTPGroup>\n      </InputOTP>\n    </div>\n  )\n}\n\nexport { CodeInput }\n"
+    }
+  ]
+}

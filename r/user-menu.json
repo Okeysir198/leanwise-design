@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "user-menu",
+  "type": "registry:block",
+  "title": "User menu",
+  "description": "The person signed in and their menu items: a row at the foot of the sidebar or, `compact`, the round picture for a phone's header.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "avatar",
+    "button",
+    "dropdown-menu",
+    "sidebar"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/user-menu.tsx",
+      "type": "registry:component",
+      "target": "components/user-menu.tsx",
+      "content": "import * as React from \"react\"\nimport { ChevronsUpDownIcon } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback, AvatarImage } from \"@/components/ui/avatar\"\nimport { Button } from \"@/components/ui/button\"\nimport { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from \"@/components/ui/dropdown-menu\"\nimport { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from \"@/components/ui/sidebar\"\n\ntype User = { name: string; initials: string; email?: string; image?: string }\n\nconst Picture = ({ user }: { user: User }) => (\n  <Avatar className=\"size-8\">\n    {user.image ? <AvatarImage src={user.image} alt=\"\" /> : null}\n    <AvatarFallback className=\"bg-secondary text-secondary-foreground text-xs font-semibold\">{user.initials}</AvatarFallback>\n  </Avatar>\n)\n\ntype UserMenuProps = React.ComponentProps<typeof DropdownMenu> & { user: User; compact?: boolean; label?: string }\n\nfunction Menu({ user, side, trigger, children, ...props }: Omit<UserMenuProps, \"compact\" | \"label\"> & { side: \"bottom\" | \"right\"; trigger: React.ReactNode }) {\n  return (\n    <DropdownMenu modal={false} {...props}>\n      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>\n      <DropdownMenuContent align=\"end\" side={side} className=\"w-60 *:data-[slot=dropdown-menu-item]:min-h-9\">\n        <DropdownMenuLabel className=\"font-normal\">\n          <span className=\"text-foreground block truncate text-sm font-medium\">{user.name}</span>\n          {user.email ? <span className=\"block truncate\">{user.email}</span> : null}\n        </DropdownMenuLabel>\n        <DropdownMenuSeparator />\n        {children}\n      </DropdownMenuContent>\n    </DropdownMenu>\n  )\n}\n\nfunction SidebarUserMenu({ user, ...props }: Omit<UserMenuProps, \"compact\" | \"label\">) {\n  /* On a phone the sidebar is a sheet with no room beside it. */\n  const { isMobile } = useSidebar()\n  return (\n    <SidebarMenu>\n      <SidebarMenuItem>\n        <Menu\n          user={user} side={isMobile ? \"bottom\" : \"right\"} {...props}\n          trigger={\n            <SidebarMenuButton size=\"lg\">\n              <Picture user={user} />\n              <span className=\"grid min-w-0 flex-1 text-left leading-tight\">\n                <span className=\"truncate font-medium\">{user.name}</span>\n                {user.email ? <span className=\"text-muted-foreground truncate text-xs\">{user.email}</span> : null}\n              </span>\n              <ChevronsUpDownIcon className=\"text-muted-foreground ml-auto size-4\" />\n            </SidebarMenuButton>\n          }\n        />\n      </SidebarMenuItem>\n    </SidebarMenu>\n  )\n}\n\n/* The person signed in, and what belongs to them: account, language, dark mode, sign-out. A row at\n   the foot of the AppShell sidebar or, `compact`, the round picture alone for a phone's header.\n   `children` are stock DropdownMenuItems. `label` names the compact button. */\nfunction UserMenu({ compact = false, label, ...props }: UserMenuProps) {\n  if (!compact) return <SidebarUserMenu {...props} />\n  return (\n    <Menu\n      side=\"bottom\" {...props}\n      trigger={<Button variant=\"ghost\" size=\"icon\" className=\"size-11 rounded-full\" aria-label={label ?? `Account of ${props.user.name}`}><Picture user={props.user} /></Button>}\n    />\n  )\n}\n\nexport { UserMenu, type User }\n"
+    }
+  ]
+}

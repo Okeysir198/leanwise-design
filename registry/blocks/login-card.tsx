@@ -12,7 +12,7 @@ type LoginCardProps = Omit<React.ComponentProps<"div">, "title"> & {
   notice?: React.ReactNode
   /** The form — stock Label + Input fields and one full-width primary Button. */
   children: React.ReactNode
-  /** The brand side: a navy panel beside the form from lg, a band above it on a smaller screen. */
+  /** The brand side: a panel beside the form from lg, a band above it on a smaller screen. */
   aside?: React.ReactNode
   /** Top right corner: LanguageToggle and ThemeToggle. Rendered twice with `aside` (one is hidden), so no ids in it. */
   corner?: React.ReactNode
@@ -23,19 +23,22 @@ type LoginCardProps = Omit<React.ComponentProps<"div">, "title"> & {
 /**
  * The sign-in page. Alone: a single max-w-sm Card centred on the muted ground (the shadcn
  * login-02 frame without the image column). With `aside`: the page splits, the form stands on
- * the plain ground and the brand panel is navy in both themes. Inputs and buttons stay stock.
+ * the plain ground and the brand panel is white, navy in dark. Inputs and buttons stay stock.
  */
 function LoginCard({ logo, title, description, notice, children, aside, corner, footer, className, ...props }: LoginCardProps) {
-  const foot = footer != null ? <footer className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-5 px-4 pb-3 text-sm">{footer}</footer> : null
+  const links = "text-muted-foreground flex flex-wrap items-center gap-x-5 text-sm"
+  const foot = footer == null ? null
+    : aside != null ? <footer className="px-5 pb-3 lg:px-6"><div className={cn(links, "mx-auto max-w-sm")}>{footer}</div></footer>
+    : <footer className={cn(links, "justify-center px-4 pb-3")}>{footer}</footer>
   if (aside != null)
     return (
       <div data-slot="login-card" data-split="" className={cn("grid min-h-svh w-full grid-rows-[auto_1fr] lg:grid-cols-[1.1fr_1fr] lg:grid-rows-1", className)} {...props}>
-        <div data-slot="login-aside" className="dark bg-brand-900 from-brand-900 to-background text-foreground relative isolate overflow-hidden bg-linear-160 lg:to-80%">
-          {corner != null ? <div className="absolute top-2 right-2 z-10 flex items-center gap-1 lg:hidden">{corner}</div> : null}
+        <div data-slot="login-aside" className="bg-background relative isolate overflow-hidden max-lg:border-b lg:border-r dark:border-transparent dark:bg-brand-900 dark:from-brand-900 dark:to-background dark:bg-linear-160">
+          {corner != null ? <div className="absolute top-3 right-3 z-10 flex min-h-11 items-center gap-1 lg:hidden">{corner}</div> : null}
           {aside}
         </div>
         <div className="bg-background relative flex flex-col">
-          {corner != null ? <div className="flex items-center justify-end gap-1 p-4 max-lg:hidden">{corner}</div> : null}
+          {corner != null ? <div className="flex items-center justify-end gap-1 px-8 pt-7.5 pb-4 max-lg:hidden">{corner}</div> : null}
           <div className="flex flex-1 justify-center px-5 py-7 lg:items-center lg:px-6 lg:py-4">
             <div className="flex w-full max-w-sm flex-col gap-6">
               {logo}

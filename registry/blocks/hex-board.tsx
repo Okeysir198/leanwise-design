@@ -42,7 +42,7 @@ function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...pr
   return (
     <figure data-slot="hex-board" className={cn("flex flex-col gap-2", className)} {...props}>
       <svg
-        viewBox={`-2 -2 ${w + 4} ${h + 4}`}
+        viewBox={`1 1 ${w - 2} ${h - 2}`}
         role="img"
         aria-label={label}
         className="block w-full"

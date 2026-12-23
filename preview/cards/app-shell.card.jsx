@@ -26,7 +26,6 @@ lwCard("App shell", "One rail for the whole product; only the current item chang
   <div className="overflow-hidden rounded-xl border [&_[data-slot=sidebar-container]]:absolute [&_[data-slot=sidebar-wrapper]]:relative">
     <AppShell
       className="min-h-[560px]"
-      tone="navy"
       brand={<div className="flex items-center gap-2 p-2"><div className="bg-primary text-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"><GalleryVerticalEndIcon className="size-4" /></div><div className="grid flex-1 text-left text-sm leading-tight"><span className="truncate font-medium">LeanWise AI</span><span className="text-muted-foreground truncate text-xs">Acme Legal</span></div></div>}
       nav={NAV}
       footer={<div className="flex items-center gap-2 p-2 text-sm"><Avatar className="size-7"><AvatarFallback className="text-xs">JT</AvatarFallback></Avatar>Jamie Tran</div>}

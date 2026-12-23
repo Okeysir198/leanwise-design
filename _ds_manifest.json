@@ -1198,6 +1198,14 @@
       "sourcePath": "preview/src/ui/tooltip.tsx"
     },
     {
+      "name": "AppHeader",
+      "sourcePath": "registry/blocks/app-header.tsx"
+    },
+    {
+      "name": "AppHeaderRow",
+      "sourcePath": "registry/blocks/app-header.tsx"
+    },
+    {
       "name": "AppShell",
       "sourcePath": "registry/blocks/app-shell.tsx"
     },
@@ -1286,6 +1294,18 @@
       "sourcePath": "registry/blocks/chat.tsx"
     },
     {
+      "name": "CodeInput",
+      "sourcePath": "registry/blocks/code-input.tsx"
+    },
+    {
+      "name": "CompanyLine",
+      "sourcePath": "registry/blocks/company-switcher.tsx"
+    },
+    {
+      "name": "CompanySwitcher",
+      "sourcePath": "registry/blocks/company-switcher.tsx"
+    },
+    {
       "name": "FileUpload",
       "sourcePath": "registry/blocks/file-upload.tsx"
     },
@@ -1354,6 +1374,10 @@
       "sourcePath": "registry/blocks/setup-checklist.tsx"
     },
     {
+      "name": "placeOnOpen",
+      "sourcePath": "registry/blocks/site-header.tsx"
+    },
+    {
       "name": "SiteHeader",
       "sourcePath": "registry/blocks/site-header.tsx"
     },
@@ -1380,6 +1404,14 @@
     {
       "name": "Timeline",
       "sourcePath": "registry/blocks/timeline.tsx"
+    },
+    {
+      "name": "UserMenu",
+      "sourcePath": "registry/blocks/user-menu.tsx"
+    },
+    {
+      "name": "WorkPanel",
+      "sourcePath": "registry/blocks/work-panel.tsx"
     }
   ],
   "startingPoints": [],
@@ -1509,6 +1541,13 @@
       "viewport": "375x1500",
       "subtitle": "Bottom nav and save bar at 375px: the save bar sits on the nav; alone, 1rem above the bottom",
       "name": "App bars, 375px"
+    },
+    {
+      "path": "preview/cards/app-frame.card.html",
+      "group": "Blocks",
+      "viewport": "1200x940",
+      "subtitle": "AppShell with CompanySwitcher and UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput empty, half typed and wrong",
+      "name": "App frame"
     },
     {
       "path": "preview/cards/app-shell.card.html",
