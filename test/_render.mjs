@@ -28,6 +28,7 @@ async function bundle(file) {
     alias: {
       "@/lib/utils": path.join(ROOT, "preview/src/lib/utils.ts"),
       "@/components/ui": path.join(ROOT, "preview/src/ui"),
+      "@/hooks": path.join(ROOT, "preview/src/hooks"),
       "@leanwise/design/hooks": path.join(ROOT, "hooks.js"),
     },
     bundle: true, write: false, format: "esm", platform: "node", jsx: "automatic",

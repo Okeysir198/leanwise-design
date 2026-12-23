@@ -234,6 +234,7 @@ function SiteHeader({
 
 export {
   SiteHeader,
+  placeOnOpen,
   useDisclosureDismiss,
   type SiteHeaderLinkProps,
   type SiteHeaderItem,

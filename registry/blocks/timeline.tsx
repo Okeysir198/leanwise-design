@@ -51,12 +51,14 @@ function Timeline({ items, milestones = false, stateLabels, className, ...props 
             <HexMark tone={TONE[state]} className={cn(state === "now" && "[&>[data-hex]_path]:stroke-primary [&>[data-hex]_path]:stroke-[5]")}>
               {icon ?? (state === "done" ? <CheckIcon /> : state === "late" ? <TriangleAlertIcon /> : i + 1)}
             </HexMark>
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-1.5 md:pt-1">
+            <div className="min-w-0 flex-1">
+              <div className={cn("flex min-h-9 flex-col justify-center gap-0.5", milestones && "md:min-h-0")}>
               <span className={cn("leading-snug", state === "next" ? "text-muted-foreground" : "font-semibold")}>
                 {title}
                 {stateLabels?.[state] ? <span className="sr-only">, {stateLabels[state]}</span> : null}
               </span>
               {time != null ? <span className="text-muted-foreground text-xs tabular-nums">{time}</span> : null}
+              </div>
               {detail != null ? <div className="text-muted-foreground pt-1 text-sm">{detail}</div> : null}
             </div>
           </li>

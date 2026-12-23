@@ -482,9 +482,18 @@
   letter-spacing: -0.01em;
 }
 
-/* The current page in the sidebar is a tint alone, a weak sign on its own: it also gets a bar in the primary (not while focused, where the ring wins). */
-[data-slot="sidebar-menu-button"][data-active="true"]:not(:focus-visible) {
-  box-shadow: inset 3px 0 0 var(--sidebar-primary);
+/* Stock fills a hovered sidebar item like the current page, so two items look current; hover is half that tint. */
+[data-slot="sidebar-menu-button"].hover\:bg-sidebar-accent:not([data-active="true"]):hover {
+  background-color: color-mix(in oklab, var(--sidebar-accent) 45%, transparent);
+  color: var(--sidebar-foreground);
+}
+
+/* The current page in the sidebar is a tint alone, a weak sign on its own: it also gets a short straight bar in the primary. A background, not a shadow: a shadow bends round the corners. */
+[data-slot="sidebar-menu-button"][data-active="true"] {
+  background-image: linear-gradient(var(--sidebar-primary), var(--sidebar-primary));
+  background-size: 3px 1.125rem;
+  background-position: 0 50%;
+  background-repeat: no-repeat;
   font-weight: 600;
 }
 
