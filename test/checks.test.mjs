@@ -115,6 +115,15 @@ test("lint: catches each rule, passes clean source, refuses nothing", () => {
     writeFileSync(join(dir, "app.tsx"), 'import { cn } from "cn"\nconst s = "bg-[var(--secondary)]"\n');
     const got = lint([dir], dir).problems.map((m) => m.replace(/\\/g, "/").match(/^(\S+?):\d+\s+\[([\w-]+)\]/).slice(1).join(" ")).sort();
     assert.deepEqual(got, ["app.tsx arbitrary-var", "app.tsx cn-import", "components/ui/button.tsx cn-import"], "stock or app file misjudged");
+    const cnHits = (repository) => {
+      mkdirSync(join(dir, "node_modules", "cn"), { recursive: true });
+      writeFileSync(join(dir, "node_modules", "cn", "package.json"), JSON.stringify({ name: "cn", repository }));
+      return lint([dir], dir).problems.filter((p) => p.includes("[cn-import]")).length;
+    };
+    for (const own of [{ type: "git", url: "git+https://github.com/shadcn-ui/cn.git", directory: "packages/cn" }, "github:shadcn-ui/cn", "shadcn-ui/cn"])
+      assert.equal(cnHits(own), 0, `shadcn's own cn is reported: ${JSON.stringify(own)}`);
+    for (const other of [{ url: "git://github.com/rumpl/cn.git" }, { url: "https://github.com/evil/shadcn-ui/cn" }, { url: "https://github.com/shadcn-ui/cn-x" }, undefined])
+      assert.equal(cnHits(other), 2, `an unrelated cn passes: ${JSON.stringify(other)}`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

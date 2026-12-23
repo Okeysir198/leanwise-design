@@ -19,6 +19,20 @@ const PREFIX = "bg|text|border|ring|ring-offset|fill|stroke|from|to|via|accent|c
    arbitrary value; that is shadcn's design, not the app's. */
 const STOCK = /(^|[\\/])components[\\/]ui[\\/]/;
 
+/* Is the "cn" that `file` resolves shadcn's own package? Read from the nearest installed copy's
+   repository, the way Node looks it up: the name alone also fits an unrelated package. */
+const SHADCN_CN = /^(?:github:|(?:git\+)?(?:https?|ssh|git):\/\/(?:[^/@]+@)?github\.com\/)?shadcn-ui\/cn(?:\.git)?(?:#.*)?$/;
+function isShadcnCn(file) {
+  for (let dir = dirname(resolve(file)); ; dir = dirname(dir)) {
+    const pkg = join(dir, "node_modules", "cn", "package.json");
+    if (existsSync(pkg)) {
+      const { repository } = JSON.parse(readFileSync(pkg, "utf8"));
+      return SHADCN_CN.test(repository?.url ?? repository ?? "");
+    }
+    if (dir === dirname(dir)) return false;
+  }
+}
+
 export const RULES = [
   { id: "raw-hex", re: /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b(?![-\w])/g,
     msg: "raw hex colour — use a theme role (bg-primary, text-muted-foreground…)",
@@ -27,10 +41,10 @@ export const RULES = [
     msg: "raw Tailwind palette class — use a theme role (bg-success, text-destructive…)" },
   { id: "arbitrary-var", re: /\[[^\]\s]*var\(--([\w-]+)/g, keep: (m) => ROLES.has(m[1]),
     msg: "theme colour reached through an arbitrary value — use the registered utility (bg-primary)" },
-  /* Stock radix-nova files import `cn` from a bare "cn" placeholder that some shadcn CLI
-     runs leave as written; it then resolves to an unrelated npm package. Stock files too. */
-  { id: "cn-import", re: /\bfrom\s+["']cn["']/g, stock: true,
-    msg: 'cn from the npm package "cn" — import it from your utils alias ("@/lib/utils")' },
+  /* Stock radix-nova files import `cn` from a bare "cn" that some shadcn CLI runs leave as
+     written: right with shadcn's `cn` package installed, wrong without it. Stock files too. */
+  { id: "cn-import", re: /\bfrom\s+["']cn["']/g, stock: true, keep: (m, file) => !isShadcnCn(file),
+    msg: '"cn" is not installed here, or is not the package from shadcn-ui/cn — install that one, or import cn from your utils alias ("@/lib/utils")' },
 ];
 
 export function walk(p, out = []) {
@@ -92,7 +106,7 @@ export function lint(paths, cwd = process.cwd(), { ctaFiles } = {}) {
       src.split("\n").forEach((line, i) => {
         for (const r of RULES) {
           if (r.skipLine?.test(line) || (!r.stock && STOCK.test(rel))) continue;
-          const hits = r.keep ? [...line.matchAll(r.re)].filter(r.keep).map((m) => m[0]) : line.match(r.re) ?? [];
+          const hits = r.keep ? [...line.matchAll(r.re)].filter((m) => r.keep(m, file)).map((m) => m[0]) : line.match(r.re) ?? [];
           for (const hit of new Set(hits)) problems.push(`${rel}:${i + 1}  [${r.id}]  ${hit}  — ${r.msg}`);
         }
       });
