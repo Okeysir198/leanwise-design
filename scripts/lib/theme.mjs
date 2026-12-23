@@ -37,6 +37,19 @@ export const HOVER_UTILITIES = {
   ...hoverFill("bg-destructive/30", "destructive", HOVER_FILL.destructiveDark, ":where(.dark *)"),
 };
 
+/* The link cyan falls under 4.5:1 on a selected row, and in dark on a hovered one; the muted ink in dark
+   on a selected one. Each ground utility re-points what fails for everything inside it, under any variant
+   (data-[state=selected]:bg-selected, hover:bg-row-hover). --primary itself stays, so a checkbox or
+   button in the row keeps its fill: only text-primary reads --primary-ink. */
+const LINK_INK = { "--primary-ink": "var(--selected-link)" };
+export const ROW_INKS = {
+  "@utility bg-selected": { "--muted-foreground": "var(--selected-muted-foreground)", ...LINK_INK },
+  "@utility bg-row-hover": LINK_INK,
+};
+/* A dark panel inside a light selected row starts afresh. Layered, so an element that is both keeps the link ink. */
+export const DARK_INK_RESET = { ".dark": { "--primary-ink": "initial" } };
+export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--primary))" };
+
 /**
  * Overrides of STOCK shadcn defaults, keyed on the stock class so a call-site utility
  * (tailwind-merge drops the default) still wins. ONE table: theme.css prints it,
@@ -266,6 +279,7 @@ export function buildThemeCss({ strict = false } = {}) {
     ...Object.fromEntries(colorNames.map((n) => [`color-${n}`, `var(--${n})`])),
     ...Object.fromEntries(Object.keys(ramp).map((k) => [`color-brand-${k}`, `var(--brand-${k})`])),
     "color-brand": "var(--brand-600)",
+    ...TEXT_PRIMARY,
     "font-sans": "var(--font-sans)",
     "font-mono": "var(--font-mono)",
     "radius-sm": "calc(var(--radius) * 0.6)",
@@ -344,6 +358,8 @@ ${decl(typeScale)}
   }
   /* A focused field scrolls clear of the bottom-nav and save-bar blocks. */
 ${css(BOTTOM_BARS, "  ")}
+  /* A dark panel inside a light selected row takes its own link ink. */
+${css(DARK_INK_RESET, "  ")}
 }
 
 ${STOCK_OVERRIDES_CSS}
@@ -372,6 +388,8 @@ ${css(FOCUS_ROOM)}
 }
 /* The label of a hovered primary or destructive Button stays at 4.5:1. */
 ${css(HOVER_UTILITIES, "")}
+/* bg-selected and bg-row-hover also set the inks that read on them. */
+${css(ROW_INKS, "")}
 /* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */
 @layer base {
 ${css(TABLE_STACK.base)}

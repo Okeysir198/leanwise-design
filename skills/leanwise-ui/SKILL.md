@@ -36,7 +36,7 @@ follow its component guidance.
 - **Action order is shadcn's**: right-aligned, primary last (`Cancel`, `Save`). Use the stock
   dialog/sheet footers, or `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`.
 - **Selected states**: app sidebar = stock `isActive`; a selected row/list item =
-  `bg-selected` (never `bg-accent`); a row under the pointer = `hover:bg-row-hover`; in-content sections =
+  `bg-selected` (never `bg-accent`), which also sets the muted and link inks inside it; a row under the pointer = `hover:bg-row-hover`, which sets the link ink; in-content sections =
   `@leanwise/section-nav`; menus keep the stock tint.
 - **App furniture is the registry's**: `@leanwise/bottom-nav` (phone section bar, `row` for the desktop
   row), `@leanwise/save-bar` (unsaved changes), `@leanwise/setup-checklist` (first-run steps).

@@ -7,6 +7,7 @@
   "cssVars": {
     "theme": {
       "color-brand": "var(--brand-600)",
+      "text-color-primary": "var(--primary-ink, var(--primary))",
       "color-brand-50": "var(--brand-50)",
       "color-brand-100": "var(--brand-100)",
       "color-brand-200": "var(--brand-200)",
@@ -106,6 +107,8 @@
       "sidebar-ring": "#0C727B",
       "selected": "oklch(0.915 0.045 205)",
       "selected-foreground": "oklch(0.21 0.05 245)",
+      "selected-muted-foreground": "oklch(0.48 0.03 215)",
+      "selected-link": "oklch(0.46 0.075 205)",
       "row-hover": "oklch(0.972 0.012 205)",
       "scrollbar": "oklch(0.76 0.04 211)",
       "scrollbar-subtle": "oklch(0.87 0.025 211)",
@@ -212,6 +215,8 @@
       "sidebar-ring": "oklch(0.7 0.09 205)",
       "selected": "oklch(0.46 0.055 214)",
       "selected-foreground": "oklch(0.965 0.01 211)",
+      "selected-muted-foreground": "oklch(0.88 0.03 211)",
+      "selected-link": "oklch(0.88 0.09 205)",
       "row-hover": "oklch(0.4 0.052 225)",
       "scrollbar": "oklch(0.52 0.06 214)",
       "scrollbar-subtle": "oklch(0.43 0.045 214)",

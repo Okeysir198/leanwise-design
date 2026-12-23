@@ -1463,6 +1463,13 @@
       "name": "Overlays"
     },
     {
+      "path": "preview/cards/selected-rows.card.html",
+      "group": "Components",
+      "viewport": "720x560",
+      "subtitle": "bg-selected on a table row and a list item: muted text and links inside take the inks that read on it",
+      "name": "Selected rows"
+    },
+    {
       "path": "preview/cards/sheet.card.html",
       "group": "Components",
       "viewport": "1200x720",
@@ -2159,6 +2166,18 @@
     {
       "name": "--selected-foreground",
       "value": "oklch(0.21 0.05 245)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--selected-muted-foreground",
+      "value": "oklch(0.48 0.03 215)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--selected-link",
+      "value": "oklch(0.46 0.075 205)",
       "kind": "color",
       "definedIn": "theme.css"
     },

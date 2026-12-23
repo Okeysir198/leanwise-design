@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.26.2
+npm i github:Okeysir198/leanwise-design#v7.27.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.26.2/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.27.0/r/{name}.json"
   }
 }
 ```
@@ -157,8 +157,10 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   primary on top on phones.
 - **Selected states.** App sidebar: stock `isActive` (the `sidebar-accent` tint). A selected table
   row or list item: `data-[state=selected]:bg-selected`, distinct from the `hover:bg-row-hover`
-  tint under the pointer. In-page navigation: the `@leanwise/section-nav` block. Menus and
-  dropdowns keep the stock tint.
+  tint under the pointer. `text-muted-foreground` and `text-primary` inside `bg-selected` take inks
+  that read on it, with no extra class, as links do on `bg-row-hover`; `bg-selected/50` and other
+  opacities do not. In-page navigation: the `@leanwise/section-nav` block. Menus and dropdowns keep
+  the stock tint.
 - **Surfaces are white in light mode.** The page, cards, popovers, the sidebar, panes, toolbars and
   panel headers sit on `background`/`card` and separate by `border`, never by a tint. `muted` is
   for small recessed things only (table header rows, quote boxes, placeholders, idle states). The
@@ -211,6 +213,7 @@ Every role is a CSS variable in `:root` and `.dark`, and a Tailwind colour: `bg-
 | `success-soft`, `warning-soft` (+ `-soft-foreground`, `-border`) | Status chips and callouts |
 | `review` (+ `-foreground`, `-soft`, `-soft-foreground`, `-border`) | Fifth status, violet: a second-phase / review state |
 | `selected` (+ `-foreground`) | A selected table row or list item |
+| `selected-muted-foreground`, `selected-link` | Muted text on `selected`, links on `selected` and `row-hover`; `bg-selected` and `bg-row-hover` apply them (`theme.css` and `leanwise-base`) |
 | `row-hover` | A table row or list item under the pointer, paler than `selected` |
 | `scrollbar`, `scrollbar-subtle` | Scroll thumbs; set by `theme.css` and the `scrollbar-subtle` utility |
 | `diff-add` / `diff-del` / `diff-mod` (+ `-line`) | Opaque diff and heatmap cell grounds: matched, mismatched, not found. Body text sits on them |
@@ -525,10 +528,11 @@ import { brandVars } from "@leanwise/design/brand"
 <div style={brandVars(org.accent, resolvedTheme)}>…</div>
 ```
 
-One hex in; `--primary`, `--primary-foreground`, `--ring`, the sidebar twins and the
+One hex in; `--primary`, `--primary-foreground`, `--ring`, the sidebar twins, `--selected-link` and the
 `--brand-50..900` ramp out, with lightness clamped so white ink still clears AA. It returns `{}`
 for no usable colour, so the LeanWise theme applies unchanged. Scope it to the workspace element,
-not `<html>`. The CTA, navy and status roles never change per tenant.
+not `<html>`. An app that sets `--primary` itself sets `--selected-link` too, the link ink inside
+`bg-selected` and `bg-row-hover`. The CTA, navy and status roles never change per tenant.
 
 ## Checks for your app
 
@@ -540,7 +544,8 @@ npx lw-token-lint src
 
 It fails on a raw hex, a Tailwind palette class (`bg-blue-500`), a role reached through an
 arbitrary value (`bg-[var(--primary)]`), the amber CTA used more than once in a file, and
-`import { cn } from "cn"` (a stray npm package: import it from `@/lib/utils`). A "cta" string
+`import { cn } from "cn"` unless your `package.json` lists `cn` and the installed one is shadcn's
+own (its `repository` is `shadcn-ui/cn`); otherwise import it from `@/lib/utils`. A "cta" string
 anywhere in a JSX `variant=` value counts, once per attribute; a value built elsewhere
 (`variant={v}`) is not seen. Files under `components/ui/` are stock shadcn, so the colour rules
 skip them. It fails when it finds no source files, so a wrong path cannot pass.
