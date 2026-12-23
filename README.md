@@ -172,6 +172,8 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   (`info`, `success`, `warning`, `destructive`, `review`); solid fills are for badges and buttons.
 - **Charts** use `chart-1`..`chart-5`, separable under normal vision and all three dichromacies.
   Text or an icon in a series colour takes `text-chart-N-foreground`.
+  Bars: `radius={[4, 4, 0, 0]}` and `maxBarSize={28}`. Lines: `type="monotone"`, 2px; `natural` curves past the
+  data. A fill under a line fades to nothing (a `linearGradient`), and only one series is filled.
 - **Focus is a solid brand ring**, never faded. `theme.css` states it unlayered, so it beats the
   stock `ring-ring/50` with no component edited.
 - **Focus has room.** The ring sits 4px outside the control, so a scroll or clip container flush
@@ -250,7 +252,8 @@ Geist for text, Geist Mono for code and figures. App body is 14px (`text-sm`); 1
 | `text-display-sm` | fluid 28–48, marketing |
 | `text-display` | fluid 38–72, marketing |
 
-Radius: `--radius` is 0.625rem; `rounded-sm/md/lg/xl` scale from it.
+Radius follows size: a control is `rounded-lg` (`--radius`, 0.625rem), a card or panel `rounded-xl` (1rem),
+a chip or a small inner tile `rounded-md`. `rounded-sm/md/lg/xl` scale from `--radius`.
 
 ## Blocks
 
@@ -259,14 +262,17 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 
 | Block | What it is |
 |---|---|
-| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive` |
+| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; `tone="navy"` for the brand's dark sidebar in both themes |
+| `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
 | `state-view` | Empty, loading and error states on stock `Empty` |
 | `file-upload` | Drop zone, browse button and removable file list, with optional progress |
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
 | `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |
+| `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it |
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
-| `login-card` | One-column sign-in page: a single card on the muted ground |
+| `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a navy brand panel; `corner` and `footer` slots |
+| `timeline` | What happened and what comes next, in order: a vertical history, or `milestones`, side by side from `md` up |
 | `theme-toggle` | The theme button ([Dark mode](#dark-mode)) |
 | `language-toggle` | One link to the other locale |
 | `illustrations` | A matched icon and 16:9 illustration per module |
@@ -317,6 +323,7 @@ the marketing header). Mark the item whose section is on screen `current`; a `#h
 - **Loading placeholders are the stock `Skeleton`**, laid out in the app like the content they stand in
   for, inside one `<div role="status" aria-busy="true" aria-label="…">`. With no shape to hold, use
   `state-view`.
+- **A list in a card** is the stock `ItemGroup` with `className="item-rows"`: one hairline between rows, no boxes.
 - **A table that becomes cards below 40rem**: `<Table className="table-stack">`, and `data-label` (the
   column's heading) on each `TableCell`. A cell with no `data-label` shows no label.
   The column headings are hidden there; Chromium still exposes the table, its rows and cells, and reads

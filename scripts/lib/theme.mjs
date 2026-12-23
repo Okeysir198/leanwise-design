@@ -60,6 +60,36 @@ export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--pr
  * call-site utility on the same element must still beat.
  */
 export const STOCK_OVERRIDES = [
+  { why: "Stock breadcrumbs set the current page in the same weight as the trail; it is where the reader is.",
+    sel: ['[data-slot="breadcrumb-page"].font-normal'], decl: { "font-weight": "600" },
+    keys: [["breadcrumb", "font-normal text-foreground"]] },
+  { why: "Stock Card padding is 16px at every width; from a tablet up 20px gives the content air. A smaller Card and a call-site --card-spacing keep theirs.",
+    media: "(width >= 48rem)",
+    sel: ['[data-slot="card"].\\[--card-spacing\\:--spacing\\(4\\)\\]:not([data-size="sm"])'], decl: { "--card-spacing": "1.25rem" },
+    keys: [["card", "[--card-spacing:--spacing(4)]"]] },
+  { why: "Stock table rows are 36px and touch each other; 44px reads and taps better. A cell's height is a minimum, and a call-site height wins. Figures line up in every table.",
+    layer: "base",
+    sel: ['[data-slot="table-cell"]'], decl: { height: "2.75rem", "font-variant-numeric": "tabular-nums" },
+    keys: [["table", 'data-slot="table-cell"']] },
+  { why: "Stock table headings look like the rows under them; a tinted band and the quiet ink set them apart.",
+    layer: "base",
+    sel: ['[data-slot="table-header"]'], decl: { "background-color": "color-mix(in oklab, var(--muted) 50%, transparent)" },
+    keys: [["table", 'data-slot="table-header"']] },
+  { why: "The ink of those headings.",
+    sel: ['[data-slot="table-head"].text-foreground'], decl: { color: "var(--muted-foreground)" },
+    keys: [["table", "whitespace-nowrap text-foreground"]] },
+  { why: "A stock Card is a hairline on the page's own white: it reads as an outline, not a sheet. A soft navy shadow lifts it; a call-site shadow utility still wins.",
+    layer: "base",
+    sel: ['[data-slot="card"]'],
+    decl: { "--tw-shadow": "0 1px 2px color-mix(in oklch, var(--brand-900) 6%, transparent), 0 12px 24px -16px color-mix(in oklch, var(--brand-900) 28%, transparent)" },
+    keys: [["card", "ring-1 ring-foreground/10"]] },
+  { why: "Stock Card titles are medium at body size, so a page of cards has no headings to scan; semibold gives it some.",
+    sel: ['[data-slot="card-title"].font-medium'], decl: { "font-weight": "600", "letter-spacing": "-0.01em" },
+    keys: [["card", "text-base leading-snug font-medium"]] },
+  { why: "The current page in the sidebar is a tint alone, a weak sign on its own: it also gets a bar in the primary (not while focused, where the ring wins).",
+    sel: ['[data-slot="sidebar-menu-button"][data-active="true"]:not(:focus-visible)'],
+    decl: { "box-shadow": "inset 3px 0 0 var(--sidebar-primary)", "font-weight": "600" },
+    keys: [["sidebar", "data-active={isActive}"]] },
   { why: "The stock ScrollArea thumb paints bg-border, too faint to find on a card.",
     sel: ['[data-slot="scroll-area-thumb"]'], decl: { "background-color": "var(--scrollbar)" },
     keys: [["scroll-area", 'data-slot="scroll-area-thumb"']] },
@@ -213,7 +243,7 @@ export const TABLE_STACK = {
       /* Below the cards, as caption-bottom puts it below the table. */
       '.table-stack > [data-slot="table-caption"]': { display: "block", order: "1" },
       [ROW]: { display: "flex", "flex-direction": "column", gap: "0.375rem", padding: "0.75rem 1rem", "border-radius": "var(--radius)" },
-      [CELL]: { "overflow-wrap": "anywhere" },
+      [CELL]: { height: "auto", "overflow-wrap": "anywhere" },
       [`${CELL}[data-label]::before`]: {
         content: "attr(data-label)", display: "block", "font-size": "var(--text-xs)",
         "line-height": "var(--text-xs--line-height)", "font-weight": "400", color: "var(--muted-foreground)",
@@ -232,6 +262,15 @@ export const TABLE_STACK = {
       [`${CELL}[data-label]`]: { "text-align": "start" },
     },
   },
+};
+
+/* `item-rows` on an ItemGroup: one list with a hairline between rows, not a stack of boxes.
+   Unlayered and keyed on the slots: it replaces the stock gap, radius and side padding. */
+export const ITEM_ROWS = {
+  '.item-rows[data-slot="item-group"]': { gap: "0" },
+  '.item-rows[data-slot="item-group"] [data-slot="item"]': { "border-radius": "0", "border-width": "0", "padding-inline": "0", "padding-block": "0.75rem" },
+  /* The row is the Item, or a role="listitem" around an Item that is a link or a button. */
+  '.item-rows[data-slot="item-group"] > :not(:first-child)': { "border-top": "1px solid var(--border)" },
 };
 
 export const FONTS = {
@@ -268,6 +307,8 @@ export const FOCUS_FIELDS =
   '[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible)';
 
 export const RADIUS = "0.625rem";
+/* Cards and panels. */
+export const RADIUS_XL = "calc(var(--radius) * 1.6)";
 
 
 /* Every palette role, plus the ramp, becomes a Tailwind colour utility. */
@@ -285,7 +326,7 @@ export function buildThemeCss({ strict = false } = {}) {
     "radius-sm": "calc(var(--radius) * 0.6)",
     "radius-md": "calc(var(--radius) * 0.8)",
     "radius-lg": "var(--radius)",
-    "radius-xl": "calc(var(--radius) * 1.4)",
+    "radius-xl": RADIUS_XL,
   };
   /* Emitted unconditionally (`static`) so plain CSS such as marketing.css can read
      the scale even where no utility uses it. */
@@ -395,6 +436,8 @@ ${css(ROW_INKS, "")}
 ${css(TABLE_STACK.base)}
 }
 ${css(TABLE_STACK.unlayered, "")}
+/* item-rows on an ItemGroup: one list with a hairline between rows. */
+${css(ITEM_ROWS, "")}
 /* A scroll area that rests quiet (a chat log, a side panel): a thin, faint thumb that takes the
    full thumb role while the pointer or focus is inside it. Where ::-webkit-scrollbar exists
    (Chromium, Safari), \`thin\` still draws a 10px bar with arrow buttons on a fine pointer, so

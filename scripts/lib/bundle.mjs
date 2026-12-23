@@ -145,7 +145,7 @@ export async function buildPreviewCss(ROOT) {
 
 const attrs = (s) => Object.fromEntries([...s.matchAll(/([a-z-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
 
-function readTemplates(ROOT) {
+export function readTemplates(ROOT) {
   const dir = path.join(ROOT, "templates");
   const out = [];
   for (const d of fs.readdirSync(dir).filter((d) => !d.startsWith("_")).sort()) {
