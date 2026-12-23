@@ -21,8 +21,8 @@ The repo is also the source of a Design System artifact in Claude
 - **Three anchors are exact**: cyan `#0C727B` = primary, navy `#024576`, amber `#FCB603` = cta.
   Everything else is OKLCH derived from the logo gradient.
 - **Non-status, non-chart colours stay in the brand hue band** (OKLCH hue 190–260, or
-  chroma < 0.02). Status (`destructive`, `success`, `warning`, `info`, `cta`, `review`, `diff-*`)
-  and `chart-*` are the only exceptions.
+  chroma < 0.02). Status (`destructive`, `success`, `warning`, `info`, `cta`, `review`, `diff-*`),
+  `chart-*` and `syntax-*` are the only exceptions.
 - **Ink follows the fill** — white on cyan/navy, navy on amber/warning.
 - **Focus is a solid ring** on CONTROLS, stated unlayered in `theme.css` so it beats stock
   `ring-ring/50`; the generic outline is in `@layer base` so stock `outline-hidden` on menus,
@@ -33,8 +33,9 @@ The repo is also the source of a Design System artifact in Claude
   `test/stock-keys.test.mjs` fails if shadcn renames a key. Add new overrides there, never in two places.
   An entry is unlayered unless it sets `layer: "base"`: a rule keyed on a slot alone (the table row's
   inset outline) must stay beatable by a call-site utility.
-- **The button hover fills (`HOVER_UTILITIES`) rest on `--tw-sort`, a Tailwind internal.** After a Tailwind
-  bump, run `test/stock-keys.test.mjs`: it goes red when Tailwind sorts them differently.
+- **One override lives outside that table: the button hover fills (`HOVER_UTILITIES`)**, `@utility` rules that
+  rest on `--tw-sort`, a Tailwind internal. After a Tailwind bump, run `test/stock-keys.test.mjs`: it goes
+  red when Tailwind sorts them differently.
 - **Under Tailwind v4 an unknown utility emits NOTHING.** Presence (does it compile?) is the
   only honest test; `check presence` does it for every role.
 - **Every check refuses to pass vacuously**, and every check was sabotaged (break → red →
@@ -61,7 +62,8 @@ theme.css theme-strict.css tokens.json   GENERATED (theme-strict = theme without
 registry/ registry.json r/   shadcn registry source and its built items
 marketing.css          plain-CSS marketing layer over theme variables
 fonts.css fonts/ assets/   Geist, logo and artwork
-brand.js hooks.js      brandVars(hex, scheme); useTheme, useReducedMotion, useSpotlight, useCountUp, THEME_KEY
+brand.js hooks.js      brandVars(hex, scheme); useTheme, useReducedMotion, useSpotlight, useCountUp,
+                       usePlayerClock, THEME_KEY
 theme-script.js        THEME_BOOTSTRAP (a literal) + the storedTheme/paintTheme/persistTheme useTheme runs
 bin/lw-token-lint.mjs  the consumer lint
 bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP, Node 22+)
@@ -89,7 +91,7 @@ node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
 | check | asserts |
 |---|---|
 | `lint` | no raw hex, no Tailwind palette class, no `[var(--x)]`, amber CTA (any "cta" in a `variant` value) ≤1 per file, or only in package.json `lw-token-lint.ctaFiles` |
-| `contrast` | text pairs ≥4.5 in both themes; `SEPARATIONS` (border/page in light, card/page in dark, selected/hover, scroll thumb, sidebar active) above their floors; `input`/`ring`/`primary` ≥3:1 on every surface; role parity light⇄dark; anchors exact in palette and theme.css; `chart-N-foreground` ≥4.5 on every surface; chart-1..5 pairwise dE76 ≥19 normal and ≥15 worst dichromacy; brand hue band |
+| `contrast` | text pairs ≥4.5 in both themes; `SEPARATIONS` (border/page in light, card/page in dark, selected/hover, scroll thumb, sidebar active) above their floors; `input`/`ring`/`primary` ≥3:1 on every surface; role parity light⇄dark; anchors exact in palette and theme.css; `chart-N-foreground` ≥4.5 on every surface; chart-1..5 pairwise dE76 ≥19 normal and ≥15 worst dichromacy; code colours and film accents on their grounds; the label of a hovered button; brand hue band |
 | `presence` | every role/ramp/type/radius utility compiles through Tailwind + theme.css |
 | `a11y` | axe (WCAG 2.1 A/AA) over every `@dsCard` page, light and `.dark`; serious/critical fail. A node may opt out of one rule with `data-a11y-expect="<rule-id>"` |
 | `rendered` | contrast AS PAINTED over every `@dsCard` page, light and dark: alpha inks and the element/ancestor `opacity` chain composited over stacked grounds; text ≥4.5 (large 3), `currentColor` svg icons and unchecked control borders ≥3; disabled exempt, opt-out `data-contrast-expect`. `--self-test`: `text-muted-foreground/70` + an `opacity-50` svg go red, the clean fixture green |
@@ -132,13 +134,14 @@ node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
 
 The git tag, `package.json#version` and the content must agree.
 
-1. `npm run check` green.
-2. Bump `package.json#version`, README's install `#vX.Y.Z` and registry `/vX.Y.Z/r/` URLs, then
-   `npm run gen` (`r/theme-toggle.json` pins the package at `#v<version>`), in one commit.
-3. Run the `verify-leanwise-design` skill on that commit: L1, or L2 when a browser can see the change.
-4. `git tag vX.Y.Z`, `git push && git push --tags`.
-5. Bump each consumer's pin and verify its lockfile resolved the new tag's SHA
-   (`grep leanwise-design <lockfile>`). npm can report "up to date" on the old commit; the fix
+1. Bump `package.json#version`, README's install `#vX.Y.Z` and registry `/vX.Y.Z/r/` URLs, then
+   `npm run gen` (`r/theme-toggle.json` pins the package at `#v<version>`), in one commit on a branch.
+2. Run the `verify-leanwise-design` skill on that commit: L1 (it includes `npm run check`), or L2 when a
+   browser can see the change.
+3. Open a pull request and merge it with a merge commit, never a squash: the tag points at the verified commit.
+4. `git tag vX.Y.Z <that commit>`, then push that tag by name.
+5. Tell each consumer the version; it bumps its own pin. Its lockfile must resolve the new tag's SHA
+   (`grep leanwise-design <lockfile>`): npm can report "up to date" on the old commit, and the fix
    is `npm install github:Okeysir198/leanwise-design#vX.Y.Z` explicitly.
 
 Never move a published tag — cut the next version.
@@ -180,7 +183,3 @@ resolves; renaming it regenerates all of them.
   name before removing or renaming any file here.
 
 Before bumping a consumer's pin: `npx lw-token-lint <consumer>/src`.
-
-## Ownership
-
-Git dep: `github:Okeysir198/leanwise-design#<tag>`.
