@@ -10,11 +10,12 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Auth, isAuth } from "./auth.jsx"
 import { APPS, SCREENS, USER } from "./data.js"
 import { Frame } from "./frame.jsx"
+import { Site } from "./site.jsx"
 import { Ctx } from "./shared.jsx"
 
 const root = document.documentElement
 const dark = () => root.dataset.theme === "dark" || (root.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
-const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: false, co: "minh", page: null, email: USER.email, after: "choose", n: 0 }
+const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: false, navy: true, archivo: true, co: "minh", page: null, email: USER.email, after: "choose", n: 0 }
 
 /* A patch with `from` counts only while that screen is still shown: a menu that closes because
    another screen was picked must not undo the pick. */
@@ -48,6 +49,7 @@ function Shown({ s, send }) {
   const down = React.useRef(false)
   React.useEffect(() => { down.current = true; setMode(s.theme); down.current = false }, [s.theme, setMode])
   React.useEffect(() => { root.lang = s.lang }, [s.lang])
+  React.useEffect(() => { root.style.setProperty("--headline", s.archivo ? "" : "var(--font-sans)") }, [s.archivo])
   React.useEffect(() => { window.scrollTo(0, 0) }, [s.app, s.screen, s.page])
   React.useEffect(() => {
     const on = (e) => { if (!down.current) send({ theme: e.detail.resolved }) }
@@ -62,11 +64,11 @@ function Shown({ s, send }) {
     if (!to?.startsWith("#")) return
     e.preventDefault()
     if (to.startsWith("#lang-")) { e.stopPropagation(); send({ lang: to.slice(6) }) }
-    else if (!isAuth(s.screen)) send({ page: to.slice(1), screen: "home" })
+    else if (!isAuth(s.screen) && s.screen !== "site") send({ page: to.slice(1), screen: "home" })
   }
   return (
     <Ctx.Provider value={{ s, send, t, x }}>
-      <div onClickCapture={link}>{isAuth(s.screen) ? <Auth /> : <Frame key={s.app} />}</div>
+      <div onClickCapture={link}>{s.screen === "site" ? <Site /> : isAuth(s.screen) ? <Auth /> : <Frame key={s.app} />}</div>
     </Ctx.Provider>
   )
 }
@@ -148,6 +150,9 @@ function Stage() {
           <Switch checked={canTab && s.tabs} disabled={!canTab} onCheckedChange={(tabs) => pick({ tabs, screen: "home" })} />
           Bottom tabs on the phone (Time and Inspect)
         </Label>
+        {[["navy", "Navy frame"], ["archivo", "New headline face"]].map(([k, name]) => (
+          <Label key={k} className="min-h-8"><Switch checked={s[k]} onCheckedChange={(v) => setS((o) => ({ ...o, [k]: v }))} />{name}</Label>
+        ))}
         <p className="text-muted-foreground text-sm">{hint}</p>
       </div>
       <div className="flex gap-5">

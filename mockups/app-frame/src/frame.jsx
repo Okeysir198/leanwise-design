@@ -1,23 +1,26 @@
 import * as React from "react"
-import { ChevronsUpDownIcon, GlobeIcon, LogOutIcon, MenuIcon, MoonIcon, PlusIcon, SunIcon, UserIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowUpIcon, CameraIcon, ChevronRightIcon, ChevronsUpDownIcon, GlobeIcon, LogOutIcon, MenuIcon, MoonIcon, PackageIcon, PlusIcon, SunIcon, TimerIcon, UserIcon, WrenchIcon, XIcon } from "lucide-react"
 
 import { AppShell } from "@/blocks/app-shell"
 import { BottomNav } from "@/blocks/bottom-nav"
 import { useDisclosureDismiss } from "@/blocks/site-header"
+import { HexBoard, HexLegend, HexMark } from "@/blocks/hex-board"
 import { StateView } from "@/blocks/state-view"
+import { Timeline } from "@/blocks/timeline"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useIsMobile } from "@/hooks/use-mobile"
 
-import { APPS, COMPANIES, USER } from "./data.js"
+import { APPS, cellsOf, COMPANIES, USER } from "./data.js"
 import { Brand, CompanyLine, Language, Theme, useMock } from "./shared.jsx"
 
 const TONE = {
@@ -78,7 +81,7 @@ function CompanyRows() {
   const now = COMPANIES.find((c) => c.id === s.co)
   const row = "hover:bg-accent flex min-h-14 w-full items-center gap-3 rounded-lg px-3 py-2 disabled:pointer-events-none disabled:opacity-60"
   return (
-    <div className="bg-muted m-3 rounded-xl p-1">
+    <div className="bg-card m-3 rounded-xl p-1">
       <button type="button" className={row} aria-expanded={open} onClick={() => setOpen(!open)} aria-label={t(`Company: ${now.name}. Switch`, `Công ty: ${now.name}. Chuyển`)}>
         <CompanyLine company={now} />
         <ChevronsUpDownIcon className="text-muted-foreground size-5" />
@@ -155,7 +158,7 @@ function AppHeader({ app, page }) {
   }, [s.n])
   const closed = (e) => { if (!e.currentTarget.open) send({ screen: "home", from: "menu" }) }
   return (
-    <header ref={ref} className="lw-site-header">
+    <header ref={ref} className={`lw-site-header text-foreground ${s.navy ? "dark before:bg-background!" : ""}`}>
       <div className="lw-container">
         <Brand name={app.name} />
         <div className="lw-site-actions">
@@ -195,67 +198,134 @@ function AppHeader({ app, page }) {
   )
 }
 
-function Content({ app, page }) {
-  const { s, t, x, send } = useMock()
-  const company = COMPANIES.find((c) => c.id === s.co)
-  const first = page === app.pages[0].id
-  const title = page === "action" ? app.action.label : page === "account" ? ["My account", "Tài khoản của tôi"] : app.pages.find((p) => p.id === page).title
-  const head = (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{x(title)}</h1>
-        <p className="text-muted-foreground text-sm">{company.name}</p>
+/* The first thing on the start page: what needs you, and all the work it is part of. */
+function Now({ app }) {
+  const { s, send, x } = useMock()
+  const b = app.board
+  const cells = cellsOf(app, s.co, x)
+  const count = (tone) => cells.filter((c) => c.tone === tone).length
+  const legend = ["done", "wait", "alert"].map((tone) => ({ tone, label: x(b.names[tone]), value: count(tone) }))
+  return (
+    <section className="dark bg-brand-900 from-brand-900 to-background text-foreground max-md:-mx-4 max-md:-mt-4 grid gap-6 bg-linear-160 p-5 md:rounded-xl md:p-8 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-10">
+      <div className="flex flex-col items-start gap-5">
+        <h1 className="headline text-3xl leading-[1.12] lg:text-4xl">{x(b.now(count(b.from)))}</h1>
+        <Button className="h-10 px-4" onClick={() => send({ page: b.go })}>{x(b.button)}</Button>
+        <HexLegend items={legend} className="max-lg:hidden" />
       </div>
-      {first && s.app !== "chat" && company.sites > 1 ? (
-        <NativeSelect aria-label={t("Site", "Cơ sở")} key={company.id}>
-          <NativeSelectOption>{t("All sites", "Tất cả cơ sở")}</NativeSelectOption>
-          <NativeSelectOption>{t("Factory 1", "Nhà máy 1")}</NativeSelectOption>
-          <NativeSelectOption>{t("Factory 2", "Nhà máy 2")}</NativeSelectOption>
-          <NativeSelectOption>{t("Warehouse", "Kho")}</NativeSelectOption>
-        </NativeSelect>
-      ) : null}
-    </div>
+      <HexBoard key={`${s.app}/${s.co}`} cells={cells} rows={cells.length < 20 ? 3 : 4} label={`${x(b.title)}: ${legend.map((l) => `${l.label} ${l.value}`).join(", ")}`} caption={x(b.title)} />
+      <HexLegend items={legend} className="lg:hidden" />
+    </section>
   )
-  if (!first) {
-    return (
-      <>
-        {head}
-        <StateView
-          state="empty"
-          className="border"
-          title={t("Not part of this mock-up", "Không có trong bản mẫu này")}
-          description={t("Only the frame around the page matters here.", "Ở đây chỉ xem phần khung quanh trang.")}
-          action={<Button variant="outline" onClick={() => send({ page: null })}>{t("Back to the start page", "Về trang đầu")}</Button>}
-        />
-      </>
-    )
-  }
+}
+
+const OPENS = ["inspect", "quality"]
+const MARK = { ok: "done", warn: "wait", bad: "alert", info: "empty" }
+const ICONS = { chat: GlobeIcon, time: TimerIcon, inspect: PackageIcon, vision: WrenchIcon, quality: CameraIcon }
+
+function Rows({ app }) {
+  const { send, x } = useMock()
+  return (
+    <Card>
+      <CardHeader><CardTitle className="text-lg">{x(app.list)}</CardTitle></CardHeader>
+      <CardContent>
+        <ItemGroup className="item-rows">
+          {app.rows.map(([Icon, name, meta, tone, status], i) => {
+            const I = Icon ?? ICONS[app.id]
+            const opens = OPENS.includes(app.id)
+            const line = (
+              <>
+                <HexMark tone={MARK[tone]} className="h-11"><I /></HexMark>
+                <ItemContent><ItemTitle className="text-base">{x(name)}</ItemTitle><ItemDescription>{x(meta)}</ItemDescription></ItemContent>
+                <ItemActions><Badge className={TONE[tone]}>{x(status)}</Badge>{opens ? <ChevronRightIcon className="text-muted-foreground size-4" /> : null}</ItemActions>
+              </>
+            )
+            return opens
+              ? <div key={x(name)} role="listitem"><Item asChild><button type="button" className="hover:bg-row-hover text-left" onClick={() => send({ page: `row-${i}`, screen: "home" })}>{line}</button></Item></div>
+              : <Item key={x(name)} role="listitem">{line}</Item>
+          })}
+        </ItemGroup>
+      </CardContent>
+    </Card>
+  )
+}
+
+/* One piece of work: where it stands, what happened, and its figures. */
+function Detail({ app, row }) {
+  const { t, x } = useMock()
+  const [Icon, name, meta, tone, status] = row
+  const I = Icon ?? ICONS[app.id]
+  const states = { done: t("done", "xong"), now: t("current", "hiện tại"), next: t("to come", "sắp tới"), late: t("late", "trễ") }
+  const steps = [
+    { title: t("Received", "Đã nhận"), time: "21/12, 08:10" }, { title: t("Checked", "Đã kiểm"), time: "23/12, 09:40" },
+    { title: t("Approval", "Phê duyệt"), time: t("Today", "Hôm nay"), state: "now" }, { title: t("Finished", "Hoàn tất"), time: "28/12", state: "next" },
+  ]
+  const events = [
+    { title: t("Sent for approval", "Đã gửi duyệt"), time: "23/12, 10:02", detail: t("Two photos are attached.", "Kèm hai ảnh."), state: "now", icon: <ArrowUpIcon /> },
+    { title: t("One value above the limit", "Một giá trị vượt giới hạn"), time: "23/12, 09:31", state: "late" },
+    { title: t("Work started", "Bắt đầu kiểm"), time: "23/12, 09:05" },
+  ]
+  const figures = [[t("Moisture", "Độ ẩm"), t("11.8 %", "11,8 %"), "8–12 %", true], [t("Seat height", "Chiều cao ghế"), "452 mm", "448–452 mm", true], [t("Weight", "Khối lượng"), t("6.42 kg", "6,42 kg"), t("6.00–6.40 kg", "6,00–6,40 kg"), false]]
   return (
     <>
-      {head}
-      <div className="grid grid-cols-3 gap-2 md:gap-4">
-        {app.stats.map(([value, label]) => (
-          <Card key={label[0]} size="sm">
-            <CardHeader>
-              <CardTitle className="text-2xl! font-semibold tabular-nums">{s.lang === "en" ? value.replace(",", ".") : value}</CardTitle>
-              <CardDescription className="text-xs md:text-sm">{x(label)}</CardDescription>
-            </CardHeader>
-          </Card>
-        ))}
+      <div className="flex items-center gap-4">
+        <HexMark tone={MARK[tone]} className="h-14"><I /></HexMark>
+        <div className="min-w-0 flex-1"><h1 className="headline text-2xl leading-tight md:text-3xl">{x(name)}</h1><p className="text-muted-foreground text-sm">{x(meta)}</p></div>
+        <Badge className={TONE[tone]}>{x(status)}</Badge>
       </div>
-      <Card>
-        <CardHeader><CardTitle>{x(app.list)}</CardTitle></CardHeader>
-        <CardContent>
-          <ItemGroup className="gap-0!">
-            {app.rows.map(([name, meta, tone, status]) => (
-              <Item key={x(name)} role="listitem" className="not-first:border-t-border rounded-none px-0">
-                <ItemContent><ItemTitle>{x(name)}</ItemTitle><ItemDescription>{x(meta)}</ItemDescription></ItemContent>
-                <ItemActions><Badge className={TONE[tone]}>{x(status)}</Badge></ItemActions>
-              </Item>
-            ))}
-          </ItemGroup>
-        </CardContent>
-      </Card>
+      <Card><CardContent><Timeline milestones items={steps} stateLabels={states} aria-label={t("Milestones", "Các mốc")} /></CardContent></Card>
+      <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <Card>
+          <CardHeader><CardTitle className="text-lg">{t("Measured", "Kết quả đo")}</CardTitle></CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader><TableRow><TableHead>{t("Value", "Chỉ tiêu")}</TableHead><TableHead className="text-right">{t("Result", "Kết quả")}</TableHead><TableHead className="text-right max-md:hidden">{t("Allowed", "Cho phép")}</TableHead><TableHead className="text-right">{t("State", "Trạng thái")}</TableHead></TableRow></TableHeader>
+              <TableBody>{figures.map(([what, got, range, ok]) => (
+                <TableRow key={what}><TableCell className="font-medium">{what}</TableCell><TableCell className="text-right">{got}</TableCell><TableCell className="text-muted-foreground text-right max-md:hidden">{range}</TableCell><TableCell className="text-right"><Badge className={ok ? TONE.ok : TONE.bad}>{ok ? t("Within", "Đạt") : t("Above", "Vượt")}</Badge></TableCell></TableRow>
+              ))}</TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+        <Card><CardHeader><CardTitle className="text-lg">{t("History", "Lịch sử")}</CardTitle></CardHeader><CardContent><Timeline items={events} stateLabels={states} aria-label={t("History", "Lịch sử")} /></CardContent></Card>
+      </div>
+    </>
+  )
+}
+
+/* The detail page shows a measured piece of work, so only these two apps open one. */
+const rowOf = (app, page) => (OPENS.includes(app.id) && page?.startsWith("row-") ? app.rows[page.slice(4)] : null)
+
+/* The way back. A phone shows only the step above. */
+function Trail({ app, page }) {
+  const { t, x } = useMock()
+  const first = app.pages[0]
+  const row = rowOf(app, page)
+  if (!row) return null
+  return (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem><BreadcrumbLink href={`#${first.id}`} className="inline-flex items-center gap-1 max-md:min-h-11"><ArrowLeftIcon aria-hidden="true" className="size-4 md:hidden" />{x(first.title)}</BreadcrumbLink></BreadcrumbItem>
+        <BreadcrumbSeparator className="max-md:hidden" />
+        <BreadcrumbItem className="max-md:hidden"><BreadcrumbPage>{x(row[1])}</BreadcrumbPage></BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+}
+
+function Content({ app, page }) {
+  const { t, x, send } = useMock()
+  const row = rowOf(app, page)
+  if (row) return <Detail app={app} row={row} />
+  if (page === app.pages[0].id) return <><Now app={app} /><Rows app={app} /></>
+  const title = page === "action" ? app.action.label : page === "account" ? ["My account", "Tài khoản của tôi"] : app.pages.find((p) => p.id === page).title
+  return (
+    <>
+      <h1 className="headline text-3xl">{x(title)}</h1>
+      <StateView
+        state="empty" className="bg-card border"
+        title={t("Not part of this mock-up", "Không có trong bản mẫu này")}
+        description={t("Look at the start page, or open a row in its list.", "Hãy xem trang đầu, hoặc mở một dòng trong danh sách.")}
+        action={<Button variant="outline" onClick={() => send({ page: null })}>{t("Back to the start page", "Về trang đầu")}</Button>}
+      />
     </>
   )
 }
@@ -263,14 +333,14 @@ function Content({ app, page }) {
 export function Frame() {
   const { s, send, t, x } = useMock()
   const phone = useIsMobile()
-  const app = APPS[s.app]
-  const page = s.page && (s.page === "action" || s.page === "account" || app.pages.some((p) => p.id === s.page)) ? s.page : app.pages[0].id
+  const app = { ...APPS[s.app], id: s.app }
+  const page = s.page && (rowOf(app, s.page) || s.page === "action" || s.page === "account" || app.pages.some((p) => p.id === s.page)) ? s.page : app.pages[0].id
   const tabs = s.tabs ? app.pages.filter((p) => p.tab) : []
   if (phone) {
     return (
       <>
         <AppHeader app={app} page={page} />
-        <main className={`flex flex-col gap-4 p-4 ${tabs.length ? "pb-[calc(var(--bottom-nav-h)+1rem)]" : ""}`}><Content app={app} page={page} /></main>
+        <main className={`bg-muted/40 dark:bg-background flex min-h-[calc(100svh-4rem)] flex-col gap-4 p-4 ${tabs.length ? "pb-[calc(var(--bottom-nav-h)+1rem)]" : ""}`}><Trail app={app} page={page} /><Content app={app} page={page} /></main>
         {tabs.length ? (
           <BottomNav aria-label={t("Daily pages", "Trang dùng hằng ngày")} items={tabs.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, current: p.id === page }))} />
         ) : null}
@@ -280,14 +350,14 @@ export function Frame() {
   const current = app.pages.find((p) => p.id === page)
   return (
     <AppShell
-      className="[&_header>[data-slot=separator]]:self-center!"
+      tone={s.navy ? "navy" : "default"}
       brand={<><Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem] group-data-[collapsible=icon]:px-0" /><CompanyMenu /></>}
       nav={[{ items: app.pages.map((p) => ({ title: x(p.title), url: `#${p.id}`, icon: p.icon, isActive: p.id === page, badge: p.badge })) }]}
       footer={<SidebarMenu><SidebarMenuItem><UserMenu /></SidebarMenuItem></SidebarMenu>}
-      breadcrumb={<span className="text-sm font-medium">{current ? x(current.title) : null}</span>}
+      breadcrumb={rowOf(app, page) ? <Trail app={app} page={page} /> : <span className="text-sm font-semibold">{current ? x(current.title) : null}</span>}
       actions={<Button className={CTA} onClick={() => send({ page: "action", screen: "home" })}><app.action.icon />{x(app.action.label)}</Button>}
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 pt-2"><Content app={app} page={page} /></div>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 md:gap-6"><Content app={app} page={page} /></div>
     </AppShell>
   )
 }

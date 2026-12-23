@@ -3,6 +3,7 @@ import { CheckIcon } from "lucide-react"
 import mark from "@/assets/logo-mark.svg"
 import markOnDark from "@/assets/logo-mark-ondark.svg"
 
+import { HexMark } from "@/blocks/hex-board"
 import { LanguageToggle } from "@/blocks/language-toggle"
 import { ThemeToggle } from "@/blocks/theme-toggle"
 
@@ -37,9 +38,8 @@ export function Theme() {
   )
 }
 
-export const Initials = ({ children, className = "" }) => (
-  <span aria-hidden="true" className={`bg-secondary text-secondary-foreground flex size-9 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${className}`}>{children}</span>
-)
+/* A company has the logo's shape; a person stays round. */
+export const Initials = (props) => <HexMark aria-hidden="true" {...props} />
 
 const sitesOf = (c, t) => t(c.sites === 1 ? "1 site" : `${c.sites} sites`, `${c.sites} cơ sở`)
 
