@@ -11,7 +11,7 @@ export function useTheme(initial?: ThemeMode): ThemeState;
 export function useReducedMotion(): boolean;
 /** Sets `--mx`/`--my` on the `.lw-card-lit` under a mouse; mount once per page with lit cards. */
 export function useSpotlight(): void;
-/** Counts "14,000+" up once in view by writing `data-n` on the ref's element (render it with `data-n={value}`). */
+/** Counts "14,000+" or "14.000+" up once in view by writing `data-n` on the ref's element (render it with `data-n={value}`). Three digits after a full stop read as thousands. */
 export function useCountUp<T extends HTMLElement = HTMLElement>(
   value: string,
   options?: { duration?: number },
