@@ -1374,6 +1374,10 @@
       "sourcePath": "registry/blocks/setup-checklist.tsx"
     },
     {
+      "name": "Action",
+      "sourcePath": "registry/blocks/sign-in-form.tsx"
+    },
+    {
       "name": "SignInForm",
       "sourcePath": "registry/blocks/sign-in-form.tsx"
     },

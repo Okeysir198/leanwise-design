@@ -10,7 +10,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 /* Somewhere to go: a link with `href`, or a button with `onClick`. */
-type SignInAction = { label: string; href?: string; onClick?: () => void }
+type SignInAction = { label: string; href?: string; onClick?: (event: React.MouseEvent) => void }
 type SignInProvider = SignInAction & { /** The provider's own mark, an <img alt=""> or <svg>. */ icon?: React.ReactNode }
 /* `form` holds every field by name, the app's own among them. */
 type SignInValues = { identifier: string; password: string; form: FormData }
@@ -37,9 +37,11 @@ const BIG = "h-11 w-full text-base md:text-sm"
 /* The label is centred in the button; the marks stand in one column at the left. */
 const PROVIDER = cn(BIG, "relative [&>:is(img,svg)]:absolute [&>:is(img,svg)]:left-3 [&>:is(img,svg)]:size-5")
 
+/* A busy link keeps its address and stops the press instead: `busy` may be set in the very press that
+   follows it, and the browser reads the address after that. */
 function Action({ action: { label, href, onClick }, icon, variant, className, disabled }: { action: SignInAction; icon?: React.ReactNode; variant: "outline" | "link"; className: string; disabled?: boolean }) {
   return href != null
-    ? <a data-slot="button" href={disabled ? undefined : href} aria-disabled={disabled || undefined} onClick={disabled ? undefined : onClick} className={cn(buttonVariants({ variant }), "aria-disabled:pointer-events-none aria-disabled:opacity-50", className)}>{icon}{label}</a>
+    ? <a data-slot="button" href={href} aria-disabled={disabled || undefined} onClick={disabled ? (e: React.MouseEvent) => e.preventDefault() : onClick} className={cn(buttonVariants({ variant }), "aria-disabled:pointer-events-none aria-disabled:opacity-50", className)}>{icon}{label}</a>
     : <Button type="button" variant={variant} className={className} disabled={disabled} onClick={onClick}>{icon}{label}</Button>
 }
 
@@ -142,4 +144,4 @@ function SignInForm({
   )
 }
 
-export { SignInForm, type SignInAction, type SignInErrors, type SignInProvider, type SignInValues }
+export { Action, SignInForm, type SignInAction, type SignInErrors, type SignInProvider, type SignInValues }

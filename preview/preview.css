@@ -4142,6 +4142,9 @@
     .max-md\:grid {
       display: grid;
     }
+    .max-md\:hidden {
+      display: none;
+    }
     .max-md\:min-h-14 {
       min-height: calc(var(--spacing) * 14);
     }
@@ -4166,6 +4169,9 @@
     }
     .max-md\:px-1 {
       padding-inline: var(--spacing);
+    }
+    .max-md\:pt-0 {
+      padding-top: 0px;
     }
     .max-md\:pb-\(--bottom-nav-h\) {
       padding-bottom: var(--bottom-nav-h);

@@ -211,8 +211,27 @@ test("sign-in-form: while the request runs, no link leads away from it", async (
   const props = { providers: [{ label: "Continue with A", href: "/auth/a" }], link: { label: "Get a code", href: "/code" } };
   assert.equal(count(await signIn(props), /<a [^>]*href=/g), 2);
   const busy = await signIn({ ...props, busy: true });
-  assert.equal(count(busy, /<a [^>]*href=/g), 0);
   assert.equal(count(busy, /<a [^>]*aria-disabled="true"/g), 2);
+  assert.equal(count(busy, /<a [^>]*href=/g), 2, "the browser reads the address after the press that made the form busy");
+});
+
+test("sign-in-form: a press on a link is stopped only while the form is busy, and the app gets the event", async () => {
+  let Action;
+  await renderTree("registry/blocks/sign-in-form.tsx", (M) => { Action = M.Action; return null; });
+  const press = (disabled) => {
+    const seen = [], event = { prevented: false, preventDefault() { this.prevented = true; } };
+    Action({ action: { label: "A", href: "/auth/a", onClick: (e) => seen.push(e) }, variant: "outline", className: "", disabled }).props.onClick(event);
+    return [event.prevented, seen.length === 1 && seen[0] === event];
+  };
+  assert.deepEqual(press(false), [false, true]);
+  assert.deepEqual(press(true), [true, false]);
+});
+
+test("app-shell: with a phone header the shell's own header gives way below md; without one it stays", async () => {
+  const at = (props) => renderBlock("registry/blocks/app-shell.tsx", "AppShell", { nav: [], breadcrumb: "Home", ...props });
+  const both = await at({ phoneHeader: "PHONE" });
+  assert.match(both, /<div class="contents md:hidden">PHONE<\/div><header class="[^"]*max-md:hidden/, "no box around it: a box would end the sticky bar at its own foot");
+  for (const none of [undefined, false, ""]) assert.ok(!(await at({ phoneHeader: none })).includes("max-md:hidden"), "no phone header, so the shell keeps its own");
 });
 
 test("sign-in-form: a field error is tied to its field, and busy holds the button", async () => {
