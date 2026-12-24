@@ -27,7 +27,7 @@ function Timeline({ items, milestones = false, stateLabels, className, ...props 
   stateLabels?: Partial<Record<TimelineState, string>>
 }) {
   return (
-    <ol data-slot="timeline" data-milestones={milestones || undefined} className={cn("flex flex-col", milestones && "md:grid md:auto-cols-fr md:grid-flow-col", className)} {...props}>
+    <ol data-slot="timeline" className={cn("flex flex-col", milestones && "md:grid md:auto-cols-fr md:grid-flow-col", className)} {...props}>
       {items.map(({ title, time, detail, state = "done", icon }, i) => {
         const last = i === items.length - 1
         const passed = !last && state !== "next" && items[i + 1].state !== "next"
@@ -53,11 +53,11 @@ function Timeline({ items, milestones = false, stateLabels, className, ...props 
             </HexMark>
             <div className="min-w-0 flex-1">
               <div className={cn("flex min-h-9 flex-col justify-center gap-0.5", milestones && "md:min-h-0")}>
-              <span className={cn("leading-snug", state === "next" ? "text-muted-foreground" : "font-semibold")}>
-                {title}
-                {stateLabels?.[state] ? <span className="sr-only">, {stateLabels[state]}</span> : null}
-              </span>
-              {time != null ? <span className="text-muted-foreground text-xs tabular-nums">{time}</span> : null}
+                <span className={cn("leading-snug", state === "next" ? "text-muted-foreground" : "font-semibold")}>
+                  {title}
+                  {stateLabels?.[state] ? <span className="sr-only">, {stateLabels[state]}</span> : null}
+                </span>
+                {time != null ? <span className="text-muted-foreground text-xs tabular-nums">{time}</span> : null}
               </div>
               {detail != null ? <div className="text-muted-foreground pt-1 text-sm">{detail}</div> : null}
             </div>

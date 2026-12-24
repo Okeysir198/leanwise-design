@@ -26,7 +26,7 @@ blocks, so every LeanWise app looks like one product without anyone forking a co
 | `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the [blocks](#blocks) |
 | `marketing.css` | Plain-CSS layer for marketing sites and the story/film blocks, over theme variables only |
 | `fonts.css`, `fonts/` | Geist + Geist Mono, self-hosted, Vietnamese subsets included |
-| `assets/` | Logo mark, lockups, favicon, hero artwork |
+| `assets/` | Logo mark, lockups, favicon, hero artwork, and the Google and Microsoft marks for a sign-in button |
 | `brand` | `brandVars(hex, scheme)`: per-tenant theming |
 | `hooks` | `useTheme`, `useReducedMotion`, `useSpotlight`, `useCountUp`, `usePlayerClock`, `THEME_KEY` |
 | `theme-script` | `THEME_BOOTSTRAP`, the inline script that paints the stored theme before first paint |
@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.27.0
+npm i github:Okeysir198/leanwise-design#v7.28.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.27.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.28.0/r/{name}.json"
   }
 }
 ```
@@ -284,6 +284,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
 | `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel; `corner` and `footer` slots |
+| `sign-in-form` | The form inside a `login-card`, the same in every app ([Sign-in](#sign-in)) |
 | `timeline` | What happened and what comes next, in order: a vertical history, or `milestones`, side by side from `md` up |
 | `theme-toggle` | The theme button ([Dark mode](#dark-mode)) |
 | `language-toggle` | One link to the other locale |
@@ -300,6 +301,32 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 `<SectionNav sticky>` pins the rail at `--anchor-offset` (the line a `#fragment` lands on under
 the marketing header). Mark the item whose section is on screen `current`; a `#hash` item renders
 `aria-current="location"`.
+
+### Sign-in
+
+```tsx
+import google from "@leanwise/design/assets/providers/google.svg"
+
+<LoginCard title={<h1>Sign in</h1>} notice={refused ? <Alert variant="destructive">…</Alert> : null}>
+  <SignInForm
+    providers={[{ label: "Continue with Google", icon: <img src={google} alt="" />, href: "/auth/google" }]}
+    identifier="email-or-username" password busy={busy} errors={errors}
+    onSubmit={({ identifier, password, form }) => signIn(identifier, password)}
+    link={{ label: "Get a code by email", onClick: toCode }}
+  />
+</LoginCard>
+```
+
+- **`identifier`** is `email` (the default: checked for a complete address, field name `email`) or
+  `email-or-username` (no format check, field name `username`). Without `password` the button asks for
+  a code, and `CodeInput` is the next step.
+- **A refused sign-in is the card's `notice`**, one message that never says which of the two details was
+  wrong. `errors` is for `email`, `username` or
+  `password` on its own; the first wrong field takes the focus.
+- **`children` are the app's own fields** above the button: a stock `Field` whose input has a `name`; read it from
+  `form`. A `required` one left empty stops the form; a message from the server is the app's to show at the field.
+- **Every word is in `texts`**, English by default. The Google and Microsoft marks ship in
+  `assets/providers/`; no provider passed, no buttons and no "or".
 
 ### bottom-nav, save-bar and setup-checklist
 

@@ -32,7 +32,7 @@ function LoginCard({ logo, title, description, notice, children, aside, corner, 
     : <footer className={cn(links, "px-4 pb-3")}>{footer}</footer>
   if (aside != null)
     return (
-      <div data-slot="login-card" data-split="" className={cn("grid min-h-svh w-full grid-rows-[auto_1fr] lg:grid-cols-[1.1fr_1fr] lg:grid-rows-1", className)} {...props}>
+      <div data-slot="login-card" className={cn("grid min-h-svh w-full grid-rows-[auto_1fr] lg:grid-cols-[1.1fr_1fr] lg:grid-rows-1", className)} {...props}>
         <div data-slot="login-aside" className="bg-background relative isolate overflow-hidden max-lg:border-b lg:border-r dark:border-transparent dark:bg-brand-900 dark:from-brand-900 dark:to-background dark:bg-linear-160">
           {corner != null ? <div className="absolute top-3 right-3 z-10 flex min-h-11 items-center gap-1 lg:hidden">{corner}</div> : null}
           {aside}

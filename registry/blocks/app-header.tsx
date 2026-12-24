@@ -3,7 +3,7 @@
 import * as React from "react"
 import { ArrowLeftIcon, MenuIcon, XIcon } from "lucide-react"
 
-import { placeOnOpen, useDisclosureDismiss } from "./site-header"
+import { useDisclosureDismiss, usePlaceOnOpen } from "./site-header"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
@@ -15,18 +15,30 @@ type AppHeaderItem = {
   current?: boolean
 }
 
-/* The bar steps aside while the page is read downwards and returns on the first move up. It stays at
-   the top of the page and while its menu is open; a keyboard focus inside brings it back (CSS). */
 const NEAR_TOP = 64
 const STEP = 8
+/* Whether the bar is away after a scroll, and where that scroll ended. Safari scrolls past both ends and
+   springs back, and its toolbar moves the foot: arriving at the foot from below is not a move up, so the
+   bar stays as it was. */
+function stepAside(away: boolean, last: number, scrollY: number, foot: number): [away: boolean, last: number] {
+  const y = Math.min(Math.max(0, scrollY), foot)
+  if (y <= NEAR_TOP) return [false, y]
+  if (y >= foot - 1 && y <= last) return [away, y]
+  return Math.abs(y - last) < STEP ? [away, last] : [y > last, y]
+}
+
+/* The bar steps aside while the page is read downwards and returns on the first move up. It stays at
+   the top of the page. An open menu, however it was opened, and a keyboard focus inside bring it back
+   (CSS), at once for the menu, whose panel is placed from the bar's foot. */
 function useStepAside(ref: React.RefObject<HTMLElement | null>, menu: React.RefObject<HTMLDetailsElement | null>) {
   React.useEffect(() => {
     let last = window.scrollY
     const onScroll = () => {
-      const y = Math.max(0, window.scrollY)
-      if (Math.abs(y - last) < STEP && y > NEAR_TOP) return
-      ref.current?.toggleAttribute("data-away", y > last && y > NEAR_TOP && !menu.current?.open)
-      last = y
+      const bar = ref.current
+      if (!bar) return
+      const [away, at] = stepAside(bar.hasAttribute("data-away"), last, window.scrollY, document.documentElement.scrollHeight - window.innerHeight)
+      last = at
+      bar.toggleAttribute("data-away", away && !menu.current?.open)
     }
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
@@ -63,24 +75,14 @@ function AppHeader({
   const ref = React.useRef<HTMLElement>(null)
   const menu = React.useRef<HTMLDetailsElement>(null)
   useDisclosureDismiss(ref, closeKey)
+  /* A banner above the bar moves it: the panel starts at the bar's real foot. */
+  usePlaceOnOpen(ref)
   useStepAside(ref, menu)
   React.useEffect(() => {
     if (menu.current && open !== undefined) menu.current.open = open
   }, [open])
-  React.useEffect(() => {
-    /* A banner above the bar moves it: the panel starts at the bar's real foot. */
-    const place = () => { if (ref.current && menu.current?.open) placeOnOpen(ref.current, menu.current) }
-    const d = menu.current
-    place()
-    d?.addEventListener("toggle", place)
-    window.addEventListener("resize", place)
-    return () => {
-      d?.removeEventListener("toggle", place)
-      window.removeEventListener("resize", place)
-    }
-  }, [])
   return (
-    <header ref={ref} data-slot="app-header" className={cn("lw-site-header transition-transform duration-200 [--header-h:3.5rem] not-has-[:focus-visible]:data-away:-translate-y-full motion-reduce:transition-none", className)} {...props}>
+    <header ref={ref} data-slot="app-header" className={cn("lw-site-header transition-transform duration-200 [--header-h:3.5rem] has-[details[open]]:transition-none not-has-[:focus-visible,details[open]]:data-away:-translate-y-full motion-reduce:transition-none", className)} {...props}>
       <div className="lw-container [--lw-gutter:1rem]!">
         <div className={cn("flex min-w-0 items-center gap-2.5", title != null && "[&_.lw-site-brand-name]:sr-only! [&_.lw-site-brand]:flex-none!", back && "gap-0.5")}>
           {back ? (
@@ -89,7 +91,7 @@ function AppHeader({
           {title != null ? <span aria-hidden="true" className="truncate text-lg font-semibold tracking-tight">{title}</span> : null}
         </div>
         <div className="lw-site-actions shrink-0">{action}</div>
-        <details ref={menu} className="lw-site-menu" onToggle={(e) => onOpenChange?.(e.currentTarget.open)}>
+        <details ref={menu} className="lw-site-menu" onToggle={(e) => { if (e.currentTarget.open) ref.current?.removeAttribute("data-away"); onOpenChange?.(e.currentTarget.open) }}>
           <summary aria-label={menuLabel}>
             <MenuIcon aria-hidden="true" className="lw-site-menu-open" />
             <XIcon aria-hidden="true" className="lw-site-menu-close" />
@@ -101,7 +103,7 @@ function AppHeader({
               <ul className="flex flex-col gap-1 [&>li]:border-0!">
                 {items.map(({ title, href, icon: Icon, badge, current }) => (
                   <li key={href}>
-                    <Link href={href} className={cn("lw-site-row min-h-13!", current ? "bg-sidebar-accent! [&_.lw-site-link-title]:font-semibold!" : "hover:bg-sidebar-accent/45!")} aria-current={current ? "page" : undefined}>
+                    <Link href={href} className={cn("lw-site-row min-h-11! py-1!", current ? "bg-sidebar-accent! [&_.lw-site-link-title]:font-semibold!" : "hover:bg-sidebar-accent/45!")} aria-current={current ? "page" : undefined}>
                       {Icon ? <span className="lw-site-link-icon"><Icon aria-hidden="true" /></span> : null}
                       <span className="lw-site-link-title">{title}{badge != null ? <Badge variant="secondary" className="ml-auto">{badge}</Badge> : null}</span>
                     </Link>
@@ -122,4 +124,4 @@ function AppHeaderRow({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="app-header-row" className={cn("flex min-h-12 items-center justify-between pl-3 text-base", className)} {...props} />
 }
 
-export { AppHeader, AppHeaderRow, type AppHeaderItem }
+export { AppHeader, AppHeaderRow, stepAside, type AppHeaderItem }

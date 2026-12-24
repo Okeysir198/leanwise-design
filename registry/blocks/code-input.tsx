@@ -8,7 +8,7 @@ const DIGITS = 6
 const SIDES = ["M35 5H75", "M75 5L95 40", "M95 40L75 75", "M75 75H35", "M35 75L15 40", "M15 40L35 5"]
 
 /* A 6-digit sign-in code on the stock InputOTP: each digit draws one side of the logo's hexagon,
-   the sixth closes it. The drawing is hidden from a screen reader; say what is wrong in words. */
+   the sixth closes it; all of them are red while `invalid`. The drawing is hidden from a screen reader; say what is wrong in words. */
 function CodeInput({ value, onChange, invalid = false, disabled, label = "Code, 6 digits", id, name, autoFocus, className }: {
   value: string
   onChange: (value: string) => void
@@ -28,7 +28,7 @@ function CodeInput({ value, onChange, invalid = false, disabled, label = "Code, 
         {SIDES.map((d, i) => (
           <path
             key={d} d={d} pathLength="1" strokeDasharray="1.2" strokeDashoffset={i < value.length ? 0 : 1.2} opacity={i < value.length ? 1 : 0}
-            className="stroke-primary transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none"
+            className={cn("transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none", invalid ? "stroke-destructive-bright" : "stroke-primary")}
           />
         ))}
         <path

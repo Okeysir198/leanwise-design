@@ -69,7 +69,9 @@ bin/lw-token-lint.mjs  the consumer lint
 bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP, Node 22+)
 skills/leanwise-ui/    the agent skill consumers copy
 registry/blocks/       OUR blocks (app-shell, state-view, file-upload, section-nav, bottom-nav, save-bar, setup-checklist,
-                       login-card, flow, story, story-player, film-player, site-header, chat (+ chat-frame), theme-toggle, language-toggle, illustrations):
+                       login-card, sign-in-form, password-input, code-input, app-header, user-menu, company-label, work-panel, hex-board,
+                       stat-card, timeline, flow, story, story-player, film-player, site-header, chat (+ chat-frame), theme-toggle,
+                       language-toggle, illustrations):
                        the one copy; the preview compiles them directly
 preview/src/ui/        stock radix-nova shadcn (lucide), UNMODIFIED; shadcn-blocks/ = stock blocks
                        (sidebar-07, login-04), unmodified; index.ts = the bundle namespace
@@ -93,7 +95,7 @@ node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
 | `lint` | no raw hex, no Tailwind palette class, no `[var(--x)]`, amber CTA (any "cta" in a `variant` value) ≤1 per file, or only in package.json `lw-token-lint.ctaFiles` |
 | `contrast` | text pairs ≥4.5 in both themes; `SEPARATIONS` (border/page in light, card/page in dark, selected/hover, scroll thumb, sidebar active) above their floors; `input`/`ring`/`primary` ≥3:1 on every surface; role parity light⇄dark; anchors exact in palette and theme.css; `chart-N-foreground` ≥4.5 on every surface; chart-1..5 pairwise dE76 ≥19 normal and ≥15 worst dichromacy; code colours and film accents on their grounds; the label of a hovered button; brand hue band |
 | `presence` | every role/ramp/type/radius utility compiles through Tailwind + theme.css |
-| `a11y` | axe (WCAG 2.1 A/AA) over every `@dsCard` page, light and `.dark`; serious/critical fail. A node may opt out of one rule with `data-a11y-expect="<rule-id>"` |
+| `a11y` | axe (WCAG 2.1 A/AA) over every `@dsCard` page, light and `.dark`; serious/critical fail; every template opens without a crash. A node may opt out of one rule with `data-a11y-expect="<rule-id>"` |
 | `rendered` | contrast AS PAINTED over every `@dsCard` page, light and dark: alpha inks and the element/ancestor `opacity` chain composited over stacked grounds; text ≥4.5 (large 3), `currentColor` svg icons and unchecked control borders ≥3; disabled exempt, opt-out `data-contrast-expect`. `--self-test`: `text-muted-foreground/70` + an `opacity-50` svg go red, the clean fixture green |
 | `focus` | every focus ring painted whole over every `@dsCard` page at its declared viewport: each control in the Tab order is focused and a ring (only what focus adds) cut by a scroll/clip ancestor on its containing-block chain fails; opt-out `data-focus-expect`. `--self-test`: an unpadded `overflow-x-auto` strip goes red (outline and box-shadow rings), the same strips with `focus-room` green, a focusable stock table row keeps its outline inside (red without its slot), and `lw-focus-clip` agrees over CDP. Without `LW_CDP` it launches with a debug port (9339) for the bin |
 | `visual` | every card x light/dark, per-shot soft/strong pixel rules; `--record` a baseline, then `--compare` |

@@ -59,7 +59,7 @@ function StatCard({ label, value, unit, icon, change, trend, className, ...props
 }) {
   const drawn = trend != null && trend.length > 1
   return (
-    <Card data-stat="" className={cn("@container/stat justify-between gap-3", className)} {...props}>
+    <Card className={cn("@container/stat justify-between gap-3", className)} {...props}>
       <div className="flex flex-col gap-2 px-(--card-spacing)">
         <div className="flex items-start justify-between gap-2">
           <span className="text-muted-foreground text-sm leading-snug font-medium">{label}</span>
@@ -76,8 +76,8 @@ function StatCard({ label, value, unit, icon, change, trend, className, ...props
 }
 
 /* The logo's hexagon, drawn clockwise from its top left corner. */
-const RING = "M35 5H75L95 40L75 75H35L15 40Z"
 const CORNERS = [[35, 5], [75, 5], [95, 40], [75, 75], [35, 75], [15, 40], [35, 5]]
+const RING = `M${CORNERS.slice(0, -1).map((c) => c.join(" ")).join("L")}Z`
 /* Where the outline stands at a share of its length. */
 function tipOf(part: number) {
   const sides = CORNERS.slice(1).map(([x, y], i) => Math.hypot(x - CORNERS[i][0], y - CORNERS[i][1]))
@@ -110,11 +110,12 @@ function HexGauge({ value, label, children, className, ...props }: Omit<React.Co
 }
 
 /* The one card of a page that is filled: the logo's light in cyan, the navy panel in dark,
-   with the honeycomb drawn faintly behind. */
+   with the honeycomb drawn faintly behind. In light its top right end is bright: a number or a
+   heading reads there, small text belongs in the middle or at the foot. */
 function FeatureCard({ className, style, children, ...props }: React.ComponentProps<"div">) {
   const id = React.useId()
   return (
-    <Card data-feature="" className={cn("bg-primary text-primary-foreground from-primary-deep via-primary to-primary-bright dark:bg-brand-900 dark:text-foreground dark:from-background dark:via-brand-900 dark:to-brand-600 bg-linear-30 relative isolate items-center justify-center px-(--card-spacing) text-center ring-0", className)} style={{ "--gauge-from": "var(--brand-300)", "--gauge-to": "var(--navy-foreground)", ...style } as React.CSSProperties} {...props}>
+    <Card className={cn("bg-primary text-primary-foreground from-primary-deep via-primary to-primary-bright dark:bg-brand-900 dark:text-foreground dark:from-background dark:via-brand-900 dark:to-brand-600 bg-linear-30 relative isolate items-center justify-center px-(--card-spacing) text-center ring-0", className)} style={{ "--gauge-from": "var(--brand-300)", "--gauge-to": "var(--navy-foreground)", ...style } as React.CSSProperties} {...props}>
       <svg aria-hidden="true" data-contrast-expect="decoration" className="absolute inset-0 -z-10 size-full opacity-10">
         <pattern id={id} width="90" height="51.96" patternUnits="userSpaceOnUse"><path d="M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98" fill="none" stroke="currentColor" strokeWidth="1.5" /></pattern>
         <rect width="100%" height="100%" fill={`url(#${id})`} />

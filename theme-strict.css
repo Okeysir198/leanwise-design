@@ -59,12 +59,12 @@
   --primary-bright: oklch(0.65 0.11 200);
   --destructive-bright: oklch(0.63 0.21 25);
   --chart-1: #0C727B;
-  --chart-2: #024576;
+  --chart-2: oklch(0.64 0.12 233);
   --chart-3: oklch(0.66 0.15 80);
   --chart-4: oklch(0.52 0.17 15);
   --chart-5: oklch(0.56 0.13 125);
   --chart-1-foreground: oklch(0.49 0.08 205);
-  --chart-2-foreground: #024576;
+  --chart-2-foreground: oklch(0.49 0.1 235);
   --chart-3-foreground: oklch(0.5 0.105 81);
   --chart-4-foreground: oklch(0.5 0.17 15);
   --chart-5-foreground: oklch(0.49 0.12 125);
@@ -502,24 +502,30 @@
 }
 
 /* Stock fills a hovered sidebar item like the current page, so two items look current; hover is half that tint. */
-[data-slot="sidebar-menu-button"].hover\:bg-sidebar-accent:not([data-active="true"]):hover {
+[data-slot="sidebar-menu-button"].hover\:bg-sidebar-accent:not([data-active]:not([data-active="false"])):hover {
   background-color: color-mix(in oklab, var(--sidebar-accent) 45%, transparent);
   color: var(--sidebar-foreground);
 }
 
-/* On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge; focus and an invalid state keep theirs. */
-[data-slot="button"].border-border.bg-background:not(:focus-visible, [aria-invalid="true"], .dark *) {
-  border-color: var(--primary-border);
+/* On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge. The variable, not the edge itself, so focus, an invalid state and a call-site border keep theirs. */
+.group\/button.border-border.bg-background:not(.dark *) {
+  --border: var(--primary-border);
 }
 
 /* The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable in light; it takes a clearer cyan. */
-[data-slot="button"].bg-secondary:not(.dark *) {
-  background-color: color-mix(in oklab, var(--primary-border) 60%, var(--background));
+.group\/button.bg-secondary:not(.dark *) {
+  --secondary: color-mix(in oklab, var(--primary-border) 60%, var(--background));
 }
 
 /* The same button under the pointer. */
-[data-slot="button"].bg-secondary:not(.dark *):hover {
+.group\/button.bg-secondary[class*="hover:bg-[color-mix(in_oklch,var(--secondary)"]:not(.dark *):hover {
   background-color: color-mix(in oklab, var(--primary-border) 85%, var(--background));
+}
+
+/* Those two variables are the button's own: a Separator or a Badge inside it keeps the page's. */
+.group\/button:is(.border-border.bg-background, .bg-secondary):not(.dark *) > * {
+  --border: oklch(0.88 0.02 205);
+  --secondary: oklch(0.935 0.03 205);
 }
 
 /* Stock sidebar items touch, so the hovered one and the current page beside it read as one box. */
@@ -528,26 +534,30 @@
 }
 
 /* The current page in the sidebar is a tint alone, a weak sign on its own: its name is semibold. */
-[data-slot="sidebar-menu-button"][data-active="true"] {
+[data-slot="sidebar-menu-button"].data-active\:font-medium[data-active]:not([data-active="false"]) {
   font-weight: 600;
 }
 
 /* The same page's icon takes the primary, so the row is marked twice. */
-[data-slot="sidebar-menu-button"][data-active="true"] > svg {
-  color: var(--sidebar-primary);
+@layer base {
+  [data-slot="sidebar-menu-button"][data-active]:not([data-active="false"]) > svg {
+    color: var(--sidebar-primary);
+  }
 }
 
 /* Collapsed to icons there is no name to embolden, so the current page is a solid square with a light icon. */
-[data-collapsible="icon"] [data-slot="sidebar-menu-button"][data-active="true"],
-[data-collapsible="icon"] [data-slot="sidebar-menu-button"][data-active="true"] > svg {
+[data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\:bg-sidebar-accent[data-active]:not([data-active="false"]),
+[data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\:bg-sidebar-accent[data-active]:not([data-active="false"]) > svg {
   background-color: var(--sidebar-primary);
   color: var(--sidebar-primary-foreground);
 }
 
 /* Forced colours drop every tint, the current page's too; the system's own selection colours mark it. */
 @media (forced-colors: active) {
-  [data-slot="sidebar-menu-button"][data-active="true"],
-  [data-slot="sidebar-menu-button"][data-active="true"] > svg {
+  [data-slot="sidebar-menu-button"][data-active]:not([data-active="false"]),
+  [data-slot="sidebar-menu-button"][data-active]:not([data-active="false"]) > svg,
+  [data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\:bg-sidebar-accent[data-active]:not([data-active="false"]),
+  [data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\:bg-sidebar-accent[data-active]:not([data-active="false"]) > svg {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;

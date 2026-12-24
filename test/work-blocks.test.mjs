@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderBlock } from "./_render.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { ROOT } from "./_root.mjs";
+import { renderBlock, renderTree } from "./_render.mjs";
 
 const count = (html, re) => (html.match(re) ?? []).length;
 
@@ -67,6 +70,9 @@ test("code-input: as many sides are drawn as digits typed; a wrong code says so 
   assert.equal(count(html, /stroke-dashoffset="0"/g), 3);
   assert.ok(!html.includes('aria-invalid="true"'));
   assert.match(await renderBlock("registry/blocks/code-input.tsx", "CodeInput", { value: "", onChange() {}, invalid: true }), /<input[^>]*aria-invalid="true"/);
+  const wrong = await renderBlock("registry/blocks/code-input.tsx", "CodeInput", { value: "481205", onChange() {}, invalid: true });
+  assert.equal(count(wrong, /stroke-dashoffset="0"[^>]*stroke-destructive-bright/g), 6, "every typed side is red");
+  assert.ok(!wrong.includes("stroke-primary"), "no cyan around a red cross");
 });
 
 test("app-header: the menu is a native <details> with every page, the current one marked", async () => {
@@ -74,6 +80,19 @@ test("app-header: the menu is a native <details> with every page, the current on
   assert.match(html, /<details[^>]*class="lw-site-menu"/);
   assert.equal(count(html, /<a /g), 2);
   assert.equal(count(html, /aria-current="page"/g), 1);
+  assert.match(html, /<header[^>]*class="[^"]*not-has-\[:focus-visible,details\[open\]\]:data-away:-translate-y-full/, "the bar must not step aside with its menu open");
+});
+
+test("app-header: the bar stays away when Safari springs back at the foot, and returns on a move up", async () => {
+  let stepAside;
+  await renderTree("registry/blocks/app-header.tsx", (M) => { stepAside = M.stepAside; return null; });
+  const read = (steps, state = [false, 0]) => steps.map(([y, foot]) => (state = stepAside(...state, y, foot))[0]);
+  assert.deepEqual(read([[300, 1000], [1000, 1000], [1060, 1000], [1020, 1000], [1000, 1000], [999.5, 1000]]), [true, true, true, true, true, true]);
+  assert.deepEqual(read([[1000, 1000], [920, 920], [919.6, 920]]), [true, true, true], "the toolbar hides and the foot moves up");
+  assert.deepEqual(read([[1000, 1000], [980, 1000]]), [true, false], "a real move up");
+  assert.deepEqual(read([[600, 1000], [500, 1000], [300, 300]]), [true, false, false], "a page that got shorter does not hide it");
+  assert.deepEqual(read([[600, 1000], [-40, 1000]]), [true, false], "past the top");
+  assert.deepEqual(read([[600, 1000], [596, 1000], [590, 1000]]), [true, true, false], "a slow move up adds up");
 });
 
 test("app-header: back takes the place of the brand, and a title is left to the page's own h1", async () => {
@@ -104,4 +123,70 @@ test("hex-gauge: one named image; the outline is drawn as far as the share, neve
   assert.equal(await at(140), "0");
   assert.equal(await at(0), undefined);
   assert.match(await renderBlock("registry/blocks/stat-card.tsx", "HexGauge", { value: 75, label: "Passed" }), /role="img" aria-label="Passed"/);
+});
+
+test("a block that calls a client hook says so, or a server component cannot render it", () => {
+  const dir = path.join(ROOT, "registry/blocks");
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".tsx"));
+  assert.ok(files.length > 20);
+  for (const f of files) {
+    const src = fs.readFileSync(path.join(dir, f), "utf8");
+    if (/\buse(State|Effect|Ref|Sidebar|Theme)\b *[(<]/.test(src)) assert.match(src, /^"use client"/, f);
+  }
+});
+
+test("hex-board: a big board arrives as fast as a small one, and an empty one takes no room", async () => {
+  const at = (n) => renderBlock("registry/blocks/hex-board.tsx", "HexBoard", { cells: Array.from({ length: n }, () => ({ tone: "done" })), label: "Lots", caption: "Lots" });
+  const last = Math.max(...[...(await at(400)).matchAll(/animation-delay:(\d+)ms/g)].map((m) => Number(m[1])));
+  assert.ok(last > 0 && last <= 700, `the last cell starts after ${last} ms`);
+  assert.ok(!(await at(0)).includes("<svg"));
+});
+
+const signIn = (props) => renderBlock("registry/blocks/sign-in-form.tsx", "SignInForm", { onSubmit() {}, ...props });
+const input = (html, name) => html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0] ?? "";
+
+test("sign-in-form: with an email only, the field is type email and the button sends a code", async () => {
+  const html = await signIn();
+  assert.match(input(html, "email"), /type="email"/);
+  assert.match(input(html, "email"), /autoComplete="email"/i);
+  assert.ok(!html.includes('type="password"'));
+  assert.match(html, /<button[^>]*type="submit"[^>]*>Send me a code</);
+  assert.match(html, /<form[^>]*method="post"/, "a submit before the script runs must not put the fields in the address");
+});
+
+test("sign-in-form: email or username is plain text that a phone does not correct, named for a password manager", async () => {
+  const html = await signIn({ identifier: "email-or-username", password: true });
+  const field = input(html, "username");
+  for (const want of ['type="text"', 'inputMode="email"', 'autoCapitalize="none"', 'autoCorrect="off"', 'spellCheck="false"', 'autoComplete="username"']) assert.ok(field.toLowerCase().includes(want.toLowerCase()), `${want} in ${field}`);
+  assert.match(input(html, "password"), /type="password"/);
+  assert.match(input(html, "password"), /autoComplete="current-password"/i);
+  assert.match(html, />Email or username</);
+  assert.match(input(await signIn({ password: true }), "email"), /autoComplete="username"/i);
+});
+
+test("sign-in-form: no providers, no buttons for them and no line; a provider is a link or a button", async () => {
+  const none = await signIn();
+  assert.ok(!none.includes("field-separator"));
+  assert.equal(count(none, /<button/g), 1);
+  const both = await signIn({ providers: [{ label: "Continue with A", href: "/auth/a" }, { label: "Continue with B", onClick() {} }] });
+  assert.ok(both.includes("field-separator"));
+  assert.match(both, /<a [^>]*href="\/auth\/a"[^>]*>.*Continue with A/);
+  assert.match(both, /<button[^>]*type="button"[^>]*>.*Continue with B/);
+});
+
+test("sign-in-form: while the request runs, no link leads away from it", async () => {
+  const props = { providers: [{ label: "Continue with A", href: "/auth/a" }], link: { label: "Get a code", href: "/code" } };
+  assert.equal(count(await signIn(props), /<a [^>]*href=/g), 2);
+  const busy = await signIn({ ...props, busy: true });
+  assert.equal(count(busy, /<a [^>]*href=/g), 0);
+  assert.equal(count(busy, /<a [^>]*aria-disabled="true"/g), 2);
+});
+
+test("sign-in-form: a field error is tied to its field, and busy holds the button", async () => {
+  const html = await signIn({ password: true, errors: { password: "Too short." }, busy: true });
+  const id = input(html, "password").match(/aria-describedby="([^"]+)"/)?.[1];
+  assert.ok(id && html.includes(`id="${id}"`), "the message has the id the field points to");
+  assert.match(input(html, "password"), /aria-invalid="true"/);
+  assert.ok(!input(html, "email").includes('aria-invalid="true"'));
+  assert.match(html, /<button[^>]*type="submit"[^>]*disabled=""[^>]*>.*data-slot="spinner"|<button[^>]*disabled=""[^>]*type="submit"[^>]*>.*data-slot="spinner"/);
 });

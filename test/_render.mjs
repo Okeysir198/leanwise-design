@@ -8,14 +8,16 @@ const cache = new Map();
 /** Bundle a shipped block with esbuild (once per file) and render one export with react-dom/server. */
 export const renderBlock = (file, name, props) => renderTree(file, (M, h) => h(M[name], props));
 
-/** Render a tree built from every export of a shipped block: `build(module, createElement)`. */
+/** Render a tree built from every export of a shipped block, or of several files: `build(module, createElement)`. */
 export async function renderTree(file, build) {
-  if (!cache.has(file)) cache.set(file, bundle(file));
-  return (await cache.get(file))(build);
+  const key = String(file);
+  if (!cache.has(key)) cache.set(key, bundle([file].flat()));
+  return (await cache.get(key))(build);
 }
 
-async function bundle(file) {
-  const entry = `import * as M from "./${file}";
+async function bundle(files) {
+  const entry = `${files.map((f, i) => `import * as M${i} from "./${f}";`).join("\n")}
+        const M = Object.assign({}, ${files.map((_, i) => `M${i}`)});
         import { createElement } from "react";
         import { renderToStaticMarkup } from "react-dom/server";
         export default (build) => renderToStaticMarkup(build(M, createElement));`;
@@ -34,7 +36,7 @@ async function bundle(file) {
     bundle: true, write: false, format: "esm", platform: "node", jsx: "automatic",
     external: ["react", "react-dom", "react-dom/server", "clsx", "tailwind-merge", "lucide-react", "radix-ui", "class-variance-authority"],
   });
-  const tmp = path.join(ROOT, "node_modules", `.render-${process.pid}-${path.basename(file, ".tsx")}.mjs`);
+  const tmp = path.join(ROOT, "node_modules", `.render-${process.pid}-${path.basename(files[0], ".tsx")}.mjs`);
   fs.writeFileSync(tmp, out.outputFiles[0].text);
   try {
     return (await import(tmp)).default;

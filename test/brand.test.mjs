@@ -61,7 +61,7 @@ test("a tenant's hexagons run from deep to bright, and the bright end shows on t
   for (const hex of ["#8A2BE2", "#E4572E", "#2E8B57", "#1E90FF", "#FFD700"]) {
     for (const scheme of ["light", "dark"]) {
       const v = brandVars(hex, scheme);
-      assert.ok(contrast(v["--primary-bright"], toRgb(themes[scheme].card)) >= 2.9, `${hex} ${scheme}`);
+      assert.ok(contrast(v["--primary-bright"], toRgb(themes[scheme].card)) >= 3, `${hex} ${scheme}`);
       assert.ok(rgbToOklch(parseHex(v["--primary-deep"]))[0] < rgbToOklch(parseHex(v["--primary-bright"]))[0], `${hex} ${scheme}`);
     }
   }

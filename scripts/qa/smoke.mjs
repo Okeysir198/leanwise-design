@@ -76,7 +76,7 @@ const skip = (name, reason) => {
 };
 
 /* What a browser can see: the stylesheets, the preview, and what draws or drives it. */
-const VISIBLE = /^(theme(-strict)?\.css|marketing\.css|fonts|assets\/|preview\/|registry\/|_ds_bundle\.js|brand\.js|hooks\.js|theme-script\.js|bin\/lw-focus-clip|scripts\/(check|forced-colors|lib\/))/;
+const VISIBLE = /^(theme(-strict)?\.css|marketing\.css|fonts|assets\/|preview\/|templates\/|registry\/|_ds_bundle\.js|brand\.js|hooks\.js|theme-script\.js|bin\/lw-focus-clip|scripts\/(check|forced-colors|lib\/))/;
 /* The package files also pin the browser tools: only the package's own version may differ. */
 const deps = (rev) => {
   const pkg = JSON.parse(git("show", `${rev}:package.json`));
