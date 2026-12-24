@@ -1672,7 +1672,7 @@
       "path": "preview/cards/info-card.card.html",
       "group": "Blocks",
       "viewport": "1100x640",
-      "subtitle": "InfoCard: icon, title and description at the top left, the badge at the top right, more information at the bottom left, buttons at the bottom right, a destructive one apart",
+      "subtitle": "InfoCard: one calm surface; icon, title and description at the top left, the badge at the top right, more information at the bottom left; the whole card is the link, buttons only for a decision",
       "name": "Info cards"
     },
     {

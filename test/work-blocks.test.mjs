@@ -245,15 +245,22 @@ test("sign-in-form: a field error is tied to its field, and busy holds the butto
   assert.match(html, /<button[^>]*type="submit"[^>]*disabled=""[^>]*>.*data-slot="spinner"|<button[^>]*disabled=""[^>]*type="submit"[^>]*>.*data-slot="spinner"/);
 });
 
-test("info-card: every part has its place, and a card without a footer part draws none", async () => {
+test("info-card: every part has its place, and a card without a last line draws none", async () => {
   const at = (props) => renderBlock("registry/blocks/info-card.tsx", "InfoCard", { title: "Lot 1", ...props });
-  const html = await at({ icon: "i", description: "Line 3", badge: "BADGE", info: "INFO", actions: "SAVE", destructive: "DELETE", children: "BODY" });
-  const order = ["Lot 1", "Line 3", 'data-slot="card-action"', "BADGE", "BODY", "INFO", "DELETE", "SAVE"].map((x) => html.indexOf(x));
+  const html = await at({ icon: "i", description: "Line 3", badge: "BADGE", info: "INFO", actions: "SAVE", children: "BODY" });
+  const order = ["Lot 1", "Line 3", 'data-slot="card-action"', "BADGE", "BODY", "INFO", "SAVE"].map((x) => html.indexOf(x));
   assert.ok(order.every((n, i) => n > (order[i - 1] ?? -1)), String(order));
-  assert.match(html, /info-card-info"[^>]*basis-full/);
-  assert.doesNotMatch(await at({ info: "INFO" }), /basis-full/);
-  const bare = await at({ icon: false, badge: null, info: undefined, actions: false, destructive: false, children: false });
-  for (const slot of ["card-footer", "card-action", "hex-mark", "card-content"]) assert.ok(!bare.includes(`data-slot="${slot}"`), slot);
+  const bare = await at({ icon: false, badge: null, info: undefined, actions: false, children: false });
+  for (const slot of ["info-card-foot", "card-action", "hex-mark"]) assert.ok(!bare.includes(`data-slot="${slot}"`), slot);
+});
+
+test("info-card: with href the title's one link covers the card, and a button lies above it", async () => {
+  const at = (props) => renderBlock("registry/blocks/info-card.tsx", "InfoCard", { title: "Lot 1", href: "#lot", as: "h2", ...props });
+  const html = await at({ actions: "SAVE" });
+  assert.equal(html.match(/<a /g).length, 1);
+  assert.match(html, /<h2><a href="#lot"[^>]*class="[^"]*after:absolute after:inset-0[^"]*"[^>]*>Lot 1<\/a><\/h2>/);
+  assert.match(html, /class="relative z-10[^"]*">SAVE/);
+  assert.ok(!html.includes("lucide-arrow-right") && (await at({})).includes("lucide-arrow-right"), "the arrow stands only where no button does");
 });
 
 test("stat-card: the change stands at the top right of a wide card and under the number of a narrow one", async () => {

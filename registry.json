@@ -1414,7 +1414,10 @@
       "name": "info-card",
       "type": "registry:block",
       "title": "Info card",
-      "description": "One thing with its state and what can be done with it, every part in the same place: icon, title and description at the top left, the badge at the top right, more information at the bottom left, the buttons at the bottom right.",
+      "description": "One thing with its state on one calm surface: icon, title and description at the top left, the badge at the top right, more information at the bottom left, at most two buttons at the bottom right. With `href` the whole card is the link; links render through linkAs.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "card",
         "@leanwise/hex-board"
