@@ -127,7 +127,7 @@ export const ITEMS = [
   block("file-upload", "File upload", "Drop zone on Empty + browse button + removable file list on Item, with optional Progress.", ["button", "empty", "item", "progress"], ["lucide-react"]),
   block("section-nav", "Section nav", "In-page section navigation: a thin rail, the current section marked by a brand segment; `sticky` pins it at --anchor-offset.", []),
   block("bottom-nav", "Bottom nav", "An app's three to five sections as a bar fixed to the bottom of a phone, icon above label, clear of the safe area; hidden from md up, or an underlined row with `row`. Links render through linkAs.", []),
-  block("save-bar", "Save bar", "A sticky bar shown only while a form differs from what was saved: a note, Undo and Save; sits above a bottom-nav on a phone.", ["button", "spinner"]),
+  block("save-bar", "Save bar", "A sticky bar shown only while a form differs from what was saved: a note, Undo and Save; sits above a bottom-nav on a phone.", ["button", "spinner"], ["lucide-react"]),
   block("setup-checklist", "Setup checklist", "Getting started in three or four steps on a Card: number or check, title, detail and action; the next step is highlighted and has the only primary button.", ["button", "card"], ["lucide-react"]),
   block("flow", "Flow", "A pipeline or workflow diagram: a chain of cards, or a branching graph drawn with CSS on a grid, server-rendered, with a hidden successors table. Styled by marketing.css.", []),
   block("story", "Story", "A product told as a few app frames beside their captions: static and complete without motion, scroll-scrubbed with a sticky frame on wide screens. Styled by marketing.css.", []),

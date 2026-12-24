@@ -58,11 +58,19 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "EyeIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "FileTextIcon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
       "name": "FlaskConicalIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "FunnelIcon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
@@ -87,6 +95,10 @@
     },
     {
       "name": "PlusIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "SaveIcon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
@@ -123,6 +135,10 @@
     },
     {
       "name": "UserIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "UserPlusIcon",
       "sourcePath": "node_modules/lucide-react"
     },
     {

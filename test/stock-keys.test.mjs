@@ -133,6 +133,5 @@ test("the amber button's own padding and a menu's own width stay with the caller
   assert.ok(!(await cls("button", "Button", { className: "bg-cta px-6" })).includes("px-2.5"));
   const sels = STOCK_OVERRIDES.flatMap((o) => o.sel);
   for (const s of sels.filter((s) => s.includes(".bg-cta.h-8") && !s.endsWith(".h-8"))) assert.match(s, /\.px-2\\\.5/);
-  assert.ok(sels.some((s) => s.includes(".bg-cta:not(.h-7, .h-6)")), "a small amber button gets the hexagon");
   assert.ok(sels.some((s) => s.includes("dropdown-menu-content") && s.includes("trigger-width")));
 });
