@@ -14,7 +14,7 @@ import { Ctx } from "./shared.jsx"
 
 const root = document.documentElement
 const dark = () => root.dataset.theme === "dark" || (root.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
-const START = { app: "inspect", screen: "cards", lang: "vi", theme: "light", tabs: false, page: null, company: null, name: null, invited: false, email: USER.email, n: 0 }
+const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: true, page: null, company: null, name: null, invited: false, email: USER.email, n: 0 }
 
 /* A patch with `from` counts only while that screen is still shown: a menu that closes because
    another screen was picked must not undo the pick. */
@@ -130,7 +130,7 @@ function Stage() {
     <div className="mx-auto flex max-w-[1760px] flex-col gap-3 p-3 md:p-5">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="mr-auto text-lg font-semibold tracking-tight">App frame and sign-in</h1>
-        {group(s.app, (app) => pick({ app, page: null, tabs: app === "time" }), "App", Object.entries(APPS).map(([id, a]) => [id, a.name.replace("LeanWise ", "")]))}
+        {group(s.app, (app) => pick({ app, page: null }), "App", Object.entries(APPS).map(([id, a]) => [id, a.name.replace("LeanWise ", "")]))}
         <div className="flex flex-wrap gap-2">
           {group(device, setDevice, "Device", [["phone", "Phone"], ["desk", "Computer"], ...(wide >= 860 ? [["both", "Both"]] : [])])}
           {group(s.lang, (lang) => setS((o) => ({ ...o, lang })), "Language", [["vi", "VI"], ["en", "EN"]])}
@@ -146,7 +146,7 @@ function Stage() {
         </NativeSelect>
         <Label className={canTab ? "min-h-8" : "text-muted-foreground min-h-8"}>
           <Switch checked={canTab && s.tabs} disabled={!canTab} onCheckedChange={(tabs) => pick({ tabs, screen: "home" })} />
-          Bottom tabs on the phone (Time and Inspect)
+          Bottom tabs on the phone
         </Label>
         <p className="text-muted-foreground text-sm">{hint}</p>
       </div>

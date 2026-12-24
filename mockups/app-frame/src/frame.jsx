@@ -121,23 +121,23 @@ const ICONS = { chat: GlobeIcon, time: TimerIcon, inspect: PackageIcon, vision: 
 function Rows({ app }) {
   const { send, x } = useMock()
   return (
-    <Card>
+    <Card className="max-md:gap-1 max-md:py-3">
       <CardHeader><CardTitle className="text-lg">{x(app.list)}</CardTitle></CardHeader>
       <CardContent>
-        <ItemGroup className="item-rows">
+        <ItemGroup className="item-rows max-md:[&_[data-slot=item]]:py-2! max-md:[@media(height<46rem)]:[&>:nth-child(n+3)]:hidden">
           {app.rows.map(([Icon, name, meta, tone, status], i) => {
             const I = Icon ?? ICONS[app.id]
             const opens = OPENS.includes(app.id)
             const line = (
               <>
-                <HexMark tone={MARK[tone]} className="h-11"><I /></HexMark>
-                <ItemContent><ItemTitle className="text-base">{x(name)}</ItemTitle><ItemDescription>{x(meta)}</ItemDescription></ItemContent>
+                <HexMark tone={MARK[tone]} className="h-9 md:h-11"><I /></HexMark>
+                <ItemContent className="min-w-0"><ItemTitle className="max-w-full text-base"><span className="truncate">{x(name)}</span></ItemTitle><ItemDescription className="truncate">{x(meta)}</ItemDescription></ItemContent>
                 <ItemActions><Badge className={TONE[tone]}>{x(status)}</Badge>{opens ? <ChevronRightIcon className="text-muted-foreground size-4" /> : null}</ItemActions>
               </>
             )
             return opens
-              ? <div key={x(name)} role="listitem"><Item asChild><button type="button" className="hover:bg-row-hover text-left" onClick={() => send({ page: `row-${i}`, screen: "home" })}>{line}</button></Item></div>
-              : <Item key={x(name)} role="listitem">{line}</Item>
+              ? <div key={x(name)} role="listitem"><Item asChild><button type="button" className="hover:bg-row-hover flex-nowrap text-left" onClick={() => send({ page: `row-${i}`, screen: "home" })}>{line}</button></Item></div>
+              : <Item key={x(name)} role="listitem" className="flex-nowrap">{line}</Item>
           })}
         </ItemGroup>
       </CardContent>
@@ -289,8 +289,8 @@ function Report({ app }) {
         <p className="text-muted-foreground text-sm">{t("This week, compared with last week", "Tuần này, so với tuần trước")}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-[1.15fr_1fr_1fr]">
-        <FeatureCard className="col-span-2 gap-3 py-7 xl:col-span-1 xl:row-span-2">
-          <HexGauge key={app.id} value={part} label={`${x(name)}: ${part}%`} className="xl:w-64"><span className="text-5xl font-semibold tracking-tight tabular-nums xl:text-6xl">{part}%</span></HexGauge>
+        <FeatureCard className="col-span-2 gap-3 max-md:flex-row max-md:justify-start max-md:gap-5 max-md:py-4 max-md:text-left md:py-7 xl:col-span-1 xl:row-span-2">
+          <HexGauge key={app.id} value={part} label={`${x(name)}: ${part}%`} className="max-md:w-30 xl:w-64"><span className="text-3xl md:text-5xl font-semibold tracking-tight tabular-nums xl:text-6xl">{part}%</span></HexGauge>
           <div><p className="text-xl font-semibold">{x(name)}</p><p className="text-base">{x(of)}</p></div>
         </FeatureCard>
         {stats.map(([Icon, label, value, unit, change, direction, tone, trend]) => (
@@ -357,9 +357,9 @@ export function Frame() {
     return (
       <>
         <PhoneHeader app={app} page={page} />
-        <main className={`flex min-h-[calc(100svh-3.5rem)] flex-col gap-4 p-4 ${tabs.length ? "pb-[calc(var(--bottom-nav-h)+1rem)]" : ""}`}><Content app={app} page={page} /></main>
+        <main className={`flex min-h-[calc(100svh-3.5rem-1px)] flex-col gap-3 px-4 pt-4 ${tabs.length ? "pb-[calc(var(--bottom-nav-h)+0.75rem)]" : "pb-4"}`}><Content app={app} page={page} /></main>
         {tabs.length ? (
-          <BottomNav aria-label={t("Daily pages", "Trang dùng hằng ngày")} items={tabs.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, current: p.id === page }))} />
+          <BottomNav aria-label={t("Daily pages", "Trang dùng hằng ngày")} items={tabs.map((p) => ({ title: x(p.short ?? p.title), href: `#${p.id}`, icon: p.icon, current: p.id === page }))} />
         ) : null}
       </>
     )
