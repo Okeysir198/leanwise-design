@@ -242,3 +242,20 @@ test("sign-in-form: a field error is tied to its field, and busy holds the butto
   assert.ok(!input(html, "email").includes('aria-invalid="true"'));
   assert.match(html, /<button[^>]*type="submit"[^>]*disabled=""[^>]*>.*data-slot="spinner"|<button[^>]*disabled=""[^>]*type="submit"[^>]*>.*data-slot="spinner"/);
 });
+
+test("info-card: every part has its place, and a card without a footer part draws none", async () => {
+  const at = (props) => renderBlock("registry/blocks/info-card.tsx", "InfoCard", { title: "Lot 1", ...props });
+  const html = await at({ icon: "i", description: "Line 3", badge: "BADGE", info: "INFO", actions: "SAVE", destructive: "DELETE", children: "BODY" });
+  const order = ["Lot 1", "Line 3", 'data-slot="card-action"', "BADGE", "BODY", "INFO", "DELETE", "SAVE"].map((x) => html.indexOf(x));
+  assert.ok(order.every((n, i) => n > (order[i - 1] ?? -1)), String(order));
+  assert.match(html, /info-card-info"[^>]*basis-full/);
+  assert.doesNotMatch(await at({ info: "INFO" }), /basis-full/);
+  const bare = await at({ icon: false, badge: null, info: undefined, actions: false, destructive: false, children: false });
+  for (const slot of ["card-footer", "card-action", "hex-mark", "card-content"]) assert.ok(!bare.includes(`data-slot="${slot}"`), slot);
+});
+
+test("stat-card: the change stands at the top right of a wide card and under the number of a narrow one", async () => {
+  const html = await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { label: "Failed", value: "2", change: { children: "3 fewer", tone: "good" } });
+  const tag = html.match(/<span data-slot="stat-change"[^>]*>/)[0];
+  for (const c of ["order-2", "@min-[16rem]/stat:order-none", "bg-success-soft"]) assert.ok(tag.includes(c), c);
+});

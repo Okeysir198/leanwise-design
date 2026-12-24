@@ -17,29 +17,44 @@ export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH
 
 /* The fill, in percent, a stock Button (and a link Badge) keeps under the pointer. Stock fades to
    primary/80 (white on it is 3.8:1 in light) and deepens to destructive/20, dark /30 (4.2:1, 4.1:1 on
-   a card), and an outline one in dark fills to input/50 (4.3:1 on a card). `check contrast` measures the label on these same numbers. */
-export const HOVER_FILL = { primary: 90, destructive: 10, destructiveDark: 22, inputDark: 40 };
-/* The secondary button's fill in light, a share of --primary-border on white: at rest and under the pointer. */
-export const SECONDARY_FILL = { rest: 60, hover: 85 };
-const secondaryFill = (pct) => `color-mix(in oklab, var(--primary-border) ${pct}%, var(--card))`;
+   a card), and an outline one in dark fills to input/50 (4.3:1 on a card). Here the primary moves towards
+   the text colour (deeper in light, brighter in dark), the white one of a panel towards the panel, and the
+   amber one towards black. `check contrast` measures the label on these same numbers. */
+export const HOVER_FILL = { primary: 84, panelLabel: 90, ctaBlack: 6, destructive: 10, inputDark: 40 };
+/* A hovered destructive button in dark: this share of black in its soft red. */
+export const SOFT_HOVER = 18;
+/* The secondary button's fill: in light the light brand tile on white, under the pointer with a little
+   primary in it; in dark the accent with a share of the primary. */
+export const SECONDARY_FILL = { rest: 90, hoverPrimary: 8, dark: 18 };
 /* Added to the stock utility of the same name, so Tailwind sorts it with that class: --tw-sort puts
    it right after the stock fill, and every other variant background (dark:, active:, aria-*:) after
    both. A rule outside the utility would beat those. Only an element carrying the utility under
    `hover:` itself is meant: a plain, active: or group-hover: use keeps the stock fill. */
-const hoverFill = (utility, role, pct, scope = "") => {
+const faded = (role, pct) => `color-mix(in oklab, var(--${role}) ${pct}%, transparent)`;
+const hoverFill = (utility, fill, scope = "") => {
   const own = ["^=\"", "*=\" ", "*=\":"].map((at) => `[class${at}hover:${utility}"]`).join(", ");
   return {
     [`@utility ${utility}`]: {
       "--tw-sort": "background-image",
-      [`&:where(:hover):where(${own})${scope}`]: { "background-color": `color-mix(in oklab, var(--${role}) ${pct}%, transparent)` },
+      [`&:where(:hover):where(${own})${scope}`]: { "background-color": fill },
     },
   };
 };
+/* The same for the dark fill at rest, under `dark:` itself: a see-through red over navy turns grey, so a
+   destructive Button or Badge takes the solid soft red; an outline Button filled with grey looks switched off, so it is open. */
+const restFill = (utility, fill, rules, scope = "") => ({
+  [`@utility ${utility}`]: {
+    "--tw-sort": "background-image", ...rules[`@utility ${utility}`],
+    [`&:where([class^="dark:${utility}"], [class*=" dark:${utility}"])${scope}:where(.dark *)`]: { "background-color": fill },
+  },
+});
 export const HOVER_UTILITIES = {
-  ...hoverFill("bg-primary/80", "primary", HOVER_FILL.primary),
-  ...hoverFill("bg-destructive/20", "destructive", HOVER_FILL.destructive, ":where(:not(.dark *))"),
-  ...hoverFill("bg-destructive/30", "destructive", HOVER_FILL.destructiveDark, ":where(.dark *)"),
-  ...hoverFill("bg-input/50", "input", HOVER_FILL.inputDark, ":where(.dark *)"),
+  ...hoverFill("bg-primary/80", `var(--primary-hover, color-mix(in oklab, var(--primary) ${HOVER_FILL.primary}%, var(--foreground)))`),
+  ...hoverFill("bg-cta/90", `color-mix(in srgb, black ${HOVER_FILL.ctaBlack}%, var(--cta))`),
+  ...restFill("bg-destructive/20", "var(--destructive-soft)", hoverFill("bg-destructive/20", faded("destructive", HOVER_FILL.destructive), ":where(:not(.dark *))")),
+  ...hoverFill("bg-destructive/30", `color-mix(in srgb, black ${SOFT_HOVER}%, var(--destructive-soft))`, ":where(.dark *)"),
+  ...restFill("bg-input/30", "transparent", {}, ":where(.group\\/button)"),
+  ...hoverFill("bg-input/50", faded("input", HOVER_FILL.inputDark), ":where(.dark *)"),
 };
 
 /* The link cyan falls under 4.5:1 on a selected row, and in dark on a hovered one; the muted ink in dark
@@ -60,8 +75,8 @@ export const PANEL = {
   "@utility bg-panel": {
     "--background": "var(--panel)", "--foreground": "var(--panel-foreground)", "--muted-foreground": "var(--panel-muted-foreground)",
     "--hex-done": "var(--panel-tile)", "--hex-alert": "var(--panel-alert)", "--hex-alert-ink": "var(--cta-foreground)", "--warning": "var(--cta)", "--warning-foreground": "var(--cta-foreground)",
-    "--muted": panelHover, "--accent": panelHover, "--accent-foreground": "var(--panel-foreground)", "--destructive": "var(--panel-foreground)",
-    "&:where(:not(.dark, .dark *))": { "--primary": "var(--panel-foreground)", "--primary-foreground": "var(--panel)", "--ring": "var(--panel-foreground)" },
+    "--muted": panelHover, "--accent": panelHover, "--accent-foreground": "var(--panel-foreground)", "--destructive": "var(--panel-foreground)", "--primary-ink": "var(--panel-foreground)",
+    "&:where(:not(.dark, .dark *))": { "--primary": "var(--panel-foreground)", "--primary-foreground": "var(--panel)", "--primary-hover": `color-mix(in srgb, var(--panel-foreground) ${HOVER_FILL.panelLabel}%, var(--panel))`, "--ring": "var(--panel-foreground)" },
     /* Forced colours take the fill away but leave the drawings alone, so those take the system's ink. */
     "@media (forced-colors: active)": {
       "--primary": "CanvasText", "--primary-foreground": "Canvas", "--hex-done": "CanvasText", "--hex-alert": "CanvasText", "--hex-alert-ink": "Canvas", "--warning": "CanvasText", "--warning-foreground": "Canvas", "--ring": "Highlight",
@@ -88,6 +103,7 @@ export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--pr
 
 /* Every Button, also one that a menu trigger or a dialog's close gave its own data-slot (`asChild`). */
 const BUTTON = ".group\\/button";
+const OUTLINE = `${BUTTON}.border-border.bg-background`;
 /* The sidebar's current page: data-active is "true" on Radix, empty on Base UI, and "false" on the other Radix items. */
 const ACTIVE = '[data-active]:not([data-active="false"])';
 const CURRENT_PAGE = `[data-slot="sidebar-menu-button"]${ACTIVE}`;
@@ -141,18 +157,56 @@ export const STOCK_OVERRIDES = [
     sel: [`[data-slot="sidebar-menu-button"].hover\\:bg-sidebar-accent:not(${ACTIVE}):hover`],
     decl: { "background-color": "color-mix(in oklab, var(--sidebar-accent) 45%, transparent)", color: "var(--sidebar-foreground)" },
     keys: [["sidebar", "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"]] },
-  { why: "On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge. The variable, not the edge itself, so focus, an invalid state and a call-site border keep theirs.",
-    sel: [`${BUTTON}.border-border.bg-background:not(.dark *)`], decl: { "--border": "var(--primary-border)" },
+  { why: "A button's label is semibold, so it reads as something to press and not as text in a box. A call-site weight wins.",
+    sel: [`${BUTTON}.font-medium`], decl: { "font-weight": "600" },
+    keys: [["button", "text-sm font-medium"]] },
+  { why: "On a white page the stock outline button is a grey hairline, a box more than a button; a clear brand edge says it can be pressed. Dark has its own stronger edge. The variable, not the edge itself, so focus, an invalid state and a call-site border keep theirs.",
+    sel: [`${OUTLINE}:not(.dark *)`], decl: { "--border": "color-mix(in oklab, var(--primary) 75%, var(--card))" },
     keys: [["button", "border-border bg-background hover:bg-muted"]] },
-  { why: "The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable in light; it takes a clearer cyan.",
-    sel: [`${BUTTON}.bg-secondary:not(.dark *)`], decl: { "--secondary": secondaryFill(SECONDARY_FILL.rest) },
+  { why: "Its label takes the brand colour. Layered, so a call-site ink wins.",
+    layer: "base",
+    sel: [OUTLINE], decl: { color: "var(--primary-ink, var(--primary))" },
+    keys: [["button", "border-border bg-background hover:bg-muted"]] },
+  { why: "The same button under the pointer: the light brand tint, and the full brand colour on its edge.",
+    sel: [`${OUTLINE}[class*="hover:bg-muted hover:text-foreground"]:not(.dark *):hover`], decl: { "--border": "var(--primary)", "background-color": "var(--accent)", color: "var(--accent-foreground)" },
+    keys: [["button", "hover:bg-muted hover:text-foreground"]] },
+  { why: "The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable; it takes the clear light brand colour.",
+    sel: [`${BUTTON}.bg-secondary:not(.dark *)`], decl: { "--secondary": `color-mix(in oklab, var(--panel-tile) ${SECONDARY_FILL.rest}%, var(--card))` },
     keys: [["button", "bg-secondary text-secondary-foreground"]] },
-  { why: "The same button under the pointer.",
-    sel: [`${BUTTON}.bg-secondary[class*="hover:bg-[color-mix(in_oklch,var(--secondary)"]:not(.dark *):hover`], decl: { "background-color": secondaryFill(SECONDARY_FILL.hover) },
+  { why: "The same in dark.",
+    sel: [`${BUTTON}.bg-secondary:is(.dark *)`], decl: { "--secondary": `color-mix(in oklab, var(--primary) ${SECONDARY_FILL.dark}%, var(--accent))` },
+    keys: [["button", "bg-secondary text-secondary-foreground"]] },
+  { why: "The light one under the pointer.",
+    sel: [`${BUTTON}.bg-secondary[class*="hover:bg-[color-mix(in_oklch,var(--secondary)"]:not(.dark *):hover`], decl: { "background-color": `color-mix(in oklab, var(--primary) ${SECONDARY_FILL.hoverPrimary}%, var(--panel-tile))` },
     keys: [["button", "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary)"]] },
   { why: "Those two variables are the button's own: a Separator or a Badge inside it keeps the page's.",
     sel: [`${BUTTON}:is(.border-border.bg-background, .bg-secondary):not(.dark *) > *`], decl: { "--border": themes.light.border, "--secondary": themes.light.secondary },
     keys: [["button", "border-border bg-background hover:bg-muted"], ["button", "bg-secondary text-secondary-foreground"]] },
+  { why: "The same in dark, where only the secondary is changed.",
+    sel: [`${BUTTON}.bg-secondary:is(.dark *) > *`], decl: { "--secondary": themes.dark.secondary },
+    keys: [["button", "bg-secondary text-secondary-foreground"]] },
+  { why: "The one amber button of a page stands a step above the others: 36px. A call-site height wins.",
+    sel: [`${BUTTON}.bg-cta.h-8`], decl: { height: "2.25rem" },
+    keys: [["button", "h-8 gap-1.5 px-2.5"]] },
+  { why: "And has a little more air at its end; a call-site px- or pr- wins.",
+    sel: [`${BUTTON}.bg-cta.h-8.px-2\\.5:not([class*=" pr-"])`], decl: { "padding-inline-end": "0.875rem" },
+    keys: [["button", "h-8 gap-1.5 px-2.5"]] },
+  { why: "The same at its start, where no icon stands.",
+    sel: [`${BUTTON}.bg-cta.h-8.px-2\\.5:not([class*=" pl-"], :has(> [data-icon="inline-start"]))`], decl: { "padding-inline-start": "0.875rem" },
+    keys: [["button", "h-8 gap-1.5 px-2.5"], ["button", "has-data-[icon=inline-start]:pl-2"]] },
+  { why: "Its leading icon stands in the logo's hexagon. Only an icon marked the shadcn way, data-icon=\"inline-start\", and not in a small button, where the drawing would be too fine.",
+    sel: [`${BUTTON}.bg-cta:not(.h-7, .h-6) > svg[data-icon="inline-start"]:not(.animate-spin)`],
+    decl: { width: "1.3125rem", height: "1.5rem", padding: "0.375rem 0.28125rem", "stroke-width": "2.75", "background-color": "var(--cta-foreground)", color: "var(--cta)", "clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)" },
+    keys: [["button", "sm: \"h-7 "], ["button", "xs: \"h-6 "], ["button", "has-data-[icon=inline-start]:pl-2"]] },
+  { why: "Stock menus are as wide as the button that opens them, down to 128px, so a name breaks or is cut. 192px holds an icon and two or three words. A call-site min-width wins, on a dropdown menu a call-site width too.",
+    sel: ['[data-slot="dropdown-menu-content"].min-w-32.w-\\(--radix-dropdown-menu-trigger-width\\)', '[data-slot="dropdown-menu-sub-content"].min-w-\\[96px\\]', '[data-slot="context-menu-content"].min-w-36',
+          '[data-slot="context-menu-sub-content"].min-w-32', '[data-slot="select-content"].min-w-36'],
+    decl: { "min-width": "12rem" },
+    keys: [["dropdown-menu", "w-(--radix-dropdown-menu-trigger-width) min-w-32"], ["dropdown-menu", "min-w-[96px]"], ["context-menu", "min-w-36"], ["context-menu", "min-w-32"], ["select", "min-w-36"]] },
+  { why: "A select that takes the width of its text jumps with every choice and is hard to hit; 160px at least. Keyed on the stock w-fit, so a call-site width wins, and layered, so a call-site min-width does too.",
+    layer: "base",
+    sel: ['[data-slot="select-trigger"].w-fit', '[data-slot="native-select-wrapper"].w-fit'], decl: { "min-width": "10rem" },
+    keys: [["select", "flex w-fit items-center"], ["native-select", "relative w-fit"]] },
   { why: "Stock sidebar items touch, so the hovered one and the current page beside it read as one box.",
     sel: ['[data-slot="sidebar-menu"].gap-0'], decl: { gap: "0.25rem" },
     keys: [["sidebar", "flex w-full min-w-0 flex-col gap-0"]] },

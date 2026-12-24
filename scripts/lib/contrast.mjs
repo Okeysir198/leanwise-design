@@ -3,7 +3,7 @@
 import { cr } from "./oklch.mjs";
 import { toRgb, toOk, toHex, obj } from "./parse.mjs";
 import { deltaE76, deltaE76Cvd } from "./color.mjs";
-import { HOVER_FILL, PANEL_HOVER, SECONDARY_FILL } from "./theme.mjs";
+import { HOVER_FILL, PANEL_HOVER, SECONDARY_FILL, SOFT_HOVER } from "./theme.mjs";
 
 const SURFACES = ["background", "card", "popover", "muted", "secondary", "sidebar"];
 /* Non-text UI (WCAG 1.4.11): control boundaries and the focus ring. */
@@ -74,27 +74,26 @@ export function pairsFor(t) {
   /* An invalid field in dark: Field's data-invalid makes the stock Input/Textarea text destructive,
      on its bg-input/30 fill over a card. */
   pairs.push(["destructive", "input/30@card", FLOORS.text, 1, "dark"]);
-  /* The stock destructive Button/Badge in dark: text-destructive on dark:bg-destructive/20,
-     over the page and over a card or popover. */
-  for (const s of ["background", "card", "popover"]) pairs.push(["destructive", `destructive/20@${s}`, FLOORS.text, 1, "dark"]);
   /* The label of a hovered primary or destructive Button, on the fill HOVER_UTILITIES gives it.
      Stock card and dialog footers, where a Delete button sits, are muted/50 over their surface. */
+  pairs.push(["primary-foreground", `primary/${HOVER_FILL.primary}@foreground`, FLOORS.text], ["cta-foreground", `black/${HOVER_FILL.ctaBlack}@cta`, FLOORS.text]);
   for (const s of ["background", "card", "popover", "muted/50@card", "muted/50@popover"]) {
-    pairs.push(["primary-foreground", `primary/${HOVER_FILL.primary}@${s}`, FLOORS.text]);
     pairs.push(["destructive", `destructive/${HOVER_FILL.destructive}@${s}`, FLOORS.text, 1, "light"]);
-    pairs.push(["destructive", `destructive/${HOVER_FILL.destructiveDark}@${s}`, FLOORS.text, 1, "dark"]);
   }
   /* What bg-panel re-points: the quiet ink, and in light the brand label on a white button, hovered too. */
-  pairs.push(["panel-muted-foreground", "panel", FLOORS.text], ["panel", "panel-foreground", FLOORS.text, 1, "light"], ["panel", `panel-foreground/${HOVER_FILL.primary}@panel`, FLOORS.text, 1, "light"]);
+  pairs.push(["panel-muted-foreground", "panel", FLOORS.text], ["panel", "panel-foreground", FLOORS.text, 1, "light"], ["panel", `panel-foreground/${HOVER_FILL.panelLabel}@panel`, FLOORS.text, 1, "light"]);
   /* A hovered destructive button, whose label is white there, and what stands on the muted fill. */
   pairs.push(["panel-foreground", `panel-foreground/${HOVER_FILL.destructive}@panel`, FLOORS.text]);
   for (const ink of ["panel-foreground", "panel-muted-foreground"]) pairs.push([ink, `black/${PANEL_HOVER}@panel`, FLOORS.text]);
   /* A hovered outline Button, Select or NativeSelect in dark. */
   for (const s of ["background", "card", "popover"]) pairs.push(["foreground", `input/${HOVER_FILL.inputDark}@${s}`, FLOORS.text, 1, "dark"]);
   pairs.push(["panel-foreground", `input/${HOVER_FILL.inputDark}@panel`, FLOORS.text, 1, "dark"]);
-  pairs.push(["panel-foreground", `panel-foreground/${HOVER_FILL.destructiveDark}@panel`, FLOORS.text, 1, "dark"]);
-  pairs.push(["primary-foreground", "primary", FLOORS.text], ["primary-foreground", `primary/${HOVER_FILL.primary}@panel`, FLOORS.text, 1, "dark"]);
-  pairs.push(["secondary-foreground", `primary-border/${SECONDARY_FILL.hover}@card`, FLOORS.text, 1, "light"]);
+  pairs.push(["primary-foreground", "primary", FLOORS.text], ["primary-foreground", `primary/${HOVER_FILL.primary}@panel-foreground`, FLOORS.text, 1, "dark"]);
+  /* The destructive Button or Badge in dark, at rest and hovered; its label is white on the panel. */
+  for (const ink of ["destructive", "panel-foreground"]) pairs.push([ink, "destructive-soft", FLOORS.text, 1, "dark"], [ink, `black/${SOFT_HOVER}@destructive-soft`, FLOORS.text, 1, "dark"]);
+  /* The secondary button, at rest and hovered, and the label of an outline one on the panel and hovered. */
+  pairs.push(["secondary-foreground", `panel-tile/${SECONDARY_FILL.rest}@card`, FLOORS.text, 1, "light"], ["secondary-foreground", `primary/${SECONDARY_FILL.hoverPrimary}@panel-tile`, FLOORS.text, 1, "light"]);
+  pairs.push(["secondary-foreground", `foreground/5@primary/${SECONDARY_FILL.dark}@accent`, FLOORS.text, 1, "dark"], ["accent-foreground", "accent", FLOORS.text]);
   return pairs;
 }
 
