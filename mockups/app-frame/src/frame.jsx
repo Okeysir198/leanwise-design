@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ArrowLeftIcon, ArrowUpIcon, CameraIcon, ChevronRightIcon, GlobeIcon, LogOutIcon, MoonIcon, PackageIcon, SunIcon, TimerIcon, UserIcon, WrenchIcon } from "lucide-react"
+import { ArrowUpIcon, CameraIcon, ChevronRightIcon, GlobeIcon, LogOutIcon, MoonIcon, PackageIcon, SunIcon, TimerIcon, UserIcon, WrenchIcon } from "lucide-react"
 
 import { AppHeader, AppHeaderRow } from "@/blocks/app-header"
 import { AppShell } from "@/blocks/app-shell"
@@ -8,7 +8,7 @@ import { HexMark } from "@/blocks/hex-board"
 import { FeatureCard, HexGauge, Meter, StatCard, StatChange } from "@/blocks/stat-card"
 import { StateView } from "@/blocks/state-view"
 import { Timeline } from "@/blocks/timeline"
-import { UserMenu } from "@/blocks/user-menu"
+import { UserLabel, UserMenu } from "@/blocks/user-menu"
 import { WorkPanel } from "@/blocks/work-panel"
 import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
@@ -42,12 +42,12 @@ function useOpen(screen, on = true, then = "home") {
   return [open, change]
 }
 
-function Person({ phone }) {
+function Person() {
   const { s, send, t } = useMock()
-  const [open, setOpen] = useOpen("menu", !phone)
+  const [open, setOpen] = useOpen("menu", true)
   const dark = s.theme === "dark"
   return (
-    <UserMenu user={USER} company={companyOf(s)} compact={phone} label={t(`Account of ${USER.name}`, `Tài khoản của ${USER.name}`)} open={open} onOpenChange={setOpen}>
+    <UserMenu user={USER} company={companyOf(s)} open={open} onOpenChange={setOpen}>
       <DropdownMenuItem onSelect={() => send({ page: "account", screen: "home" })}><UserIcon />{t("My account", "Tài khoản của tôi")}</DropdownMenuItem>
       <DropdownMenuItem onSelect={(e) => { e.preventDefault(); send({ lang: s.lang === "vi" ? "en" : "vi" }) }}>
         <GlobeIcon />{t("Language", "Ngôn ngữ")}<span className="text-muted-foreground ml-auto">{t("English", "Tiếng Việt")}</span>
@@ -61,20 +61,35 @@ function Person({ phone }) {
   )
 }
 
+/* What the bar says instead of the brand: the page's title, with the way back before it on a row. */
+function place(app, page, t, x) {
+  const row = rowOf(app, page)
+  if (row) return { title: x(row[1]), back: { href: `#${app.pages[0].id}`, label: x(app.pages[0].title) } }
+  if (page === app.pages[0].id) return {}
+  return { title: titleOf(app, page, t, x) }
+}
+const titleOf = (app, page, t, x) =>
+  page === "action" ? x(app.action.label)
+  : page === "account" ? t("My account", "Tài khoản của tôi")
+  : page === "buttons" ? t("Buttons", "Nút bấm")
+  : x(app.pages.find((p) => p.id === page).title)
+
 function PhoneHeader({ app, page }) {
   const { s, send, t, x } = useMock()
   return (
     <AppHeader
-      brand={<Brand name={app.name} />} user={<Person phone />}
-      action={<Button size="sm" className={`${CTA} min-h-9 px-2.5`} onClick={() => send({ page: "action", screen: "home" })}>{x(app.action.label)}</Button>}
+      brand={<Brand name={app.name} />} {...place(app, page, t, x)}
+      action={rowOf(app, page) ? null : <Button size="sm" className={`${CTA} min-h-9 px-2.5`} onClick={() => send({ page: "action", screen: "home" })}>{x(app.action.label)}</Button>}
+      account={<a href="#account" className="hover:bg-sidebar-accent/45 flex min-h-13 items-center gap-3 rounded-lg px-3"><UserLabel user={USER} detail={companyOf(s).name} /><ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-4" /></a>}
       items={app.pages.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, badge: s.company ? undefined : p.badge, current: p.id === page }))}
       navLabel={t("Main", "Chính")} closeKey={`${s.app}/${page}`} open={s.screen === "menu"}
       onOpenChange={(open) => { if (!open) send({ screen: "home", from: s.screen }) }}
-      footer={<>
-        <AppHeaderRow>{t("Language", "Ngôn ngữ")}<Language /></AppHeaderRow>
-        <AppHeaderRow>{t("Dark mode", "Nền tối")}<Theme /></AppHeaderRow>
-        <Button variant="ghost" className="min-h-12 justify-between px-3 text-base font-normal" onClick={() => send({ screen: "signin" })}>{t("Sign out", "Đăng xuất")}<LogOutIcon className="size-4" /></Button>
-      </>}
+      footer={
+        <AppHeaderRow className="gap-1">
+          <Button variant="ghost" className="-ml-3 min-h-11 px-3 text-base font-normal" onClick={() => send({ screen: "signin" })}><LogOutIcon className="size-4" />{t("Sign out", "Đăng xuất")}</Button>
+          <span className="ml-auto flex items-center"><Language /><Theme /></span>
+        </AppHeaderRow>
+      }
     />
   )
 }
@@ -145,7 +160,7 @@ function Detail({ app, row }) {
     <>
       <div className="flex items-center gap-4">
         <HexMark tone={MARK[tone]} className="h-14"><I /></HexMark>
-        <div className="min-w-0 flex-1"><h1 className="headline text-2xl leading-tight md:text-3xl">{x(name)}</h1><p className="text-muted-foreground text-sm">{x(meta)}</p></div>
+        <div className="min-w-0 flex-1"><h1 className="headline text-3xl leading-tight max-md:sr-only">{x(name)}</h1><p className="text-muted-foreground max-md:text-base md:text-sm">{x(meta)}</p></div>
         <Badge className={TONE[tone]}>{x(status)}</Badge>
       </div>
       <Card><CardContent><Timeline milestones items={steps} stateLabels={states} aria-label={t("Milestones", "Các mốc")} /></CardContent></Card>
@@ -170,7 +185,7 @@ function Detail({ app, row }) {
 /* The detail page shows a measured piece of work, so only these two apps open one. */
 const rowOf = (app, page) => (OPENS.includes(app.id) && page?.startsWith("row-") ? app.rows[page.slice(4)] : null)
 
-/* The way back. A phone shows only the step above. */
+/* The way back, on a computer. A phone has it in the bar. */
 function Trail({ app, page }) {
   const { t, x } = useMock()
   const first = app.pages[0]
@@ -179,9 +194,9 @@ function Trail({ app, page }) {
   return (
     <Breadcrumb>
       <BreadcrumbList>
-        <BreadcrumbItem><BreadcrumbLink href={`#${first.id}`} className="inline-flex items-center gap-1 max-md:min-h-11"><ArrowLeftIcon aria-hidden="true" className="size-4 md:hidden" />{x(first.title)}</BreadcrumbLink></BreadcrumbItem>
-        <BreadcrumbSeparator className="max-md:hidden" />
-        <BreadcrumbItem className="max-md:hidden"><BreadcrumbPage>{x(row[1])}</BreadcrumbPage></BreadcrumbItem>
+        <BreadcrumbItem><BreadcrumbLink href={`#${first.id}`}>{x(first.title)}</BreadcrumbLink></BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem><BreadcrumbPage>{x(row[1])}</BreadcrumbPage></BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
   )
@@ -215,7 +230,7 @@ function Buttons({ app }) {
   ]
   return (
     <>
-      <h1 className="headline text-3xl">{t("Buttons", "Nút bấm")}</h1>
+      <h1 className="headline text-3xl max-md:sr-only">{t("Buttons", "Nút bấm")}</h1>
       <Card><CardContent><ItemGroup className="item-rows">
         {kinds.map(([name, button]) => <Item key={name} role="listitem" className="px-0"><ItemContent><ItemTitle className="text-base">{name}</ItemTitle></ItemContent><ItemActions>{button}</ItemActions></Item>)}
       </ItemGroup></CardContent></Card>
@@ -231,7 +246,7 @@ function Report({ app }) {
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h1 className="headline text-3xl">{t("Reports", "Báo cáo")}</h1>
+        <h1 className="headline text-3xl max-md:sr-only">{t("Reports", "Báo cáo")}</h1>
         <p className="text-muted-foreground text-sm">{t("This week, compared with last week", "Tuần này, so với tuần trước")}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-[1.15fr_1fr_1fr]">
@@ -277,10 +292,9 @@ function Content({ app, page }) {
   if (page === app.pages[0].id) return s.company ? <First app={app} /> : <><Now app={app} /><Rows app={app} /></>
   if (page === "buttons") return <Buttons app={app} />
   if (page === "reports" && !s.company) return <Report app={app} />
-  const title = page === "action" ? app.action.label : page === "account" ? ["My account", "Tài khoản của tôi"] : app.pages.find((p) => p.id === page).title
   return (
     <>
-      <h1 className="headline text-3xl">{x(title)}</h1>
+      <h1 className="headline text-3xl max-md:sr-only">{titleOf(app, page, t, x)}</h1>
       <StateView
         state="empty" className="bg-card border"
         title={t("Not in this mock-up", "Chưa có trong bản mẫu")}
@@ -301,7 +315,7 @@ export function Frame() {
     return (
       <>
         <PhoneHeader app={app} page={page} />
-        <main className={`flex min-h-[calc(100svh-4rem)] flex-col gap-4 p-4 ${tabs.length ? "pb-[calc(var(--bottom-nav-h)+1rem)]" : ""}`}><Trail app={app} page={page} /><Content app={app} page={page} /></main>
+        <main className={`flex min-h-[calc(100svh-3.5rem)] flex-col gap-4 p-4 ${tabs.length ? "pb-[calc(var(--bottom-nav-h)+1rem)]" : ""}`}><Content app={app} page={page} /></main>
         {tabs.length ? (
           <BottomNav aria-label={t("Daily pages", "Trang dùng hằng ngày")} items={tabs.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, current: p.id === page }))} />
         ) : null}
