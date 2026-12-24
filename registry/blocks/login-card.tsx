@@ -20,13 +20,17 @@ type LoginCardProps = Omit<React.ComponentProps<"div">, "title"> & {
   footer?: React.ReactNode
 }
 
+/* An Alert in the form is centred like the title above it: the icon beside its first line, the rest below. */
+const NOTICE = "flex flex-col gap-4 [&_[data-slot=alert]]:justify-center [&_[data-slot=alert]]:text-center [&_[data-slot=alert]:has(>svg)]:grid-cols-[auto_auto] [&_[data-slot=alert]>svg]:row-span-1 [&_[data-slot=alert-description]]:col-span-full [&_[data-slot=alert-description]]:text-balance"
+
 /**
  * The sign-in page. Alone: a single max-w-sm Card centred on the muted ground (the shadcn
  * login-02 frame without the image column). With `aside`: the page splits, the form stands on
- * the page's ground with the light honeycomb, and the brand side is the solid brand surface. Title, description and footer are centred like the buttons; field labels stay left. Inputs and buttons stay stock.
+ * the page's ground with the light honeycomb, and the brand side is the solid brand surface. Title, description, notice and footer are centred like the buttons; field labels stay left. Inputs and buttons stay stock.
  */
 function LoginCard({ logo, title, description, notice, children, aside, corner, footer, className, ...props }: LoginCardProps) {
   const links = "text-muted-foreground flex flex-wrap items-center justify-center gap-x-5 text-sm"
+  const said = notice ? <div className={NOTICE}>{notice}</div> : null
   const foot = footer == null ? null
     : aside != null ? <footer className="px-5 pb-3 lg:px-6"><div className={cn(links, "mx-auto max-w-sm")}>{footer}</div></footer>
     : <footer className={cn(links, "px-4 pb-3")}>{footer}</footer>
@@ -47,7 +51,7 @@ function LoginCard({ logo, title, description, notice, children, aside, corner, 
                 {description ? <div className="text-muted-foreground text-base text-balance">{description}</div> : null}
               </div>
               <div className="flex flex-col gap-4">
-                {notice}
+                {said}
                 {children}
               </div>
             </div>
@@ -64,7 +68,7 @@ function LoginCard({ logo, title, description, notice, children, aside, corner, 
         {description ? <CardDescription className="text-balance">{description}</CardDescription> : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        {notice}
+        {said}
         {children}
       </CardContent>
     </Card>
