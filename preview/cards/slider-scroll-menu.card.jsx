@@ -16,9 +16,12 @@ function Named() {
   );
 }
 
+/* Beside its open trigger Radix keeps a hidden stop for the Tab key that hands the focus on into the panel. */
+const tabStop = () => requestAnimationFrame(() => document.querySelector("[data-slot=navigation-menu] span[aria-hidden][tabindex]")?.setAttribute("data-a11y-expect", "aria-hidden-focus"));
+
 lwCard("Slider, toggle, scroll area, navigation menu", "Four stock parts with the theme alone.", (
   <>
-    <NavigationMenu viewport={false} className="z-10">
+    <NavigationMenu viewport={false} className="z-10" onValueChange={tabStop}>
       <NavigationMenuList>
         <NavigationMenuItem>
           <NavigationMenuTrigger>Products</NavigationMenuTrigger>
@@ -39,7 +42,7 @@ lwCard("Slider, toggle, scroll area, navigation menu", "Four stock parts with th
       </div>
       <ScrollArea className="h-48 rounded-lg border" type="always">
         <div className="p-4 text-sm">
-          {Array.from({ length: 16 }, (_, i) => <div key={i}>Lot {2380 + i}<Separator className="my-2" /></div>)}
+          {Array.from({ length: 16 }, (_, i) => <div key={i}><a href={`#lot-${2380 + i}`}>Lot {2380 + i}</a><Separator className="my-2" /></div>)}
         </div>
       </ScrollArea>
     </div>
