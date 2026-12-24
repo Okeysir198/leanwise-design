@@ -354,6 +354,9 @@
       "background-color": "color-mix(in oklab, var(--sidebar-accent) 45%, transparent)",
       "color": "var(--sidebar-foreground)"
     },
+    "[data-slot=\"sidebar-menu\"].gap-0": {
+      "gap": "0.25rem"
+    },
     "[data-slot=\"sidebar-menu-button\"][data-active=\"true\"]": {
       "font-weight": "600"
     },
