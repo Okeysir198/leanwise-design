@@ -1,7 +1,7 @@
 /* The company's own pages: who works in it, and what it is called. The same in every app; only the
    names of the roles differ. */
 import * as React from "react"
-import { Trash2Icon, Undo2Icon, UserPlusIcon } from "lucide-react"
+import { SaveIcon, SendIcon, Trash2Icon, Undo2Icon, UserPlusIcon } from "lucide-react"
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -46,7 +46,7 @@ function InviteDialog({ app, people, onInvite }) {
   }
   return (
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); setBad(null); setRole("work") }}>
-      <DialogTrigger asChild><Button className="h-10 px-4"><UserPlusIcon />{t("Invite", "Mời")}</Button></DialogTrigger>
+      <DialogTrigger asChild><Button className="h-10 px-4"><UserPlusIcon data-icon="inline-start" />{t("Invite", "Mời")}</Button></DialogTrigger>
       <DialogContent aria-describedby={undefined}>
         <DialogHeader><DialogTitle>{t("Invite a person", "Mời một người")}</DialogTitle></DialogHeader>
         <FieldGroup className="gap-4">
@@ -63,7 +63,7 @@ function InviteDialog({ app, people, onInvite }) {
         </FieldGroup>
         <DialogFooter>
           <DialogClose asChild><Button variant="outline">{t("Cancel", "Hủy")}</Button></DialogClose>
-          <Button onClick={send}>{t("Send invitation", "Gửi lời mời")}</Button>
+          <Button onClick={send}><SendIcon data-icon="inline-start" />{t("Send invitation", "Gửi lời mời")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -142,7 +142,7 @@ export function CompanyPage() {
             {number ? <div className="flex items-center justify-between gap-4 border-t pt-5 text-sm"><span className="font-medium">{t("LeanWise customer number", "Mã khách hàng LeanWise")}</span><span className="tabular-nums">{number}</span></div> : null}
             <div className="flex items-center justify-end gap-3">
               <span role="status" className="text-success text-sm font-medium">{saved ? t("Saved", "Đã lưu") : null}</span>
-              <Button className="h-10 px-4" disabled={saved !== false} onClick={save}>{t("Save", "Lưu")}</Button>
+              <Button className="h-10 px-4" disabled={saved !== false} onClick={save}><SaveIcon data-icon="inline-start" />{t("Save", "Lưu")}</Button>
             </div>
           </FieldGroup>
         </CardContent>
@@ -152,7 +152,7 @@ export function CompanyPage() {
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <p className="text-muted-foreground text-sm">{t("Deletes all its data, for everyone in it.", "Xóa toàn bộ dữ liệu, với mọi người trong công ty.")}</p>
           <AlertDialog>
-            <AlertDialogTrigger asChild><Button variant="destructive" className="h-10 px-4">{t("Close company", "Đóng công ty")}</Button></AlertDialogTrigger>
+            <AlertDialogTrigger asChild><Button variant="destructive" className="h-10 px-4"><Trash2Icon data-icon="inline-start" />{t("Close company", "Đóng công ty")}</Button></AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>{t(`Close ${company.name}?`, `Đóng ${company.name}?`)}</AlertDialogTitle>
@@ -160,7 +160,7 @@ export function CompanyPage() {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>{t("Keep it", "Giữ lại")}</AlertDialogCancel>
-                <AlertDialogAction variant="destructive" onClick={close}>{t("Close company", "Đóng công ty")}</AlertDialogAction>
+                <AlertDialogAction variant="destructive" onClick={close}><Trash2Icon data-icon="inline-start" />{t("Close company", "Đóng công ty")}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>

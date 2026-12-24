@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ArrowUpIcon, CameraIcon, CheckIcon, ChevronRightIcon, GlobeIcon, LogOutIcon, MoonIcon, PackageIcon, SunIcon, TimerIcon, Trash2Icon, UserIcon, WrenchIcon, XIcon } from "lucide-react"
+import { ArrowUpIcon, CameraIcon, CheckIcon, ChevronRightIcon, EyeIcon, FunnelIcon, GlobeIcon, HouseIcon, LogOutIcon, MoonIcon, PackageIcon, SaveIcon, SunIcon, TimerIcon, Trash2Icon, UserIcon, UserPlusIcon, WrenchIcon, XIcon } from "lucide-react"
 
 import { AppHeader, AppHeaderRow } from "@/blocks/app-header"
 import { AppShell } from "@/blocks/app-shell"
@@ -82,7 +82,7 @@ function PhoneHeader({ app, page }) {
   return (
     <AppHeader
       brand={<Brand name={app.name} />} {...place(app, page, t, x)}
-      action={rowOf(app, page) ? null : <Button size="sm" className={`${CTA} min-h-9 px-2.5`} onClick={() => send({ page: "action", screen: "home" })}>{x(app.action.label)}</Button>}
+      action={rowOf(app, page) ? null : <Button size="sm" className={`${CTA} min-h-9 px-2.5`} onClick={() => send({ page: "action", screen: "home" })}><app.action.icon data-icon="inline-start" className="max-[23rem]:hidden" />{x(app.action.label)}</Button>}
       account={<a href="#account" className="hover:bg-sidebar-accent/45 flex min-h-13 items-center gap-3 rounded-lg px-3"><UserLabel user={USER} detail={companyOf(s).name} /><ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-4" /></a>}
       items={app.pages.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, badge: s.company ? undefined : p.badge, current: p.id === page }))}
       navLabel={t("Main", "Chính")} closeKey={`${s.app}/${page}`} open={s.screen === "menu"}
@@ -102,11 +102,12 @@ function Now({ app }) {
   const { s, send, x } = useMock()
   const b = app.board
   const cells = cellsOf(app, x)
+  const Go = app.pages.find((p) => p.id === b.go)?.icon
   return (
     <WorkPanel
       key={s.app} className="max-md:-mx-4 max-md:-mt-4 max-md:rounded-none max-md:inset-ring-0 max-md:border-b" cells={cells} rows={cells.length < 20 ? 3 : 4} label={x(b.title)}
       title={<h1 className="headline">{x(b.now(cells.filter((c) => c.tone === b.from).length))}</h1>}
-      action={<Button className="h-10 px-4" onClick={() => send({ page: b.go })}>{x(b.button)}</Button>}
+      action={<Button className="h-10 px-4" onClick={() => send({ page: b.go })}>{Go ? <Go data-icon="inline-start" /> : null}{x(b.button)}</Button>}
       states={{ done: x(b.names.done), wait: x(b.names.wait), alert: x(b.names.alert) }}
     />
   )
@@ -213,8 +214,8 @@ function First({ app }) {
       state="empty" page icon={<app.action.icon />} title={<h1 className="headline text-2xl">{t("Ready to start", "Đã sẵn sàng")}</h1>}
       action={
         <div className="flex flex-wrap justify-center gap-2">
-          <Button className="h-10 px-4" onClick={() => send({ page: "action" })}>{x(app.action.label)}</Button>
-          <Button variant="outline" className="h-10 px-4" onClick={() => send({ page: "people" })}>{t("Invite colleagues", "Mời đồng nghiệp")}</Button>
+          <Button className="h-10 px-4" onClick={() => send({ page: "action" })}><app.action.icon data-icon="inline-start" />{x(app.action.label)}</Button>
+          <Button variant="outline" className="h-10 px-4" onClick={() => send({ page: "people" })}><UserPlusIcon data-icon="inline-start" />{t("Invite colleagues", "Mời đồng nghiệp")}</Button>
         </div>
       }
     />
@@ -226,9 +227,9 @@ function Buttons({ app }) {
   const { t, x } = useMock()
   const kinds = [
     [t("Main action of the page, once", "Việc chính của trang, chỉ một nút"), <Button className={CTA}><app.action.icon data-icon="inline-start" />{x(app.action.label)}</Button>],
-    [t("First choice", "Lựa chọn thứ nhất"), <Button className="h-10 px-4">{t("Save", "Lưu")}</Button>],
-    [t("Second choice, beside the first", "Lựa chọn thứ hai, cạnh nút thứ nhất"), <Button variant="outline" className="h-10 px-4">{t("Invite colleagues", "Mời đồng nghiệp")}</Button>],
-    [t("Small tool in a list or table", "Công cụ nhỏ trong danh sách hoặc bảng"), <Button variant="secondary" className="h-10 px-4">{t("Filter", "Lọc")}</Button>],
+    [t("First choice", "Lựa chọn thứ nhất"), <Button className="h-10 px-4"><SaveIcon data-icon="inline-start" />{t("Save", "Lưu")}</Button>],
+    [t("Second choice, beside the first", "Lựa chọn thứ hai, cạnh nút thứ nhất"), <Button variant="outline" className="h-10 px-4"><UserPlusIcon data-icon="inline-start" />{t("Invite colleagues", "Mời đồng nghiệp")}</Button>],
+    [t("Small tool in a list or table", "Công cụ nhỏ trong danh sách hoặc bảng"), <Button variant="secondary" className="h-10 px-4"><FunnelIcon data-icon="inline-start" />{t("Filter", "Lọc")}</Button>],
     [t("Least important", "Ít quan trọng nhất"), <Button variant="ghost" className="h-10 px-4">{t("Cancel", "Hủy")}</Button>],
     [t("Delete, remove, reject", "Xóa, gỡ, từ chối"), <Button variant="destructive" className="h-10 px-4"><Trash2Icon data-icon="inline-start" />{t("Delete", "Xóa")}</Button>],
   ]
@@ -243,7 +244,7 @@ function Buttons({ app }) {
         <CardFooter className="flex-wrap gap-2 py-3">
           <Button variant="destructive" className="mr-auto"><Trash2Icon data-icon="inline-start" />{t("Delete", "Xóa")}</Button>
           <Button variant="outline">{t("Cancel", "Hủy")}</Button>
-          <Button>{t("Save", "Lưu")}</Button>
+          <Button><SaveIcon data-icon="inline-start" />{t("Save", "Lưu")}</Button>
         </CardFooter>
       </Card>
     </>
@@ -266,7 +267,7 @@ function Cards({ app }) {
               badge={<Badge className={TONE[tone]}>{x(status)}</Badge>}
               info={<><UserIcon aria-hidden="true" />{["Trần Quốc Bảo", "Lê Minh Châu"][i % 2]}</>}
               destructive={waits ? <Button variant="destructive"><XIcon data-icon="inline-start" />{t("Reject", "Từ chối")}</Button> : null}
-              actions={<><Button variant="outline">{t("Open", "Mở")}</Button>{waits ? <Button><CheckIcon data-icon="inline-start" />{t("Approve", "Duyệt")}</Button> : null}</>}
+              actions={<><Button variant="outline"><EyeIcon data-icon="inline-start" />{t("Open", "Mở")}</Button>{waits ? <Button><CheckIcon data-icon="inline-start" />{t("Approve", "Duyệt")}</Button> : null}</>}
             />
           )
         })}
@@ -338,7 +339,7 @@ function Content({ app, page }) {
       <StateView
         state="empty" page
         title={t("Not in this mock-up", "Chưa có trong bản mẫu")}
-        action={<Button variant="outline" onClick={() => send({ page: null })}>{t("Go to start", "Về trang đầu")}</Button>}
+        action={<Button variant="outline" onClick={() => send({ page: null })}><HouseIcon data-icon="inline-start" />{t("Go to start", "Về trang đầu")}</Button>}
       />
     </>
   )
