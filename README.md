@@ -169,6 +169,8 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
 - **A card is one calm surface.** No line and no tinted bar inside it, a hexagon in the light brand tint, and the state said
   once, by the badge. The whole card is the link (`href`), so it has no "Open" button; a button stands on it only where
   something waits for a decision, two at most, the refusing one as `ghost` with `text-destructive`.
+- **A phone's start page fits one screen**, with the `bottom-nav` in place: the `work-panel` and the two or three newest
+  rows, each on one line (`truncate`); the rest is behind its tab. Lists, reports and forms scroll; never shrink text to avoid it.
 - **Cards side by side are equally high.** Put them in a `grid` and leave its `items-*` alone: it stretches them, and the
   last line of an `info-card` stays at the bottom. A card inside a wrapper, such as an `<li>`, takes `h-full`.
 - **Menus and selects have a floor:** a menu is at least 12rem wide, a select field 10rem. Change it with `min-w-*`; on a dropdown menu or a select

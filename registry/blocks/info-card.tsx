@@ -37,7 +37,7 @@ const has = (part: React.ReactNode) => part != null && part !== false
 function InfoCard({ icon, tone = "brand", title, as: Title = "div", href, linkAs: Link = "a", description, badge, info, actions, children, className, ...props }: InfoCardProps) {
   const foot = has(info) || has(actions) || href != null
   return (
-    <Card className={cn("relative", href != null && "group/info hover:ring-primary/50 transition-shadow has-[a[data-card-link]:focus-visible]:ring-0", className)} {...props}>
+    <Card className={cn("relative", href != null && "group/info hover:ring-primary/50 hover:bg-row-hover active:bg-row-hover transition-[box-shadow,background-color] has-[a[data-card-link]:focus-visible]:ring-0", className)} {...props}>
       <CardHeader>
         <div className="flex min-w-0 items-center gap-4">
           {has(icon) ? <HexMark aria-hidden="true" tone={tone} className="h-12 @max-[17rem]/card-header:hidden">{icon}</HexMark> : null}
