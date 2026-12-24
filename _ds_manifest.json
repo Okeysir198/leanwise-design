@@ -1382,6 +1382,26 @@
       "sourcePath": "registry/blocks/site-header.tsx"
     },
     {
+      "name": "FeatureCard",
+      "sourcePath": "registry/blocks/stat-card.tsx"
+    },
+    {
+      "name": "HexGauge",
+      "sourcePath": "registry/blocks/stat-card.tsx"
+    },
+    {
+      "name": "Meter",
+      "sourcePath": "registry/blocks/stat-card.tsx"
+    },
+    {
+      "name": "StatCard",
+      "sourcePath": "registry/blocks/stat-card.tsx"
+    },
+    {
+      "name": "StatChange",
+      "sourcePath": "registry/blocks/stat-card.tsx"
+    },
+    {
       "name": "StateView",
       "sourcePath": "registry/blocks/state-view.tsx"
     },
@@ -1542,7 +1562,7 @@
       "path": "preview/cards/app-frame.card.html",
       "group": "Blocks",
       "viewport": "1200x940",
-      "subtitle": "AppShell with CompanyLabel and UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput empty, half typed and wrong",
+      "subtitle": "AppShell with UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput empty, half typed and wrong",
       "name": "App frame"
     },
     {
@@ -1642,6 +1662,13 @@
       "viewport": "1280x900",
       "subtitle": "SiteHeader with a group's panel open: heading line, link cards with image, icon, status and description, a featured column and a footer link; LanguageToggle and a binary ThemeToggle in the actions",
       "name": "Site header panel"
+    },
+    {
+      "path": "preview/cards/stat-card.card.html",
+      "group": "Blocks",
+      "viewport": "1100x900",
+      "subtitle": "StatCard, HexGauge on the one filled FeatureCard, and Meter in a full-width table: the numbers of a report page",
+      "name": "Statistic cards"
     },
     {
       "path": "preview/cards/story-player.card.html",

@@ -81,3 +81,19 @@ test("company-label: it names the company, and nothing in it can be pressed", as
   assert.match(html, /<span class="truncate font-medium">Alpha<\/span>/);
   assert.ok(!/<(button|a) /.test(html));
 });
+
+test("stat-card: the trend is hidden from a screen reader, and one value draws none", async () => {
+  const props = { label: "Failed", value: "2", change: { children: "3 fewer", direction: "down", tone: "good" } };
+  const html = await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { ...props, trend: [5, 5, 2] });
+  assert.match(html, /data-slot="stat-trend" aria-hidden="true"/);
+  assert.match(html, /text-success-soft-foreground[^>]*>.*3 fewer/);
+  assert.ok(!(await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { ...props, trend: [5] })).includes("stat-trend"));
+});
+
+test("hex-gauge: one named image; the outline is drawn as far as the share, never past it", async () => {
+  const at = async (value) => (await renderBlock("registry/blocks/stat-card.tsx", "HexGauge", { value, label: "Passed" })).match(/stroke-dashoffset="([^"]+)"/)?.[1];
+  assert.equal(await at(75), "0.25");
+  assert.equal(await at(140), "0");
+  assert.equal(await at(0), undefined);
+  assert.match(await renderBlock("registry/blocks/stat-card.tsx", "HexGauge", { value: 75, label: "Passed" }), /role="img" aria-label="Passed"/);
+});

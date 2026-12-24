@@ -4,7 +4,6 @@
     AppShell,
     AppHeader,
     AppHeaderRow,
-    CompanyLabel,
     UserMenu,
     WorkPanel,
     CodeInput,
@@ -27,8 +26,8 @@
     return /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-8" }, /* @__PURE__ */ React.createElement("div", { className: "h-[34rem] overflow-hidden rounded-xl border [transform:translateZ(0)] [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-full" }, /* @__PURE__ */ React.createElement(
       AppShell,
       {
-        brand: /* @__PURE__ */ React.createElement(CompanyLabel, { company: COMPANY }),
-        footer: /* @__PURE__ */ React.createElement(UserMenu, { user: USER }, signOut),
+        brand: /* @__PURE__ */ React.createElement("a", { href: "#home", className: "px-2 py-1 font-semibold" }, "LeanWise Inspect"),
+        footer: /* @__PURE__ */ React.createElement(UserMenu, { user: USER, company: COMPANY }, signOut),
         nav: [{ items: PAGES.map((p) => ({ title: p.title, url: `#${p.id}`, icon: p.icon, isActive: p.now, badge: p.badge })) }],
         breadcrumb: /* @__PURE__ */ React.createElement("span", { className: "text-sm font-semibold" }, "Home")
       },
@@ -38,8 +37,7 @@
       {
         brand: /* @__PURE__ */ React.createElement("a", { href: "#home", className: "font-semibold" }, "LeanWise Inspect"),
         action: cta,
-        user: /* @__PURE__ */ React.createElement(UserMenu, { compact: true, user: USER }, signOut),
-        top: /* @__PURE__ */ React.createElement(CompanyLabel, { company: COMPANY, className: "mx-3 my-2" }),
+        user: /* @__PURE__ */ React.createElement(UserMenu, { compact: true, user: USER, company: COMPANY }, signOut),
         items: PAGES.map((p) => ({ title: p.title, href: `#m-${p.id}`, icon: p.icon, badge: p.badge, current: p.now })),
         footer: /* @__PURE__ */ React.createElement(AppHeaderRow, null, "Sign out")
       }
