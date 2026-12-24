@@ -6,7 +6,7 @@ import { ROOT } from "./_root.mjs";
 import { renderTree } from "./_render.mjs";
 import { compile, selectorOf } from "../scripts/lib/tw.mjs";
 import { themes } from "../src/palette.mjs";
-import { HOVER_FILL, STOCK_OVERRIDES } from "../scripts/lib/theme.mjs";
+import { HOVER_FILL, RADIUS_XL, STOCK_OVERRIDES } from "../scripts/lib/theme.mjs";
 
 /* An override keyed on a stock class matches NOTHING once shadcn renames that class, and
    nothing else notices: the page just drifts back to the stock look. */
@@ -44,7 +44,7 @@ test("theme.css gives every stock control a 44px target on a coarse pointer", ()
 test("a hovered button's fill beats the stock one and loses to a call-site background", async () => {
   const src = ["button", "badge"].map((f) => fs.readFileSync(path.join(ROOT, "preview/src/ui", `${f}.tsx`), "utf8")).join("\n");
   const own = ["md:hover:bg-navy", "focus:bg-navy", "active:bg-navy", "aria-pressed:bg-navy", "data-open:bg-navy", "data-[state=open]:bg-navy", "dark:bg-navy", "dark:hover:bg-navy", "dark:active:bg-navy"];
-  const fills = [["hover:bg-primary/80", HOVER_FILL.primary], ["hover:bg-destructive/20", HOVER_FILL.destructive], ["dark:hover:bg-destructive/30", HOVER_FILL.destructiveDark]];
+  const fills = [["hover:bg-primary/80", HOVER_FILL.primary], ["hover:bg-destructive/20", HOVER_FILL.destructive]];
   const css = await compile(ROOT, [...fills.map(([stock]) => stock), ...own]);
   for (const [stock, pct] of fills) {
     assert.ok(src.includes(stock), `the stock source lacks ${stock}`);
@@ -86,7 +86,7 @@ test("a Button keeps its look when a trigger or a close replaces its slot", asyn
   has(button("dropdown-menu-trigger"), "group/button", "border-border", "bg-background");
   has(button("dialog-close"), "group/button", "bg-secondary");
   const sels = STOCK_OVERRIDES.flatMap((o) => o.sel).filter((s) => /\.bg-background|\.bg-secondary/.test(s) && !s.includes('"badge"'));
-  assert.equal(sels.length, 4);
+  assert.ok(sels.length >= 8, String(sels.length));
   for (const s of sels) assert.ok(s.startsWith(".group\\/button"), `${s} misses a Button whose slot is replaced`);
 });
 
@@ -115,6 +115,41 @@ test("forced colours win over the collapsed sidebar's square", () => {
 test("what stands inside an outline or secondary Button keeps the page's own border and secondary", () => {
   const own = STOCK_OVERRIDES.filter((o) => Object.keys(o.decl).some((k) => k === "--border" || k === "--secondary"));
   const inside = own.filter((o) => o.sel.every((s) => s.endsWith("> *")));
-  assert.equal(inside.length, 1);
-  assert.deepEqual(inside[0].decl, { "--border": themes.light.border, "--secondary": themes.light.secondary });
+  assert.deepEqual(inside.map((o) => o.decl), [{ "--border": themes.light.border, "--secondary": themes.light.secondary }, { "--secondary": themes.dark.secondary }]);
+});
+
+test("the dark fill at rest: soft red for destructive, open for an outline Button alone, and every state fill sorts after it", async () => {
+  const states = ["dark:hover:bg-navy", "dark:active:bg-navy", "dark:data-open:bg-navy"];
+  const css = await compile(ROOT, ["dark:bg-destructive/20", "dark:bg-input/30", ...states]);
+  const soft = css.indexOf("background-color: var(--destructive-soft)"), open = css.indexOf("background-color: transparent", css.indexOf("dark\\:bg-input\\/30"));
+  assert.ok(soft > 0 && open > 0);
+  assert.match(css, /\[class\*=" dark:bg-input\/30"\]\):where\(\.group\\\/button\)/);
+  for (const c of states) assert.ok(css.indexOf(selectorOf(c)) > Math.max(soft, open), `${c} sorts before the fill at rest`);
+});
+
+test("an unlayered size rule leaves an element with a size at a breakpoint alone", () => {
+  const sized = STOCK_OVERRIDES.filter((o) => !o.layer && o.sel.some((x) => /\.bg-cta\.h-8|\.min-w-/.test(x)));
+  assert.ok(sized.length >= 4);
+  for (const s of sized.flatMap((o) => o.sel)) assert.match(s, /:not\(\[class\*=":(h|px|min-w)-"\]\)/, s);
+});
+
+test("the amber button's own padding and a menu's own width stay with the caller", async () => {
+  const cls = async (file, name, props) => (await renderTree(`preview/src/ui/${file}.tsx`, (M, h) => h(M[name], props))).match(/class="([^"]*)"/)[1].split(" ");
+  assert.ok((await cls("button", "Button", { className: "bg-cta" })).includes("px-2.5"));
+  assert.ok(!(await cls("button", "Button", { className: "bg-cta px-6" })).includes("px-2.5"));
+  const sels = STOCK_OVERRIDES.flatMap((o) => o.sel);
+  const padded = STOCK_OVERRIDES.filter((o) => o.sel[0].includes(".bg-cta") && Object.keys(o.decl).some((d) => d.startsWith("padding"))).flatMap((o) => o.sel);
+  assert.ok(padded.length >= 2);
+  for (const s of padded) assert.match(s, /\.px-2\\\.5/);
+  assert.ok(sels.some((s) => s.includes("dropdown-menu-content") && s.includes("trigger-width")));
+});
+
+test("one scale of corners: a chip is less round than a control, a control less than a card", async () => {
+  const px = (v) => Number(/\* ([\d.]+)\)/.exec(v)?.[1] ?? 1);
+  const badge = STOCK_OVERRIDES.find((o) => o.sel[0] === '[data-slot="badge"].rounded-4xl').decl["border-radius"];
+  assert.ok(px(badge) < 1 && px(RADIUS_XL) > 1, `${badge}, ${RADIUS_XL}`);
+  const chip = fs.readFileSync(path.join(ROOT, "marketing.css"), "utf8").match(/--chip-border[^;]*;\s*border-radius: ([^;]+);/)?.[1];
+  assert.equal(chip, badge, "lw-chip and Badge differ");
+  const html = await renderTree("preview/src/ui/badge.tsx", (M, h) => h(M.Badge, { className: "rounded-full" }));
+  assert.ok(!html.includes("rounded-4xl"), "a call-site radius does not win");
 });

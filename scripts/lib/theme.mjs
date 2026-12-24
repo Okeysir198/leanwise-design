@@ -1,5 +1,6 @@
 /* Builds theme.css — the whole LeanWise theme for a Tailwind v4 + shadcn/ui app —
    from src/palette.mjs. Also the one place the non-colour scales live. */
+import fs from "node:fs";
 import { ramp, themes } from "../../src/palette.mjs";
 
 /* The focus ring's geometry. Both rings reach FOCUS_REACH px beyond the border box: the
@@ -16,28 +17,44 @@ export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH
 
 /* The fill, in percent, a stock Button (and a link Badge) keeps under the pointer. Stock fades to
    primary/80 (white on it is 3.8:1 in light) and deepens to destructive/20, dark /30 (4.2:1, 4.1:1 on
-   a card). `check contrast` measures the label on these same numbers. */
-export const HOVER_FILL = { primary: 90, destructive: 12, destructiveDark: 22 };
-/* The secondary button's fill in light, a share of --primary-border on the page: at rest and under the pointer. */
-export const SECONDARY_FILL = { rest: 60, hover: 85 };
-const secondaryFill = (pct) => `color-mix(in oklab, var(--primary-border) ${pct}%, var(--background))`;
+   a card), and an outline one in dark fills to input/50 (4.3:1 on a card). Here the primary moves towards
+   the text colour (deeper in light, brighter in dark), the white one of a panel towards the panel, and the
+   amber one towards black. `check contrast` measures the label on these same numbers. */
+export const HOVER_FILL = { primary: 84, panelLabel: 90, ctaBlack: 6, destructive: 10, inputDark: 40 };
+/* A hovered destructive button in dark: this share of black in its soft red. */
+export const SOFT_HOVER = 18;
+/* The secondary button's fill: in light the light brand tile on white, under the pointer with a little
+   primary in it; in dark the accent with a share of the primary. */
+export const SECONDARY_FILL = { rest: 90, hoverPrimary: 8, dark: 18 };
 /* Added to the stock utility of the same name, so Tailwind sorts it with that class: --tw-sort puts
    it right after the stock fill, and every other variant background (dark:, active:, aria-*:) after
    both. A rule outside the utility would beat those. Only an element carrying the utility under
    `hover:` itself is meant: a plain, active: or group-hover: use keeps the stock fill. */
-const hoverFill = (utility, role, pct, scope = "") => {
+const faded = (role, pct) => `color-mix(in oklab, var(--${role}) ${pct}%, transparent)`;
+const hoverFill = (utility, fill, scope = "") => {
   const own = ["^=\"", "*=\" ", "*=\":"].map((at) => `[class${at}hover:${utility}"]`).join(", ");
   return {
     [`@utility ${utility}`]: {
       "--tw-sort": "background-image",
-      [`&:where(:hover):where(${own})${scope}`]: { "background-color": `color-mix(in oklab, var(--${role}) ${pct}%, transparent)` },
+      [`&:where(:hover):where(${own})${scope}`]: { "background-color": fill },
     },
   };
 };
+/* The same for the dark fill at rest, under `dark:` itself: a see-through red over navy turns grey, so a
+   destructive Button or Badge takes the solid soft red; an outline Button filled with grey looks switched off, so it is open. */
+const restFill = (utility, fill, rules, scope = "") => ({
+  [`@utility ${utility}`]: {
+    "--tw-sort": "background-image", ...rules[`@utility ${utility}`],
+    [`&:where([class^="dark:${utility}"], [class*=" dark:${utility}"])${scope}:where(.dark *)`]: { "background-color": fill },
+  },
+});
 export const HOVER_UTILITIES = {
-  ...hoverFill("bg-primary/80", "primary", HOVER_FILL.primary),
-  ...hoverFill("bg-destructive/20", "destructive", HOVER_FILL.destructive, ":where(:not(.dark *))"),
-  ...hoverFill("bg-destructive/30", "destructive", HOVER_FILL.destructiveDark, ":where(.dark *)"),
+  ...hoverFill("bg-primary/80", `var(--primary-hover, color-mix(in oklab, var(--primary) ${HOVER_FILL.primary}%, var(--foreground)))`),
+  ...hoverFill("bg-cta/90", `color-mix(in srgb, black ${HOVER_FILL.ctaBlack}%, var(--cta))`),
+  ...restFill("bg-destructive/20", "var(--destructive-soft)", hoverFill("bg-destructive/20", faded("destructive", HOVER_FILL.destructive), ":where(:not(.dark *))")),
+  ...hoverFill("bg-destructive/30", `color-mix(in srgb, black ${SOFT_HOVER}%, var(--destructive-soft))`, ":where(.dark *)"),
+  ...restFill("bg-input/30", "transparent", {}, ":where(.group\\/button)"),
+  ...hoverFill("bg-input/50", faded("input", HOVER_FILL.inputDark), ":where(.dark *)"),
 };
 
 /* The link cyan falls under 4.5:1 on a selected row, and in dark on a hovered one; the muted ink in dark
@@ -49,12 +66,50 @@ export const ROW_INKS = {
   "@utility bg-selected": { "--muted-foreground": "var(--selected-muted-foreground)", ...LINK_INK },
   "@utility bg-row-hover": LINK_INK,
 };
+/* The solid brand surface. Like the row grounds it brings what reads on it to everything inside: the
+   inks, the hexagon states, the fill of a hovered button, and in light a white button with a brand
+   label. A Card or another white surface does not belong on it: it would take the white inks. */
+export const PANEL_HOVER = 14;
+const panelHover = `color-mix(in srgb, black ${PANEL_HOVER}%, var(--panel))`;
+export const PANEL = {
+  "@utility bg-panel": {
+    "--background": "var(--panel)", "--foreground": "var(--panel-foreground)", "--muted-foreground": "var(--panel-muted-foreground)",
+    "--hex-done": "var(--panel-tile)", "--hex-done-ink": "var(--cta-foreground)", "--hex-alert": "var(--panel-alert)", "--hex-alert-ink": "var(--cta-foreground)", "--warning": "var(--cta)", "--warning-foreground": "var(--cta-foreground)",
+    "--muted": panelHover, "--accent": panelHover, "--accent-foreground": "var(--panel-foreground)", "--destructive": "var(--panel-foreground)", "--primary-ink": "var(--panel-foreground)",
+    "&:where(:not(.dark, .dark *))": { "--primary": "var(--panel-foreground)", "--primary-foreground": "var(--panel)", "--primary-hover": `color-mix(in srgb, var(--panel-foreground) ${HOVER_FILL.panelLabel}%, var(--panel))`, "--ring": "var(--panel-foreground)" },
+    /* Forced colours take the fill away but leave the drawings alone, so those take the system's ink. */
+    "@media (forced-colors: active)": {
+      "--primary": "CanvasText", "--primary-foreground": "Canvas", "--hex-done": "CanvasText", "--hex-done-ink": "Canvas", "--hex-alert": "CanvasText", "--hex-alert-ink": "Canvas", "--warning": "CanvasText", "--warning-foreground": "Canvas", "--ring": "Highlight",
+    },
+  },
+};
+/* The logo's honeycomb, very light, from the top left corner and faintly at the bottom right, fading
+   out: on an element with the class `honeycomb`, and on the <main> of a page that is one empty
+   StateView. The drawing is a mask, so it takes the primary, a tenant's too. */
+const LATTICE = `url("data:image/svg+xml,${encodeURIComponent(fs.readFileSync(new URL("../../assets/hex-lattice-ink.svg", import.meta.url), "utf8").trim().replaceAll('"', "'").replace(/ stroke-opacity='[^']*'/, "")).replace(/%(20|2F|3A|3D|2C)/g, decodeURIComponent)}")`;
+const comb = (pct) => `color-mix(in oklab, var(--primary) ${pct}%, transparent)`;
+const COMB = {
+  content: '""', position: "absolute", inset: "0", "z-index": "-1", "pointer-events": "none", "background-color": comb(10),
+  "mask-image": `${LATTICE}, radial-gradient(min(44rem, 110vw) min(30rem, 44svh) at 2% 2%, #000 6%, transparent 82%), radial-gradient(min(30rem, 80vw) min(20rem, 30svh) at 100% 100%, rgb(0 0 0 / 0.75), transparent 80%)`,
+  "mask-size": "132px 76.2px, auto, auto", "mask-composite": "intersect, add, add",
+};
+const COMB_ON = ':is(.honeycomb, main:has([data-slot="state-view"][data-page]))';
+export const HONEYCOMB = { [`${COMB_ON}::before`]: COMB, [`.dark ${COMB_ON}::before`]: { "background-color": comb(7) } };
+/* Layered, so an element that is `fixed` or `absolute` stays so. While the phone's menu is open the page is
+   no layer of its own: the menu, inside this <main>, has to cover a bottom-nav outside it. */
+export const HONEYCOMB_GROUND = {
+  [COMB_ON]: { position: "relative" },
+  [`${COMB_ON}:not(:has([data-slot="app-header"] details[open]))`]: { isolation: "isolate" },
+};
 /* A dark panel inside a light selected row starts afresh. Layered, so an element that is both keeps the link ink. */
 export const DARK_INK_RESET = { ".dark": { "--primary-ink": "initial" } };
 export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--primary))" };
 
 /* Every Button, also one that a menu trigger or a dialog's close gave its own data-slot (`asChild`). */
 const BUTTON = ".group\\/button";
+/* An unlayered rule beats `md:h-11`, which tailwind-merge keeps beside the stock class: such an element is left alone. */
+const noVariant = (utility) => `:not([class*=":${utility}-"])`;
+const OUTLINE = `${BUTTON}.border-border.bg-background`;
 /* The sidebar's current page: data-active is "true" on Radix, empty on Base UI, and "false" on the other Radix items. */
 const ACTIVE = '[data-active]:not([data-active="false"])';
 const CURRENT_PAGE = `[data-slot="sidebar-menu-button"]${ACTIVE}`;
@@ -81,10 +136,14 @@ export const STOCK_OVERRIDES = [
     layer: "base",
     sel: ['[data-slot="table-cell"]'], decl: { height: "2.75rem", "font-variant-numeric": "tabular-nums" },
     keys: [["table", 'data-slot="table-cell"']] },
-  { why: "Stock table headings look like the rows under them; a tinted band and the quiet ink set them apart.",
+  { why: "Stock table headings look like the rows under them; a flat band in the brand hue sets them apart.",
     layer: "base",
-    sel: ['[data-slot="table-header"]'], decl: { "background-color": "color-mix(in oklab, var(--muted) 50%, transparent)" },
+    sel: ['[data-slot="table-header"]'], decl: { "background-color": "var(--secondary)" },
     keys: [["table", 'data-slot="table-header"']] },
+  { why: "The lines between rows are finer than the edge of the Card around them, so the figures stand out. A call-site border colour wins.",
+    layer: "base",
+    sel: ['[data-slot="table-row"]'], decl: { "border-color": "color-mix(in oklab, var(--border) 65%, transparent)" },
+    keys: [["table", "border-b transition-colors"]] },
   { why: "A table that runs to the edges of its Card (CardContent px-0) starts and ends on the Card's own text edge.",
     sel: ['[data-slot="card-content"].px-0 [data-slot="table-row"] > :first-child'], decl: { "padding-inline-start": "var(--card-spacing)" },
     keys: [["table", 'data-slot="table-row"'], ["card", 'data-slot="card-content"']] },
@@ -92,13 +151,11 @@ export const STOCK_OVERRIDES = [
     sel: ['[data-slot="card-content"].px-0 [data-slot="table-row"] > :last-child'], decl: { "padding-inline-end": "var(--card-spacing)" },
     keys: [["table", 'data-slot="table-row"'], ["card", 'data-slot="card-content"']] },
   { why: "The ink of those headings.",
-    sel: ['[data-slot="table-header"] [data-slot="table-head"].text-foreground'], decl: { color: "var(--muted-foreground)" },
+    sel: ['[data-slot="table-header"] [data-slot="table-head"].text-foreground'], decl: { color: "var(--secondary-foreground)" },
     keys: [["table", "whitespace-nowrap text-foreground"]] },
-  { why: "A stock Card is a hairline on the page's own white: it reads as an outline, not a sheet. A soft navy shadow lifts it; a call-site shadow utility still wins.",
-    layer: "base",
-    sel: ['[data-slot="card"]'],
-    decl: { "--tw-shadow": "0 1px 2px color-mix(in oklch, var(--brand-900) 6%, transparent), 0 12px 24px -16px color-mix(in oklch, var(--brand-900) 28%, transparent)" },
-    keys: [["card", "ring-1 ring-foreground/10"]] },
+  { why: "Their weight, in its own rule: a call-site weight replaces the class it is keyed on.",
+    sel: ['[data-slot="table-header"] [data-slot="table-head"].font-medium'], decl: { "font-weight": "600" },
+    keys: [["table", "align-middle font-medium whitespace-nowrap"]] },
   { why: "Stock Card titles are medium at body size, so a page of cards has no headings to scan; semibold gives it some.",
     sel: ['[data-slot="card-title"].font-medium'], decl: { "font-weight": "600", "letter-spacing": "-0.01em" },
     keys: [["card", "text-base leading-snug font-medium"]] },
@@ -106,18 +163,52 @@ export const STOCK_OVERRIDES = [
     sel: [`[data-slot="sidebar-menu-button"].hover\\:bg-sidebar-accent:not(${ACTIVE}):hover`],
     decl: { "background-color": "color-mix(in oklab, var(--sidebar-accent) 45%, transparent)", color: "var(--sidebar-foreground)" },
     keys: [["sidebar", "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"]] },
-  { why: "On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge. The variable, not the edge itself, so focus, an invalid state and a call-site border keep theirs.",
-    sel: [`${BUTTON}.border-border.bg-background:not(.dark *)`], decl: { "--border": "var(--primary-border)" },
+  { why: "A button's label is semibold, so it reads as something to press and not as text in a box. A call-site weight wins.",
+    sel: [`${BUTTON}.font-medium`], decl: { "font-weight": "600" },
+    keys: [["button", "text-sm font-medium"]] },
+  { why: "On a white page the stock outline button is a grey hairline, a box more than a button; a clear brand edge says it can be pressed. Dark has its own stronger edge. The variable, not the edge itself, so focus, an invalid state and a call-site border keep theirs.",
+    sel: [`${OUTLINE}:not(.dark *)`], decl: { "--border": "color-mix(in oklab, var(--primary) 75%, var(--card))" },
     keys: [["button", "border-border bg-background hover:bg-muted"]] },
-  { why: "The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable in light; it takes a clearer cyan.",
-    sel: [`${BUTTON}.bg-secondary:not(.dark *)`], decl: { "--secondary": secondaryFill(SECONDARY_FILL.rest) },
+  { why: "Its label takes the brand colour. Layered, so a call-site ink wins.",
+    layer: "base",
+    sel: [OUTLINE], decl: { color: "var(--primary-ink, var(--primary))" },
+    keys: [["button", "border-border bg-background hover:bg-muted"]] },
+  { why: "The same button under the pointer: the light brand tint, and the full brand colour on its edge.",
+    sel: [`${OUTLINE}[class*="hover:bg-muted hover:text-foreground"]:not(.dark *):hover`], decl: { "--border": "var(--primary)", "background-color": "var(--accent)", color: "var(--accent-foreground)" },
+    keys: [["button", "hover:bg-muted hover:text-foreground"]] },
+  { why: "The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable; it takes the clear light brand colour.",
+    sel: [`${BUTTON}.bg-secondary:not(.dark *)`], decl: { "--secondary": `color-mix(in oklab, var(--panel-tile) ${SECONDARY_FILL.rest}%, var(--card))` },
     keys: [["button", "bg-secondary text-secondary-foreground"]] },
-  { why: "The same button under the pointer.",
-    sel: [`${BUTTON}.bg-secondary[class*="hover:bg-[color-mix(in_oklch,var(--secondary)"]:not(.dark *):hover`], decl: { "background-color": secondaryFill(SECONDARY_FILL.hover) },
+  { why: "The same in dark.",
+    sel: [`${BUTTON}.bg-secondary:is(.dark *)`], decl: { "--secondary": `color-mix(in oklab, var(--primary) ${SECONDARY_FILL.dark}%, var(--accent))` },
+    keys: [["button", "bg-secondary text-secondary-foreground"]] },
+  { why: "The light one under the pointer.",
+    sel: [`${BUTTON}.bg-secondary[class*="hover:bg-[color-mix(in_oklch,var(--secondary)"]:not(.dark *):hover`], decl: { "background-color": `color-mix(in oklab, var(--primary) ${SECONDARY_FILL.hoverPrimary}%, var(--panel-tile))` },
     keys: [["button", "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary)"]] },
   { why: "Those two variables are the button's own: a Separator or a Badge inside it keeps the page's.",
     sel: [`${BUTTON}:is(.border-border.bg-background, .bg-secondary):not(.dark *) > *`], decl: { "--border": themes.light.border, "--secondary": themes.light.secondary },
     keys: [["button", "border-border bg-background hover:bg-muted"], ["button", "bg-secondary text-secondary-foreground"]] },
+  { why: "The same in dark, where only the secondary is changed.",
+    sel: [`${BUTTON}.bg-secondary:is(.dark *) > *`], decl: { "--secondary": themes.dark.secondary },
+    keys: [["button", "bg-secondary text-secondary-foreground"]] },
+  { why: "The one amber button of a page stands a step above the others: 36px. A call-site height wins, one at a breakpoint too.",
+    sel: [`${BUTTON}.bg-cta.h-8${noVariant("h")}`], decl: { height: "2.25rem" },
+    keys: [["button", "h-8 gap-1.5 px-2.5"]] },
+  { why: "And has a little more air at its end; a call-site px- or pr- wins.",
+    sel: [`${BUTTON}.bg-cta.h-8.px-2\\.5${noVariant("px")}:not([class*=" pr-"])`], decl: { "padding-inline-end": "0.875rem" },
+    keys: [["button", "h-8 gap-1.5 px-2.5"]] },
+  { why: "The same at its start, where no icon stands.",
+    sel: [`${BUTTON}.bg-cta.h-8.px-2\\.5${noVariant("px")}:not([class*=" pl-"], :has(> [data-icon="inline-start"]))`], decl: { "padding-inline-start": "0.875rem" },
+    keys: [["button", "h-8 gap-1.5 px-2.5"], ["button", "has-data-[icon=inline-start]:pl-2"]] },
+  { why: "Stock menus are as wide as the button that opens them, down to 128px, so a name breaks or is cut. 192px holds an icon and two or three words. A call-site min-width wins, on a dropdown menu a call-site width too.",
+    sel: ['[data-slot="dropdown-menu-content"].min-w-32.w-\\(--radix-dropdown-menu-trigger-width\\)', '[data-slot="dropdown-menu-sub-content"].min-w-\\[96px\\]', '[data-slot="context-menu-content"].min-w-36',
+          '[data-slot="context-menu-sub-content"].min-w-32', '[data-slot="select-content"].min-w-36'].map((sel) => sel + noVariant("min-w")),
+    decl: { "min-width": "12rem" },
+    keys: [["dropdown-menu", "w-(--radix-dropdown-menu-trigger-width) min-w-32"], ["dropdown-menu", "min-w-[96px]"], ["context-menu", "min-w-36"], ["context-menu", "min-w-32"], ["select", "min-w-36"]] },
+  { why: "A select that takes the width of its text jumps with every choice and is hard to hit; 160px at least. Keyed on the stock w-fit, so a call-site width wins, and layered, so a call-site min-width does too.",
+    layer: "base",
+    sel: ['[data-slot="select-trigger"].w-fit', '[data-slot="native-select-wrapper"].w-fit'], decl: { "min-width": "10rem" },
+    keys: [["select", "flex w-fit items-center"], ["native-select", "relative w-fit"]] },
   { why: "Stock sidebar items touch, so the hovered one and the current page beside it read as one box.",
     sel: ['[data-slot="sidebar-menu"].gap-0'], decl: { gap: "0.25rem" },
     keys: [["sidebar", "flex w-full min-w-0 flex-col gap-0"]] },
@@ -153,6 +244,9 @@ export const STOCK_OVERRIDES = [
   { why: "Stock fills the Command search field with input/30: on a white panel that is the grey of a disabled field.",
     sel: ['[data-slot="command-input-wrapper"] > .bg-input\\/30:not(.dark *)'], decl: { "background-color": "transparent", "border-color": "var(--input)" },
     keys: [["command", "border-input/30 bg-input/30"]] },
+  { why: "A stock Badge is a full pill, softer than anything beside it; a chip has the small corner of the same scale. A call-site radius wins.",
+    sel: ['[data-slot="badge"].rounded-4xl'], decl: { "border-radius": "calc(var(--radius) * 0.8)" },
+    keys: [["badge", "rounded-4xl"]] },
   { why: "The neutral secondary chip has no edge: on a selected row it is the same tint as the ground and disappears. The soft status chips all carry a -border role; this gives it one (not while focused, where the stock focus border wins).",
     sel: ['[data-slot="badge"].bg-secondary:not(:focus-visible)'], decl: { "border-color": "var(--accent-border)" },
     keys: [["badge", "bg-secondary"]] },
@@ -359,9 +453,9 @@ export const FOCUS_FIELDS =
   'input:not([data-slot]):not([type="checkbox"]):not([type="radio"]), textarea:not([data-slot]), select:not([data-slot])):focus-visible, ' +
   '[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible)';
 
-export const RADIUS = "0.625rem";
-/* Cards and panels. */
-export const RADIUS_XL = "calc(var(--radius) * 1.6)";
+/* 8px for a control; a card or panel is 12px, a chip 6px. */
+export const RADIUS = "0.5rem";
+export const RADIUS_XL = "calc(var(--radius) * 1.5)";
 
 
 /* Every palette role, plus the ramp, becomes a Tailwind colour utility. */
@@ -454,6 +548,7 @@ ${decl(typeScale)}
 ${css(BOTTOM_BARS, "  ")}
   /* A dark panel inside a light selected row takes its own link ink. */
 ${css(DARK_INK_RESET, "  ")}
+${css(HONEYCOMB_GROUND, "  ")}
 }
 
 ${STOCK_OVERRIDES_CSS}
@@ -484,6 +579,10 @@ ${css(FOCUS_ROOM)}
 ${css(HOVER_UTILITIES, "")}
 /* bg-selected and bg-row-hover also set the inks that read on them. */
 ${css(ROW_INKS, "")}
+/* bg-panel: the solid brand surface, with everything that reads on it. */
+${css(PANEL, "")}
+/* honeycomb: the logo's lattice in two corners of an empty page or a sign-in form. */
+${css(HONEYCOMB, "")}
 /* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */
 @layer base {
 ${css(TABLE_STACK.base)}

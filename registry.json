@@ -11,7 +11,7 @@
       "cssVars": {
         "theme": {
           "color-brand": "var(--brand-600)",
-          "radius-xl": "calc(var(--radius) * 1.6)",
+          "radius-xl": "calc(var(--radius) * 1.5)",
           "text-color-primary": "var(--primary-ink, var(--primary))",
           "color-brand-50": "var(--brand-50)",
           "color-brand-100": "var(--brand-100)",
@@ -25,7 +25,7 @@
           "color-brand-900": "var(--brand-900)"
         },
         "light": {
-          "radius": "0.625rem",
+          "radius": "0.5rem",
           "brand-50": "oklch(0.982 0.013 211)",
           "brand-100": "oklch(0.958 0.028 211)",
           "brand-200": "oklch(0.915 0.05 211)",
@@ -36,17 +36,17 @@
           "brand-700": "oklch(0.43 0.073 212)",
           "brand-800": "oklch(0.4 0.073 222)",
           "brand-900": "#024576",
-          "background": "oklch(1 0 0)",
-          "foreground": "oklch(0.21 0.05 245)",
+          "background": "oklch(0.995 0.003 200)",
+          "foreground": "oklch(0.26 0.035 225)",
           "card": "oklch(1 0 0)",
-          "card-foreground": "oklch(0.21 0.05 245)",
+          "card-foreground": "oklch(0.26 0.035 225)",
           "popover": "oklch(1 0 0)",
-          "popover-foreground": "oklch(0.21 0.05 245)",
+          "popover-foreground": "oklch(0.26 0.035 225)",
           "primary": "#0C727B",
           "primary-foreground": "oklch(1 0 0)",
           "secondary": "oklch(0.935 0.03 205)",
           "secondary-foreground": "oklch(0.4 0.07 215)",
-          "muted": "oklch(0.958 0.022 205)",
+          "muted": "oklch(0.965 0.014 200)",
           "muted-foreground": "oklch(0.48 0.03 215)",
           "accent": "#D5F3F6",
           "accent-foreground": "oklch(0.4 0.07 215)",
@@ -54,11 +54,11 @@
           "accent-border": "oklch(0.87 0.05 205)",
           "destructive": "oklch(0.53 0.19 27)",
           "destructive-foreground": "oklch(1 0 0)",
-          "border": "oklch(0.88 0.02 205)",
+          "border": "oklch(0.895 0.02 203)",
           "input": "oklch(0.59 0.05 211)",
           "ring": "#0C727B",
           "cta": "#FCB603",
-          "cta-foreground": "#024576",
+          "cta-foreground": "oklch(0.27 0.055 215)",
           "navy": "#024576",
           "navy-foreground": "oklch(1 0 0)",
           "success": "oklch(0.53 0.11 165)",
@@ -67,8 +67,11 @@
           "warning-foreground": "#024576",
           "info": "oklch(0.5 0.11 240)",
           "info-foreground": "oklch(1 0 0)",
-          "primary-deep": "oklch(0.46 0.078 208)",
-          "primary-bright": "oklch(0.65 0.11 200)",
+          "panel": "#0C727B",
+          "panel-foreground": "oklch(1 0 0)",
+          "panel-muted-foreground": "oklch(0.94 0.03 200)",
+          "panel-tile": "oklch(0.87 0.075 198)",
+          "panel-alert": "oklch(0.72 0.16 28)",
           "destructive-bright": "oklch(0.63 0.21 25)",
           "chart-1": "#0C727B",
           "chart-2": "oklch(0.64 0.12 233)",
@@ -105,16 +108,16 @@
           "syntax-number": "oklch(0.34 0.14 195)",
           "syntax-variable": "oklch(0.46 0.08 255)",
           "syntax-builtin": "oklch(0.52 0.11 205)",
-          "sidebar": "oklch(1 0 0)",
-          "sidebar-foreground": "oklch(0.21 0.05 245)",
+          "sidebar": "oklch(0.995 0.003 200)",
+          "sidebar-foreground": "oklch(0.26 0.035 225)",
           "sidebar-primary": "#0C727B",
           "sidebar-primary-foreground": "oklch(1 0 0)",
-          "sidebar-accent": "oklch(0.9 0.05 205)",
+          "sidebar-accent": "oklch(0.92 0.038 202)",
           "sidebar-accent-foreground": "oklch(0.4 0.07 215)",
-          "sidebar-border": "oklch(0.88 0.02 205)",
+          "sidebar-border": "oklch(0.895 0.02 203)",
           "sidebar-ring": "#0C727B",
-          "selected": "oklch(0.915 0.045 205)",
-          "selected-foreground": "oklch(0.21 0.05 245)",
+          "selected": "oklch(0.915 0.04 202)",
+          "selected-foreground": "oklch(0.26 0.035 225)",
           "selected-muted-foreground": "oklch(0.48 0.03 215)",
           "selected-link": "oklch(0.46 0.075 205)",
           "row-hover": "oklch(0.972 0.012 205)",
@@ -144,52 +147,55 @@
           "review-soft-foreground": "#533CA0",
           "review-border": "#C8C1EF",
           "switch-track": "oklch(0.64 0.015 230)",
-          "field": "oklch(0.98 0.007 205)"
+          "field": "oklch(1 0 0)"
         },
         "dark": {
-          "background": "oklch(0.27 0.049 248)",
+          "background": "oklch(0.29 0.061 251)",
           "foreground": "oklch(0.95 0.01 211)",
-          "card": "oklch(0.335 0.055 246)",
+          "card": "oklch(0.348 0.067 250)",
           "card-foreground": "oklch(0.95 0.01 211)",
-          "popover": "oklch(0.335 0.055 246)",
+          "popover": "oklch(0.365 0.069 250)",
           "popover-foreground": "oklch(0.95 0.01 211)",
-          "primary": "oklch(0.7 0.09 205)",
+          "primary": "oklch(0.81 0.115 203)",
           "primary-foreground": "oklch(0.22 0.045 248)",
-          "secondary": "oklch(0.41 0.06 236)",
+          "secondary": "oklch(0.425 0.076 236)",
           "secondary-foreground": "oklch(0.965 0.01 211)",
-          "muted": "oklch(0.38 0.055 244)",
-          "muted-foreground": "oklch(0.8 0.03 211)",
-          "accent": "oklch(0.4 0.052 225)",
+          "muted": "oklch(0.392 0.068 248)",
+          "muted-foreground": "oklch(0.83 0.03 211)",
+          "accent": "oklch(0.42 0.066 225)",
           "accent-foreground": "#8FEAF4",
           "primary-border": "oklch(0.5 0.09 205)",
-          "accent-border": "oklch(0.45 0.07 222)",
-          "destructive": "oklch(0.89 0.08 25)",
+          "accent-border": "oklch(0.5 0.075 222)",
+          "destructive": "oklch(0.91 0.065 25)",
           "destructive-foreground": "oklch(0.22 0.045 248)",
-          "border": "oklch(0.47 0.059 220)",
-          "input": "oklch(0.68 0.09 208)",
-          "ring": "oklch(0.7 0.09 205)",
+          "border": "oklch(0.465 0.07 242)",
+          "input": "oklch(0.72 0.09 208)",
+          "ring": "oklch(0.81 0.115 203)",
           "cta": "#FCB603",
-          "cta-foreground": "#024576",
+          "cta-foreground": "oklch(0.27 0.055 215)",
           "navy": "oklch(0.46 0.11 248)",
           "navy-foreground": "oklch(1 0 0)",
           "success": "oklch(0.76 0.13 165)",
           "success-foreground": "oklch(0.22 0.045 248)",
-          "warning": "oklch(0.8 0.15 65)",
+          "warning": "#FCB603",
           "warning-foreground": "oklch(0.22 0.045 248)",
           "info": "oklch(0.72 0.1 235)",
           "info-foreground": "oklch(0.22 0.045 248)",
-          "primary-deep": "oklch(0.56 0.1 225)",
-          "primary-bright": "#8FEAF4",
+          "panel": "oklch(0.41 0.11 251)",
+          "panel-foreground": "oklch(0.98 0.008 211)",
+          "panel-muted-foreground": "oklch(0.88 0.03 211)",
+          "panel-tile": "oklch(0.81 0.115 203)",
+          "panel-alert": "oklch(0.68 0.18 22)",
           "destructive-bright": "oklch(0.68 0.18 22)",
           "chart-1": "oklch(0.7 0.09 205)",
           "chart-2": "#8FEAF4",
           "chart-3": "#FCB603",
           "chart-4": "oklch(0.6 0.17 15)",
           "chart-5": "oklch(0.82 0.14 125)",
-          "chart-1-foreground": "oklch(0.79 0.12 202)",
+          "chart-1-foreground": "oklch(0.82 0.115 202)",
           "chart-2-foreground": "#8FEAF4",
-          "chart-3-foreground": "#FCB603",
-          "chart-4-foreground": "oklch(0.82 0.12 15)",
+          "chart-3-foreground": "oklch(0.85 0.155 84)",
+          "chart-4-foreground": "oklch(0.85 0.1 15)",
           "chart-5-foreground": "oklch(0.82 0.14 125)",
           "chart-6": "oklch(0.86 0.09 25)",
           "chart-7": "oklch(0.72 0.1 235)",
@@ -214,21 +220,21 @@
           "syntax-string": "oklch(0.88 0.08 75)",
           "syntax-function": "oklch(0.88 0.11 205)",
           "syntax-number": "oklch(0.76 0.14 195)",
-          "syntax-variable": "oklch(0.76 0.08 255)",
+          "syntax-variable": "oklch(0.785 0.08 255)",
           "syntax-builtin": "oklch(0.88 0.11 205)",
-          "sidebar": "oklch(0.25 0.048 249)",
+          "sidebar": "oklch(0.26 0.056 251)",
           "sidebar-foreground": "oklch(0.95 0.01 211)",
-          "sidebar-primary": "oklch(0.7 0.09 205)",
+          "sidebar-primary": "oklch(0.81 0.115 203)",
           "sidebar-primary-foreground": "oklch(0.22 0.045 248)",
-          "sidebar-accent": "oklch(0.4 0.052 226)",
+          "sidebar-accent": "oklch(0.415 0.077 229)",
           "sidebar-accent-foreground": "#8FEAF4",
-          "sidebar-border": "oklch(0.41 0.052 222)",
-          "sidebar-ring": "oklch(0.7 0.09 205)",
-          "selected": "oklch(0.46 0.055 214)",
+          "sidebar-border": "oklch(0.375 0.064 246)",
+          "sidebar-ring": "oklch(0.81 0.115 203)",
+          "selected": "oklch(0.43 0.078 226)",
           "selected-foreground": "oklch(0.965 0.01 211)",
           "selected-muted-foreground": "oklch(0.88 0.03 211)",
           "selected-link": "oklch(0.88 0.09 205)",
-          "row-hover": "oklch(0.4 0.052 225)",
+          "row-hover": "oklch(0.392 0.068 246)",
           "scrollbar": "oklch(0.52 0.06 214)",
           "scrollbar-subtle": "oklch(0.43 0.045 214)",
           "info-soft": "oklch(0.4 0.075 238)",
@@ -255,7 +261,7 @@
           "review-soft-foreground": "oklch(0.93 0.05 285)",
           "review-border": "oklch(0.56 0.12 285)",
           "switch-track": "oklch(0.57 0.02 240)",
-          "field": "oklch(0.358 0.055 245)"
+          "field": "oklch(0.382 0.066 249)"
         }
       }
     },
@@ -308,7 +314,7 @@
       "cssVars": {
         "theme": {
           "color-brand": "var(--brand-600)",
-          "radius-xl": "calc(var(--radius) * 1.6)",
+          "radius-xl": "calc(var(--radius) * 1.5)",
           "text-color-primary": "var(--primary-ink, var(--primary))",
           "color-brand-50": "var(--brand-50)",
           "color-brand-100": "var(--brand-100)",
@@ -322,7 +328,7 @@
           "color-brand-900": "var(--brand-900)"
         },
         "light": {
-          "radius": "0.625rem",
+          "radius": "0.5rem",
           "brand-50": "oklch(0.982 0.013 211)",
           "brand-100": "oklch(0.958 0.028 211)",
           "brand-200": "oklch(0.915 0.05 211)",
@@ -333,17 +339,17 @@
           "brand-700": "oklch(0.43 0.073 212)",
           "brand-800": "oklch(0.4 0.073 222)",
           "brand-900": "#024576",
-          "background": "oklch(1 0 0)",
-          "foreground": "oklch(0.21 0.05 245)",
+          "background": "oklch(0.995 0.003 200)",
+          "foreground": "oklch(0.26 0.035 225)",
           "card": "oklch(1 0 0)",
-          "card-foreground": "oklch(0.21 0.05 245)",
+          "card-foreground": "oklch(0.26 0.035 225)",
           "popover": "oklch(1 0 0)",
-          "popover-foreground": "oklch(0.21 0.05 245)",
+          "popover-foreground": "oklch(0.26 0.035 225)",
           "primary": "#0C727B",
           "primary-foreground": "oklch(1 0 0)",
           "secondary": "oklch(0.935 0.03 205)",
           "secondary-foreground": "oklch(0.4 0.07 215)",
-          "muted": "oklch(0.958 0.022 205)",
+          "muted": "oklch(0.965 0.014 200)",
           "muted-foreground": "oklch(0.48 0.03 215)",
           "accent": "#D5F3F6",
           "accent-foreground": "oklch(0.4 0.07 215)",
@@ -351,11 +357,11 @@
           "accent-border": "oklch(0.87 0.05 205)",
           "destructive": "oklch(0.53 0.19 27)",
           "destructive-foreground": "oklch(1 0 0)",
-          "border": "oklch(0.88 0.02 205)",
+          "border": "oklch(0.895 0.02 203)",
           "input": "oklch(0.59 0.05 211)",
           "ring": "#0C727B",
           "cta": "#FCB603",
-          "cta-foreground": "#024576",
+          "cta-foreground": "oklch(0.27 0.055 215)",
           "navy": "#024576",
           "navy-foreground": "oklch(1 0 0)",
           "success": "oklch(0.53 0.11 165)",
@@ -364,8 +370,11 @@
           "warning-foreground": "#024576",
           "info": "oklch(0.5 0.11 240)",
           "info-foreground": "oklch(1 0 0)",
-          "primary-deep": "oklch(0.46 0.078 208)",
-          "primary-bright": "oklch(0.65 0.11 200)",
+          "panel": "#0C727B",
+          "panel-foreground": "oklch(1 0 0)",
+          "panel-muted-foreground": "oklch(0.94 0.03 200)",
+          "panel-tile": "oklch(0.87 0.075 198)",
+          "panel-alert": "oklch(0.72 0.16 28)",
           "destructive-bright": "oklch(0.63 0.21 25)",
           "chart-1": "#0C727B",
           "chart-2": "oklch(0.64 0.12 233)",
@@ -402,16 +411,16 @@
           "syntax-number": "oklch(0.34 0.14 195)",
           "syntax-variable": "oklch(0.46 0.08 255)",
           "syntax-builtin": "oklch(0.52 0.11 205)",
-          "sidebar": "oklch(1 0 0)",
-          "sidebar-foreground": "oklch(0.21 0.05 245)",
+          "sidebar": "oklch(0.995 0.003 200)",
+          "sidebar-foreground": "oklch(0.26 0.035 225)",
           "sidebar-primary": "#0C727B",
           "sidebar-primary-foreground": "oklch(1 0 0)",
-          "sidebar-accent": "oklch(0.9 0.05 205)",
+          "sidebar-accent": "oklch(0.92 0.038 202)",
           "sidebar-accent-foreground": "oklch(0.4 0.07 215)",
-          "sidebar-border": "oklch(0.88 0.02 205)",
+          "sidebar-border": "oklch(0.895 0.02 203)",
           "sidebar-ring": "#0C727B",
-          "selected": "oklch(0.915 0.045 205)",
-          "selected-foreground": "oklch(0.21 0.05 245)",
+          "selected": "oklch(0.915 0.04 202)",
+          "selected-foreground": "oklch(0.26 0.035 225)",
           "selected-muted-foreground": "oklch(0.48 0.03 215)",
           "selected-link": "oklch(0.46 0.075 205)",
           "row-hover": "oklch(0.972 0.012 205)",
@@ -441,52 +450,55 @@
           "review-soft-foreground": "#533CA0",
           "review-border": "#C8C1EF",
           "switch-track": "oklch(0.64 0.015 230)",
-          "field": "oklch(0.98 0.007 205)"
+          "field": "oklch(1 0 0)"
         },
         "dark": {
-          "background": "oklch(0.27 0.049 248)",
+          "background": "oklch(0.29 0.061 251)",
           "foreground": "oklch(0.95 0.01 211)",
-          "card": "oklch(0.335 0.055 246)",
+          "card": "oklch(0.348 0.067 250)",
           "card-foreground": "oklch(0.95 0.01 211)",
-          "popover": "oklch(0.335 0.055 246)",
+          "popover": "oklch(0.365 0.069 250)",
           "popover-foreground": "oklch(0.95 0.01 211)",
-          "primary": "oklch(0.7 0.09 205)",
+          "primary": "oklch(0.81 0.115 203)",
           "primary-foreground": "oklch(0.22 0.045 248)",
-          "secondary": "oklch(0.41 0.06 236)",
+          "secondary": "oklch(0.425 0.076 236)",
           "secondary-foreground": "oklch(0.965 0.01 211)",
-          "muted": "oklch(0.38 0.055 244)",
-          "muted-foreground": "oklch(0.8 0.03 211)",
-          "accent": "oklch(0.4 0.052 225)",
+          "muted": "oklch(0.392 0.068 248)",
+          "muted-foreground": "oklch(0.83 0.03 211)",
+          "accent": "oklch(0.42 0.066 225)",
           "accent-foreground": "#8FEAF4",
           "primary-border": "oklch(0.5 0.09 205)",
-          "accent-border": "oklch(0.45 0.07 222)",
-          "destructive": "oklch(0.89 0.08 25)",
+          "accent-border": "oklch(0.5 0.075 222)",
+          "destructive": "oklch(0.91 0.065 25)",
           "destructive-foreground": "oklch(0.22 0.045 248)",
-          "border": "oklch(0.47 0.059 220)",
-          "input": "oklch(0.68 0.09 208)",
-          "ring": "oklch(0.7 0.09 205)",
+          "border": "oklch(0.465 0.07 242)",
+          "input": "oklch(0.72 0.09 208)",
+          "ring": "oklch(0.81 0.115 203)",
           "cta": "#FCB603",
-          "cta-foreground": "#024576",
+          "cta-foreground": "oklch(0.27 0.055 215)",
           "navy": "oklch(0.46 0.11 248)",
           "navy-foreground": "oklch(1 0 0)",
           "success": "oklch(0.76 0.13 165)",
           "success-foreground": "oklch(0.22 0.045 248)",
-          "warning": "oklch(0.8 0.15 65)",
+          "warning": "#FCB603",
           "warning-foreground": "oklch(0.22 0.045 248)",
           "info": "oklch(0.72 0.1 235)",
           "info-foreground": "oklch(0.22 0.045 248)",
-          "primary-deep": "oklch(0.56 0.1 225)",
-          "primary-bright": "#8FEAF4",
+          "panel": "oklch(0.41 0.11 251)",
+          "panel-foreground": "oklch(0.98 0.008 211)",
+          "panel-muted-foreground": "oklch(0.88 0.03 211)",
+          "panel-tile": "oklch(0.81 0.115 203)",
+          "panel-alert": "oklch(0.68 0.18 22)",
           "destructive-bright": "oklch(0.68 0.18 22)",
           "chart-1": "oklch(0.7 0.09 205)",
           "chart-2": "#8FEAF4",
           "chart-3": "#FCB603",
           "chart-4": "oklch(0.6 0.17 15)",
           "chart-5": "oklch(0.82 0.14 125)",
-          "chart-1-foreground": "oklch(0.79 0.12 202)",
+          "chart-1-foreground": "oklch(0.82 0.115 202)",
           "chart-2-foreground": "#8FEAF4",
-          "chart-3-foreground": "#FCB603",
-          "chart-4-foreground": "oklch(0.82 0.12 15)",
+          "chart-3-foreground": "oklch(0.85 0.155 84)",
+          "chart-4-foreground": "oklch(0.85 0.1 15)",
           "chart-5-foreground": "oklch(0.82 0.14 125)",
           "chart-6": "oklch(0.86 0.09 25)",
           "chart-7": "oklch(0.72 0.1 235)",
@@ -511,21 +523,21 @@
           "syntax-string": "oklch(0.88 0.08 75)",
           "syntax-function": "oklch(0.88 0.11 205)",
           "syntax-number": "oklch(0.76 0.14 195)",
-          "syntax-variable": "oklch(0.76 0.08 255)",
+          "syntax-variable": "oklch(0.785 0.08 255)",
           "syntax-builtin": "oklch(0.88 0.11 205)",
-          "sidebar": "oklch(0.25 0.048 249)",
+          "sidebar": "oklch(0.26 0.056 251)",
           "sidebar-foreground": "oklch(0.95 0.01 211)",
-          "sidebar-primary": "oklch(0.7 0.09 205)",
+          "sidebar-primary": "oklch(0.81 0.115 203)",
           "sidebar-primary-foreground": "oklch(0.22 0.045 248)",
-          "sidebar-accent": "oklch(0.4 0.052 226)",
+          "sidebar-accent": "oklch(0.415 0.077 229)",
           "sidebar-accent-foreground": "#8FEAF4",
-          "sidebar-border": "oklch(0.41 0.052 222)",
-          "sidebar-ring": "oklch(0.7 0.09 205)",
-          "selected": "oklch(0.46 0.055 214)",
+          "sidebar-border": "oklch(0.375 0.064 246)",
+          "sidebar-ring": "oklch(0.81 0.115 203)",
+          "selected": "oklch(0.43 0.078 226)",
           "selected-foreground": "oklch(0.965 0.01 211)",
           "selected-muted-foreground": "oklch(0.88 0.03 211)",
           "selected-link": "oklch(0.88 0.09 205)",
-          "row-hover": "oklch(0.4 0.052 225)",
+          "row-hover": "oklch(0.392 0.068 246)",
           "scrollbar": "oklch(0.52 0.06 214)",
           "scrollbar-subtle": "oklch(0.43 0.045 214)",
           "info-soft": "oklch(0.4 0.075 238)",
@@ -552,7 +564,7 @@
           "review-soft-foreground": "oklch(0.93 0.05 285)",
           "review-border": "oklch(0.56 0.12 285)",
           "switch-track": "oklch(0.57 0.02 240)",
-          "field": "oklch(0.358 0.055 245)"
+          "field": "oklch(0.382 0.066 249)"
         }
       },
       "css": {
@@ -581,6 +593,12 @@
           },
           ".dark": {
             "--primary-ink": "initial"
+          },
+          ":is(.honeycomb, main:has([data-slot=\"state-view\"][data-page]))": {
+            "position": "relative"
+          },
+          ":is(.honeycomb, main:has([data-slot=\"state-view\"][data-page])):not(:has([data-slot=\"app-header\"] details[open]))": {
+            "isolation": "isolate"
           },
           "@media (width < 40rem)": {
             ".table-stack, .table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"])": {
@@ -620,10 +638,16 @@
             "font-variant-numeric": "tabular-nums"
           },
           "[data-slot=\"table-header\"]": {
-            "background-color": "color-mix(in oklab, var(--muted) 50%, transparent)"
+            "background-color": "var(--secondary)"
           },
-          "[data-slot=\"card\"]": {
-            "--tw-shadow": "0 1px 2px color-mix(in oklch, var(--brand-900) 6%, transparent), 0 12px 24px -16px color-mix(in oklch, var(--brand-900) 28%, transparent)"
+          "[data-slot=\"table-row\"]": {
+            "border-color": "color-mix(in oklab, var(--border) 65%, transparent)"
+          },
+          ".group\\/button.border-border.bg-background": {
+            "color": "var(--primary-ink, var(--primary))"
+          },
+          "[data-slot=\"select-trigger\"].w-fit, [data-slot=\"native-select-wrapper\"].w-fit": {
+            "min-width": "10rem"
           },
           "[data-slot=\"sidebar-menu-button\"][data-active]:not([data-active=\"false\"]) > svg": {
             "color": "var(--sidebar-primary)"
@@ -656,7 +680,10 @@
           "padding-inline-end": "var(--card-spacing)"
         },
         "[data-slot=\"table-header\"] [data-slot=\"table-head\"].text-foreground": {
-          "color": "var(--muted-foreground)"
+          "color": "var(--secondary-foreground)"
+        },
+        "[data-slot=\"table-header\"] [data-slot=\"table-head\"].font-medium": {
+          "font-weight": "600"
         },
         "[data-slot=\"card-title\"].font-medium": {
           "font-weight": "600",
@@ -666,18 +693,44 @@
           "background-color": "color-mix(in oklab, var(--sidebar-accent) 45%, transparent)",
           "color": "var(--sidebar-foreground)"
         },
+        ".group\\/button.font-medium": {
+          "font-weight": "600"
+        },
         ".group\\/button.border-border.bg-background:not(.dark *)": {
-          "--border": "var(--primary-border)"
+          "--border": "color-mix(in oklab, var(--primary) 75%, var(--card))"
+        },
+        ".group\\/button.border-border.bg-background[class*=\"hover:bg-muted hover:text-foreground\"]:not(.dark *):hover": {
+          "--border": "var(--primary)",
+          "background-color": "var(--accent)",
+          "color": "var(--accent-foreground)"
         },
         ".group\\/button.bg-secondary:not(.dark *)": {
-          "--secondary": "color-mix(in oklab, var(--primary-border) 60%, var(--background))"
+          "--secondary": "color-mix(in oklab, var(--panel-tile) 90%, var(--card))"
+        },
+        ".group\\/button.bg-secondary:is(.dark *)": {
+          "--secondary": "color-mix(in oklab, var(--primary) 18%, var(--accent))"
         },
         ".group\\/button.bg-secondary[class*=\"hover:bg-[color-mix(in_oklch,var(--secondary)\"]:not(.dark *):hover": {
-          "background-color": "color-mix(in oklab, var(--primary-border) 85%, var(--background))"
+          "background-color": "color-mix(in oklab, var(--primary) 8%, var(--panel-tile))"
         },
         ".group\\/button:is(.border-border.bg-background, .bg-secondary):not(.dark *) > *": {
-          "--border": "oklch(0.88 0.02 205)",
+          "--border": "oklch(0.895 0.02 203)",
           "--secondary": "oklch(0.935 0.03 205)"
+        },
+        ".group\\/button.bg-secondary:is(.dark *) > *": {
+          "--secondary": "oklch(0.425 0.076 236)"
+        },
+        ".group\\/button.bg-cta.h-8:not([class*=\":h-\"])": {
+          "height": "2.25rem"
+        },
+        ".group\\/button.bg-cta.h-8.px-2\\.5:not([class*=\":px-\"]):not([class*=\" pr-\"])": {
+          "padding-inline-end": "0.875rem"
+        },
+        ".group\\/button.bg-cta.h-8.px-2\\.5:not([class*=\":px-\"]):not([class*=\" pl-\"], :has(> [data-icon=\"inline-start\"]))": {
+          "padding-inline-start": "0.875rem"
+        },
+        "[data-slot=\"dropdown-menu-content\"].min-w-32.w-\\(--radix-dropdown-menu-trigger-width\\):not([class*=\":min-w-\"]), [data-slot=\"dropdown-menu-sub-content\"].min-w-\\[96px\\]:not([class*=\":min-w-\"]), [data-slot=\"context-menu-content\"].min-w-36:not([class*=\":min-w-\"]), [data-slot=\"context-menu-sub-content\"].min-w-32:not([class*=\":min-w-\"]), [data-slot=\"select-content\"].min-w-36:not([class*=\":min-w-\"])": {
+          "min-width": "12rem"
         },
         "[data-slot=\"sidebar-menu\"].gap-0": {
           "gap": "0.25rem"
@@ -711,6 +764,9 @@
         "[data-slot=\"command-input-wrapper\"] > .bg-input\\/30:not(.dark *)": {
           "background-color": "transparent",
           "border-color": "var(--input)"
+        },
+        "[data-slot=\"badge\"].rounded-4xl": {
+          "border-radius": "calc(var(--radius) * 0.8)"
         },
         "[data-slot=\"badge\"].bg-secondary:not(:focus-visible)": {
           "border-color": "var(--accent-border)"
@@ -772,19 +828,40 @@
         "@utility bg-primary/80": {
           "--tw-sort": "background-image",
           "&:where(:hover):where([class^=\"hover:bg-primary/80\"], [class*=\" hover:bg-primary/80\"], [class*=\":hover:bg-primary/80\"])": {
-            "background-color": "color-mix(in oklab, var(--primary) 90%, transparent)"
+            "background-color": "var(--primary-hover, color-mix(in oklab, var(--primary) 84%, var(--foreground)))"
+          }
+        },
+        "@utility bg-cta/90": {
+          "--tw-sort": "background-image",
+          "&:where(:hover):where([class^=\"hover:bg-cta/90\"], [class*=\" hover:bg-cta/90\"], [class*=\":hover:bg-cta/90\"])": {
+            "background-color": "color-mix(in srgb, black 6%, var(--cta))"
           }
         },
         "@utility bg-destructive/20": {
           "--tw-sort": "background-image",
           "&:where(:hover):where([class^=\"hover:bg-destructive/20\"], [class*=\" hover:bg-destructive/20\"], [class*=\":hover:bg-destructive/20\"]):where(:not(.dark *))": {
-            "background-color": "color-mix(in oklab, var(--destructive) 12%, transparent)"
+            "background-color": "color-mix(in oklab, var(--destructive) 10%, transparent)"
+          },
+          "&:where([class^=\"dark:bg-destructive/20\"], [class*=\" dark:bg-destructive/20\"]):where(.dark *)": {
+            "background-color": "var(--destructive-soft)"
           }
         },
         "@utility bg-destructive/30": {
           "--tw-sort": "background-image",
           "&:where(:hover):where([class^=\"hover:bg-destructive/30\"], [class*=\" hover:bg-destructive/30\"], [class*=\":hover:bg-destructive/30\"]):where(.dark *)": {
-            "background-color": "color-mix(in oklab, var(--destructive) 22%, transparent)"
+            "background-color": "color-mix(in srgb, black 18%, var(--destructive-soft))"
+          }
+        },
+        "@utility bg-input/30": {
+          "--tw-sort": "background-image",
+          "&:where([class^=\"dark:bg-input/30\"], [class*=\" dark:bg-input/30\"]):where(.group\\/button):where(.dark *)": {
+            "background-color": "transparent"
+          }
+        },
+        "@utility bg-input/50": {
+          "--tw-sort": "background-image",
+          "&:where(:hover):where([class^=\"hover:bg-input/50\"], [class*=\" hover:bg-input/50\"], [class*=\":hover:bg-input/50\"]):where(.dark *)": {
+            "background-color": "color-mix(in oklab, var(--input) 40%, transparent)"
           }
         },
         "@utility bg-selected": {
@@ -793,6 +870,53 @@
         },
         "@utility bg-row-hover": {
           "--primary-ink": "var(--selected-link)"
+        },
+        "@utility bg-panel": {
+          "--background": "var(--panel)",
+          "--foreground": "var(--panel-foreground)",
+          "--muted-foreground": "var(--panel-muted-foreground)",
+          "--hex-done": "var(--panel-tile)",
+          "--hex-done-ink": "var(--cta-foreground)",
+          "--hex-alert": "var(--panel-alert)",
+          "--hex-alert-ink": "var(--cta-foreground)",
+          "--warning": "var(--cta)",
+          "--warning-foreground": "var(--cta-foreground)",
+          "--muted": "color-mix(in srgb, black 14%, var(--panel))",
+          "--accent": "color-mix(in srgb, black 14%, var(--panel))",
+          "--accent-foreground": "var(--panel-foreground)",
+          "--destructive": "var(--panel-foreground)",
+          "--primary-ink": "var(--panel-foreground)",
+          "&:where(:not(.dark, .dark *))": {
+            "--primary": "var(--panel-foreground)",
+            "--primary-foreground": "var(--panel)",
+            "--primary-hover": "color-mix(in srgb, var(--panel-foreground) 90%, var(--panel))",
+            "--ring": "var(--panel-foreground)"
+          },
+          "@media (forced-colors: active)": {
+            "--primary": "CanvasText",
+            "--primary-foreground": "Canvas",
+            "--hex-done": "CanvasText",
+            "--hex-done-ink": "Canvas",
+            "--hex-alert": "CanvasText",
+            "--hex-alert-ink": "Canvas",
+            "--warning": "CanvasText",
+            "--warning-foreground": "Canvas",
+            "--ring": "Highlight"
+          }
+        },
+        ":is(.honeycomb, main:has([data-slot=\"state-view\"][data-page]))::before": {
+          "content": "\"\"",
+          "position": "absolute",
+          "inset": "0",
+          "z-index": "-1",
+          "pointer-events": "none",
+          "background-color": "color-mix(in oklab, var(--primary) 10%, transparent)",
+          "mask-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96' viewBox='0 0 90 51.96' aria-hidden='true'%3E%3Cdefs%3E%3Cpath id='h' d='M-11.5,-25.98L11.5,-25.98Q15,-25.98 16.75,-22.949L28.25,-3.031Q30,0 28.25,3.031L16.75,22.949Q15,25.98 11.5,25.98L-11.5,25.98Q-15,25.98 -16.75,22.949L-28.25,3.031Q-30,0 -28.25,-3.031L-16.75,-22.949Q-15,-25.98 -11.5,-25.98Z'%3E%3C/path%3E%3C/defs%3E%3Cg fill='none' stroke='%230C727B' stroke-width='1.25'%3E%3Cuse href='%23h' x='0' y='0'%3E%3C/use%3E%3Cuse href='%23h' x='90' y='0'%3E%3C/use%3E%3Cuse href='%23h' x='0' y='51.96'%3E%3C/use%3E%3Cuse href='%23h' x='90' y='51.96'%3E%3C/use%3E%3Cuse href='%23h' x='45' y='25.98'%3E%3C/use%3E%3Cuse href='%23h' x='45' y='-25.98'%3E%3C/use%3E%3Cuse href='%23h' x='45' y='77.94'%3E%3C/use%3E%3C/g%3E%3C/svg%3E\"), radial-gradient(min(44rem, 110vw) min(30rem, 44svh) at 2% 2%, #000 6%, transparent 82%), radial-gradient(min(30rem, 80vw) min(20rem, 30svh) at 100% 100%, rgb(0 0 0 / 0.75), transparent 80%)",
+          "mask-size": "132px 76.2px, auto, auto",
+          "mask-composite": "intersect, add, add"
+        },
+        ".dark :is(.honeycomb, main:has([data-slot=\"state-view\"][data-page]))::before": {
+          "background-color": "color-mix(in oklab, var(--primary) 7%, transparent)"
         },
         "@media (width < 40rem)": {
           ".table-stack > [data-slot=\"table-footer\"].border-t": {
@@ -915,6 +1039,9 @@
       "type": "registry:block",
       "title": "Save bar",
       "description": "A sticky bar shown only while a form differs from what was saved: a note, Undo and Save; sits above a bottom-nav on a phone.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "button",
         "spinner"
@@ -982,7 +1109,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.28.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.0.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -1000,7 +1127,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.28.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.0.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -1034,7 +1161,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.28.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.0.0"
       ],
       "registryDependencies": [
         "button"
@@ -1155,7 +1282,7 @@
       "name": "timeline",
       "type": "registry:block",
       "title": "Timeline",
-      "description": "What happened and what comes next, in order: a vertical history or, with `milestones`, steps side by side from md up. Nodes are the hex-board's HexMark.",
+      "description": "What happened and what comes next, in order: a vertical history or, with `milestones`, steps side by side: up to four on every screen, five or six from md up. Nodes are the hex-board's HexMark.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1284,6 +1411,26 @@
           "path": "registry/blocks/stat-card.tsx",
           "type": "registry:component",
           "target": "components/stat-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "info-card",
+      "type": "registry:block",
+      "title": "Info card",
+      "description": "One thing with its state on one calm surface: icon, title and description at the top left, the badge at the top right, more information at the bottom left, at most two buttons at the bottom right. With `href` the whole card is the link; links render through linkAs.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card",
+        "@leanwise/hex-board"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/info-card.tsx",
+          "type": "registry:component",
+          "target": "components/info-card.tsx"
         }
       ]
     },

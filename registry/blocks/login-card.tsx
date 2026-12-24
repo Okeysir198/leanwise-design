@@ -20,24 +20,28 @@ type LoginCardProps = Omit<React.ComponentProps<"div">, "title"> & {
   footer?: React.ReactNode
 }
 
+/* An Alert in the form is centred like the title above it: the icon beside its first line, the rest below. */
+const NOTICE = "flex flex-col gap-4 [&_[data-slot=alert]]:justify-center [&_[data-slot=alert]]:text-center [&_[data-slot=alert]:has(>svg)]:grid-cols-[auto_auto] [&_[data-slot=alert]>svg]:row-span-1 [&_[data-slot=alert-description]]:col-span-full [&_[data-slot=alert-description]]:text-balance"
+
 /**
  * The sign-in page. Alone: a single max-w-sm Card centred on the muted ground (the shadcn
  * login-02 frame without the image column). With `aside`: the page splits, the form stands on
- * the plain ground and the brand panel is white, navy in dark. Title, description and footer are centred like the buttons; field labels stay left. Inputs and buttons stay stock.
+ * the page's ground with the light honeycomb, and the brand side is the solid brand surface. Title, description, notice and footer are centred like the buttons; field labels stay left. Inputs and buttons stay stock.
  */
 function LoginCard({ logo, title, description, notice, children, aside, corner, footer, className, ...props }: LoginCardProps) {
   const links = "text-muted-foreground flex flex-wrap items-center justify-center gap-x-5 text-sm"
+  const said = notice ? <div className={NOTICE}>{notice}</div> : null
   const foot = footer == null ? null
     : aside != null ? <footer className="px-5 pb-3 lg:px-6"><div className={cn(links, "mx-auto max-w-sm")}>{footer}</div></footer>
     : <footer className={cn(links, "px-4 pb-3")}>{footer}</footer>
   if (aside != null)
     return (
       <div data-slot="login-card" className={cn("grid min-h-svh w-full grid-rows-[auto_1fr] lg:grid-cols-[1.1fr_1fr] lg:grid-rows-1", className)} {...props}>
-        <div data-slot="login-aside" className="bg-background relative isolate overflow-hidden max-lg:border-b lg:border-r dark:border-transparent dark:bg-brand-900 dark:from-brand-900 dark:to-background dark:bg-linear-160">
+        <div data-slot="login-aside" className="bg-panel text-panel-foreground relative isolate overflow-hidden">
           {corner != null ? <div className="absolute top-3 right-3 z-10 flex min-h-11 items-center gap-1 lg:hidden">{corner}</div> : null}
           {aside}
         </div>
-        <div className="bg-background relative flex flex-col">
+        <div className="bg-background honeycomb flex flex-col">
           {corner != null ? <div className="flex items-center justify-end gap-1 px-8 pt-7.5 pb-4 max-lg:hidden">{corner}</div> : null}
           <div className="flex flex-1 items-center justify-center px-5 py-7 lg:px-6 lg:py-4">
             <div className="flex w-full max-w-sm flex-col gap-6">
@@ -47,7 +51,7 @@ function LoginCard({ logo, title, description, notice, children, aside, corner, 
                 {description ? <div className="text-muted-foreground text-base text-balance">{description}</div> : null}
               </div>
               <div className="flex flex-col gap-4">
-                {notice}
+                {said}
                 {children}
               </div>
             </div>
@@ -64,7 +68,7 @@ function LoginCard({ logo, title, description, notice, children, aside, corner, 
         {description ? <CardDescription className="text-balance">{description}</CardDescription> : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        {notice}
+        {said}
         {children}
       </CardContent>
     </Card>

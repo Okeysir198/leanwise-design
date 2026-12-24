@@ -15,6 +15,35 @@ test("hex-board: one image with a name, a cell per item, and a mark on each stat
   assert.equal(count(html, /<circle/g), 1, "a waiting cell has a dot");
   assert.equal(count(html, /M-7-7 7 7/g), 1, "an alert has a cross");
   assert.match(html, /motion-reduce:animate-none/);
+  assert.ok(!/gradient/i.test(html), "every cell is one flat colour");
+});
+
+test("honeycomb: its mask is one a browser takes: no percentage inside the size of a gradient", () => {
+  const masks = [...fs.readFileSync(path.join(ROOT, "theme.css"), "utf8").matchAll(/mask-image: ([^\n]*);/g)].map((m) => m[1]);
+  assert.equal(masks.length, 1);
+  for (const m of masks) {
+    assert.equal(count(m, /radial-gradient\(/g), 2);
+    assert.ok(!/min\([^)]*%/.test(m), "CSS drops the whole mask, and the page is tinted instead");
+  }
+});
+
+test("the solid surface in forced colours: its hexagons and logo take the system's colours", () => {
+  const at = (file, re) => fs.readFileSync(path.join(ROOT, file), "utf8").match(re)?.[0] ?? "";
+  const panel = at("theme.css", /@utility bg-panel \{[^]*?\n\}/);
+  assert.match(panel, /forced-colors: active[^]*--primary: CanvasText[^]*--hex-done: CanvasText[^]*--hex-done-ink: Canvas[^]*--hex-alert-ink: Canvas/);
+  const rule = ".bg-panel .lw-site-brand:not(.dark *)";
+  assert.ok(at("marketing.css", /@media \(forced-colors: active\) \{ \.bg-panel[^\n]*/).includes(`${rule} { filter: none; }`), "the reset needs the same weight as the rule it undoes");
+});
+
+test("hex-mark: a failed one keeps a dark icon on the solid surface, like the board's cross", async () => {
+  const html = await renderBlock("registry/blocks/hex-board.tsx", "HexMark", { tone: "alert", children: "x" });
+  assert.match(html, /text-\(--hex-alert-ink,var\(--background\)\)/);
+});
+
+test("state-view: a page that holds nothing else is marked for the honeycomb, a view inside a card is not", async () => {
+  const at = (props) => renderBlock("registry/blocks/state-view.tsx", "StateView", { state: "empty", ...props });
+  assert.match(await at({ page: true }), /data-page="true"/);
+  assert.ok(!(await at({})).includes("data-page"));
 });
 
 test("hex-mark: its hexagon keeps its size inside a stock control that sizes every svg", async () => {
@@ -39,6 +68,17 @@ test("timeline: a history of things that happened has no dashed line, a late one
   assert.equal(count(html, /border-primary/g), 2);
 });
 
+test("timeline: up to four milestones stay side by side on a phone, more become a column there; the current step is the one solid mark", async () => {
+  const at = (n, props) => renderBlock("registry/blocks/timeline.tsx", "Timeline", { items: Array.from({ length: n }, (_, i) => ({ title: `S${i}`, state: i === 1 ? "now" : i > 1 ? "next" : "done" })), ...props });
+  const list = (html) => html.match(/data-slot="timeline" class="([^"]*)"/)[1].split(" ");
+  const four = await at(4, { milestones: true });
+  assert.ok(list(four).includes("grid"));
+  const six = list(await at(6, { milestones: true }));
+  assert.ok(six.includes("md:grid") && !six.includes("grid"));
+  assert.ok(!list(await at(4, {})).some((c) => /grid/.test(c)), "a history is a column");
+  assert.equal(count(four, /bg-\(--hex-done/g), 1);
+});
+
 test("password-input: hidden at first, and the button says what a press does", async () => {
   const html = await renderBlock("registry/blocks/password-input.tsx", "PasswordInput", { id: "p", showLabel: "Hiện mật khẩu" });
   assert.match(html, /<input[^>]*type="password"/);
@@ -55,6 +95,8 @@ test("login-card: alone it is one card; with aside there is no card, and light s
   const split = await renderBlock("registry/blocks/login-card.tsx", "LoginCard", { ...props, aside: "brand" });
   assert.ok(!/data-slot="login-aside" class="([^"]* )?dark[ "]/.test(split));
   assert.ok(!split.includes('data-slot="card"'));
+  assert.match(split, /data-slot="login-aside" class="bg-panel text-panel-foreground/);
+  assert.match(split, /class="[^"]*honeycomb/, "the form side has the light honeycomb");
   for (const html of [alone, split]) assert.match(html, /<footer[^>]*>(<div[^>]*>)?Privacy/);
 });
 
@@ -62,7 +104,16 @@ test("work-panel: the counts are those of its cells, in the legend and in the bo
   const cells = ["done", "done", "wait"].map((tone) => ({ tone }));
   const html = await renderBlock("registry/blocks/work-panel.tsx", "WorkPanel", { title: "1 waits", cells, states: { done: "Passed", wait: "Waiting" }, label: "Lots" });
   assert.match(html, /aria-label="Lots: Passed 2, Waiting 1"/);
-  assert.ok(!/data-slot="work-panel" class="[^"]*(^|\s|")dark[ "]/.test(html), "light stays light");
+  assert.match(html, /data-slot="work-panel" class="bg-panel text-panel-foreground/);
+  for (const [part, cls] of [[/<div class="([^"]*items-start[^"]*)"/, "max-md:items-center"], [/data-slot="hex-board" class="([^"]*)"/, "max-md:items-center"], [/data-slot="hex-legend" class="([^"]*lg:hidden)"/, "auto-cols-fr"]])
+    assert.ok([...html.matchAll(new RegExp(part, "g"))].some((m) => m[1].includes(cls)), `${cls}: a part is not centred on a phone`);
+});
+
+test("hex-legend: every state has its own mark, a done one too", async () => {
+  const html = await renderBlock("registry/blocks/hex-board.tsx", "HexLegend", { items: ["done", "wait", "alert"].map((tone) => ({ tone, label: tone, value: 1 })) });
+  const marks = html.match(/<svg.*?<\/svg>/g).map((svg) => svg.replace(/<svg[^>]*><path[^>]*>(<\/path>)?/, "").replace("</svg>", ""));
+  assert.equal(marks.length, 3);
+  assert.ok(marks.every(Boolean) && new Set(marks).size === 3, marks.join("\n"));
 });
 
 test("code-input: as many sides are drawn as digits typed; a wrong code says so to the field", async () => {
@@ -156,6 +207,11 @@ test("sign-in-form: with an email only, the field is type email and the button s
   assert.match(html, /<form[^>]*method="post"/, "a submit before the script runs must not put the fields in the address");
 });
 
+test("sign-in-form: the button's own icon gives way to the spinner", async () => {
+  assert.match(await signIn({ submitIcon: "ICON" }), /type="submit"[^>]*>ICON/);
+  assert.ok(!(await signIn({ submitIcon: "ICON", busy: true })).includes("ICON"));
+});
+
 test("sign-in-form: email or username is plain text that a phone does not correct, named for a password manager", async () => {
   const html = await signIn({ identifier: "email-or-username", password: true });
   const field = input(html, "username");
@@ -180,8 +236,27 @@ test("sign-in-form: while the request runs, no link leads away from it", async (
   const props = { providers: [{ label: "Continue with A", href: "/auth/a" }], link: { label: "Get a code", href: "/code" } };
   assert.equal(count(await signIn(props), /<a [^>]*href=/g), 2);
   const busy = await signIn({ ...props, busy: true });
-  assert.equal(count(busy, /<a [^>]*href=/g), 0);
   assert.equal(count(busy, /<a [^>]*aria-disabled="true"/g), 2);
+  assert.equal(count(busy, /<a [^>]*href=/g), 2, "the browser reads the address after the press that made the form busy");
+});
+
+test("sign-in-form: a press on a link is stopped only while the form is busy, and the app gets the event", async () => {
+  let Action;
+  await renderTree("registry/blocks/sign-in-form.tsx", (M) => { Action = M.Action; return null; });
+  const press = (disabled) => {
+    const seen = [], event = { prevented: false, preventDefault() { this.prevented = true; } };
+    Action({ action: { label: "A", href: "/auth/a", onClick: (e) => seen.push(e) }, variant: "outline", className: "", disabled }).props.onClick(event);
+    return [event.prevented, seen.length === 1 && seen[0] === event];
+  };
+  assert.deepEqual(press(false), [false, true]);
+  assert.deepEqual(press(true), [true, false]);
+});
+
+test("app-shell: with a phone header the shell's own header gives way below md; without one it stays", async () => {
+  const at = (props) => renderBlock("registry/blocks/app-shell.tsx", "AppShell", { nav: [], breadcrumb: "Home", ...props });
+  const both = await at({ phoneHeader: "PHONE" });
+  assert.match(both, /<div class="contents md:hidden">PHONE<\/div><header class="[^"]*max-md:hidden/, "no box around it: a box would end the sticky bar at its own foot");
+  for (const none of [undefined, false, ""]) assert.ok(!(await at({ phoneHeader: none })).includes("max-md:hidden"), "no phone header, so the shell keeps its own");
 });
 
 test("sign-in-form: a field error is tied to its field, and busy holds the button", async () => {
@@ -191,4 +266,48 @@ test("sign-in-form: a field error is tied to its field, and busy holds the butto
   assert.match(input(html, "password"), /aria-invalid="true"/);
   assert.ok(!input(html, "email").includes('aria-invalid="true"'));
   assert.match(html, /<button[^>]*type="submit"[^>]*disabled=""[^>]*>.*data-slot="spinner"|<button[^>]*disabled=""[^>]*type="submit"[^>]*>.*data-slot="spinner"/);
+});
+
+test("info-card: every part has its place, and a card without a last line draws none", async () => {
+  const at = (props) => renderBlock("registry/blocks/info-card.tsx", "InfoCard", { title: "Lot 1", ...props });
+  const html = await at({ icon: "i", description: "Line 3", badge: "BADGE", info: "INFO", actions: "SAVE", children: "BODY" });
+  const order = ["Lot 1", "Line 3", 'data-slot="card-action"', "BADGE", "BODY", "INFO", "SAVE"].map((x) => html.indexOf(x));
+  assert.ok(order.every((n, i) => n > (order[i - 1] ?? -1)), String(order));
+  const bare = await at({ icon: false, badge: null, info: undefined, actions: false, children: false });
+  for (const slot of ["info-card-foot", "card-action", "hex-mark"]) assert.ok(!bare.includes(`data-slot="${slot}"`), slot);
+});
+
+test("info-card: with href the title's one link covers the card, and a button lies above it", async () => {
+  const at = (props) => renderBlock("registry/blocks/info-card.tsx", "InfoCard", { title: "Lot 1", href: "#lot", as: "h2", ...props });
+  const html = await at({ actions: "SAVE" });
+  assert.equal(html.match(/<a /g).length, 1);
+  assert.match(html, /data-slot="card"[^>]*class="[^"]*hover:bg-row-hover/);
+  assert.doesNotMatch(await at({ href: undefined }), /hover:bg-row-hover/);
+  assert.match(html, /<h2><a href="#lot"[^>]*class="[^"]*after:absolute after:inset-0[^"]*"[^>]*>Lot 1<\/a><\/h2>/);
+  assert.match(html, /class="relative z-10[^"]*">SAVE/);
+  assert.match(html, /data-slot="card-header" class="[^"]*\[container-type:normal\]!/, "a container between the Card and the link holds its overlay in older browsers");
+  assert.ok(!html.includes("lucide-arrow-right") && (await at({})).includes("lucide-arrow-right"), "the arrow stands only where no button does");
+});
+
+test("stat-card: the change stands at the top right of a wide card and under the number of a narrow one", async () => {
+  const html = await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { label: "Failed", value: "2", change: { children: "3 fewer", tone: "good" } });
+  const tag = html.match(/<span data-slot="stat-change"[^>]*>/)[0];
+  for (const c of ["order-2", "@min-[16rem]/stat:order-none", "bg-success-soft"]) assert.ok(tag.includes(c), c);
+});
+
+test("app-shell: the fold button and the sidebar's edge take the app's own words", async () => {
+  const html = await renderBlock("registry/blocks/app-shell.tsx", "AppShell", { nav: [], toggleLabel: "Thu gọn menu" });
+  for (const slot of ["sidebar-trigger", "sidebar-rail"]) {
+    const tag = html.match(new RegExp(`<button[^>]*data-slot="${slot}"[^>]*>`))[0];
+    assert.match(tag, /aria-label="Thu gọn menu"/);
+    assert.doesNotMatch(tag, /Toggle/);
+  }
+});
+
+test("login-card: a notice is centred in both shapes, and none leaves no gap", async () => {
+  const at = (props) => renderBlock("registry/blocks/login-card.tsx", "LoginCard", { title: "Sign in", children: "FORM", ...props });
+  for (const aside of [undefined, "brand"]) {
+    assert.match(await at({ aside, notice: "NOTE" }), /<div class="[^"]*alert\]\]:text-center[^"]*">NOTE<\/div>FORM/);
+    assert.match(await at({ aside, notice: false }), /gap-4">FORM/);
+  }
 });

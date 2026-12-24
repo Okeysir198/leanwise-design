@@ -19,7 +19,7 @@ lwCard("Hex board", "The logo's hexagon carries the work itself, so the picture 
   <div className="flex flex-col gap-6">
     <div className="grid gap-6 md:grid-cols-2">
       <Card><CardHeader><CardTitle>Lots this week</CardTitle><CardDescription>On a card</CardDescription></CardHeader><CardContent><Board /></CardContent></Card>
-      <div className="dark bg-brand-900 from-brand-900 to-background text-foreground rounded-xl bg-linear-160 p-5"><p className="pb-4 font-semibold">On the navy panel</p><Board /></div>
+      <div className="bg-panel text-panel-foreground rounded-xl p-5"><p className="pb-4 font-semibold">On the solid panel</p><Board /></div>
     </div>
     <div className="flex flex-wrap items-center gap-3">
       <HexMark>MH</HexMark><HexMark className="h-12 text-sm">VD</HexMark>

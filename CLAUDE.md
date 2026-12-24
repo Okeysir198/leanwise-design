@@ -23,7 +23,7 @@ The repo is also the source of a Design System artifact in Claude
 - **Non-status, non-chart colours stay in the brand hue band** (OKLCH hue 190–260, or
   chroma < 0.02). Status (`destructive`, `success`, `warning`, `info`, `cta`, `review`, `diff-*`),
   `chart-*` and `syntax-*` are the only exceptions.
-- **Ink follows the fill** — white on cyan/navy, navy on amber/warning.
+- **Ink follows the fill** — white on cyan/navy, navy on warning, the darkest teal on the amber CTA.
 - **Focus is a solid ring** on CONTROLS, stated unlayered in `theme.css` so it beats stock
   `ring-ring/50`; the generic outline is in `@layer base` so stock `outline-hidden` on menus,
   popovers and command lists wins. Selector lists: `FOCUS_CONTROLS`/`FOCUS_FIELDS` in
@@ -70,7 +70,7 @@ bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP
 skills/leanwise-ui/    the agent skill consumers copy
 registry/blocks/       OUR blocks (app-shell, state-view, file-upload, section-nav, bottom-nav, save-bar, setup-checklist,
                        login-card, sign-in-form, password-input, code-input, app-header, user-menu, company-label, work-panel, hex-board,
-                       stat-card, timeline, flow, story, story-player, film-player, site-header, chat (+ chat-frame), theme-toggle,
+                       stat-card, info-card, timeline, flow, story, story-player, film-player, site-header, chat (+ chat-frame), theme-toggle,
                        language-toggle, illustrations):
                        the one copy; the preview compiles them directly
 preview/src/ui/        stock radix-nova shadcn (lucide), UNMODIFIED; shadcn-blocks/ = stock blocks

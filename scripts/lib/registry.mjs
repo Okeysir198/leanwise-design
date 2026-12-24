@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ramp, themes } from "../../src/palette.mjs";
-import { RADIUS, RADIUS_XL, BOTTOM_BARS, DARK_INK_RESET, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, HOVER_UTILITIES, ITEM_ROWS, ROW_INKS, TABLE_STACK, TEXT_PRIMARY, stockOverridesObject } from "./theme.mjs";
+import { RADIUS, RADIUS_XL, BOTTOM_BARS, DARK_INK_RESET, HONEYCOMB, HONEYCOMB_GROUND, PANEL, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, HOVER_UTILITIES, ITEM_ROWS, ROW_INKS, TABLE_STACK, TEXT_PRIMARY, stockOverridesObject } from "./theme.mjs";
 
 const HOMEPAGE = "https://github.com/Okeysir198/leanwise-design";
 const { version: VERSION } = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
@@ -96,6 +96,7 @@ export const ITEMS = [
         ":focus-visible": FOCUS_OUTLINE,
         ...BOTTOM_BARS,
         ...DARK_INK_RESET,
+        ...HONEYCOMB_GROUND,
         ...TABLE_STACK.base,
         ...baseOverrides,
       },
@@ -110,6 +111,8 @@ export const ITEMS = [
       "@utility focus-room": FOCUS_ROOM,
       ...HOVER_UTILITIES,
       ...ROW_INKS,
+      ...PANEL,
+      ...HONEYCOMB,
       ...TABLE_STACK.unlayered,
       ...ITEM_ROWS,
       [FOCUS_FIELDS]: {
@@ -124,7 +127,7 @@ export const ITEMS = [
   block("file-upload", "File upload", "Drop zone on Empty + browse button + removable file list on Item, with optional Progress.", ["button", "empty", "item", "progress"], ["lucide-react"]),
   block("section-nav", "Section nav", "In-page section navigation: a thin rail, the current section marked by a brand segment; `sticky` pins it at --anchor-offset.", []),
   block("bottom-nav", "Bottom nav", "An app's three to five sections as a bar fixed to the bottom of a phone, icon above label, clear of the safe area; hidden from md up, or an underlined row with `row`. Links render through linkAs.", []),
-  block("save-bar", "Save bar", "A sticky bar shown only while a form differs from what was saved: a note, Undo and Save; sits above a bottom-nav on a phone.", ["button", "spinner"]),
+  block("save-bar", "Save bar", "A sticky bar shown only while a form differs from what was saved: a note, Undo and Save; sits above a bottom-nav on a phone.", ["button", "spinner"], ["lucide-react"]),
   block("setup-checklist", "Setup checklist", "Getting started in three or four steps on a Card: number or check, title, detail and action; the next step is highlighted and has the only primary button.", ["button", "card"], ["lucide-react"]),
   block("flow", "Flow", "A pipeline or workflow diagram: a chain of cards, or a branching graph drawn with CSS on a grid, server-rendered, with a hidden successors table. Styled by marketing.css.", []),
   block("story", "Story", "A product told as a few app frames beside their captions: static and complete without motion, scroll-scrubbed with a sticky frame on wide screens. Styled by marketing.css.", []),
@@ -138,13 +141,14 @@ export const ITEMS = [
   block("language-toggle", "Language toggle", "One link to the other locale: a globe and the code it goes to, named by that code and a label you pass; links render through linkAs.", ["button"], ["lucide-react"]),
   block("illustrations", "Illustrations", "A matched lucide-compatible icon and abstract 16:9 inline SVG per module (test plan, cross-check), coloured by theme roles, so both themes work.", []),
   block("hex-board", "Hex board", "Work as a honeycomb in the logo's hexagon: HexBoard (one cell per lot, person or conversation, coloured and marked by state), HexLegend (the counts) and HexMark (a company or a row in that shape).", []),
-  block("timeline", "Timeline", "What happened and what comes next, in order: a vertical history or, with `milestones`, steps side by side from md up. Nodes are the hex-board's HexMark.", [`${NS}/hex-board`], ["lucide-react"]),
+  block("timeline", "Timeline", "What happened and what comes next, in order: a vertical history or, with `milestones`, steps side by side: up to four on every screen, five or six from md up. Nodes are the hex-board's HexMark.", [`${NS}/hex-board`], ["lucide-react"]),
   block("password-input", "Password input", "A password field with a show/hide button on the stock InputGroup; hidden again when the form is sent.", ["input-group"], ["lucide-react"]),
   block("sign-in-form", "Sign-in form", "The form inside a login-card: provider buttons, an email or an email-or-username field, an optional password, one link, the app's own fields, and an error at its field. The app gets the values and does the request.", ["button", "field", "input", "spinner", `${NS}/password-input`]),
   block("company-label", "Company label", "Which company the person works in, for the top of the user-menu and an invitation: its hexagon and name, nothing to press.", [`${NS}/hex-board`]),
   block("user-menu", "User menu", "The person signed in, their company and their menu items: a row at the foot of the sidebar. UserLabel is its picture and name alone, for a phone's menu.", ["avatar", "dropdown-menu", "sidebar", `${NS}/company-label`], ["lucide-react"]),
   block("app-header", "App header", "An app's header on a phone: one bar with the brand, the page's title or the way back, one action, and a full-screen native <details> menu with the person, the pages and a footer. It steps aside while the page scrolls down. Styled by marketing.css.", ["badge", `${NS}/site-header`], ["lucide-react"]),
   block("stat-card", "Statistic card", "The numbers of a report page: StatCard (a number, its change and its trend), HexGauge (a share as the logo's hexagon), FeatureCard (the one filled card of a page), Meter (a share in a table cell) and StatChange.", ["card", `${NS}/hex-board`], ["lucide-react"]),
+  block("info-card", "Info card", "One thing with its state on one calm surface: icon, title and description at the top left, the badge at the top right, more information at the bottom left, at most two buttons at the bottom right. With `href` the whole card is the link; links render through linkAs.", ["card", `${NS}/hex-board`], ["lucide-react"]),
   block("work-panel", "Work panel", "The top of a start page: what needs the person, one button, and all the work as a hex-board with its counts.", [`${NS}/hex-board`]),
   block("code-input", "Code input", "A 6-digit sign-in code on the stock InputOTP; each digit draws one side of the logo's hexagon.", ["input-otp"]),
   block("app-shell", "App shell", "The stock sidebar-07 shape with the nav as data: collapsible Sidebar, grouped menu with badges, rail, and a header with trigger + Breadcrumb slot.", ["sidebar", "separator", "breadcrumb", "tooltip"]),
