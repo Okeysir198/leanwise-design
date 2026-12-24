@@ -11,6 +11,7 @@ import { StateView } from "@/blocks/state-view"
 import { Timeline } from "@/blocks/timeline"
 import { UserLabel, UserMenu } from "@/blocks/user-menu"
 import { WorkPanel } from "@/blocks/work-panel"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
@@ -260,14 +261,14 @@ function Cards({ app }) {
       <div className="grid gap-4 lg:grid-cols-2">
         {app.rows.map(([Icon, name, meta, tone, status], i) => {
           const I = Icon ?? ICONS[app.id]
-          const waits = tone === "warn"
+          const waits = tone === "warn" && OPENS.includes(app.id)
+          const who = [["TB", "Trần Quốc Bảo"], ["MC", "Lê Minh Châu"]][i % 2]
           return (
             <InfoCard
-              key={x(name)} icon={<I />} tone={MARK[tone]} title={<h2 className="text-lg">{x(name)}</h2>} description={x(meta)}
+              key={x(name)} as="h2" icon={<I />} title={x(name)} description={x(meta)} href={OPENS.includes(app.id) ? `#row-${i}` : undefined}
               badge={<Badge className={TONE[tone]}>{x(status)}</Badge>}
-              info={<><UserIcon aria-hidden="true" />{["Trần Quốc Bảo", "Lê Minh Châu"][i % 2]}</>}
-              destructive={waits ? <Button variant="destructive"><XIcon data-icon="inline-start" />{t("Reject", "Từ chối")}</Button> : null}
-              actions={<><Button variant="outline"><EyeIcon data-icon="inline-start" />{t("Open", "Mở")}</Button>{waits ? <Button><CheckIcon data-icon="inline-start" />{t("Approve", "Duyệt")}</Button> : null}</>}
+              info={<><Avatar className="size-6"><AvatarFallback className="bg-secondary text-secondary-foreground text-[0.625rem] font-semibold">{who[0]}</AvatarFallback></Avatar>{who[1]}</>}
+              actions={waits ? <><Button variant="ghost" className="text-destructive"><XIcon data-icon="inline-start" />{t("Reject", "Từ chối")}</Button><Button><CheckIcon data-icon="inline-start" />{t("Approve", "Duyệt")}</Button></> : null}
             />
           )
         })}

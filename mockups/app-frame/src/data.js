@@ -235,7 +235,7 @@ export const SCREENS = [
     ["people", "People", "Invite someone, change a role, remove a person. Chat has admins and editors."],
     ["settings", "Company", "Name, tax code and the customer number, which only LeanWise sets. Closing the account asks first."],
     ["buttons", "Buttons", "The kinds side by side, and where they stand. Move over them, or go through them with the Tab key."],
-    ["cards", "Cards", "Every part has one place: badge top right, more information bottom left, buttons bottom right."],
+    ["cards", "Cards", "One calm surface, and the whole card opens the page. Buttons only where something waits for a decision."],
     ["menu", "Menu open", "Phone: the full-screen menu. Computer: the user menu."],
   ]],
   ["Sign in", [
