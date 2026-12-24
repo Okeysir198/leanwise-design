@@ -1278,7 +1278,7 @@
       "name": "timeline",
       "type": "registry:block",
       "title": "Timeline",
-      "description": "What happened and what comes next, in order: a vertical history or, with `milestones`, steps side by side from md up. Nodes are the hex-board's HexMark.",
+      "description": "What happened and what comes next, in order: a vertical history or, with `milestones`, steps side by side: up to four on every screen, five or six from md up. Nodes are the hex-board's HexMark.",
       "dependencies": [
         "lucide-react"
       ],
