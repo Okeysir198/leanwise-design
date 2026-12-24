@@ -208,7 +208,7 @@ function First({ app }) {
   const { send, t, x } = useMock()
   return (
     <StateView
-      state="empty" className="bg-card border" icon={<app.action.icon />} title={<h1 className="headline text-2xl">{t("Ready to start", "Đã sẵn sàng")}</h1>}
+      state="empty" page icon={<app.action.icon />} title={<h1 className="headline text-2xl">{t("Ready to start", "Đã sẵn sàng")}</h1>}
       action={
         <div className="flex flex-wrap justify-center gap-2">
           <Button className="h-10 px-4" onClick={() => send({ page: "action" })}>{x(app.action.label)}</Button>
@@ -251,7 +251,7 @@ function Report({ app }) {
         <p className="text-muted-foreground text-sm">{t("This week, compared with last week", "Tuần này, so với tuần trước")}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-[1.15fr_1fr_1fr]">
-        <FeatureCard data-slot="feature-card" className="col-span-2 gap-3 py-7 xl:col-span-1 xl:row-span-2">
+        <FeatureCard className="col-span-2 gap-3 py-7 xl:col-span-1 xl:row-span-2">
           <HexGauge key={app.id} value={part} label={`${x(name)}: ${part}%`} className="xl:w-64"><span className="text-5xl font-semibold tracking-tight tabular-nums xl:text-6xl">{part}%</span></HexGauge>
           <div><p className="text-xl font-semibold">{x(name)}</p><p className="text-base">{x(of)}</p></div>
         </FeatureCard>
@@ -299,7 +299,7 @@ function Content({ app, page }) {
     <>
       <h1 className="headline text-3xl max-md:sr-only">{titleOf(app, page, t, x)}</h1>
       <StateView
-        state="empty" className="bg-card border"
+        state="empty" page
         title={t("Not in this mock-up", "Chưa có trong bản mẫu")}
         action={<Button variant="outline" onClick={() => send({ page: null })}>{t("Go to start", "Về trang đầu")}</Button>}
       />
