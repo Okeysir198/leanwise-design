@@ -42,13 +42,15 @@ type AppShellProps = React.ComponentProps<typeof SidebarProvider> & {
   actions?: React.ReactNode
   /** Below md, in place of that header: an AppHeader. */
   phoneHeader?: React.ReactNode
+  /** The name of the button and the edge that fold the sidebar, in the app's language. */
+  toggleLabel?: string
 }
 
 /* Collapsed to icons, the site-header brand keeps its mark, centred; its name stays for a screen reader. */
 const COLLAPSED_BRAND = "group-data-[collapsible=icon]:[&_.lw-site-brand]:justify-center group-data-[collapsible=icon]:[&_.lw-site-brand]:px-0 group-data-[collapsible=icon]:[&_.lw-site-brand-name]:sr-only!"
 
 /* The shape of the stock sidebar-07 block, with the nav passed in as data. */
-function AppShell({ brand, nav, footer, breadcrumb, actions, phoneHeader, children, ...props }: AppShellProps) {
+function AppShell({ brand, nav, footer, breadcrumb, actions, phoneHeader, toggleLabel = "Toggle sidebar", children, ...props }: AppShellProps) {
   /* `signedIn && <AppHeader />` may be false: then the shell keeps its own header. */
   const phone = Boolean(phoneHeader)
   return (
@@ -77,12 +79,12 @@ function AppShell({ brand, nav, footer, breadcrumb, actions, phoneHeader, childr
           ))}
         </SidebarContent>
         {footer != null && <SidebarFooter>{footer}</SidebarFooter>}
-        <SidebarRail />
+        <SidebarRail aria-label={toggleLabel} title={toggleLabel} />
       </Sidebar>
       <SidebarInset>
         {phone && <div className="contents md:hidden">{phoneHeader}</div>}
         <header className={cn("flex h-16 shrink-0 items-center gap-2 px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12", phone && "max-md:hidden")}>
-          <SidebarTrigger className="-ml-1.5" />
+          <SidebarTrigger aria-label={toggleLabel} className="-ml-1.5" />
           <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center" />
           {breadcrumb}
           {actions != null && <div className="ml-auto flex items-center gap-2">{actions}</div>}

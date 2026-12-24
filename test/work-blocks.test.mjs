@@ -261,3 +261,12 @@ test("stat-card: the change stands at the top right of a wide card and under the
   const tag = html.match(/<span data-slot="stat-change"[^>]*>/)[0];
   for (const c of ["order-2", "@min-[16rem]/stat:order-none", "bg-success-soft"]) assert.ok(tag.includes(c), c);
 });
+
+test("app-shell: the fold button and the sidebar's edge take the app's own words", async () => {
+  const html = await renderBlock("registry/blocks/app-shell.tsx", "AppShell", { nav: [], toggleLabel: "Thu gọn menu" });
+  for (const slot of ["sidebar-trigger", "sidebar-rail"]) {
+    const tag = html.match(new RegExp(`<button[^>]*data-slot="${slot}"[^>]*>`))[0];
+    assert.match(tag, /aria-label="Thu gọn menu"/);
+    assert.doesNotMatch(tag, /Toggle/);
+  }
+});
