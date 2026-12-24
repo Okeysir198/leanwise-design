@@ -369,6 +369,7 @@ export function Frame() {
       brand={<Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem]" />}
       nav={[{ items: app.pages.map((p) => ({ title: x(p.title), url: `#${p.id}`, icon: p.icon, isActive: p.id === page, badge: s.company ? undefined : p.badge })) }]}
       footer={<Person />}
+      toggleLabel={t("Fold or open the menu", "Thu gọn hoặc mở menu")}
       breadcrumb={rowOf(app, page) ? <Trail app={app} page={page} /> : <span className="text-sm font-semibold">{current ? x(current.title) : ["buttons", "cards"].includes(page) ? titleOf(app, page, t, x) : null}</span>}
       actions={<Button className={CTA} onClick={() => send({ page: "action", screen: "home" })}><app.action.icon data-icon="inline-start" />{x(app.action.label)}</Button>}
     >
