@@ -3,12 +3,12 @@
 import { cr } from "./oklch.mjs";
 import { toRgb, toOk, toHex, obj } from "./parse.mjs";
 import { deltaE76, deltaE76Cvd } from "./color.mjs";
-import { HOVER_FILL, SECONDARY_FILL } from "./theme.mjs";
+import { HOVER_FILL, PANEL_HOVER, SECONDARY_FILL } from "./theme.mjs";
 
 const SURFACES = ["background", "card", "popover", "muted", "secondary", "sidebar"];
 /* Non-text UI (WCAG 1.4.11): control boundaries and the focus ring. */
 const NON_TEXT = ["input", "ring", "sidebar-ring", "primary"];
-const STATUS = /^(cta|warning|success|info|destructive|diff|review)(-|$)/
+const STATUS = /^(cta|warning|success|info|destructive|diff|review|panel-alert)(-|$)/
 const CHART = /^chart-[1-5]$/;
 const FILM = /^film-accent-\d+$/;
 const FILM_SET = /^film-accent-\d+(-soft|-border)?$/;
@@ -27,7 +27,7 @@ export const SEPARATIONS = [
   ["scrollbar", "card", 1.9], ["scrollbar", "background", 1.9],
   ["scrollbar-subtle", "card", 1.25], ["scrollbar-subtle", "background", 1.25], ["scrollbar", "scrollbar-subtle", 1.2],
   ["border", "card", 1.25],
-  ["primary-bright", "card", 3], ["destructive-bright", "card", 3], ["primary-bright", "primary-deep", 2],
+  ["destructive-bright", "card", 3], ["panel", "background", 1.5], ["panel-tile", "panel", 3], ["panel-alert", "panel", 1.5], ["cta", "panel", 3], ["cta-foreground", "panel-alert", 3],
   ["switch-track", "card", 2.5], ["switch-track", "primary", 1.3],
   ["primary-border", "background", 1.4], ["primary-border", "accent", 1.25], ["accent-border", "accent", 1.2],
 ];
@@ -84,7 +84,13 @@ export function pairsFor(t) {
     pairs.push(["destructive", `destructive/${HOVER_FILL.destructive}@${s}`, FLOORS.text, 1, "light"]);
     pairs.push(["destructive", `destructive/${HOVER_FILL.destructiveDark}@${s}`, FLOORS.text, 1, "dark"]);
   }
-  pairs.push(["secondary-foreground", `primary-border/${SECONDARY_FILL.hover}@background`, FLOORS.text, 1, "light"]);
+  /* What bg-panel re-points: the quiet ink, and in light the brand label on a white button, hovered too. */
+  pairs.push(["panel-muted-foreground", "panel", FLOORS.text], ["panel", "panel-foreground", FLOORS.text, 1, "light"], ["panel", `panel-foreground/${HOVER_FILL.primary}@panel`, FLOORS.text, 1, "light"]);
+  /* A ghost or outline button under the pointer, and a destructive one, whose label is white there. */
+  pairs.push(["panel-foreground", `panel-foreground/${Math.max(PANEL_HOVER, HOVER_FILL.destructive)}@panel`, FLOORS.text]);
+  pairs.push(["panel-foreground", `panel-foreground/${HOVER_FILL.destructiveDark}@panel`, FLOORS.text, 1, "dark"]);
+  pairs.push(["primary-foreground", "primary", FLOORS.text], ["primary-foreground", `primary/${HOVER_FILL.primary}@panel`, FLOORS.text, 1, "dark"]);
+  pairs.push(["secondary-foreground", `primary-border/${SECONDARY_FILL.hover}@card`, FLOORS.text, 1, "light"]);
   return pairs;
 }
 

@@ -15,6 +15,27 @@ test("hex-board: one image with a name, a cell per item, and a mark on each stat
   assert.equal(count(html, /<circle/g), 1, "a waiting cell has a dot");
   assert.equal(count(html, /M-7-7 7 7/g), 1, "an alert has a cross");
   assert.match(html, /motion-reduce:animate-none/);
+  assert.ok(!/gradient/i.test(html), "every cell is one flat colour");
+});
+
+test("honeycomb: its mask is one a browser takes: no percentage inside the size of a gradient", () => {
+  const masks = [...fs.readFileSync(path.join(ROOT, "theme.css"), "utf8").matchAll(/mask-image: ([^\n]*);/g)].map((m) => m[1]);
+  assert.equal(masks.length, 2);
+  for (const m of masks) {
+    assert.equal(count(m, /radial-gradient\(/g), 2);
+    assert.ok(!/min\([^)]*%/.test(m), "CSS drops the whole mask, and the page is tinted instead");
+  }
+});
+
+test("hex-mark: a failed one keeps a dark icon on the solid surface, like the board's cross", async () => {
+  const html = await renderBlock("registry/blocks/hex-board.tsx", "HexMark", { tone: "alert", children: "x" });
+  assert.match(html, /text-\(--hex-alert-ink,var\(--background\)\)/);
+});
+
+test("state-view: a page that holds nothing else is marked for the honeycomb, a view inside a card is not", async () => {
+  const at = (props) => renderBlock("registry/blocks/state-view.tsx", "StateView", { state: "empty", ...props });
+  assert.match(await at({ page: true }), /data-page="true"/);
+  assert.ok(!(await at({})).includes("data-page"));
 });
 
 test("hex-mark: its hexagon keeps its size inside a stock control that sizes every svg", async () => {
@@ -55,6 +76,8 @@ test("login-card: alone it is one card; with aside there is no card, and light s
   const split = await renderBlock("registry/blocks/login-card.tsx", "LoginCard", { ...props, aside: "brand" });
   assert.ok(!/data-slot="login-aside" class="([^"]* )?dark[ "]/.test(split));
   assert.ok(!split.includes('data-slot="card"'));
+  assert.match(split, /data-slot="login-aside" class="bg-panel text-panel-foreground/);
+  assert.match(split, /class="[^"]*honeycomb/, "the form side has the light honeycomb");
   for (const html of [alone, split]) assert.match(html, /<footer[^>]*>(<div[^>]*>)?Privacy/);
 });
 
@@ -62,7 +85,7 @@ test("work-panel: the counts are those of its cells, in the legend and in the bo
   const cells = ["done", "done", "wait"].map((tone) => ({ tone }));
   const html = await renderBlock("registry/blocks/work-panel.tsx", "WorkPanel", { title: "1 waits", cells, states: { done: "Passed", wait: "Waiting" }, label: "Lots" });
   assert.match(html, /aria-label="Lots: Passed 2, Waiting 1"/);
-  assert.ok(!/data-slot="work-panel" class="[^"]*(^|\s|")dark[ "]/.test(html), "light stays light");
+  assert.match(html, /data-slot="work-panel" class="bg-panel text-panel-foreground/);
 });
 
 test("code-input: as many sides are drawn as digits typed; a wrong code says so to the field", async () => {

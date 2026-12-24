@@ -165,10 +165,17 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   that read on it, with no extra class, as links do on `bg-row-hover`; `bg-selected/50` and other
   opacities do not. In-page navigation: the `@leanwise/section-nav` block. Menus and dropdowns keep
   the stock tint.
-- **Surfaces are white in light mode.** The page, cards, popovers, the sidebar, panes, toolbars and
-  panel headers sit on `background`/`card` and separate by `border`, never by a tint. `muted` is
-  for small recessed things only (table header rows, quote boxes, placeholders, idle states). The
-  one large tint is a document viewer's canvas behind the page (`bg-muted/30`).
+- **Light is a teal white, dark is navy.** In light the page and the sidebar are `background`, almost white with a
+  trace of teal, and cards, popovers and panes are pure white on it with a hairline edge and no shadow. `muted` is
+  for small recessed things only (quote boxes, placeholders, idle states). Dark steps up from sidebar to page to card.
+  The one large tint is a document viewer's canvas behind the page (`bg-muted/30`).
+- **Fills are flat.** No gradient, shine or shadow on a surface, a hexagon or a chart; only the logo keeps its own light.
+- **One solid brand surface on a page:** `bg-panel text-panel-foreground`, teal in light and blue in dark. It re-points
+  the inks, the button and the hexagon states inside it, so stock buttons and text read on it; put no Card on it (`work-panel`, `FeatureCard` and the
+  brand side of `login-card` use it).
+- **The honeycomb is for a page with nothing on it:** `<StateView state="empty" page>` inside the page's `<main>`, and
+  the form side of `login-card`. It stands very light in two corners and fades out. Pages with content stay plain;
+  the `honeycomb` utility puts it on another empty ground.
 - **Borders** are quiet (`border`); **control boundaries** are stronger (`input`, 3:1 on every
   surface) so a text field reads as a field.
 - **Messages and status chips are soft.** A soft trio, e.g. `bg-info-soft
@@ -230,8 +237,10 @@ Every role is a CSS variable in `:root` and `.dark`, and a Tailwind colour: `bg-
 | `field` | The faint ground of a filled input, select or text area |
 | `ring` | Focus |
 | `chart-1` … `chart-5` | Data series |
-| `primary-deep`, `primary-bright`, `destructive-bright` | The logo's light on the hexagons and the statistic cards: the two ends of the primary's gradient, and a failed one. Fills only, never text |
-| Hexagon states | Cyan: done, as planned. Amber (`warning`): waits for someone. Red (`destructive-bright`): failed or late. Green (`success`) is for a change for the better, its trend line included, and a passed label, not for a hexagon |
+| `panel` (+ `-foreground`, `-muted-foreground`) | The one solid brand surface of a page, and its inks |
+| `panel-tile`, `panel-alert` | A done hexagon and a failed one on `panel`. Fills only, never text |
+| `destructive-bright` | A failed hexagon, bar or trend line on a card. A fill, never text |
+| Hexagon states | Teal: done, as planned. Amber (`warning`): waits for someone. Red (`destructive-bright`): failed or late. Green (`success`) is for a change for the better, its trend line included, and a passed label, not for a hexagon |
 | `chart-1-foreground` … `chart-5-foreground` | A series colour as text or icon on any surface (legend labels, KPI deltas), 4.5:1. Not ink on the chart fill |
 | `film-accent-1` … `film-accent-4` (+ `-soft`, `-border`) | Accent hues for the narrated-article films, one per topic. Ink on the fixed dark film ground (the dark theme's `background`/`card`), a soft tile fill that keeps the ink at 4.5:1, and a 3:1 border. The same values in both themes |
 | `sidebar`, `sidebar-foreground`, `sidebar-primary`(`-foreground`), `sidebar-accent`(`-foreground`), `sidebar-border`, `sidebar-ring` | shadcn's sidebar |
@@ -276,7 +285,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `stat-card` | The numbers of a report page: a number with its change and trend, a share as the logo's hexagon, the one filled card of a page, and a share bar for a table cell |
 | `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
 | `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
-| `state-view` | Empty, loading and error states on stock `Empty` |
+| `state-view` | Empty, loading and error states on stock `Empty`; `page` for one that is the whole page |
 | `file-upload` | Drop zone, browse button and removable file list, with optional progress |
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
 | `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |

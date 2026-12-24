@@ -1,5 +1,6 @@
 /* Builds theme.css — the whole LeanWise theme for a Tailwind v4 + shadcn/ui app —
    from src/palette.mjs. Also the one place the non-colour scales live. */
+import fs from "node:fs";
 import { ramp, themes } from "../../src/palette.mjs";
 
 /* The focus ring's geometry. Both rings reach FOCUS_REACH px beyond the border box: the
@@ -17,10 +18,10 @@ export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH
 /* The fill, in percent, a stock Button (and a link Badge) keeps under the pointer. Stock fades to
    primary/80 (white on it is 3.8:1 in light) and deepens to destructive/20, dark /30 (4.2:1, 4.1:1 on
    a card). `check contrast` measures the label on these same numbers. */
-export const HOVER_FILL = { primary: 90, destructive: 12, destructiveDark: 22 };
-/* The secondary button's fill in light, a share of --primary-border on the page: at rest and under the pointer. */
+export const HOVER_FILL = { primary: 90, destructive: 11, destructiveDark: 22 };
+/* The secondary button's fill in light, a share of --primary-border on white: at rest and under the pointer. */
 export const SECONDARY_FILL = { rest: 60, hover: 85 };
-const secondaryFill = (pct) => `color-mix(in oklab, var(--primary-border) ${pct}%, var(--background))`;
+const secondaryFill = (pct) => `color-mix(in oklab, var(--primary-border) ${pct}%, var(--card))`;
 /* Added to the stock utility of the same name, so Tailwind sorts it with that class: --tw-sort puts
    it right after the stock fill, and every other variant background (dark:, active:, aria-*:) after
    both. A rule outside the utility would beat those. Only an element carrying the utility under
@@ -49,6 +50,38 @@ export const ROW_INKS = {
   "@utility bg-selected": { "--muted-foreground": "var(--selected-muted-foreground)", ...LINK_INK },
   "@utility bg-row-hover": LINK_INK,
 };
+/* The solid brand surface. Like the row grounds it brings what reads on it to everything inside: the
+   inks, the hexagon states, the fill of a hovered button, and in light a white button with a brand
+   label. A Card or another white surface does not belong on it: it would take the white inks. */
+export const PANEL_HOVER = 10;
+const panelHover = `color-mix(in oklab, var(--panel-foreground) ${PANEL_HOVER}%, var(--panel))`;
+export const PANEL = {
+  "@utility bg-panel": {
+    "--background": "var(--panel)", "--foreground": "var(--panel-foreground)", "--muted-foreground": "var(--panel-muted-foreground)",
+    "--hex-done": "var(--panel-tile)", "--hex-alert": "var(--panel-alert)", "--hex-alert-ink": "var(--cta-foreground)", "--warning": "var(--cta)", "--warning-foreground": "var(--cta-foreground)",
+    "--muted": panelHover, "--accent": panelHover, "--accent-foreground": "var(--panel-foreground)", "--destructive": "var(--panel-foreground)",
+    "&:where(:not(.dark, .dark *))": { "--primary": "var(--panel-foreground)", "--primary-foreground": "var(--panel)", "--ring": "var(--panel-foreground)" },
+  },
+};
+/* The logo's honeycomb, very light, from the top left corner and faintly at the bottom right, fading
+   out: on an element with the `honeycomb` utility, and on the <main> of a page that is one empty
+   StateView. The drawing is a mask, so it takes the primary, a tenant's too. */
+const LATTICE = `url("data:image/svg+xml,${encodeURIComponent(fs.readFileSync(new URL("../../assets/hex-lattice-ink.svg", import.meta.url), "utf8").trim().replaceAll('"', "'").replace(/ stroke-opacity='[^']*'/, "")).replace(/%(20|2F|3A|3D|2C)/g, decodeURIComponent)}")`;
+const COMB_GROUND = { position: "relative", isolation: "isolate" };
+const comb = (pct) => `color-mix(in oklab, var(--primary) ${pct}%, transparent)`;
+const COMB = {
+  content: '""', position: "absolute", inset: "0", "z-index": "-1", "pointer-events": "none", "background-color": comb(10),
+  "mask-image": `${LATTICE}, radial-gradient(min(44rem, 110vw) min(30rem, 44svh) at 2% 2%, #000 6%, transparent 82%), radial-gradient(min(30rem, 80vw) min(20rem, 30svh) at 100% 100%, rgb(0 0 0 / 0.75), transparent 80%)`,
+  "mask-size": "132px 76.2px, auto, auto", "mask-composite": "intersect, add, add",
+};
+const EMPTY_PAGE = 'main:has([data-slot="state-view"][data-page])';
+export const HONEYCOMB = {
+  "@utility honeycomb": { ...COMB_GROUND, "&::before": COMB, "&:where(.dark *)::before": { "background-color": comb(7) } },
+  [`${EMPTY_PAGE}::before`]: COMB,
+  [`.dark ${EMPTY_PAGE}::before`]: { "background-color": comb(7) },
+};
+/* Layered, so a <main> that is `fixed` or `absolute` stays so. */
+export const HONEYCOMB_GROUND = { [EMPTY_PAGE]: COMB_GROUND };
 /* A dark panel inside a light selected row starts afresh. Layered, so an element that is both keeps the link ink. */
 export const DARK_INK_RESET = { ".dark": { "--primary-ink": "initial" } };
 export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--primary))" };
@@ -81,10 +114,14 @@ export const STOCK_OVERRIDES = [
     layer: "base",
     sel: ['[data-slot="table-cell"]'], decl: { height: "2.75rem", "font-variant-numeric": "tabular-nums" },
     keys: [["table", 'data-slot="table-cell"']] },
-  { why: "Stock table headings look like the rows under them; a tinted band and the quiet ink set them apart.",
+  { why: "Stock table headings look like the rows under them; a flat band in the brand hue sets them apart.",
     layer: "base",
-    sel: ['[data-slot="table-header"]'], decl: { "background-color": "color-mix(in oklab, var(--muted) 50%, transparent)" },
+    sel: ['[data-slot="table-header"]'], decl: { "background-color": "var(--secondary)" },
     keys: [["table", 'data-slot="table-header"']] },
+  { why: "The lines between rows are finer than the edge of the Card around them, so the figures stand out. A call-site border colour wins.",
+    layer: "base",
+    sel: ['[data-slot="table-row"]'], decl: { "border-color": "color-mix(in oklab, var(--border) 65%, transparent)" },
+    keys: [["table", "border-b transition-colors"]] },
   { why: "A table that runs to the edges of its Card (CardContent px-0) starts and ends on the Card's own text edge.",
     sel: ['[data-slot="card-content"].px-0 [data-slot="table-row"] > :first-child'], decl: { "padding-inline-start": "var(--card-spacing)" },
     keys: [["table", 'data-slot="table-row"'], ["card", 'data-slot="card-content"']] },
@@ -92,13 +129,11 @@ export const STOCK_OVERRIDES = [
     sel: ['[data-slot="card-content"].px-0 [data-slot="table-row"] > :last-child'], decl: { "padding-inline-end": "var(--card-spacing)" },
     keys: [["table", 'data-slot="table-row"'], ["card", 'data-slot="card-content"']] },
   { why: "The ink of those headings.",
-    sel: ['[data-slot="table-header"] [data-slot="table-head"].text-foreground'], decl: { color: "var(--muted-foreground)" },
+    sel: ['[data-slot="table-header"] [data-slot="table-head"].text-foreground'], decl: { color: "var(--secondary-foreground)" },
     keys: [["table", "whitespace-nowrap text-foreground"]] },
-  { why: "A stock Card is a hairline on the page's own white: it reads as an outline, not a sheet. A soft navy shadow lifts it; a call-site shadow utility still wins.",
-    layer: "base",
-    sel: ['[data-slot="card"]'],
-    decl: { "--tw-shadow": "0 1px 2px color-mix(in oklch, var(--brand-900) 6%, transparent), 0 12px 24px -16px color-mix(in oklch, var(--brand-900) 28%, transparent)" },
-    keys: [["card", "ring-1 ring-foreground/10"]] },
+  { why: "Their weight, in its own rule: a call-site weight replaces the class it is keyed on.",
+    sel: ['[data-slot="table-header"] [data-slot="table-head"].font-medium'], decl: { "font-weight": "600" },
+    keys: [["table", "align-middle font-medium whitespace-nowrap"]] },
   { why: "Stock Card titles are medium at body size, so a page of cards has no headings to scan; semibold gives it some.",
     sel: ['[data-slot="card-title"].font-medium'], decl: { "font-weight": "600", "letter-spacing": "-0.01em" },
     keys: [["card", "text-base leading-snug font-medium"]] },
@@ -454,6 +489,7 @@ ${decl(typeScale)}
 ${css(BOTTOM_BARS, "  ")}
   /* A dark panel inside a light selected row takes its own link ink. */
 ${css(DARK_INK_RESET, "  ")}
+${css(HONEYCOMB_GROUND, "  ")}
 }
 
 ${STOCK_OVERRIDES_CSS}
@@ -484,6 +520,10 @@ ${css(FOCUS_ROOM)}
 ${css(HOVER_UTILITIES, "")}
 /* bg-selected and bg-row-hover also set the inks that read on them. */
 ${css(ROW_INKS, "")}
+/* bg-panel: the solid brand surface, with everything that reads on it. */
+${css(PANEL, "")}
+/* honeycomb: the logo's lattice in two corners of an empty page or a sign-in form. */
+${css(HONEYCOMB, "")}
 /* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */
 @layer base {
 ${css(TABLE_STACK.base)}

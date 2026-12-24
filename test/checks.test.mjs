@@ -41,12 +41,17 @@ test("contrast: sabotage goes red", () => {
   fails(p, /light: --chart-3-foreground on --background/);
   p = clone(); p.themes.dark["accent-border"] = p.themes.dark.accent;
   fails(p, /dark: --accent-border vs --accent/);
-  p = clone(); p.themes.dark["selected-muted-foreground"] = p.themes.dark["muted-foreground"];
-  fails(p, /dark: --selected-muted-foreground on --selected is 3\.7/);
+  p = clone(); p.themes.dark["selected-muted-foreground"] = "oklch(0.75 0.03 211)";
+  fails(p, /dark: --selected-muted-foreground on --selected is 3\./);
   for (const t of ["light", "dark"]) {
-    p = clone(); p.themes[t]["selected-link"] = p.themes[t].primary;
+    p = clone(); p.themes[t]["selected-link"] = t === "light" ? "oklch(0.55 0.08 205)" : "oklch(0.7 0.09 205)";
     fails(p, new RegExp(`${t}: --selected-link on --selected `));
   }
+  p = clone(); p.themes.light.panel = "oklch(0.62 0.1 205)";
+  fails(p, /light: --panel-foreground on --panel /);
+  fails(p, /light: --panel on --panel-foreground\/90@panel/);
+  p = clone(); p.themes.dark["panel-tile"] = p.themes.dark.panel;
+  fails(p, /dark: --panel-tile vs --panel/);
   p = clone(); delete p.themes.dark.info;
   fails(p, /dark: role --info is missing/);
 });
