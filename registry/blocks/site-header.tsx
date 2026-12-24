@@ -55,6 +55,26 @@ function placeOnOpen(header: HTMLElement, d: HTMLDetailsElement) {
   panel.style.right = "auto"
 }
 
+/* Places every open <details> under `ref`: at mount (one opened before hydration), on open and on resize. */
+function usePlaceOnOpen(ref: React.RefObject<HTMLElement | null>) {
+  React.useEffect(() => {
+    const header = ref.current
+    if (!header) return
+    const onToggle = (e: Event) => {
+      const d = e.target as HTMLDetailsElement
+      if (d.open) placeOnOpen(header, d)
+    }
+    const placeAll = () => openDetails(header).forEach((d) => placeOnOpen(header, d))
+    placeAll()
+    header.addEventListener("toggle", onToggle, true)
+    window.addEventListener("resize", placeAll)
+    return () => {
+      header.removeEventListener("toggle", onToggle, true)
+      window.removeEventListener("resize", placeAll)
+    }
+  }, [ref])
+}
+
 /* Closes every open <details> under `ref` on Escape (focus returns to its summary), on a
    pointerdown outside it or on its own box (the menu's backdrop), when focus moves out of it
    (Tab past a menu's last link), on a click on a link
@@ -134,22 +154,7 @@ function SiteHeader({
 }) {
   const ref = React.useRef<HTMLElement>(null)
   useDisclosureDismiss(ref, closeKey)
-  React.useEffect(() => {
-    const header = ref.current
-    if (!header) return
-    const onToggle = (e: Event) => {
-      const d = e.target as HTMLDetailsElement
-      if (d.open) placeOnOpen(header, d)
-    }
-    const placeAll = () => openDetails(header).forEach((d) => placeOnOpen(header, d))
-    placeAll()
-    header.addEventListener("toggle", onToggle, true)
-    window.addEventListener("resize", placeAll)
-    return () => {
-      header.removeEventListener("toggle", onToggle, true)
-      window.removeEventListener("resize", placeAll)
-    }
-  }, [])
+  usePlaceOnOpen(ref)
   const current = (l: SiteHeaderLink) => (l.current ? (l.href.includes("#") ? "location" : "page") : undefined)
   /* A link with its parts, each a grid item: icon, title (its status on the same line),
      description and, on the desktop panel's card only, the image at the foot. */
@@ -235,6 +240,7 @@ function SiteHeader({
 export {
   SiteHeader,
   useDisclosureDismiss,
+  usePlaceOnOpen,
   type SiteHeaderLinkProps,
   type SiteHeaderItem,
   type SiteHeaderLink,

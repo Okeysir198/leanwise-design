@@ -1198,6 +1198,18 @@
       "sourcePath": "preview/src/ui/tooltip.tsx"
     },
     {
+      "name": "AppHeader",
+      "sourcePath": "registry/blocks/app-header.tsx"
+    },
+    {
+      "name": "AppHeaderRow",
+      "sourcePath": "registry/blocks/app-header.tsx"
+    },
+    {
+      "name": "stepAside",
+      "sourcePath": "registry/blocks/app-header.tsx"
+    },
+    {
       "name": "AppShell",
       "sourcePath": "registry/blocks/app-shell.tsx"
     },
@@ -1286,6 +1298,14 @@
       "sourcePath": "registry/blocks/chat.tsx"
     },
     {
+      "name": "CodeInput",
+      "sourcePath": "registry/blocks/code-input.tsx"
+    },
+    {
+      "name": "CompanyLabel",
+      "sourcePath": "registry/blocks/company-label.tsx"
+    },
+    {
       "name": "FileUpload",
       "sourcePath": "registry/blocks/file-upload.tsx"
     },
@@ -1300,6 +1320,18 @@
     {
       "name": "Flow",
       "sourcePath": "registry/blocks/flow.tsx"
+    },
+    {
+      "name": "HexBoard",
+      "sourcePath": "registry/blocks/hex-board.tsx"
+    },
+    {
+      "name": "HexLegend",
+      "sourcePath": "registry/blocks/hex-board.tsx"
+    },
+    {
+      "name": "HexMark",
+      "sourcePath": "registry/blocks/hex-board.tsx"
     },
     {
       "name": "CrossCheckIcon",
@@ -1326,6 +1358,10 @@
       "sourcePath": "registry/blocks/login-card.tsx"
     },
     {
+      "name": "PasswordInput",
+      "sourcePath": "registry/blocks/password-input.tsx"
+    },
+    {
       "name": "SaveBar",
       "sourcePath": "registry/blocks/save-bar.tsx"
     },
@@ -1338,12 +1374,40 @@
       "sourcePath": "registry/blocks/setup-checklist.tsx"
     },
     {
+      "name": "SignInForm",
+      "sourcePath": "registry/blocks/sign-in-form.tsx"
+    },
+    {
       "name": "SiteHeader",
       "sourcePath": "registry/blocks/site-header.tsx"
     },
     {
       "name": "useDisclosureDismiss",
       "sourcePath": "registry/blocks/site-header.tsx"
+    },
+    {
+      "name": "usePlaceOnOpen",
+      "sourcePath": "registry/blocks/site-header.tsx"
+    },
+    {
+      "name": "FeatureCard",
+      "sourcePath": "registry/blocks/stat-card.tsx"
+    },
+    {
+      "name": "HexGauge",
+      "sourcePath": "registry/blocks/stat-card.tsx"
+    },
+    {
+      "name": "Meter",
+      "sourcePath": "registry/blocks/stat-card.tsx"
+    },
+    {
+      "name": "StatCard",
+      "sourcePath": "registry/blocks/stat-card.tsx"
+    },
+    {
+      "name": "StatChange",
+      "sourcePath": "registry/blocks/stat-card.tsx"
     },
     {
       "name": "StateView",
@@ -1360,6 +1424,22 @@
     {
       "name": "ThemeToggle",
       "sourcePath": "registry/blocks/theme-toggle.tsx"
+    },
+    {
+      "name": "Timeline",
+      "sourcePath": "registry/blocks/timeline.tsx"
+    },
+    {
+      "name": "UserLabel",
+      "sourcePath": "registry/blocks/user-menu.tsx"
+    },
+    {
+      "name": "UserMenu",
+      "sourcePath": "registry/blocks/user-menu.tsx"
+    },
+    {
+      "name": "WorkPanel",
+      "sourcePath": "registry/blocks/work-panel.tsx"
     }
   ],
   "startingPoints": [],
@@ -1491,18 +1571,25 @@
       "name": "App bars, 375px"
     },
     {
+      "path": "preview/cards/app-frame.card.html",
+      "group": "Blocks",
+      "viewport": "1200x940",
+      "subtitle": "AppShell with UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput half typed, wrong, and wrong with its digits kept",
+      "name": "App frame"
+    },
+    {
       "path": "preview/cards/app-shell.card.html",
       "group": "Blocks",
       "viewport": "1200x760",
-      "subtitle": "Stock sidebar-07 shape: sidebar with the current-page bar, breadcrumb header, section nav in the content",
+      "subtitle": "Stock sidebar-07 shape: sidebar with the current-page tint, breadcrumb header, section nav in the content",
       "name": "App shell"
     },
     {
       "path": "preview/cards/blocks.card.html",
       "group": "Blocks",
       "viewport": "1100x900",
-      "subtitle": "Stock dashboard-01 section cards, StateView (loading / empty / error) and FileUpload",
-      "name": "Section cards, state, upload"
+      "subtitle": "StateView (loading / empty / error) and FileUpload",
+      "name": "State, upload"
     },
     {
       "path": "preview/cards/chat-320.card.html",
@@ -1547,6 +1634,20 @@
       "name": "Film player"
     },
     {
+      "path": "preview/cards/hex-board.card.html",
+      "group": "Blocks",
+      "viewport": "1100x760",
+      "subtitle": "HexBoard, HexLegend and HexMark: one cell per piece of work in the logo's hexagon; a waiting cell has a dot, an alert a cross",
+      "name": "Hex board"
+    },
+    {
+      "path": "preview/cards/login-card.card.html",
+      "group": "Blocks",
+      "viewport": "1200x1240",
+      "subtitle": "LoginCard alone, and with aside: the form beside the navy brand panel; PasswordInput shows and hides what is typed",
+      "name": "Sign-in page"
+    },
+    {
       "path": "preview/cards/marketing-mobile.card.html",
       "group": "Blocks",
       "viewport": "320x900",
@@ -1568,11 +1669,25 @@
       "name": "Setup checklist"
     },
     {
+      "path": "preview/cards/sign-in-form.card.html",
+      "group": "Blocks",
+      "viewport": "1200x1180",
+      "subtitle": "SignInForm inside a LoginCard: an email and a code; email or username with a password; a field error; while the request runs",
+      "name": "Sign-in form"
+    },
+    {
       "path": "preview/cards/site-header-panel.card.html",
       "group": "Blocks",
       "viewport": "1280x900",
       "subtitle": "SiteHeader with a group's panel open: heading line, link cards with image, icon, status and description, a featured column and a footer link; LanguageToggle and a binary ThemeToggle in the actions",
       "name": "Site header panel"
+    },
+    {
+      "path": "preview/cards/stat-card.card.html",
+      "group": "Blocks",
+      "viewport": "1100x900",
+      "subtitle": "StatCard, HexGauge on the one filled FeatureCard, and Meter in a full-width table: the numbers of a report page",
+      "name": "Statistic cards"
     },
     {
       "path": "preview/cards/story-player.card.html",
@@ -1587,6 +1702,13 @@
       "viewport": "900x1400",
       "subtitle": "A product told as app frames beside their captions; static below 1024px, scroll-scrubbed and sticky above",
       "name": "Story"
+    },
+    {
+      "path": "preview/cards/timeline.card.html",
+      "group": "Blocks",
+      "viewport": "1100x640",
+      "subtitle": "Timeline as a vertical history and, with milestones, side by side; solid line up to the current step, dashed after it",
+      "name": "Timeline and milestones"
     },
     {
       "path": "preview/cards/charts.card.html",
@@ -1900,6 +2022,24 @@
       "definedIn": "theme.css"
     },
     {
+      "name": "--primary-deep",
+      "value": "oklch(0.46 0.078 208)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--primary-bright",
+      "value": "oklch(0.65 0.11 200)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--destructive-bright",
+      "value": "oklch(0.63 0.21 25)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
       "name": "--chart-1",
       "value": "#0C727B",
       "kind": "color",
@@ -1907,7 +2047,7 @@
     },
     {
       "name": "--chart-2",
-      "value": "#024576",
+      "value": "oklch(0.64 0.12 233)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -1937,7 +2077,7 @@
     },
     {
       "name": "--chart-2-foreground",
-      "value": "#024576",
+      "value": "oklch(0.49 0.1 235)",
       "kind": "color",
       "definedIn": "theme.css"
     },

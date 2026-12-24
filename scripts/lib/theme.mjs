@@ -18,6 +18,9 @@ export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH
    primary/80 (white on it is 3.8:1 in light) and deepens to destructive/20, dark /30 (4.2:1, 4.1:1 on
    a card). `check contrast` measures the label on these same numbers. */
 export const HOVER_FILL = { primary: 90, destructive: 12, destructiveDark: 22 };
+/* The secondary button's fill in light, a share of --primary-border on the page: at rest and under the pointer. */
+export const SECONDARY_FILL = { rest: 60, hover: 85 };
+const secondaryFill = (pct) => `color-mix(in oklab, var(--primary-border) ${pct}%, var(--background))`;
 /* Added to the stock utility of the same name, so Tailwind sorts it with that class: --tw-sort puts
    it right after the stock fill, and every other variant background (dark:, active:, aria-*:) after
    both. A rule outside the utility would beat those. Only an element carrying the utility under
@@ -50,6 +53,13 @@ export const ROW_INKS = {
 export const DARK_INK_RESET = { ".dark": { "--primary-ink": "initial" } };
 export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--primary))" };
 
+/* Every Button, also one that a menu trigger or a dialog's close gave its own data-slot (`asChild`). */
+const BUTTON = ".group\\/button";
+/* The sidebar's current page: data-active is "true" on Radix, empty on Base UI, and "false" on the other Radix items. */
+const ACTIVE = '[data-active]:not([data-active="false"])';
+const CURRENT_PAGE = `[data-slot="sidebar-menu-button"]${ACTIVE}`;
+const COLLAPSED_PAGE = `[data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\\:bg-sidebar-accent${ACTIVE}`;
+
 /**
  * Overrides of STOCK shadcn defaults, keyed on the stock class so a call-site utility
  * (tailwind-merge drops the default) still wins. ONE table: theme.css prints it,
@@ -60,16 +70,89 @@ export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--pr
  * call-site utility on the same element must still beat.
  */
 export const STOCK_OVERRIDES = [
+  { why: "Stock breadcrumbs set the current page in the same weight as the trail; it is where the reader is.",
+    sel: ['[data-slot="breadcrumb-page"].font-normal'], decl: { "font-weight": "600" },
+    keys: [["breadcrumb", "font-normal text-foreground"]] },
+  { why: "Stock Card padding is 16px at every width; from a tablet up 20px gives the content air. A smaller Card and a call-site --card-spacing keep theirs.",
+    media: "(width >= 48rem)",
+    sel: ['[data-slot="card"].\\[--card-spacing\\:--spacing\\(4\\)\\]:not([data-size="sm"])'], decl: { "--card-spacing": "1.25rem" },
+    keys: [["card", "[--card-spacing:--spacing(4)]"]] },
+  { why: "Stock table rows are 36px and touch each other; 44px reads and taps better. A cell's height is a minimum, and a call-site height wins. Figures line up in every table.",
+    layer: "base",
+    sel: ['[data-slot="table-cell"]'], decl: { height: "2.75rem", "font-variant-numeric": "tabular-nums" },
+    keys: [["table", 'data-slot="table-cell"']] },
+  { why: "Stock table headings look like the rows under them; a tinted band and the quiet ink set them apart.",
+    layer: "base",
+    sel: ['[data-slot="table-header"]'], decl: { "background-color": "color-mix(in oklab, var(--muted) 50%, transparent)" },
+    keys: [["table", 'data-slot="table-header"']] },
+  { why: "A table that runs to the edges of its Card (CardContent px-0) starts and ends on the Card's own text edge.",
+    sel: ['[data-slot="card-content"].px-0 [data-slot="table-row"] > :first-child'], decl: { "padding-inline-start": "var(--card-spacing)" },
+    keys: [["table", 'data-slot="table-row"'], ["card", 'data-slot="card-content"']] },
+  { why: "The same, at the end.",
+    sel: ['[data-slot="card-content"].px-0 [data-slot="table-row"] > :last-child'], decl: { "padding-inline-end": "var(--card-spacing)" },
+    keys: [["table", 'data-slot="table-row"'], ["card", 'data-slot="card-content"']] },
+  { why: "The ink of those headings.",
+    sel: ['[data-slot="table-header"] [data-slot="table-head"].text-foreground'], decl: { color: "var(--muted-foreground)" },
+    keys: [["table", "whitespace-nowrap text-foreground"]] },
+  { why: "A stock Card is a hairline on the page's own white: it reads as an outline, not a sheet. A soft navy shadow lifts it; a call-site shadow utility still wins.",
+    layer: "base",
+    sel: ['[data-slot="card"]'],
+    decl: { "--tw-shadow": "0 1px 2px color-mix(in oklch, var(--brand-900) 6%, transparent), 0 12px 24px -16px color-mix(in oklch, var(--brand-900) 28%, transparent)" },
+    keys: [["card", "ring-1 ring-foreground/10"]] },
+  { why: "Stock Card titles are medium at body size, so a page of cards has no headings to scan; semibold gives it some.",
+    sel: ['[data-slot="card-title"].font-medium'], decl: { "font-weight": "600", "letter-spacing": "-0.01em" },
+    keys: [["card", "text-base leading-snug font-medium"]] },
+  { why: "Stock fills a hovered sidebar item like the current page, so two items look current; hover is half that tint.",
+    sel: [`[data-slot="sidebar-menu-button"].hover\\:bg-sidebar-accent:not(${ACTIVE}):hover`],
+    decl: { "background-color": "color-mix(in oklab, var(--sidebar-accent) 45%, transparent)", color: "var(--sidebar-foreground)" },
+    keys: [["sidebar", "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"]] },
+  { why: "On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge. The variable, not the edge itself, so focus, an invalid state and a call-site border keep theirs.",
+    sel: [`${BUTTON}.border-border.bg-background:not(.dark *)`], decl: { "--border": "var(--primary-border)" },
+    keys: [["button", "border-border bg-background hover:bg-muted"]] },
+  { why: "The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable in light; it takes a clearer cyan.",
+    sel: [`${BUTTON}.bg-secondary:not(.dark *)`], decl: { "--secondary": secondaryFill(SECONDARY_FILL.rest) },
+    keys: [["button", "bg-secondary text-secondary-foreground"]] },
+  { why: "The same button under the pointer.",
+    sel: [`${BUTTON}.bg-secondary[class*="hover:bg-[color-mix(in_oklch,var(--secondary)"]:not(.dark *):hover`], decl: { "background-color": secondaryFill(SECONDARY_FILL.hover) },
+    keys: [["button", "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary)"]] },
+  { why: "Those two variables are the button's own: a Separator or a Badge inside it keeps the page's.",
+    sel: [`${BUTTON}:is(.border-border.bg-background, .bg-secondary):not(.dark *) > *`], decl: { "--border": themes.light.border, "--secondary": themes.light.secondary },
+    keys: [["button", "border-border bg-background hover:bg-muted"], ["button", "bg-secondary text-secondary-foreground"]] },
+  { why: "Stock sidebar items touch, so the hovered one and the current page beside it read as one box.",
+    sel: ['[data-slot="sidebar-menu"].gap-0'], decl: { gap: "0.25rem" },
+    keys: [["sidebar", "flex w-full min-w-0 flex-col gap-0"]] },
+  { why: "The current page in the sidebar is a tint alone, a weak sign on its own: its name is semibold.",
+    sel: [`[data-slot="sidebar-menu-button"].data-active\\:font-medium${ACTIVE}`], decl: { "font-weight": "600" },
+    keys: [["sidebar", "data-active={isActive}"], ["sidebar", "data-active:font-medium"]] },
+  { why: "The same page's icon takes the primary, so the row is marked twice.",
+    layer: "base",
+    sel: [`${CURRENT_PAGE} > svg`], decl: { color: "var(--sidebar-primary)" },
+    keys: [["sidebar", "data-active={isActive}"]] },
+  { why: "Collapsed to icons there is no name to embolden, so the current page is a solid square with a light icon.",
+    sel: [COLLAPSED_PAGE, `${COLLAPSED_PAGE} > svg`],
+    decl: { "background-color": "var(--sidebar-primary)", color: "var(--sidebar-primary-foreground)" },
+    keys: [["sidebar", "data-active:bg-sidebar-accent"], ["sidebar", 'data-collapsible={state === "collapsed" ? collapsible : ""}']] },
+  { why: "Forced colours drop every tint, the current page's too; the system's own selection colours mark it.",
+    media: "(forced-colors: active)",
+    sel: [CURRENT_PAGE, `${CURRENT_PAGE} > svg`, COLLAPSED_PAGE, `${COLLAPSED_PAGE} > svg`],
+    decl: { "forced-color-adjust": "none", "background-color": "Highlight", color: "HighlightText" },
+    keys: [["sidebar", "data-active={isActive}"]] },
   { why: "The stock ScrollArea thumb paints bg-border, too faint to find on a card.",
     sel: ['[data-slot="scroll-area-thumb"]'], decl: { "background-color": "var(--scrollbar)" },
     keys: [["scroll-area", 'data-slot="scroll-area-thumb"']] },
   { why: 'Stock Switch paints "off" with --input, a teal-grey too close to the primary "on".',
-    sel: ['[data-slot="switch"][data-state="unchecked"]'], decl: { "background-color": "var(--switch-track)" },
+    sel: ['[data-slot="switch"]:is([data-state="unchecked"], [data-unchecked])'], decl: { "background-color": "var(--switch-track)" },
     keys: [["switch", "data-unchecked:bg-input"]] },
   { why: "Stock inactive Tabs trigger is text-foreground/60: 4.5:1 exactly on muted, under once rendered.",
-    sel: ['[data-slot="tabs-trigger"].text-foreground\\/60:not([data-state="active"]):not(:hover)'],
+    sel: ['[data-slot="tabs-trigger"].text-foreground\\/60:not([data-state="active"], [data-active], :hover)'],
     decl: { color: "var(--muted-foreground)" },
     keys: [["tabs", "text-foreground/60"]] },
+  { why: "The line under the current tab is stock foreground; every other current mark (section nav, bottom nav, sidebar) is the primary.",
+    sel: ['[data-slot="tabs-trigger"].after\\:bg-foreground::after'], decl: { "background-color": "var(--primary)" },
+    keys: [["tabs", "after:bg-foreground"]] },
+  { why: "Stock fills the Command search field with input/30: on a white panel that is the grey of a disabled field.",
+    sel: ['[data-slot="command-input-wrapper"] > .bg-input\\/30:not(.dark *)'], decl: { "background-color": "transparent", "border-color": "var(--input)" },
+    keys: [["command", "border-input/30 bg-input/30"]] },
   { why: "The neutral secondary chip has no edge: on a selected row it is the same tint as the ground and disappears. The soft status chips all carry a -border role; this gives it one (not while focused, where the stock focus border wins).",
     sel: ['[data-slot="badge"].bg-secondary:not(:focus-visible)'], decl: { "border-color": "var(--accent-border)" },
     keys: [["badge", "bg-secondary"]] },
@@ -213,7 +296,7 @@ export const TABLE_STACK = {
       /* Below the cards, as caption-bottom puts it below the table. */
       '.table-stack > [data-slot="table-caption"]': { display: "block", order: "1" },
       [ROW]: { display: "flex", "flex-direction": "column", gap: "0.375rem", padding: "0.75rem 1rem", "border-radius": "var(--radius)" },
-      [CELL]: { "overflow-wrap": "anywhere" },
+      [CELL]: { height: "auto", "overflow-wrap": "anywhere" },
       [`${CELL}[data-label]::before`]: {
         content: "attr(data-label)", display: "block", "font-size": "var(--text-xs)",
         "line-height": "var(--text-xs--line-height)", "font-weight": "400", color: "var(--muted-foreground)",
@@ -232,6 +315,15 @@ export const TABLE_STACK = {
       [`${CELL}[data-label]`]: { "text-align": "start" },
     },
   },
+};
+
+/* `item-rows` on an ItemGroup: one list with a hairline between rows, not a stack of boxes.
+   Unlayered and keyed on the slots: it replaces the stock gap, radius and side padding. */
+export const ITEM_ROWS = {
+  '.item-rows[data-slot="item-group"]': { gap: "0" },
+  '.item-rows[data-slot="item-group"] [data-slot="item"]': { "border-radius": "0", "border-width": "0", "padding-inline": "0", "padding-block": "0.75rem" },
+  /* The row is the Item, or a role="listitem" around an Item that is a link or a button. */
+  '.item-rows[data-slot="item-group"] > :not(:first-child)': { "border-top": "1px solid var(--border)" },
 };
 
 export const FONTS = {
@@ -268,6 +360,8 @@ export const FOCUS_FIELDS =
   '[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible)';
 
 export const RADIUS = "0.625rem";
+/* Cards and panels. */
+export const RADIUS_XL = "calc(var(--radius) * 1.6)";
 
 
 /* Every palette role, plus the ramp, becomes a Tailwind colour utility. */
@@ -285,7 +379,7 @@ export function buildThemeCss({ strict = false } = {}) {
     "radius-sm": "calc(var(--radius) * 0.6)",
     "radius-md": "calc(var(--radius) * 0.8)",
     "radius-lg": "var(--radius)",
-    "radius-xl": "calc(var(--radius) * 1.4)",
+    "radius-xl": RADIUS_XL,
   };
   /* Emitted unconditionally (`static`) so plain CSS such as marketing.css can read
      the scale even where no utility uses it. */
@@ -395,6 +489,8 @@ ${css(ROW_INKS, "")}
 ${css(TABLE_STACK.base)}
 }
 ${css(TABLE_STACK.unlayered, "")}
+/* item-rows on an ItemGroup: one list with a hairline between rows. */
+${css(ITEM_ROWS, "")}
 /* A scroll area that rests quiet (a chat log, a side panel): a thin, faint thumb that takes the
    full thumb role while the pointer or focus is inside it. Where ::-webkit-scrollbar exists
    (Chromium, Safari), \`thin\` still draws a 10px bar with arrow buttons on a fine pointer, so

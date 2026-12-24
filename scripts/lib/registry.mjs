@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ramp, themes } from "../../src/palette.mjs";
-import { RADIUS, BOTTOM_BARS, DARK_INK_RESET, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, HOVER_UTILITIES, ROW_INKS, TABLE_STACK, TEXT_PRIMARY, stockOverridesObject } from "./theme.mjs";
+import { RADIUS, RADIUS_XL, BOTTOM_BARS, DARK_INK_RESET, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, HOVER_UTILITIES, ITEM_ROWS, ROW_INKS, TABLE_STACK, TEXT_PRIMARY, stockOverridesObject } from "./theme.mjs";
 
 const HOMEPAGE = "https://github.com/Okeysir198/leanwise-design";
 const { version: VERSION } = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
@@ -36,6 +36,7 @@ const { "@layer base": baseOverrides = {}, ...overrides } = stockOverridesObject
 const cssVars = {
   theme: {
     "color-brand": "var(--brand-600)",
+    "radius-xl": RADIUS_XL,
     ...TEXT_PRIMARY,
     ...Object.fromEntries(Object.keys(ramp).map((k) => [`color-brand-${k}`, `var(--brand-${k})`])),
   },
@@ -110,6 +111,7 @@ export const ITEMS = [
       ...HOVER_UTILITIES,
       ...ROW_INKS,
       ...TABLE_STACK.unlayered,
+      ...ITEM_ROWS,
       [FOCUS_FIELDS]: {
         outline: "none",
         "border-color": "var(--ring)",
@@ -128,13 +130,23 @@ export const ITEMS = [
   block("story", "Story", "A product told as a few app frames beside their captions: static and complete without motion, scroll-scrubbed with a sticky frame on wide screens. Styled by marketing.css.", []),
   block("story-player", "Story player", "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.", [], ["lucide-react", SELF]),
   block("film-player", "Film player", "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.", [], ["lucide-react", SELF]),
-  block("login-card", "Login card", "One-column sign-in page: a single Card centred on the muted ground, logo + title + description header, a notice slot and the form.", ["card"]),
+  block("login-card", "Login card", "The sign-in page: a single Card centred on the muted ground, or, with `aside`, the form beside a brand panel. Logo, title and description, a notice slot, the form, a corner for the language and theme, a footer.", ["card"]),
   block("theme-toggle", "Theme toggle", "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.", ["button"], ["lucide-react", SELF]),
   block("site-header", "Site header", "Marketing header that works with JavaScript off: nav groups open native <details> panels of link cards (image, icon, status, description, featured column, footer link); below 1024px a <details> menu opens a sheet over a dimmed page with menuFooter at its foot; actions and the CTA stay at every width; links render through linkAs. Styled by marketing.css.", [], ["lucide-react"]),
   block("chat-frame", "Chat frame", "The chat block's frame, header and title alone (ChatFrame, ChatHeader, ChatTitle, CHAT_LINK_CLASS), for a loading stand-in that should not carry the rest. Styled by marketing.css.", [], ["radix-ui"]),
   block("chat", "Chat", "A presentational chat panel: frame (an inset card on a phone, a bottom-end card from 640px; on a Sheet, Drawer or native <dialog>), header, log, bottom-anchored empty state, full-width question chips, user and assistant messages, sources, answer actions, thinking row, notices and the composer. Markup and styling only; the consumer owns behaviour. Styled by marketing.css.", ["button", "input-group", "spinner", `${NS}/chat-frame`], ["lucide-react", "radix-ui"]),
   block("language-toggle", "Language toggle", "One link to the other locale: a globe and the code it goes to, named by that code and a label you pass; links render through linkAs.", ["button"], ["lucide-react"]),
   block("illustrations", "Illustrations", "A matched lucide-compatible icon and abstract 16:9 inline SVG per module (test plan, cross-check), coloured by theme roles, so both themes work.", []),
+  block("hex-board", "Hex board", "Work as a honeycomb in the logo's hexagon: HexBoard (one cell per lot, person or conversation, coloured and marked by state), HexLegend (the counts) and HexMark (a company or a row in that shape).", []),
+  block("timeline", "Timeline", "What happened and what comes next, in order: a vertical history or, with `milestones`, steps side by side from md up. Nodes are the hex-board's HexMark.", [`${NS}/hex-board`], ["lucide-react"]),
+  block("password-input", "Password input", "A password field with a show/hide button on the stock InputGroup; hidden again when the form is sent.", ["input-group"], ["lucide-react"]),
+  block("sign-in-form", "Sign-in form", "The form inside a login-card: provider buttons, an email or an email-or-username field, an optional password, one link, the app's own fields, and an error at its field. The app gets the values and does the request.", ["button", "field", "input", "spinner", `${NS}/password-input`]),
+  block("company-label", "Company label", "Which company the person works in, for the top of the user-menu and an invitation: its hexagon and name, nothing to press.", [`${NS}/hex-board`]),
+  block("user-menu", "User menu", "The person signed in, their company and their menu items: a row at the foot of the sidebar. UserLabel is its picture and name alone, for a phone's menu.", ["avatar", "dropdown-menu", "sidebar", `${NS}/company-label`], ["lucide-react"]),
+  block("app-header", "App header", "An app's header on a phone: one bar with the brand, the page's title or the way back, one action, and a full-screen native <details> menu with the person, the pages and a footer. It steps aside while the page scrolls down. Styled by marketing.css.", ["badge", `${NS}/site-header`], ["lucide-react"]),
+  block("stat-card", "Statistic card", "The numbers of a report page: StatCard (a number, its change and its trend), HexGauge (a share as the logo's hexagon), FeatureCard (the one filled card of a page), Meter (a share in a table cell) and StatChange.", ["card", `${NS}/hex-board`], ["lucide-react"]),
+  block("work-panel", "Work panel", "The top of a start page: what needs the person, one button, and all the work as a hex-board with its counts.", [`${NS}/hex-board`]),
+  block("code-input", "Code input", "A 6-digit sign-in code on the stock InputOTP; each digit draws one side of the logo's hexagon.", ["input-otp"]),
   block("app-shell", "App shell", "The stock sidebar-07 shape with the nav as data: collapsible Sidebar, grouped menu with badges, rail, and a header with trigger + Breadcrumb slot.", ["sidebar", "separator", "breadcrumb", "tooltip"]),
 ];
 
