@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LeanWise</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .blk { rx: var(--radius-xl); }
+  .navy { fill: var(--navy); } .cyan { fill: var(--primary); } .amber { fill: var(--cta); } .tint { fill: var(--brand-200); } .cell { fill: var(--brand-400); }
+  .words { position: absolute; left: 32px; bottom: 32px; max-width: 440px; }
+  .name { margin: 0; font-size: 88px; line-height: .95; font-weight: 600; letter-spacing: -.03em; }
+  .tag { margin: 12px 0 0 4px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      navy 288x208 off the top right (largest) · primary 160x208 · brand-200 176x64 off the right · cta 96x32, small because amber is rationed
+  arrangement a staggered pair: the primary hangs lower than the navy, satellites under the navy, 16px gutters
+  pattern     literal motif: the logo's flat-top hexagon, one cell per piece of work, in brand-400 with one waiting cell in cta
+  scales      sides in 16px steps, gutters 16px, corners radius-xl
+-->
+<rect class="navy blk" x="192" y="-16" width="304" height="208"/>
+<rect class="cyan blk" x="16" y="48" width="160" height="208"/>
+<rect class="amber blk" x="192" y="208" width="96" height="48"/>
+<rect class="tint blk" x="304" y="208" width="192" height="48"/>
+<polygon class="cell" points="258.0,88.1 247.0,107.2 225.0,107.2 214.0,88.1 225.0,69.1 247.0,69.1"/>
+<polygon class="cell" points="258.0,132.2 247.0,151.3 225.0,151.3 214.0,132.2 225.0,113.2 247.0,113.2"/>
+<polygon class="cell" points="297.0,66.1 286.0,85.1 264.0,85.1 253.0,66.1 264.0,47.0 286.0,47.0"/>
+<polygon class="cell" points="297.0,110.2 286.0,129.2 264.0,129.2 253.0,110.2 264.0,91.1 286.0,91.1"/>
+<polygon class="cell" points="297.0,154.3 286.0,173.3 264.0,173.3 253.0,154.3 264.0,135.2 286.0,135.2"/>
+<polygon class="cell" points="336.0,44.0 325.0,63.1 303.0,63.1 292.0,44.0 303.0,24.9 325.0,24.9"/>
+<polygon class="cell" points="336.0,88.1 325.0,107.2 303.0,107.2 292.0,88.1 303.0,69.1 325.0,69.1"/>
+<polygon class="cell" points="336.0,132.2 325.0,151.3 303.0,151.3 292.0,132.2 303.0,113.2 325.0,113.2"/>
+<polygon class="cell" points="375.0,66.1 364.0,85.1 342.0,85.1 331.0,66.1 342.0,47.0 364.0,47.0"/>
+<polygon class="cell" points="375.0,110.2 364.0,129.2 342.0,129.2 331.0,110.2 342.0,91.1 364.0,91.1"/>
+<polygon class="cell" points="414.0,44.0 403.0,63.1 381.0,63.1 370.0,44.0 381.0,24.9 403.0,24.9"/>
+<polygon class="amber" points="414.0,88.1 403.0,107.2 381.0,107.2 370.0,88.1 381.0,69.1 403.0,69.1"/>
+<polygon class="cell" points="414.0,132.2 403.0,151.3 381.0,151.3 370.0,132.2 381.0,113.2 403.0,113.2"/>
+<polygon class="cell" points="453.0,66.1 442.0,85.1 420.0,85.1 409.0,66.1 420.0,47.0 442.0,47.0"/>
+<polygon class="cell" points="453.0,110.2 442.0,129.2 420.0,129.2 409.0,110.2 420.0,91.1 442.0,91.1"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">LeanWise</h1>
+<p class="tag">One look for every LeanWise app: cyan, navy, a little amber.</p>
+</div>
+</div>
+</body>
+</html>
