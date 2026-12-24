@@ -24,7 +24,8 @@ function CodeInput({ value, onChange, invalid = false, disabled, label = "Code, 
   return (
     <div data-slot="code-input" className={cn("flex flex-col gap-4", className)}>
       <svg viewBox="11.5 1.5 87 77" aria-hidden="true" className="h-24 self-center" fill="none" strokeLinecap="round" strokeWidth="7">
-        {SIDES.map((d) => <path key={d} d={d} className={invalid ? "stroke-destructive/40" : "stroke-border"} />)}
+        {/* One path: six see-through lines would show a dark dot where their round ends overlap. */}
+        <path d="M35 5H75L95 40L75 75H35L15 40Z" strokeLinejoin="round" className={invalid ? "stroke-destructive/40" : "stroke-border"} />
         {SIDES.map((d, i) => (
           <path
             key={d} d={d} pathLength="1" strokeDasharray="1.2" strokeDashoffset={i < value.length ? 0 : 1.2} opacity={i < value.length ? 1 : 0}
