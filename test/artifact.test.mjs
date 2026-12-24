@@ -1,12 +1,14 @@
 /* The build of the Design System artifact (scripts/lib/artifact.mjs). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { artifactBundle, buildArtifact, changes, darkByAttribute, groupedAssets, INDEX, liveFiles, mergeIndex, REACT_18, sha256 } from "../scripts/lib/artifact.mjs";
 import { ROOT } from "./_root.mjs";
 
 const RELEASE = { tag: "v0.0.0", sha: "abcdef0", repo: "owner/name", at: "2026-01-02T03:04:05Z" };
-const build = () => buildArtifact(ROOT, path.join(ROOT, "preview/artifact"), RELEASE);
+const build = () => buildArtifact(ROOT, RELEASE);
 
 /* React 18 in what matters here: a function component never sees `ref`, a forwardRef one gets it second, a key is text. */
 const react = (version) => ({
@@ -88,10 +90,17 @@ test("artifact: the list is read from the answer itself, pretty or not, and from
   const files = [{ path: "SKILL.md", size: 1, sha256: "e".repeat(64) }, { path: "project/a.md", size: 1, content_type: "text/markdown", sha256: "a".repeat(64) }, { path: INDEX, size: 1, sha256: "b".repeat(64) }];
   const want = { slug: "s", version: "2", files: { "project/a.md": "a".repeat(64), [INDEX]: "b".repeat(64) } };
   const older = files.map((f) => ({ ...f, sha256: "c".repeat(64) }));
-  const answer = (list) => ({ files: list, slug: "s", version: "2" }), line = (list) => JSON.stringify({ message: { content: JSON.stringify(answer(list)) } });
+  const answer = (list) => ({ files: list, slug: "s", version: "2" });
+  let id = 0;
+  const line = (list, tool = "list_files") => [
+    { message: { content: [{ type: "tool_use", id: `t${++id}`, name: `mcp__claude-artifacts__${tool}`, input: {} }] } },
+    { message: { content: [{ type: "tool_result", tool_use_id: `t${id}`, content: [{ type: "text", text: JSON.stringify(answer(list)) }] }] }, toolUseResult: JSON.stringify(answer(list)) },
+  ].map((l) => JSON.stringify(l)).join("\n");
   assert.deepEqual(liveFiles(JSON.stringify(answer(files))), want);
   assert.deepEqual(liveFiles(JSON.stringify(answer(files), null, 2)), want);
   assert.deepEqual(liveFiles([line(older), line(files), '{"message":"after"}'].join("\n")), want);
+  assert.deepEqual(liveFiles([line(files), line(older.slice(2), "read_file")].join("\n")), want, "read_file lists only what it read");
+  assert.throws(() => liveFiles(line(files, "read_file")), /no list/);
   assert.throws(() => liveFiles("nothing here"), /no list/);
 });
 
@@ -102,4 +111,13 @@ test("artifact: the artifact's own index keeps what a person changed and learns 
     title: "Renamed", libraries: ["react"], groups: ["Logos", "Providers"],
     assetGroups: { Logos: { tile: "s", order: ["b.svg", "own.svg", "a.svg"] }, Providers: { tile: "s", order: ["c.svg"] } }, lastChange: 1,
   });
+});
+
+test("artifact: a release is built with its own hand-written parts only", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lw-parts-"));
+  try {
+    assert.throws(() => buildArtifact(dir, RELEASE), /v0\.0\.0 has no preview\/artifact/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

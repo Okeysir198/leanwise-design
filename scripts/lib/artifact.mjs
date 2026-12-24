@@ -11,7 +11,7 @@ import { NAMESPACE } from "./bundle.mjs";
 const TITLE = "LeanWise design system";
 const UI = "preview/src/ui", BLOCKS = "registry/blocks";
 /* Previews made from a repo card, with a size where the card's own viewport less its heading is not right.
-   `pattern`: not a component, nothing to install. `drop`: an icon the card draws and the bundle does not export. */
+   `pattern`: not a component, nothing to install. `drop`: an icon the card draws and the bundle of v8.1.0 does not export. */
 const CARDS = {
   SignInForm: { card: "sign-in-form" }, LoginCard: { card: "login-card" }, StatCard: { card: "stat-card", height: 830 },
   HexBoard: { card: "hex-board", height: 580 }, Timeline: { card: "timeline", height: 545 }, AppShell: { card: "app-shell", height: 640 },
@@ -255,8 +255,10 @@ The marks of the sign-in providers, for the buttons of \`SignInForm\`. They belo
 
 /* ---- the whole artifact ---- */
 
-/** `dir`: the release's files. `own`: the folder with the hand-written parts. `release`: { tag, sha, repo, at }. */
-export function buildArtifact(dir, own, release) {
+/** `dir`: the release's files, its hand-written parts among them: those of another release name components and roles it lacks. `release`: { tag, sha, repo, at }. */
+export function buildArtifact(dir, release) {
+  const own = path.join(dir, "preview/artifact");
+  if (!fs.existsSync(own)) throw new Error(`${release.tag} has no preview/artifact/: it is older than this build`);
   const read = (p) => fs.readFileSync(path.join(dir, p), "utf8"), list = (d) => fs.readdirSync(path.join(dir, d)).sort();
   const mine = (p) => fs.readFileSync(path.join(own, p), "utf8");
   const out = {}, copy = (from, to = from) => { out[to] = fs.readFileSync(path.join(dir, from)); };
@@ -355,9 +357,15 @@ function* lists(v) {
   if (Array.isArray(v.files) && v.files.some((f) => f?.path === INDEX && f.sha256)) yield v;
   for (const x of Object.values(v)) yield* lists(x);
 }
+/** The answers of list_files in a session transcript, in order. read_file answers with a list of the same shape, of the files it read. */
+function listAnswers(transcript) {
+  const blocks = transcript.split("\n").filter((l) => l.includes("list_files") || l.includes(INDEX)).flatMap((l) => json(l)?.message?.content ?? []);
+  const asked = new Set(blocks.filter((b) => b.type === "tool_use" && /(^|__)list_files$/.test(b.name)).map((b) => b.id));
+  return blocks.filter((b) => b.type === "tool_result" && asked.has(b.tool_use_id)).map((b) => b.content);
+}
 /** { slug, version, files: { path: sha256 } } from an answer of list_files: the JSON itself, or a session transcript that holds it (the last one counts). */
 export function liveFiles(text) {
-  const whole = json(text), docs = whole ? [whole] : text.split("\n").filter((l) => l.includes(INDEX)).map(json);
+  const whole = json(text), docs = whole ? [whole] : listAnswers(text);
   const last = docs.flatMap((d) => [...lists(d)]).at(-1);
   if (!last) throw new Error("no list of the artifact's files found in that file");
   const files = Object.fromEntries(last.files.filter((f) => f.path.startsWith("project/")).map((f) => [f.path, f.sha256]));

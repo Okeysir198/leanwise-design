@@ -1,7 +1,8 @@
 import * as React from "react"
-import { AlertCircleIcon, InboxIcon } from "lucide-react"
+import { AlertCircleIcon, InboxIcon, RotateCwIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
 import {
   Empty,
   EmptyContent,
@@ -12,20 +13,26 @@ import {
 } from "@/components/ui/empty"
 import { Spinner } from "@/components/ui/spinner"
 
+const TEXT = { empty: "Nothing here yet", loading: "Loading", error: "Something went wrong", retry: "Try again" }
+
 type StateViewProps = Omit<React.ComponentProps<typeof Empty>, "title"> & {
   state: "empty" | "loading" | "error"
   title?: React.ReactNode
   description?: React.ReactNode
   icon?: React.ReactNode
-  /** Buttons or links: "Create one", "Retry". */
+  /** Buttons or links: "Create one". */
   action?: React.ReactNode
+  /** Shows the retry button of an error; the other states leave it out. */
+  onRetry?: () => void
+  /** The words in the app's language: the title of each state when no `title` is given, and the retry button. */
+  texts?: Partial<typeof TEXT>
   /** The page holds nothing else: the view fills it, and the honeycomb of `theme.css` lights its <main>. */
   page?: boolean
 }
 
-const DEFAULT_TITLE = { empty: "Nothing here yet", loading: "Loading", error: "Something went wrong" }
-
-function StateView({ state, title, description, icon, action, page, className, ...props }: StateViewProps) {
+function StateView({ state, title, description, icon, action, onRetry, texts, page, className, ...props }: StateViewProps) {
+  const text = { ...TEXT, ...texts }
+  const retry = state === "error" && onRetry
   const media =
     icon ??
     (state === "loading" ? (
@@ -49,10 +56,15 @@ function StateView({ state, title, description, icon, action, page, className, .
         <EmptyMedia variant="icon" className={cn(state === "error" && "bg-destructive-soft text-destructive-soft-foreground")}>
           {media}
         </EmptyMedia>
-        <EmptyTitle>{title ?? DEFAULT_TITLE[state]}</EmptyTitle>
+        <EmptyTitle>{title ?? text[state]}</EmptyTitle>
         {description != null && <EmptyDescription>{description}</EmptyDescription>}
       </EmptyHeader>
-      {action != null && <EmptyContent>{action}</EmptyContent>}
+      {(retry || action != null) && (
+        <EmptyContent>
+          {retry && <Button type="button" variant="outline" onClick={() => retry()}><RotateCwIcon data-icon="inline-start" aria-hidden="true" />{text.retry}</Button>}
+          {action}
+        </EmptyContent>
+      )}
     </Empty>
   )
 }

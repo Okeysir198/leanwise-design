@@ -7,6 +7,8 @@
     UserMenu,
     UserLabel,
     WorkPanel,
+    ThemeMenu,
+    ThemeToggle,
     CodeInput,
     Button,
     DropdownMenuItem,
@@ -28,7 +30,7 @@
       AppShell,
       {
         brand: /* @__PURE__ */ React.createElement("a", { href: "#home", className: "px-2 py-1 font-semibold" }, "LeanWise Inspect"),
-        footer: /* @__PURE__ */ React.createElement(UserMenu, { user: USER, company: COMPANY }, signOut),
+        footer: /* @__PURE__ */ React.createElement(UserMenu, { user: USER, company: COMPANY }, /* @__PURE__ */ React.createElement(ThemeMenu, null), signOut),
         nav: [{ items: PAGES.map((p) => ({ title: p.title, url: `#${p.id}`, icon: p.icon, isActive: p.now, badge: p.badge })) }],
         breadcrumb: /* @__PURE__ */ React.createElement("span", { className: "text-sm font-semibold" }, "Home")
       },
@@ -40,7 +42,7 @@
         action: cta,
         account: /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement(UserLabel, { user: USER, detail: COMPANY.name })),
         items: PAGES.map((p) => ({ title: p.title, href: `#m-${p.id}`, icon: p.icon, badge: p.badge, current: p.now })),
-        footer: /* @__PURE__ */ React.createElement(AppHeaderRow, null, "Sign out")
+        footer: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(AppHeaderRow, null, "Theme", /* @__PURE__ */ React.createElement(ThemeToggle, null)), /* @__PURE__ */ React.createElement(AppHeaderRow, null, "Sign out"))
       }
     )), /* @__PURE__ */ React.createElement(CodeInput, { value: code, onChange: setCode, label: "Code, half typed" }), /* @__PURE__ */ React.createElement(CodeInput, { value: "", onChange: () => {
     }, invalid: true, label: "Code, not right" }), /* @__PURE__ */ React.createElement(CodeInput, { value: "481205", onChange: () => {

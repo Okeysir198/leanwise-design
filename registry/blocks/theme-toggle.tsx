@@ -74,4 +74,4 @@ function ThemeToggle({
   )
 }
 
-export { ThemeToggle, type ThemeToggleLabels }
+export { ICON as themeIcons, LABELS as themeLabels, ThemeToggle, type ThemeToggleLabels }

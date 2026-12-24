@@ -71,7 +71,7 @@ bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP
 skills/leanwise-ui/    the agent skill consumers copy
 registry/blocks/       OUR blocks (app-shell (+ app-shell-nav), state-view, file-upload, section-nav, bottom-nav, save-bar, setup-checklist,
                        login-card, sign-in-form, password-input, code-input, app-header, user-menu, company-label, work-panel, hex-board,
-                       stat-card, info-card, timeline, flow, story, story-player, film-player, site-header, chat (+ chat-frame), theme-toggle,
+                       stat-card, info-card, timeline, flow, story, story-player, film-player, site-header, chat (+ chat-frame), theme-toggle, theme-menu,
                        language-toggle, illustrations):
                        the one copy; the preview compiles them directly
 preview/src/ui/        stock radix-nova shadcn (lucide), UNMODIFIED; shadcn-blocks/ = stock blocks
@@ -155,7 +155,7 @@ Never move a published tag — cut the next version.
 
 The design system is an artifact made from the Design System type, reached with the `claude-artifacts`
 tools from its own account; its rules are the type's `SKILL.md`. After a release, one command builds what
-it should hold, from the tag and the hand-written parts in `preview/artifact/`:
+it should hold, all of it from the tag, the hand-written parts in `preview/artifact/` too:
 
 ```bash
 node scripts/artifact.mjs                       # the tag of package.json's version -> .artifact/project/

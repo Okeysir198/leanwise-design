@@ -77,6 +77,14 @@ test("the brand never shrinks below the mark", () => {
   assert.ok(rules.some((r) => decls(r.body)["min-inline-size"] !== undefined), ".lw-site-brand has no min-inline-size");
 });
 
+test("on a touch screen the brand is 2.75rem wide to press, and stands where it stood", () => {
+  const d = rule(".lw-site-header .lw-site-brand", "pointer: coarse");
+  assert.equal(d["min-inline-size"], "2.75rem");
+  assert.equal(d["box-sizing"], "border-box");
+  assert.equal(parseFloat(d["padding-inline"]), 0.5, "the 1.75rem mark needs 0.5rem on each side");
+  assert.equal(parseFloat(d["margin-inline"]), -0.5, "the padding is not taken back, so the mark moves");
+});
+
 test("--site-brand-h sets the brand height from 640px; a phone keeps 1.75rem whatever it says", () => {
   const img = (media) => marketingRules().find((r) => splitSelectorList(r.selector).includes(".lw-site-brand img") && (media ? r.atRule.includes(media) : !r.atRule));
   assert.equal(decls(img().body).height, "var(--site-brand-h, 2.25rem)", "the brand height is not --site-brand-h, default 2.25rem");

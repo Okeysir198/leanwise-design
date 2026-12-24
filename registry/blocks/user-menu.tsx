@@ -51,7 +51,7 @@ function Menu({ user, company, side, trigger, children, ...props }: UserMenuProp
 
 /* The person signed in, and what belongs to them: company, account, language, dark mode, sign-out. A row at
    the foot of the AppShell sidebar; on a phone the AppHeader's menu holds the same.
-   `children` are stock DropdownMenuItems. */
+   `children` are stock DropdownMenuItems, and a ThemeMenu for the dark mode. */
 function UserMenu({ user, ...props }: UserMenuProps) {
   /* On a phone the sidebar is a sheet with no room beside it. */
   const { isMobile } = useSidebar()

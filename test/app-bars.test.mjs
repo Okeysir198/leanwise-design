@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createElement } from "react";
 import { read } from "./_root.mjs";
 import { renderBlock } from "./_render.mjs";
 import { decls } from "./_css.mjs";
@@ -38,6 +39,22 @@ test("save-bar: absent until something changed, its status line always there", a
   assert.ok(!/\sdisabled=""/.test(saving), "a disabled button drops the focus");
 });
 
+test("save-bar: a refusal stands before the buttons, inside the bar, and is announced", async () => {
+  const at = (props) => render("save-bar", "SaveBar", { changed: true, onUndo() {}, ...props });
+  const html = await at({ error: "Name is taken" });
+  assert.match(html, /data-slot="save-bar"[^]*<div role="alert"[^>]*>Name is taken<\/div>[^]*<button/);
+  assert.ok(cls(html, "save-bar").includes("flex-wrap"), "the message does not get a line of its own");
+  for (const error of [undefined, null, ""]) assert.ok(!(await at({ error })).includes('role="alert"'));
+});
+
+test("setup-checklist: an action's icon stands before its label, in a link and in a button", async () => {
+  const icon = (props) => createElement("svg", props);
+  const steps = [{ title: "A", detail: "a", action: { label: "Go", href: "#go", icon } }, { title: "B", detail: "b", action: { label: "Run", onClick() {}, icon } }];
+  const html = await render("setup-checklist", "SetupChecklist", { title: "Start", steps });
+  assert.match(html, /<a [^>]*href="#go"[^>]*><svg data-icon="inline-start" aria-hidden="true"><\/svg>Go<\/a>/);
+  assert.match(html, /<button [^>]*><svg data-icon="inline-start" aria-hidden="true"><\/svg>Run<\/button>/);
+});
+
 test("setup-checklist: the first step not done is the next one, with the only primary button", async () => {
   const action = { label: "Go", href: "#go" };
   const steps = [{ title: "A", detail: "a", done: true, action }, { title: "B", detail: "b", action }, { title: "C", detail: "c", action: { label: "Go", onClick() {} } }];
@@ -71,6 +88,9 @@ test("a Card holding a save-bar is no scroll container, so the bar pins to the s
 test("theme.css publishes the nav's height on phones and clears a focused field of both bars", () => {
   const nav = at('html:has([data-slot="bottom-nav"])');
   const save = at('html:has([data-slot="save-bar"])');
+  const refused = at('html:has([data-slot="save-bar-error"])');
+  assert.equal(refused["--bottom-clear"], "calc(var(--bottom-nav-h, 1rem) + 9rem)");
+  assert.ok(save.i < refused.i, "a refusal makes the bar taller, so its rule comes last");
   assert.match(nav.atRule, /width < 48rem/);
   assert.equal(nav["--bottom-nav-h"], "calc(3.5rem + 1px + env(safe-area-inset-bottom))");
   assert.equal(nav["--bottom-clear"], "calc(var(--bottom-nav-h) + 0.5rem)");

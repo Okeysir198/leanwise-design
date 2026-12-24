@@ -40,7 +40,7 @@ follow its component guidance.
   `@leanwise/section-nav`; menus keep the stock tint.
 - **App furniture is the registry's**: `@leanwise/bottom-nav` (phone section bar, `row` for the desktop
   row), `@leanwise/save-bar` (unsaved changes), `@leanwise/setup-checklist` (first-run steps);
-  `@leanwise/app-shell` with `@leanwise/user-menu`, and `@leanwise/app-header` on a phone; sign-in is
+  `@leanwise/app-shell` with `@leanwise/user-menu` (`@leanwise/theme-menu` is its theme row), and `@leanwise/app-header` on a phone; sign-in is
   `@leanwise/login-card` with `@leanwise/sign-in-form` and `@leanwise/code-input`; numbers are
   `@leanwise/stat-card`, work by state is `@leanwise/hex-board`, a history is `@leanwise/timeline`, and one thing
   with a state and buttons is `@leanwise/info-card` (`href` makes the whole card the link, so no "Open" button; at most two buttons, only for a

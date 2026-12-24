@@ -588,6 +588,9 @@
           "html:has([data-slot=\"save-bar\"])": {
             "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)"
           },
+          "html:has([data-slot=\"save-bar-error\"])": {
+            "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 9rem)"
+          },
           "html:has([data-slot=\"bottom-nav\"], [data-slot=\"save-bar\"])": {
             "scroll-padding-bottom": "var(--bottom-clear, auto)"
           },
@@ -968,11 +971,12 @@
       "name": "state-view",
       "type": "registry:block",
       "title": "State view",
-      "description": "Empty, loading and error states on shadcn Empty.",
+      "description": "Empty, loading and error states on shadcn Empty, with a retry button for an error and every word in `texts`.",
       "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
+        "button",
         "empty",
         "spinner"
       ],
@@ -1038,7 +1042,7 @@
       "name": "save-bar",
       "type": "registry:block",
       "title": "Save bar",
-      "description": "A sticky bar shown only while a form differs from what was saved: a note, Undo and Save; sits above a bottom-nav on a phone.",
+      "description": "A sticky bar shown only while a form differs from what was saved: a note, Undo and Save, and why a save was refused; sits above a bottom-nav on a phone.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1171,6 +1175,26 @@
           "path": "registry/blocks/theme-toggle.tsx",
           "type": "registry:component",
           "target": "components/theme-toggle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "theme-menu",
+      "type": "registry:block",
+      "title": "Theme menu",
+      "description": "The theme as one row of a user-menu or any DropdownMenu: it names the choice in force and opens to light, dark and system, on useTheme from @leanwise/design/hooks.",
+      "dependencies": [
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.1.0"
+      ],
+      "registryDependencies": [
+        "dropdown-menu",
+        "@leanwise/theme-toggle"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/theme-menu.tsx",
+          "type": "registry:component",
+          "target": "components/theme-menu.tsx"
         }
       ]
     },

@@ -1,4 +1,4 @@
-// @dsCard group="Blocks" name="App bars, 375px" subtitle="Bottom nav and save bar at 375px: the save bar sits on the nav; alone, 1rem above the bottom" viewport="375x1500"
+// @dsCard group="Blocks" name="App bars, 375px" subtitle="Bottom nav and save bar at 375px: the save bar sits on the nav; alone, 1rem above the bottom; with the reason a save was refused" viewport="375x2140"
 const {
   BottomNav, SaveBar, Field, FieldGroup, FieldLabel, Input,
   UsersIcon, MessageSquareIcon, DatabaseIcon, SettingsIcon,
@@ -11,7 +11,7 @@ const SECTIONS = [
   { title: "Settings", href: "#settings", icon: SettingsIcon, current: true },
 ];
 
-const Form = ({ id, saving }) => (
+const Form = ({ id, ...bar }) => (
   <form className="flex flex-col gap-4 p-4 max-md:pb-(--bottom-nav-h)" onSubmit={(e) => e.preventDefault()}>
     <FieldGroup>
       {["Name", "Website", "Email", "Phone", "Address", "Opening hours"].map((label) => (
@@ -21,7 +21,7 @@ const Form = ({ id, saving }) => (
         </Field>
       ))}
     </FieldGroup>
-    <SaveBar changed saving={saving} onUndo={() => {}} />
+    <SaveBar changed {...bar} onUndo={() => {}} />
   </form>
 );
 
@@ -41,6 +41,10 @@ lwCard("App bars, 375px", "One bar for the app's sections; the save bar shows on
     </Screen>
     <Screen title="Save bar alone, saving" style={{ "--bottom-nav-h": "1rem" }}>
       <div className="h-full scroll-pb-(--bottom-clear) overflow-y-auto"><Form id="alone" saving /></div>
+    </Screen>
+    <Screen title="A refused save">
+      <div className="h-full scroll-pb-(--bottom-clear) overflow-y-auto"><Form id="refused" error="Not saved: another person changed the website. Load the page again to see it." /></div>
+      <BottomNav aria-label="Sections" items={SECTIONS} />
     </Screen>
   </div>
 ));
