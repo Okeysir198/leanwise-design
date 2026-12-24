@@ -34,7 +34,7 @@ function Trend({ values, tone = "even", className }: { values: number[]; tone?: 
   const y = (v: number) => 36 - ((v - low) / span) * 30
   const line = values.map((v, i) => `${i ? "L" : "M"}${(i / (values.length - 1)) * 100} ${y(v).toFixed(2)}`).join("")
   return (
-    <div data-slot="stat-trend" aria-hidden="true" className={cn("relative h-14", LINE[tone], className)}>
+    <div data-slot="stat-trend" aria-hidden="true" className={cn("relative h-10 md:h-14", LINE[tone], className)}>
       <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 size-full">
         <path d={`${line}L100 40H0Z`} fill="currentColor" opacity=".1" />
         <path d={line} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />

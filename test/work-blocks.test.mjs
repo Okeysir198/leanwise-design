@@ -258,6 +258,8 @@ test("info-card: with href the title's one link covers the card, and a button li
   const at = (props) => renderBlock("registry/blocks/info-card.tsx", "InfoCard", { title: "Lot 1", href: "#lot", as: "h2", ...props });
   const html = await at({ actions: "SAVE" });
   assert.equal(html.match(/<a /g).length, 1);
+  assert.match(html, /data-slot="card"[^>]*class="[^"]*hover:bg-row-hover/);
+  assert.doesNotMatch(await at({ href: undefined }), /hover:bg-row-hover/);
   assert.match(html, /<h2><a href="#lot"[^>]*class="[^"]*after:absolute after:inset-0[^"]*"[^>]*>Lot 1<\/a><\/h2>/);
   assert.match(html, /class="relative z-10[^"]*">SAVE/);
   assert.ok(!html.includes("lucide-arrow-right") && (await at({})).includes("lucide-arrow-right"), "the arrow stands only where no button does");
