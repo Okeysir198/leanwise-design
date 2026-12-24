@@ -51,7 +51,7 @@ function Action({ action: { label, href, onClick }, icon, variant, className, di
    these two fields on its own. `children` are the app's own fields, each a stock Field with a `name` and
    its own message; the browser says what is wrong with one that is `required` or has a pattern. */
 function SignInForm({
-  providers = [], identifier = "email", password = false, defaultIdentifier, onSubmit, busy = false, errors, link, texts, children, className, ...props
+  providers = [], identifier = "email", password = false, defaultIdentifier, onSubmit, busy = false, errors, link, texts, children, className, ref, ...props
 }: Omit<React.ComponentProps<"form">, "onSubmit"> & {
   providers?: SignInProvider[]
   /** What the first field takes; it is named "email" or "username". */
@@ -71,15 +71,17 @@ function SignInForm({
   const t = { ...TEXT, ...texts }
   const id = React.useId()
   const form = React.useRef<HTMLFormElement>(null)
+  /* React 18 types a ref as text, too. */
+  React.useImperativeHandle(ref as React.Ref<HTMLFormElement>, () => form.current!)
   const [found, setFound] = React.useState<SignInErrors>({})
   const wrong: SignInErrors = Object.keys(found).length ? found : errors ?? {}
   const who = identifier === "email" ? "email" : "username"
 
   /* To the first field that is wrong: after a check here, and when the app's answer brings a message. */
+  const toWrong = () => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
   const told = busy ? "" : JSON.stringify(errors ?? {})
-  React.useEffect(() => {
-    if (!busy) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-  }, [found, told])
+  React.useEffect(() => { if (Object.keys(found).length) toWrong() }, [found])
+  React.useEffect(() => { if (told) toWrong() }, [told])
 
   const send = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -93,7 +95,8 @@ function SignInForm({
     if (password && !secret) now.password = t.missing
     setFound(now)
     if (Object.keys(now).length) return
-    const own = [...e.currentTarget.elements].find((el) => el instanceof HTMLElement && "validity" in el && !["email", "username", "password"].includes(el.getAttribute("name") ?? "") && !(el as HTMLInputElement).checkValidity())
+    const ours = password ? [who, "password"] : [who]
+    const own = [...e.currentTarget.elements].find((el) => "validity" in el && !ours.includes(el.getAttribute("name") ?? "") && !(el as HTMLInputElement).checkValidity())
     if (own) (own as HTMLInputElement).reportValidity()
     else onSubmit({ identifier: name, password: secret, form: data })
   }

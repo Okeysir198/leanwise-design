@@ -70,6 +70,8 @@ test("code-input: as many sides are drawn as digits typed; a wrong code says so 
   assert.equal(count(html, /stroke-dashoffset="0"/g), 3);
   assert.ok(!html.includes('aria-invalid="true"'));
   assert.match(await renderBlock("registry/blocks/code-input.tsx", "CodeInput", { value: "", onChange() {}, invalid: true }), /<input[^>]*aria-invalid="true"/);
+  const empty = await renderBlock("registry/blocks/code-input.tsx", "CodeInput", { value: "", onChange() {}, invalid: true });
+  assert.equal(count(empty, /stroke-destructive\/40/g), 1, "the see-through outline is one path, so its corners do not overlap");
   const wrong = await renderBlock("registry/blocks/code-input.tsx", "CodeInput", { value: "481205", onChange() {}, invalid: true });
   assert.equal(count(wrong, /stroke-dashoffset="0"[^>]*stroke-destructive-bright/g), 6, "every typed side is red");
   assert.ok(!wrong.includes("stroke-primary"), "no cyan around a red cross");
