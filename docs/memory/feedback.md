@@ -8,3 +8,11 @@
 - **Cost:** the most went into the length of the coordinator's session, read again at every step, and into small design rounds built one by one. v8.1.0 waited 8 minutes for a lane after a first run had queued beside it.
 - **Changed here:** before a release that changes the frame or sign-in, one real app tries the commit first (its own branch, not deployed). A finished package ends the session that built it.
 - **For all repos:** a shared package tells its consumers after one of them has tried it, not before.
+
+## 2026-12-25: v8.3.0 (people-list, company-settings)
+
+- **Repo workflow, helped:** one real app tries the commit before the tag. It found four gaps that the tests, 27 browser steps and two reviews had not shown, all fixed before the release.
+- **Repo workflow, cost more than it gave:** the full release check on every candidate commit: three runs of about 5 minutes, each after a wait for the lane. The second failed on an example card only. From now on: the affected checks while fixing, the full one once, on the commit that gets the tag.
+- **Repo workflow, to remove:** the notice before a pull request that counts lines since the last `/code-review`. It does not see a fresh reviewer's reading, so it asks for a review that was already done.
+- **Open:** a person without a name shows the role twice (#38), with the next package. The design system page and the mock-up page still show v8.1.0. Not tested: Safari, a real phone, a screen reader.
+- **Next:** bring both pages to v8.3.0 after 27 December, 19:00 (`CLAUDE.md`, "Claude Design sync"); answer what the apps report while they replace their own components with these.
