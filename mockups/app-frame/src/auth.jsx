@@ -310,9 +310,9 @@ function Aside() {
   return (
     <div className="flex h-full flex-col justify-between gap-5 p-5 lg:gap-10 lg:p-12 lg:pt-8">
       <Brand name={app.name} className="[&_.lw-site-brand-name]:text-lg! lg:[&_.lw-site-brand-name]:text-xl!" />
-      <h2 className={`headline max-w-[18ch] text-2xl leading-[1.15] lg:order-last lg:text-5xl ${later}`}>{x(app.line)}</h2>
-      <HexBoard key={s.app} cells={cells} rows={3} label={x(app.board.title)} className={`lg:hidden ${later}`} />
-      <HexBoard key={`${s.app}-wide`} cells={cells} rows={cells.length < 20 ? 3 : 5} scale={1.5} label={x(app.board.title)} className="max-lg:hidden" />
+      <h2 className={`headline mx-auto max-w-[18ch] text-center text-2xl leading-[1.15] lg:order-last lg:text-5xl ${later}`}>{x(app.line)}</h2>
+      <HexBoard key={s.app} cells={cells} rows={3} label={x(app.board.title)} className={`lg:hidden [&>svg]:mx-auto ${later}`} />
+      <HexBoard key={`${s.app}-wide`} cells={cells} rows={cells.length < 20 ? 3 : 5} scale={1.5} label={x(app.board.title)} className="max-lg:hidden [&>svg]:mx-auto" />
     </div>
   )
 }
