@@ -214,10 +214,6 @@
   }
 }
 @layer utilities {
-  .\@container\/card {
-    container-type: inline-size;
-    container-name: card;
-  }
   .\@container\/card-header {
     container-type: inline-size;
     container-name: card-header;
@@ -486,6 +482,12 @@
   }
   .-ml-1\.5 {
     margin-left: calc(var(--spacing) * -1.5);
+  }
+  .-ml-2\.5 {
+    margin-left: calc(var(--spacing) * -2.5);
+  }
+  .-ml-3 {
+    margin-left: calc(var(--spacing) * -3);
   }
   .-ml-px {
     margin-left: -1px;
@@ -2475,6 +2477,9 @@
   .\[--cell-size\:--spacing\(7\)\] {
     --cell-size: calc(var(--spacing) * 7);
   }
+  .\[--header-h\:3\.5rem\] {
+    --header-h: 3.5rem;
+  }
   .\[--lw-gutter\:1rem\]\! {
     --lw-gutter: 1rem !important;
   }
@@ -3591,6 +3596,10 @@
   .aria-\[current\=page\]\:text-primary[aria-current="page"] {
     color: var(--primary-ink, var(--primary));
   }
+  .not-has-\[\:focus-visible\]\:data-away\:-translate-y-full:not(:has(:is(:focus-visible)))[data-away] {
+    --tw-translate-y: -100%;
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
   .data-inset\:pl-7[data-inset] {
     padding-left: calc(var(--spacing) * 7);
   }
@@ -3904,25 +3913,6 @@
   :is(.\*\:data-\[slot\=avatar\]\:ring-background > *)[data-slot="avatar"] {
     --tw-ring-color: var(--background);
   }
-  :is(.\*\:data-\[slot\=card\]\:bg-gradient-to-t > *)[data-slot="card"] {
-    --tw-gradient-position: to top in oklab;
-    background-image: linear-gradient(var(--tw-gradient-stops));
-  }
-  :is(.\*\:data-\[slot\=card\]\:from-primary\/5 > *)[data-slot="card"] {
-    --tw-gradient-from: var(--primary);
-    @supports (color: color-mix(in lab, red, red)) {
-      --tw-gradient-from: color-mix(in oklab, var(--primary) 5%, transparent);
-    }
-    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
-  }
-  :is(.\*\:data-\[slot\=card\]\:to-card > *)[data-slot="card"] {
-    --tw-gradient-to: var(--card);
-    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
-  }
-  :is(.\*\:data-\[slot\=card\]\:shadow-xs > *)[data-slot="card"] {
-    --tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.05));
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
   .data-\[slot\=checkbox-group\]\:gap-3[data-slot="checkbox-group"] {
     gap: calc(var(--spacing) * 3);
   }
@@ -4113,6 +4103,17 @@
     }
   }
   @media (width < 48rem) {
+    .max-md\:sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
     .max-md\:fixed {
       position: fixed;
     }
@@ -4456,12 +4457,6 @@
       display: none;
     }
   }
-  @container card (width >= 250px) {
-    .\@\[250px\]\/card\:text-3xl {
-      font-size: var(--text-3xl);
-      line-height: var(--tw-leading, var(--text-3xl--line-height));
-    }
-  }
   @container stat (width >= 16rem) {
     .\@min-\[16rem\]\/stat\:text-5xl {
       font-size: var(--text-5xl);
@@ -4701,9 +4696,6 @@
     @supports (color: color-mix(in lab, red, red)) {
       --tw-ring-color: color-mix(in oklab, var(--destructive) 40%, transparent);
     }
-  }
-  :is(.dark\:\*\:data-\[slot\=card\]\:bg-card:is(.dark *) > *)[data-slot="card"] {
-    background-color: var(--card);
   }
   .dark\:data-\[variant\=destructive\]\:focus\:bg-destructive\/20:is(.dark *)[data-variant="destructive"]:focus {
     background-color: var(--destructive);
@@ -5066,11 +5058,25 @@
   .data-vertical\:border-l-transparent:where([data-orientation="vertical"]) {
     border-left-color: transparent;
   }
+  .\[\&_\.lw-site-brand\]\:flex-none\! .lw-site-brand {
+    flex: none !important;
+  }
   .group-data-\[collapsible\=icon\]\:\[\&_\.lw-site-brand\]\:justify-center:is(:where(.group)[data-collapsible="icon"] *) .lw-site-brand {
     justify-content: center;
   }
   .group-data-\[collapsible\=icon\]\:\[\&_\.lw-site-brand\]\:px-0:is(:where(.group)[data-collapsible="icon"] *) .lw-site-brand {
     padding-inline: 0px;
+  }
+  .\[\&_\.lw-site-brand-name\]\:sr-only\! .lw-site-brand-name {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border-width: 0 !important;
   }
   .group-data-\[collapsible\=icon\]\:\[\&_\.lw-site-brand-name\]\:hidden\!:is(:where(.group)[data-collapsible="icon"] *) .lw-site-brand-name {
     display: none !important;
@@ -5988,7 +5994,7 @@
 [data-slot="card-content"].px-0 [data-slot="table-row"] > :last-child {
   padding-inline-end: var(--card-spacing);
 }
-[data-slot="table-head"].text-foreground {
+[data-slot="table-header"] [data-slot="table-head"].text-foreground {
   color: var(--muted-foreground);
 }
 @layer base {
@@ -6010,16 +6016,16 @@
   }
   color: var(--sidebar-foreground);
 }
-[data-slot="button"][data-variant="outline"].border-border:not(:focus-visible, [aria-invalid="true"], .dark *) {
+[data-slot="button"].border-border.bg-background:not(:focus-visible, [aria-invalid="true"], .dark *) {
   border-color: var(--primary-border);
 }
-[data-slot="button"][data-variant="secondary"].bg-secondary:not(.dark *) {
+[data-slot="button"].bg-secondary:not(.dark *) {
   background-color: var(--primary-border);
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--primary-border) 60%, var(--background));
   }
 }
-[data-slot="button"][data-variant="secondary"].bg-secondary:not(.dark *):hover {
+[data-slot="button"].bg-secondary:not(.dark *):hover {
   background-color: var(--primary-border);
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--primary-border) 85%, var(--background));
@@ -6048,11 +6054,18 @@
 [data-slot="scroll-area-thumb"] {
   background-color: var(--scrollbar);
 }
-[data-slot="switch"][data-state="unchecked"] {
+[data-slot="switch"]:is([data-state="unchecked"], [data-unchecked]) {
   background-color: var(--switch-track);
 }
-[data-slot="tabs-trigger"].text-foreground\/60:not([data-state="active"]):not(:hover) {
+[data-slot="tabs-trigger"].text-foreground\/60:not([data-state="active"], [data-active], :hover) {
   color: var(--muted-foreground);
+}
+[data-slot="tabs-trigger"].after\:bg-foreground::after {
+  background-color: var(--primary);
+}
+[data-slot="command-input-wrapper"] > .bg-input\/30:not(.dark *) {
+  background-color: transparent;
+  border-color: var(--input);
 }
 [data-slot="badge"].bg-secondary:not(:focus-visible) {
   border-color: var(--accent-border);

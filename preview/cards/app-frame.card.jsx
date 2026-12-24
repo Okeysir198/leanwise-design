@@ -1,6 +1,6 @@
 // @dsCard group="Blocks" name="App frame" subtitle="AppShell with UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput empty, half typed and wrong" viewport="1200x940"
 const {
-  AppShell, AppHeader, AppHeaderRow, UserMenu, WorkPanel, CodeInput, Button, DropdownMenuItem,
+  AppShell, AppHeader, AppHeaderRow, UserMenu, UserLabel, WorkPanel, CodeInput, Button, DropdownMenuItem,
   HomeIcon, FileTextIcon, UsersIcon, LogOutIcon,
 } = window.LeanWiseDesign_f2d907;
 const COMPANY = { name: "Minh Hoa Furniture", short: "MH" };
@@ -25,7 +25,7 @@ function Frame() {
       <div className="flex flex-wrap items-start gap-10">
         <div className="w-[390px] max-w-full overflow-hidden rounded-xl border">
           <AppHeader
-            brand={<a href="#home" className="font-semibold">LeanWise Inspect</a>} action={cta} user={<UserMenu compact user={USER} company={COMPANY}>{signOut}</UserMenu>}
+            brand={<a href="#home" className="font-semibold">LeanWise Inspect</a>} action={cta} account={<div className="flex items-center gap-3"><UserLabel user={USER} detail={COMPANY.name} /></div>}
             items={PAGES.map((p) => ({ title: p.title, href: `#m-${p.id}`, icon: p.icon, badge: p.badge, current: p.now }))}
             footer={<AppHeaderRow>Sign out</AppHeaderRow>}
           />

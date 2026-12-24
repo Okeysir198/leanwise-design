@@ -82,7 +82,7 @@
     },
     {
       accessorKey: "source",
-      header: ({ column }) => /* @__PURE__ */ React.createElement(Button, { variant: "ghost", onClick: () => column.toggleSorting(column.getIsSorted() === "asc") }, "Source", /* @__PURE__ */ React.createElement(ArrowUpDownIcon, null)),
+      header: ({ column }) => /* @__PURE__ */ React.createElement(Button, { variant: "ghost", className: "-ml-2.5", onClick: () => column.toggleSorting(column.getIsSorted() === "asc") }, "Source", /* @__PURE__ */ React.createElement(ArrowUpDownIcon, null)),
       cell: ({ row }) => /* @__PURE__ */ React.createElement("div", { className: "font-medium" }, row.getValue("source"))
     },
     {

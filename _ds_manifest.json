@@ -1422,6 +1422,10 @@
       "sourcePath": "registry/blocks/timeline.tsx"
     },
     {
+      "name": "UserLabel",
+      "sourcePath": "registry/blocks/user-menu.tsx"
+    },
+    {
       "name": "UserMenu",
       "sourcePath": "registry/blocks/user-menu.tsx"
     },
@@ -1569,15 +1573,15 @@
       "path": "preview/cards/app-shell.card.html",
       "group": "Blocks",
       "viewport": "1200x760",
-      "subtitle": "Stock sidebar-07 shape: sidebar with the current-page bar, breadcrumb header, section nav in the content",
+      "subtitle": "Stock sidebar-07 shape: sidebar with the current-page tint, breadcrumb header, section nav in the content",
       "name": "App shell"
     },
     {
       "path": "preview/cards/blocks.card.html",
       "group": "Blocks",
       "viewport": "1100x900",
-      "subtitle": "Stock dashboard-01 section cards, StateView (loading / empty / error) and FileUpload",
-      "name": "Section cards, state, upload"
+      "subtitle": "StateView (loading / empty / error) and FileUpload",
+      "name": "State, upload"
     },
     {
       "path": "preview/cards/chat-320.card.html",

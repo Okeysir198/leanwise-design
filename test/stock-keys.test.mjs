@@ -64,3 +64,13 @@ test("the hover fill is limited to an element with the stock hover class", async
   for (const r of rules)
     assert.ok(r.includes(':where([class^="hover:bg-primary/80"], [class*=" hover:bg-primary/80"], [class*=":hover:bg-primary/80"])'), r);
 });
+
+test("a rule on a button or a state holds for the Base UI variant of the stock files too", () => {
+  /* base-nova has no data-variant on a button, and says data-active / data-unchecked where Radix says data-state. */
+  const sels = STOCK_OVERRIDES.flatMap((o) => o.sel);
+  assert.ok(sels.length > 20);
+  for (const s of sels) {
+    if (s.includes('[data-slot="button"]')) assert.doesNotMatch(s, /data-variant/, s);
+    if (/data-slot="(switch|tabs-trigger)"/.test(s) && s.includes("data-state=")) assert.match(s, /\[data-(unchecked|active)\]/, s);
+  }
+});

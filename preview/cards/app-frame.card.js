@@ -5,6 +5,7 @@
     AppHeader,
     AppHeaderRow,
     UserMenu,
+    UserLabel,
     WorkPanel,
     CodeInput,
     Button,
@@ -37,7 +38,7 @@
       {
         brand: /* @__PURE__ */ React.createElement("a", { href: "#home", className: "font-semibold" }, "LeanWise Inspect"),
         action: cta,
-        user: /* @__PURE__ */ React.createElement(UserMenu, { compact: true, user: USER, company: COMPANY }, signOut),
+        account: /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement(UserLabel, { user: USER, detail: COMPANY.name })),
         items: PAGES.map((p) => ({ title: p.title, href: `#m-${p.id}`, icon: p.icon, badge: p.badge, current: p.now })),
         footer: /* @__PURE__ */ React.createElement(AppHeaderRow, null, "Sign out")
       }

@@ -1,8 +1,7 @@
-// @dsCard group="Blocks" name="App shell" subtitle="Stock sidebar-07 shape: sidebar with the current-page bar, breadcrumb header, section nav in the content" viewport="1200x760"
+// @dsCard group="Blocks" name="App shell" subtitle="Stock sidebar-07 shape: sidebar with the current-page tint, breadcrumb header, section nav in the content" viewport="1200x760"
 const {
-  AppShell, SectionNav, Button, Input, Avatar, AvatarFallback, Badge,
-  Card, CardHeader, CardDescription, CardTitle, CardAction,
-  HomeIcon, MessageSquareIcon, DatabaseIcon, FlaskConicalIcon, UsersIcon, SettingsIcon, GalleryVerticalEndIcon, TrendingUpIcon, TrendingDownIcon,
+  AppShell, SectionNav, Button, Input, Avatar, AvatarFallback, StatCard,
+  HomeIcon, MessageSquareIcon, DatabaseIcon, FlaskConicalIcon, UsersIcon, SettingsIcon, GalleryVerticalEndIcon,
   Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
 } = window.LeanWiseDesign_f2d907;
 
@@ -17,9 +16,9 @@ const NAV = [
 ];
 
 const METRICS = [
-  { label: "Questions", value: "12,480", delta: "+8.2%", up: true },
-  { label: "Hit rate", value: "91.4%", delta: "+1.1 pt", up: true },
-  { label: "Latency", value: "1.8 s", delta: "+0.3 s" },
+  { label: "Questions", value: "12,480", change: { direction: "up", tone: "good", children: "8.2 % more" } },
+  { label: "Hit rate", value: "91.4", unit: "%", change: { direction: "up", tone: "good", children: "1.1 points" } },
+  { label: "Latency", value: "1.8", unit: "s", change: { direction: "up", tone: "bad", children: "0.3 s slower" } },
 ];
 
 lwCard("App shell", "One rail for the whole product; only the current item changes per screen.", (
@@ -40,16 +39,8 @@ lwCard("App shell", "One rail for the whole product; only the current item chang
       }
       actions={<><Input className="w-56" placeholder="Search" aria-label="Search" /><Button>New question</Button></>}
     >
-      <div className="grid grid-cols-3 gap-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card">
-        {METRICS.map((m) => (
-          <Card key={m.label} className="@container/card">
-            <CardHeader>
-              <CardDescription>{m.label}</CardDescription>
-              <CardTitle className="text-2xl font-semibold tabular-nums">{m.value}</CardTitle>
-              <CardAction><Badge variant="outline">{m.up ? <TrendingUpIcon /> : <TrendingDownIcon />}{m.delta}</Badge></CardAction>
-            </CardHeader>
-          </Card>
-        ))}
+      <div className="grid grid-cols-3 gap-4">
+        {METRICS.map((m) => <StatCard key={m.label} {...m} />)}
       </div>
       <div className="mt-2 grid grid-cols-[180px_1fr] gap-7">
         <SectionNav aria-label="Overview sections" items={[

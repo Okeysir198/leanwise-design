@@ -3,7 +3,6 @@ import { ChevronsUpDownIcon } from "lucide-react"
 
 import { CompanyLabel, type Company } from "./company-label"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 
@@ -16,9 +15,22 @@ const Picture = ({ user }: { user: User }) => (
   </Avatar>
 )
 
-type UserMenuProps = React.ComponentProps<typeof DropdownMenu> & { user: User; /** Where they work, at the top of the menu. */ company?: Company; compact?: boolean; label?: string }
+type UserMenuProps = React.ComponentProps<typeof DropdownMenu> & { user: User; /** Where they work, at the top of the menu. */ company?: Company }
 
-function Menu({ user, company, side, trigger, children, ...props }: Omit<UserMenuProps, "compact" | "label"> & { side: "bottom" | "right"; trigger: React.ReactNode }) {
+/* Picture and name, with `detail` (e-mail, company) under it: the sidebar row, and the top of a phone's menu. */
+function UserLabel({ user, detail = user.email }: { user: User; detail?: React.ReactNode }) {
+  return (
+    <>
+      <Picture user={user} />
+      <span className="grid min-w-0 flex-1 text-left leading-tight">
+        <span className="truncate font-medium">{user.name}</span>
+        {detail ? <span className="text-muted-foreground truncate text-xs">{detail}</span> : null}
+      </span>
+    </>
+  )
+}
+
+function Menu({ user, company, side, trigger, children, ...props }: UserMenuProps & { side: "bottom" | "right"; trigger: React.ReactNode }) {
   return (
     <DropdownMenu modal={false} {...props}>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
@@ -35,7 +47,10 @@ function Menu({ user, company, side, trigger, children, ...props }: Omit<UserMen
   )
 }
 
-function SidebarUserMenu({ user, ...props }: Omit<UserMenuProps, "compact" | "label">) {
+/* The person signed in, and what belongs to them: company, account, language, dark mode, sign-out. A row at
+   the foot of the AppShell sidebar; on a phone the AppHeader's menu holds the same.
+   `children` are stock DropdownMenuItems. */
+function UserMenu({ user, ...props }: UserMenuProps) {
   /* On a phone the sidebar is a sheet with no room beside it. */
   const { isMobile } = useSidebar()
   return (
@@ -45,11 +60,7 @@ function SidebarUserMenu({ user, ...props }: Omit<UserMenuProps, "compact" | "la
           user={user} side={isMobile ? "bottom" : "right"} {...props}
           trigger={
             <SidebarMenuButton size="lg">
-              <Picture user={user} />
-              <span className="grid min-w-0 flex-1 text-left leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
-                {user.email ? <span className="text-muted-foreground truncate text-xs">{user.email}</span> : null}
-              </span>
+              <UserLabel user={user} />
               <ChevronsUpDownIcon className="text-muted-foreground ml-auto size-4" />
             </SidebarMenuButton>
           }
@@ -59,17 +70,4 @@ function SidebarUserMenu({ user, ...props }: Omit<UserMenuProps, "compact" | "la
   )
 }
 
-/* The person signed in, and what belongs to them: company, account, language, dark mode, sign-out. A row at
-   the foot of the AppShell sidebar or, `compact`, the round picture alone for a phone's header.
-   `children` are stock DropdownMenuItems. `label` names the compact button. */
-function UserMenu({ compact = false, label, ...props }: UserMenuProps) {
-  if (!compact) return <SidebarUserMenu {...props} />
-  return (
-    <Menu
-      side="bottom" {...props}
-      trigger={<Button variant="ghost" size="icon" className="size-11 rounded-full" aria-label={label ?? `Account of ${props.user.name}`}><Picture user={props.user} /></Button>}
-    />
-  )
-}
-
-export { UserMenu, type User }
+export { UserLabel, UserMenu, type User }

@@ -76,6 +76,14 @@ test("app-header: the menu is a native <details> with every page, the current on
   assert.equal(count(html, /aria-current="page"/g), 1);
 });
 
+test("app-header: back takes the place of the brand, and a title is left to the page's own h1", async () => {
+  const at = (props) => renderBlock("registry/blocks/app-header.tsx", "AppHeader", { brand: "BRAND", items: [], ...props });
+  const back = await at({ title: "Lot 2418", back: { href: "/lots", label: "Lots" } });
+  assert.match(back, /<a href="\/lots" aria-label="Lots".*>Lot 2418<\/span>/s);
+  assert.ok(!back.includes("BRAND"));
+  assert.match(await at({ title: "Reports" }), /BRAND.*<span aria-hidden="true"[^>]*>Reports<\/span>/s);
+});
+
 test("company-label: it names the company, and nothing in it can be pressed", async () => {
   const html = await renderBlock("registry/blocks/company-label.tsx", "CompanyLabel", { company: { name: "Alpha", short: "AL" } });
   assert.match(html, /<span class="truncate font-medium">Alpha<\/span>/);

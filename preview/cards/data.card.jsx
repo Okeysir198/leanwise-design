@@ -56,7 +56,7 @@ const columns = [
   {
     accessorKey: "source",
     header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+      <Button variant="ghost" className="-ml-2.5" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
         Source<ArrowUpDownIcon />
       </Button>
     ),
