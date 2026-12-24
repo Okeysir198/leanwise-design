@@ -16,6 +16,7 @@ type StatChangeProps = {
 }
 
 const INK: Record<StatTone, string> = { good: "text-success-soft-foreground", bad: "text-destructive-soft-foreground", even: "text-muted-foreground" }
+const LINE: Record<StatTone, string> = { good: "text-success", bad: "text-destructive-bright", even: "text-primary-bright" }
 const ARROW = { up: ArrowUpIcon, down: ArrowDownIcon, same: MinusIcon }
 
 /* A difference: an arrow for the way it went, a colour for whether that is good. */
@@ -24,18 +25,19 @@ function StatChange({ children, direction = "same", tone = "even", className }: 
   return <span data-slot="stat-change" className={cn("inline-flex items-center gap-1 text-sm font-medium", INK[tone], className)}><Arrow aria-hidden="true" className="size-4 shrink-0" />{children}</span>
 }
 
-/* The last values as a line over a soft fill, the newest marked. Decoration for the eye: the number
+/* The last values as a line over a soft fill, the newest marked, in the colour of the change: better,
+   worse, or the primary when it is neither. Decoration for the eye: the number
    and the change say it in words. */
-function Trend({ values, className }: { values: number[]; className?: string }) {
+function Trend({ values, tone = "even", className }: { values: number[]; tone?: StatTone; className?: string }) {
   const id = React.useId()
   const low = Math.min(...values), span = Math.max(...values) - low || 1
   const y = (v: number) => 36 - ((v - low) / span) * 30
   const line = values.map((v, i) => `${i ? "L" : "M"}${(i / (values.length - 1)) * 100} ${y(v).toFixed(2)}`).join("")
   return (
-    <div data-slot="stat-trend" aria-hidden="true" className={cn("text-primary-bright relative h-14", className)}>
+    <div data-slot="stat-trend" aria-hidden="true" className={cn("relative h-14", LINE[tone], className)}>
       <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 size-full">
         <linearGradient id={id} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity=".4" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></linearGradient>
-        <linearGradient id={`${id}-line`} gradientUnits="userSpaceOnUse" x1="0" x2="100" y1="0" y2="0"><stop offset="0" stopColor="var(--primary-deep)" /><stop offset="1" stopColor="var(--primary-bright)" /></linearGradient>
+        <linearGradient id={`${id}-line`} gradientUnits="userSpaceOnUse" x1="0" x2="100" y1="0" y2="0"><stop offset="0" stopColor="currentColor" stopOpacity=".5" /><stop offset=".6" stopColor="currentColor" /></linearGradient>
         <path d={`${line}L100 40H0Z`} fill={`url(#${id})`} />
         <path d={line} fill="none" stroke={`url(#${id}-line)`} strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
@@ -68,7 +70,7 @@ function StatCard({ label, value, unit, icon, change, trend, className, ...props
         </span>
         {change ? <StatChange {...change} /> : null}
       </div>
-      {drawn ? <Trend values={trend} className="mx-(--card-spacing)" /> : null}
+      {drawn ? <Trend values={trend} tone={change?.tone} className="mx-(--card-spacing)" /> : null}
     </Card>
   )
 }
