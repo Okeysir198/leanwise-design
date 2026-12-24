@@ -121,7 +121,7 @@ node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
   over http and attach to a headful browser: `LW_CDP=<cdp url> LW_CARDS_URL=<http url>`.
 - Templates need a literal `<main>` and must be served over http (`python3 -m http.server`).
 - UI rules live in README §Brand: action order (right-aligned, primary last), sidebar
-  current-page bar via `data-active`, `@leanwise/section-nav` in content, pointer cursor.
+  current page via `data-active` (tint, semibold name, primary icon), `@leanwise/section-nav` in content, pointer cursor.
 - If git has no identity configured, commit with `git -c user.name=… -c user.email=…`.
 - `check` failing with "Can't resolve 'shadcn/tailwind.css'" means `node_modules` is older than
   the lockfile: `npm ci`.

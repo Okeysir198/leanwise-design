@@ -355,11 +355,21 @@
       "color": "var(--sidebar-foreground)"
     },
     "[data-slot=\"sidebar-menu-button\"][data-active=\"true\"]": {
-      "background-image": "linear-gradient(var(--sidebar-primary), var(--sidebar-primary))",
-      "background-size": "3px 1.125rem",
-      "background-position": "0 50%",
-      "background-repeat": "no-repeat",
       "font-weight": "600"
+    },
+    "[data-slot=\"sidebar-menu-button\"][data-active=\"true\"] > svg": {
+      "color": "var(--sidebar-primary)"
+    },
+    "[data-collapsible=\"icon\"] [data-slot=\"sidebar-menu-button\"][data-active=\"true\"], [data-collapsible=\"icon\"] [data-slot=\"sidebar-menu-button\"][data-active=\"true\"] > svg": {
+      "background-color": "var(--sidebar-primary)",
+      "color": "var(--sidebar-primary-foreground)"
+    },
+    "@media (forced-colors: active)": {
+      "[data-slot=\"sidebar-menu-button\"][data-active=\"true\"], [data-slot=\"sidebar-menu-button\"][data-active=\"true\"] > svg": {
+        "forced-color-adjust": "none",
+        "background-color": "Highlight",
+        "color": "HighlightText"
+      }
     },
     "[data-slot=\"scroll-area-thumb\"]": {
       "background-color": "var(--scrollbar)"
