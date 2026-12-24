@@ -85,7 +85,7 @@ test("company-label: it names the company, and nothing in it can be pressed", as
 test("stat-card: the trend is hidden from a screen reader, and one value draws none", async () => {
   const props = { label: "Failed", value: "2", change: { children: "3 fewer", direction: "down", tone: "good" } };
   const html = await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { ...props, trend: [5, 5, 2] });
-  assert.match(html, /data-slot="stat-trend" aria-hidden="true"/);
+  assert.match(html, /data-slot="stat-trend" aria-hidden="true" class="[^"]*text-success/, "the line has the colour of the change");
   assert.match(html, /text-success-soft-foreground[^>]*>.*3 fewer/);
   assert.ok(!(await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { ...props, trend: [5] })).includes("stat-trend"));
 });

@@ -2142,6 +2142,9 @@
   .text-destructive {
     color: var(--destructive);
   }
+  .text-destructive-bright {
+    color: var(--destructive-bright);
+  }
   .text-destructive-soft-foreground {
     color: var(--destructive-soft-foreground);
   }
@@ -2195,6 +2198,9 @@
   }
   .text-sidebar-primary-foreground {
     color: var(--sidebar-primary-foreground);
+  }
+  .text-success {
+    color: var(--success);
   }
   .text-success-foreground {
     color: var(--success-foreground);
