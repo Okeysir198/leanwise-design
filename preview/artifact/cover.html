@@ -10,7 +10,7 @@
   .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
   .art svg { display: block; width: 480px; height: 288px; }
   .blk { rx: var(--radius-xl); }
-  .navy { fill: var(--navy); } .cyan { fill: var(--primary); } .amber { fill: var(--cta); } .tint { fill: var(--brand-200); } .cell { fill: var(--brand-400); }
+  .solid { fill: var(--panel); } .light { fill: var(--brand-200); } .amber { fill: var(--cta); } .tint { fill: var(--secondary); } .cell { fill: var(--panel-tile); }
   .words { position: absolute; left: 32px; bottom: 32px; max-width: 440px; }
   .name { margin: 0; font-size: 88px; line-height: .95; font-weight: 600; letter-spacing: -.03em; }
   .tag { margin: 12px 0 0 4px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
@@ -21,13 +21,13 @@
 <div class="art" aria-hidden="true">
 <svg viewBox="0 0 480 288" width="480" height="288">
 <!--
-  blocks      navy 288x208 off the top right (largest) · primary 160x208 · brand-200 176x64 off the right · cta 96x32, small because amber is rationed
-  arrangement a staggered pair: the primary hangs lower than the navy, satellites under the navy, 16px gutters
-  pattern     literal motif: the logo's flat-top hexagon, one cell per piece of work, in brand-400 with one waiting cell in cta
+  blocks      panel 288x208 off the top right (largest) · brand-200 160x208 · secondary 176x64 off the right · cta 96x32, small because amber is rationed
+  arrangement a staggered pair: the light block hangs lower than the panel, satellites under the panel, 16px gutters
+  pattern     literal motif: the logo's flat-top hexagon, one cell per piece of work, in panel-tile with one waiting cell in cta
   scales      sides in 16px steps, gutters 16px, corners radius-xl
 -->
-<rect class="navy blk" x="192" y="-16" width="304" height="208"/>
-<rect class="cyan blk" x="16" y="48" width="160" height="208"/>
+<rect class="solid blk" x="192" y="-16" width="304" height="208"/>
+<rect class="light blk" x="16" y="48" width="160" height="208"/>
 <rect class="amber blk" x="192" y="208" width="96" height="48"/>
 <rect class="tint blk" x="304" y="208" width="192" height="48"/>
 <polygon class="cell" points="258.0,88.1 247.0,107.2 225.0,107.2 214.0,88.1 225.0,69.1 247.0,69.1"/>
@@ -49,7 +49,7 @@
 </div>
 <div class="words">
 <h1 class="name">LeanWise</h1>
-<p class="tag">One look for every LeanWise app: cyan, navy, a little amber.</p>
+<p class="tag">One look for every LeanWise app: teal, white, a little amber.</p>
 </div>
 </div>
 </body>
