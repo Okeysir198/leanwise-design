@@ -53,6 +53,8 @@ function Providers({ next }) {
 
 function Control({ f, ...props }) {
   const { t } = useMock()
+  /* An email or a username: the email keyboard, and nothing a phone would correct. */
+  if (f.type === "login") return <Input type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} {...props} />
   if (f.type !== "password") return <Input type={f.type ?? "text"} {...props} />
   return <PasswordInput showLabel={t("Show password", "Hiện mật khẩu")} hideLabel={t("Hide password", "Ẩn mật khẩu")} {...props} />
 }
@@ -158,13 +160,13 @@ function Password({ error }) {
   const go = useGo()
   return {
     title: t("Sign in", "Đăng nhập"),
-    notice: error ? <Problem title={t("Email or password is not right", "Email hoặc mật khẩu không đúng")} /> : null,
+    notice: error ? <Problem title={t("These details are not right", "Thông tin đăng nhập không đúng")} /> : null,
     body: (
       <>
         <Providers next={HOME} />
         <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
         <Form submit={t("Sign in", "Đăng nhập")} onDone={() => go("home", HOME)} fields={[
-          { id: "email", type: "email", label: "Email", auto: "username", value: s.email },
+          { id: "login", type: "login", label: t("Email or username", "Email hoặc tên đăng nhập"), auto: "username", value: s.email },
           { id: "password", type: "password", label: t("Password", "Mật khẩu"), auto: "off" },
         ]} />
         <p className="text-center text-sm"><Button variant="link" className={LINK} onClick={() => go("code")}>{t("Get a code by email", "Nhận mã qua email")}</Button></p>

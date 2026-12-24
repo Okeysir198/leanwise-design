@@ -220,7 +220,7 @@ export const SCREENS = [
   ["Sign in", [
     ["signin", "Sign-in page", "One door for everyone. The address shown is a member; type another one to arrive as someone new."],
     ["code", "Enter the code", "Type any 6 digits. 111111 shows the wrong-code message."],
-    ["password", "With password (variant)", "Only for a company that has switched passwords on."],
+    ["password", "With password (variant)", "For the apps that already have usernames, and a company that has switched passwords on. One field takes both."],
   ]],
   ["New here", [
     ["newco", "New company or person", "One question, then straight into an empty app."],
