@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "company-label",
+  "type": "registry:block",
+  "title": "Company label",
+  "description": "Which company the person works in, for the top of the app-shell sidebar and of a phone's menu: its hexagon and name, nothing to press; the hexagon alone when the sidebar is collapsed.",
+  "registryDependencies": [
+    "@leanwise/hex-board"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/company-label.tsx",
+      "type": "registry:component",
+      "target": "components/company-label.tsx",
+      "content": "import * as React from \"react\"\n\nimport { HexMark } from \"./hex-board\"\nimport { cn } from \"@/lib/utils\"\n\ntype Company = {\n  name: string\n  /** Two or three letters for its hexagon. */\n  short: string\n  /** Under the name, only where it helps: the person's site. */\n  detail?: React.ReactNode\n}\n\n/* Which company the person works in: its hexagon and name, nothing to press. For the top of the\n   AppShell sidebar, where the hexagon alone is left when it collapses to icons, and of a phone's menu. */\nfunction CompanyLabel({ company, className, ...props }: { company: Company } & Omit<React.ComponentProps<\"div\">, \"children\">) {\n  return (\n    <div\n      data-slot=\"company-label\" title={company.name}\n      className={cn(\"flex min-h-12 items-center gap-3 px-2 text-sm group-data-[collapsible=icon]:relative group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:[&>[data-slot=hex-mark]]:h-6.5\", className)}\n      {...props}\n    >\n      <HexMark aria-hidden=\"true\">{company.short}</HexMark>\n      <span className=\"grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:sr-only\">\n        <span className=\"truncate font-medium\">{company.name}</span>\n        {company.detail != null ? <span className=\"text-muted-foreground truncate text-xs\">{company.detail}</span> : null}\n      </span>\n    </div>\n  )\n}\n\nexport { CompanyLabel, type Company }\n"
+    }
+  ]
+}

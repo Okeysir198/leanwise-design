@@ -1139,23 +1139,18 @@
       ]
     },
     {
-      "name": "company-switcher",
+      "name": "company-label",
       "type": "registry:block",
-      "title": "Company switcher",
-      "description": "Which company the app shows: a dropdown at the top of the app-shell sidebar or, `inline`, a list unfolding in a phone's menu. CompanyLine is its row, for a choice after sign-in.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "title": "Company label",
+      "description": "Which company the person works in, for the top of the app-shell sidebar and of a phone's menu: its hexagon and name, nothing to press; the hexagon alone when the sidebar is collapsed.",
       "registryDependencies": [
-        "dropdown-menu",
-        "sidebar",
         "@leanwise/hex-board"
       ],
       "files": [
         {
-          "path": "registry/blocks/company-switcher.tsx",
+          "path": "registry/blocks/company-label.tsx",
           "type": "registry:component",
-          "target": "components/company-switcher.tsx"
+          "target": "components/company-label.tsx"
         }
       ]
     },
@@ -1185,7 +1180,7 @@
       "name": "app-header",
       "type": "registry:block",
       "title": "App header",
-      "description": "An app's header on a phone: brand, one action, the person, and a full-screen native <details> menu with the company switcher, the pages and a footer. Styled by marketing.css.",
+      "description": "An app's header on a phone: brand, one action, the person, and a full-screen native <details> menu with the company, the pages and a footer. Styled by marketing.css.",
       "dependencies": [
         "lucide-react"
       ],

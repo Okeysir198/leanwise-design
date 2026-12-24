@@ -76,11 +76,8 @@ test("app-header: the menu is a native <details> with every page, the current on
   assert.equal(count(html, /aria-current="page"/g), 1);
 });
 
-test("company-switcher: inline it names the company and stays closed until pressed", async () => {
-  const companies = [{ id: "a", name: "Alpha", short: "AL" }, { id: "b", name: "Beta", short: "BE" }];
-  const html = await renderBlock("registry/blocks/company-switcher.tsx", "CompanySwitcher", { companies, value: "a", onSelect() {}, inline: true });
-  assert.match(html, /aria-expanded="false" aria-label="Company: Alpha. Switch"/);
-  assert.ok(!html.includes("Beta"));
-  const lost = await renderBlock("registry/blocks/company-switcher.tsx", "CompanySwitcher", { companies, value: "gone", onSelect() {}, inline: true });
-  assert.match(lost, /aria-label="Choose a company"/, "a lost company must not take the switcher away");
+test("company-label: it names the company, and nothing in it can be pressed", async () => {
+  const html = await renderBlock("registry/blocks/company-label.tsx", "CompanyLabel", { company: { name: "Alpha", short: "AL" } });
+  assert.match(html, /<span class="truncate font-medium">Alpha<\/span>/);
+  assert.ok(!/<(button|a) /.test(html));
 });

@@ -1298,12 +1298,8 @@
       "sourcePath": "registry/blocks/code-input.tsx"
     },
     {
-      "name": "CompanyLine",
-      "sourcePath": "registry/blocks/company-switcher.tsx"
-    },
-    {
-      "name": "CompanySwitcher",
-      "sourcePath": "registry/blocks/company-switcher.tsx"
+      "name": "CompanyLabel",
+      "sourcePath": "registry/blocks/company-label.tsx"
     },
     {
       "name": "FileUpload",
@@ -1546,7 +1542,7 @@
       "path": "preview/cards/app-frame.card.html",
       "group": "Blocks",
       "viewport": "1200x940",
-      "subtitle": "AppShell with CompanySwitcher and UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput empty, half typed and wrong",
+      "subtitle": "AppShell with CompanyLabel and UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput empty, half typed and wrong",
       "name": "App frame"
     },
     {
