@@ -1330,6 +1330,14 @@
       "sourcePath": "registry/blocks/company-label.tsx"
     },
     {
+      "name": "CloseAccount",
+      "sourcePath": "registry/blocks/company-settings.tsx"
+    },
+    {
+      "name": "CompanySettings",
+      "sourcePath": "registry/blocks/company-settings.tsx"
+    },
+    {
       "name": "FileUpload",
       "sourcePath": "registry/blocks/file-upload.tsx"
     },
@@ -1388,6 +1396,10 @@
     {
       "name": "PasswordInput",
       "sourcePath": "registry/blocks/password-input.tsx"
+    },
+    {
+      "name": "PeopleList",
+      "sourcePath": "registry/blocks/people-list.tsx"
     },
     {
       "name": "SaveBar",
@@ -1678,6 +1690,13 @@
       "name": "Chat"
     },
     {
+      "path": "preview/cards/company-settings.card.html",
+      "group": "Blocks",
+      "viewport": "1200x700",
+      "subtitle": "Name, tax code and customer number; closing the account asks first; someone invited who is already in a company",
+      "name": "Company settings"
+    },
+    {
       "path": "preview/cards/display-fit.card.html",
       "group": "Blocks",
       "viewport": "375x900",
@@ -1739,6 +1758,20 @@
       "viewport": "1200x900",
       "subtitle": "SiteHeader (no-JS <details> nav), ThemeToggle, wrapping lw-chip status tones, sticky SectionNav",
       "name": "Marketing chrome"
+    },
+    {
+      "path": "preview/cards/people-list-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x760",
+      "subtitle": "On a phone the actions stand under the name; the last removal was refused",
+      "name": "People list, 375px"
+    },
+    {
+      "path": "preview/cards/people-list.card.html",
+      "group": "Blocks",
+      "viewport": "1100x720",
+      "subtitle": "Who works in the company, the invitation open",
+      "name": "People list"
     },
     {
       "path": "preview/cards/setup-checklist.card.html",

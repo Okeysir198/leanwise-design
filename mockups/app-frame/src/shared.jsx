@@ -41,3 +41,17 @@ export function Theme() {
     />
   )
 }
+
+/* The sandbox this page runs in may block a form from being sent, so the press is handed on as the event the
+   blocks listen for. */
+export function Handed(props) {
+  const hand = (e, form) => { if (form) { e.preventDefault(); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })) } }
+  return (
+    <div
+      className="contents"
+      onClickCapture={(e) => hand(e, e.target.closest('button[type="submit"]')?.form)}
+      onKeyDownCapture={(e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") hand(e, e.target.form) }}
+      {...props}
+    />
+  )
+}

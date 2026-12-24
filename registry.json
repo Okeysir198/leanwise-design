@@ -1377,6 +1377,68 @@
       ]
     },
     {
+      "name": "people-list",
+      "type": "registry:block",
+      "title": "People list",
+      "description": "The page of who works in the company: invite someone with a role, change a role, remove a person, withdraw an invitation. The app does each request; an answer in words is shown where it was asked.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "dialog",
+        "field",
+        "input",
+        "item",
+        "native-select",
+        "spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/people-list.tsx",
+          "type": "registry:component",
+          "target": "components/people-list.tsx"
+        },
+        {
+          "path": "registry/blocks/use-answer.tsx",
+          "type": "registry:component",
+          "target": "components/use-answer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "company-settings",
+      "type": "registry:block",
+      "title": "Company settings",
+      "description": "The company's own page: CompanySettings (name, tax code and the customer number LeanWise sets) and CloseAccount (the end of the account, with its question).",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "alert-dialog",
+        "button",
+        "card",
+        "field",
+        "input",
+        "spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/company-settings.tsx",
+          "type": "registry:component",
+          "target": "components/company-settings.tsx"
+        },
+        {
+          "path": "registry/blocks/use-answer.tsx",
+          "type": "registry:component",
+          "target": "components/use-answer.tsx"
+        }
+      ]
+    },
+    {
       "name": "user-menu",
       "type": "registry:block",
       "title": "User menu",

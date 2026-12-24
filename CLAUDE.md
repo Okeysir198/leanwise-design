@@ -70,7 +70,7 @@ bin/lw-token-lint.mjs  the consumer lint
 bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP, Node 22+)
 skills/leanwise-ui/    the agent skill consumers copy
 registry/blocks/       OUR blocks (app-shell (+ app-shell-nav), state-view, file-upload, section-nav, bottom-nav, save-bar, setup-checklist,
-                       login-card, sign-in-form, password-input, code-input, app-header, user-menu, company-label, work-panel, hex-board,
+                       login-card, sign-in-form, password-input, code-input, app-header, user-menu, company-label, people-list + company-settings (+ use-answer), work-panel, hex-board,
                        stat-card, info-card, timeline, flow, story, story-player, film-player, site-header, chat (+ chat-frame), theme-toggle, theme-menu,
                        language-toggle, illustrations):
                        the one copy; the preview compiles them directly

@@ -12,7 +12,7 @@ import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/com
 import { Input } from "@/components/ui/input"
 
 import { APPS, cellsOf, COMPANY, USER } from "./data.js"
-import { Brand, Language, Theme, useMock } from "./shared.jsx"
+import { Brand, Handed, Language, Theme, useMock } from "./shared.jsx"
 
 const BIG = "h-11 w-full text-base md:text-sm"
 /* The label is centred in the button; the two icons stand in one column at the left. */
@@ -50,16 +50,11 @@ function Providers({ next }) {
   )
 }
 
-/* The sign-in-form block, in the language of the mock-up. The sandbox this page runs in may block a
-   form from being sent, so the press is handed on as the event the block listens for. */
+/* The sign-in-form block, in the language of the mock-up. */
 function SignInBlock(props) {
   const { send, s, t } = useMock()
-  const hand = (e, form) => { if (form) { e.preventDefault(); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })) } }
   return (
-    <div
-      onClickCapture={(e) => hand(e, e.target.closest('button[type="submit"]')?.form)}
-      onKeyDownCapture={(e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") hand(e, e.target.form) }}
-    >
+    <Handed>
       <SignInForm
         defaultIdentifier={s.email}
         providers={[
@@ -74,7 +69,7 @@ function SignInBlock(props) {
         }}
         {...props}
       />
-    </div>
+    </Handed>
   )
 }
 
