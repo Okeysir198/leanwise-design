@@ -155,7 +155,8 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   `Save`. Use the stock `DialogFooter`/`AlertDialogFooter`/`SheetFooter`; elsewhere
   `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`, which stacks full width with the
   primary on top on phones.
-- **Selected states.** App sidebar: stock `isActive` (the `sidebar-accent` tint). A selected table
+- **Selected states.** App sidebar: stock `isActive`: the `sidebar-accent` tint, a semibold name and a
+  primary icon; a solid primary square when the sidebar is collapsed. A selected table
   row or list item: `data-[state=selected]:bg-selected`, distinct from the `hover:bg-row-hover`
   tint under the pointer. `text-muted-foreground` and `text-primary` inside `bg-selected` take inks
   that read on it, with no extra class, as links do on `bg-row-hover`; `bg-selected/50` and other
