@@ -136,7 +136,7 @@ function Stage() {
           {group(device, setDevice, "Device", [["phone", "Phone"], ["desk", "Computer"], ...(wide >= 860 ? [["both", "Both"]] : [])])}
           {group(s.lang, (lang) => setS((o) => ({ ...o, lang })), "Language", [["vi", "VI"], ["en", "EN"]])}
           {group(s.theme, (theme) => setS((o) => ({ ...o, theme })), "Theme", [["light", "Light"], ["dark", "Dark"]])}
-          {group(s.look, (look) => setS((o) => ({ ...o, look })), "Colours", [["now", "Colours now"], ["solid", "White and teal"], ["calm", "Paper and teal"]])}
+          {group(s.look, (look) => setS((o) => ({ ...o, look })), "Colours", [["now", "Colours now"], ["new", "New colours"]])}
         </div>
       </header>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
