@@ -46,7 +46,7 @@ test("the ramp has ten tiers, light to dark", () => {
 test("a tenant never owns --accent, and emits only known vars", () => {
   const v = brandVars("#8A2BE2", "dark");
   for (const k of Object.keys(v)) {
-    assert.match(k, /^--(brand-\d+|primary|primary-foreground|ring|sidebar-primary|sidebar-primary-foreground|sidebar-ring|chart-1|chart-1-foreground|primary-border|selected-link)$/);
+    assert.match(k, /^--(brand-\d+|primary|primary-foreground|ring|sidebar-primary|sidebar-primary-foreground|sidebar-ring|chart-1|chart-1-foreground|primary-border|primary-deep|primary-bright|selected-link)$/);
   }
 });
 
@@ -54,6 +54,16 @@ test("a tenant's chart-1 ink stays readable on the page (>= 4.5:1)", () => {
   for (const hex of ["#8A2BE2", "#E4572E", "#2E8B57", "#1E90FF", "#FFD700"]) {
     const ink = brandVars(hex, "light")["--chart-1-foreground"];
     assert.ok(contrast(ink, "#FFFFFF") >= 4.5, `${hex}: ${ink} ${contrast(ink, "#FFFFFF").toFixed(2)}`);
+  }
+});
+
+test("a tenant's hexagons run from deep to bright, and the bright end shows on the card", () => {
+  for (const hex of ["#8A2BE2", "#E4572E", "#2E8B57", "#1E90FF", "#FFD700"]) {
+    for (const scheme of ["light", "dark"]) {
+      const v = brandVars(hex, scheme);
+      assert.ok(contrast(v["--primary-bright"], toRgb(themes[scheme].card)) >= 2.9, `${hex} ${scheme}`);
+      assert.ok(rgbToOklch(parseHex(v["--primary-deep"]))[0] < rgbToOklch(parseHex(v["--primary-bright"]))[0], `${hex} ${scheme}`);
+    }
   }
 });
 

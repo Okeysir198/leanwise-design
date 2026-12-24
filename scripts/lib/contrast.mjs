@@ -27,6 +27,7 @@ export const SEPARATIONS = [
   ["scrollbar", "card", 1.9], ["scrollbar", "background", 1.9],
   ["scrollbar-subtle", "card", 1.25], ["scrollbar-subtle", "background", 1.25], ["scrollbar", "scrollbar-subtle", 1.2],
   ["border", "card", 1.25],
+  ["primary-bright", "card", 3], ["destructive-bright", "card", 3], ["primary-bright", "primary-deep", 2],
   ["switch-track", "card", 2.5], ["switch-track", "primary", 1.3],
   ["primary-border", "background", 1.4], ["primary-border", "accent", 1.25], ["accent-border", "accent", 1.2],
 ];

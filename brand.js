@@ -5,7 +5,7 @@
  *   <div style={brandVars(org?.accent, resolvedTheme)}>…</div>
  *
  * One hex in, the shadcn brand vars out: --primary, --primary-foreground,
- * --ring, their sidebar twins, --selected-link and the --brand-50..900 ramp. Scope the result to
+ * --ring, their sidebar twins, --primary-deep and --primary-bright, --selected-link and the --brand-50..900 ramp. Scope the result to
  * the workspace element, not <html>. Returns {} when there is no usable colour,
  * so the LeanWise theme applies unchanged.
  *
@@ -134,6 +134,10 @@ export function brandVars(hex, scheme = "light") {
   out["--primary"] = primary;
   out["--primary-foreground"] = ink;
   out["--ring"] = primary;
+  /* The two ends of the light on the hexagons, around the primary. */
+  const [L, C, H] = rgbToOklch(parseHex(primary));
+  out["--primary-deep"] = paint([scheme === "dark" ? L - 0.15 : L - 0.045, C, H]);
+  out["--primary-bright"] = paint([scheme === "dark" ? 0.89 : 0.64, C * 1.35, H]);
   out["--sidebar-primary"] = primary;
   out["--sidebar-primary-foreground"] = ink;
   out["--sidebar-ring"] = primary;

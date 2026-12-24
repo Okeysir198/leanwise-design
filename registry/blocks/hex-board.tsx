@@ -12,11 +12,13 @@ const HEX = "M-11.5-25.98H11.5Q15-25.98 16.75-22.949L28.25-3.031Q30 0 28.25 3.03
 const STEP_X = 45
 const STEP_Y = 51.96
 const FILL: Record<HexTone, string> = {
-  done: "fill-primary",
+  done: "fill-[color-mix(in_oklch,var(--primary-deep),var(--primary-bright)_var(--hex-light,55%))]",
   wait: "fill-warning",
-  alert: "fill-chart-4",
+  alert: "fill-destructive-bright",
   empty: "fill-foreground/5 stroke-border",
 }
+/* The light over a cell: a soft shine from its top edge, so the shape reads as cut, not printed. */
+const Shine = ({ id }: { id: string }) => <linearGradient id={id} x1="0" x2=".35" y1="0" y2="1"><stop offset="0" stopColor="var(--navy-foreground)" stopOpacity=".3" /><stop offset=".6" stopColor="var(--navy-foreground)" stopOpacity="0" /></linearGradient>
 /* A state is never colour alone: waiting has a dot, an alert a cross. */
 const Mark = ({ tone }: { tone: HexTone }) =>
   tone === "wait" ? <circle r="6" className="fill-warning-foreground" />
@@ -24,7 +26,8 @@ const Mark = ({ tone }: { tone: HexTone }) =>
   : null
 
 /* Work as a honeycomb: one cell per lot, person, conversation or station, filled column by
-   column, so the newest are at the end. The cells arrive once, in that order. `caption` stands
+   column, so the newest are at the end. The cells arrive once, in that order, and brighten along it like the
+   logo. `caption` stands
    under the board and gives way to the label of the cell under the pointer. The board is one
    image to a screen reader: put the counts in `label`, and beside it as a HexLegend. */
 function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...props }: Omit<React.ComponentProps<"figure">, "children"> & {
@@ -36,6 +39,7 @@ function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...pr
   caption?: React.ReactNode
 }) {
   const [over, setOver] = React.useState<number | null>(null)
+  const shine = React.useId()
   const cols = Math.ceil(cells.length / rows)
   const w = cols * STEP_X + 15
   const h = rows * STEP_Y + (cols > 1 ? STEP_Y / 2 : 0)
@@ -53,15 +57,17 @@ function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...pr
         }}
         onPointerLeave={() => setOver(null)}
       >
+        <defs><Shine id={shine} /></defs>
         {cells.map((c, i) => {
           const col = Math.floor(i / rows)
           return (
             <g key={i} data-cell={i} transform={`translate(${30 + col * STEP_X} ${STEP_Y / 2 + (i % rows) * STEP_Y + (col % 2 ? STEP_Y / 2 : 0)}) scale(.92)`}>
               <g
                 className="animate-in fade-in zoom-in-50 fill-mode-backwards origin-center duration-300 [transform-box:fill-box] motion-reduce:animate-none"
-                style={{ animationDelay: `${col * 45 + (i % rows) * 20}ms` }}
+                style={{ animationDelay: `${col * 45 + (i % rows) * 20}ms`, "--hex-light": `${Math.round((100 * (col + (rows - 1 - (i % rows)) / 2)) / (cols - 1 + (rows - 1) / 2 || 1))}%` } as React.CSSProperties}
               >
                 <path d={HEX} className={cn(FILL[c.tone], over === i && "stroke-foreground")} strokeWidth={over === i ? 3 : 1.5} />
+                {c.tone === "empty" ? null : <path d={HEX} fill={`url(#${shine})`} />}
                 <Mark tone={c.tone} />
               </g>
             </g>
@@ -97,8 +103,8 @@ function HexLegend({ items, className, ...props }: Omit<React.ComponentProps<"ul
    size inside a stock menu button or item, which sets every svg in it to 16px. */
 function HexMark({ tone = "brand", className, children, ...props }: React.ComponentProps<"span"> & { tone?: HexTone | "brand" }) {
   const ink = {
-    brand: "bg-secondary text-secondary-foreground", done: "bg-primary text-primary-foreground", wait: "bg-warning text-warning-foreground",
-    alert: "bg-chart-4 text-background", empty: "text-foreground",
+    brand: "bg-secondary text-secondary-foreground", done: "bg-primary text-primary-foreground from-primary-deep to-primary-bright bg-linear-45", wait: "bg-warning text-warning-foreground",
+    alert: "bg-destructive-bright text-background", empty: "text-foreground",
   }[tone]
   return (
     <span data-slot="hex-mark" className={cn("relative isolate inline-flex h-9 aspect-[62/54] shrink-0 items-center justify-center text-xs font-semibold", className)} {...props}>
