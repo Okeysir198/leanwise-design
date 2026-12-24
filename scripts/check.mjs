@@ -61,17 +61,17 @@ async function presence() {
 
 /* ---------------------------------------------------------------- a11y */
 async function a11y() {
-  const { collectCards, openCard, setTheme } = await import("./lib/cards.mjs");
+  const { collectCards, openCard, setTheme, closeMenu } = await import("./lib/cards.mjs");
   const axe = fs.readFileSync(path.join(path.dirname(fileURLToPath(await import.meta.resolve("axe-core"))), "axe.min.js"), "utf8");
   const cards = collectCards(ROOT);
   const browser = await openBrowser();
   const problems = [];
-  let scanned = 0, templates = 0;
+  let scanned = 0, templates = 0, menus = 0;
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     for (const card of cards) {
       const rel = path.relative(ROOT, card);
-      await openCard(page, rel, pathToFileURL(card).href);
+      await openCard(page, ROOT, card);
       await page.addScriptTag({ content: axe });
       for (const dark of [false, true]) {
         await setTheme(page, dark);
@@ -91,6 +91,8 @@ async function a11y() {
           problems.push(`${rel} [${dark ? "dark" : "light"}] ${v.id} (${v.impact}, ${v.nodes.length} node(s)) ${v.nodes[0].target.join(" ")}`);
         }
       }
+      /* Scanned open in both themes; then the press that has to close it. */
+      try { if (await closeMenu(page, ROOT, card)) menus++; } catch (e) { problems.push(e.message); }
     }
     const { renderTemplates } = await import("./lib/templates-render.mjs");
     const t = await renderTemplates(ROOT, page);
@@ -100,7 +102,8 @@ async function a11y() {
     await browser.close();
   }
   if (!templates) problems.push("no template was opened");
-  return report("a11y", { problems, checked: scanned, minChecked: 2, summary: `a11y: ${cards.length} card(s) x light/dark clean; ${templates} template(s) render.` });
+  if (!menus && !problems.length) problems.push("no card opened a menu");
+  return report("a11y", { problems, checked: scanned, minChecked: 2, summary: `a11y: ${cards.length} card(s) x light/dark clean; ${menus} menu(s) open and close; ${templates} template(s) render.` });
 }
 
 /* ------------------------------------------------------------ rendered
@@ -119,23 +122,30 @@ async function rendered() {
       const icon = (cls) => `<svg class="${cls}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>`;
       const bad = `<p class="text-muted-foreground/70">Hint text</p><span class="text-muted-foreground">${icon("size-4 opacity-50")}</span>`;
       const good = `<p class="text-muted-foreground">Hint text</p><span class="text-muted-foreground">${icon("size-4")}</span>`;
-      const css = await compile(ROOT, ["text-muted-foreground/70", "text-muted-foreground", "opacity-50", "size-4", "bg-background"]);
+      /* Words placed under a dark line stand on the page; the same words inside a dark box stand on the box. */
+      const onDark = (cls, at) => `<div class="bg-foreground relative ${cls}"><span class="text-foreground ${at}">Words</span></div>`;
+      const css = await compile(ROOT, ["text-muted-foreground/70", "text-muted-foreground", "opacity-50", "size-4", "bg-background", "bg-foreground", "text-foreground", "relative", "absolute", "top-4", "h-px", "h-16", "top-40", "overflow-y-auto"]);
       const run = async (body) => {
         await page.setContent(`<html><head><style>${css}</style></head><body class="bg-background">${body}</body></html>`);
         return page.evaluate(probe, FLOORS);
       };
       const r = await run(bad), g = await run(good);
+      const outside = await run(onDark("h-px", "absolute top-4")), inside = await run(onDark("h-16", "absolute top-4"));
+      const scrolled = await run(onDark("h-16 overflow-y-auto", "absolute top-40"));
       const need = (ok, msg) => { checked++; if (!ok) problems.push(msg); };
       need(r.problems.some((m) => /^text .*muted-foreground\/70/.test(m)), `text-muted-foreground/70 was not caught: ${JSON.stringify(r)}`);
       need(r.problems.some((m) => /^icon .*opacity-50/.test(m)), `opacity-50 svg was not caught: ${JSON.stringify(r)}`);
       need(g.checked >= 2 && !g.problems.length, `clean fixture did not pass: ${JSON.stringify(g)}`);
-      return report("rendered --self-test", { problems, checked, minChecked: 3,
+      need(outside.checked === 1 && !outside.problems.length, `words under a line were measured against the line: ${JSON.stringify(outside)}`);
+      need(inside.problems.length === 1, `words on a box of their own colour were not caught: ${JSON.stringify(inside)}`);
+      need(scrolled.problems.length === 1, `words scrolled out of a box of their own colour were not caught: ${JSON.stringify(scrolled)}`);
+      return report("rendered --self-test", { problems, checked, minChecked: 6,
         summary: `rendered contrast: fixture red (${r.problems.length}), clean fixture green (${g.checked} checked).` });
     }
     const { collectCards, openCard, setTheme } = await import("./lib/cards.mjs");
     for (const card of collectCards(ROOT)) {
       const rel = path.relative(ROOT, card);
-      await openCard(page, rel, pathToFileURL(card).href);
+      await openCard(page, ROOT, card);
       for (const dark of [false, true]) {
         await setTheme(page, dark);
         const r = await page.evaluate(probe, FLOORS);
@@ -161,11 +171,11 @@ async function focus() {
   const DEBUG_PORT = 9339;
   const browser = await openBrowser({ debugPort: DEBUG_PORT });
   const problems = [];
-  let checked = 0;
+  let checked = 0, inMenus = 0;
   const need = (ok, msg) => { checked++; if (!ok) problems.push(msg); };
-  const sweep = async (page) => {
+  const sweep = async (page, within) => {
     await page.keyboard.press("Shift"); /* keyboard modality: programmatic focus then shows :focus-visible */
-    return page.evaluate(probe, FOCUSABLE);
+    return page.evaluate(probe, within ? { focusable: FOCUSABLE, within } : FOCUSABLE);
   };
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -215,24 +225,24 @@ async function focus() {
       return report("focus --self-test", { problems, checked, minChecked: 6,
         summary: `focus clip: unpadded strip red (${r.problems.length}), focus-room strips green (${g.checked + gl.checked} checked), table row inset; lw-focus-clip agrees.` });
     }
-    const { collectCards, openCard } = await import("./lib/cards.mjs");
-    const { readCardMeta } = await import("./lib/card-build.mjs");
-    const viewports = new Map(readCardMeta(ROOT).map((c) => [c.path, c.viewport]));
+    const { collectCards, openCard, readMarker } = await import("./lib/cards.mjs");
     for (const card of collectCards(ROOT)) {
       const rel = path.relative(ROOT, card);
-      /* At the card's own declared viewport: a card is a fixture at that size. */
-      const [width, height] = (viewports.get(rel) ?? "").split("x").map(Number);
-      if (!(width > 0 && height > 0)) { problems.push(`${rel}: no viewport="WxH" in its @dsCard marker`); continue; }
-      await page.setViewportSize({ width, height });
-      await openCard(page, rel, pathToFileURL(card).href);
+      await openCard(page, ROOT, card);
+      /* The controls of an open menu first: a focus outside it closes it. */
+      const { shows } = readMarker(card);
+      const menu = shows.length ? await sweep(page, shows.join(", ")) : null;
+      if (menu && menu.focused < menu.found) problems.push(`${rel}: ${menu.found - menu.focused} of ${menu.found} controls in the open menu took no focus`);
       const r = await sweep(page);
-      checked += r.checked;
-      for (const m of r.problems) problems.push(`${rel} [${width}px] ${m}`);
+      checked += r.checked + (menu?.checked ?? 0);
+      inMenus += menu?.checked ?? 0;
+      for (const m of new Set([...(menu?.problems ?? []), ...r.problems])) problems.push(`${rel} [${page.viewportSize().width}px] ${m}`);
     }
   } finally {
     await browser.close();
   }
-  return report("focus", { problems, checked, minChecked: 100, summary: `focus clip: ${checked} focus rings painted whole.` });
+  if (!inMenus) problems.push("no ring was read inside an open menu");
+  return report("focus", { problems, checked, minChecked: 100, summary: `focus clip: ${checked} focus rings painted whole, ${inMenus} of them in an open menu.` });
 }
 
 /* -------------------------------------------------------------- visual
@@ -250,7 +260,7 @@ async function visual() {
     const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
     for (const card of cards) {
       const rel = path.relative(ROOT, card);
-      await openCard(page, rel, pathToFileURL(card).href);
+      await openCard(page, ROOT, card);
       for (const dark of [false, true]) {
         await setTheme(page, dark);
         shots.set(`${rel.replace(/[\\/]/g, "__")}.${dark ? "dark" : "light"}.png`, await page.screenshot({ fullPage: true }));

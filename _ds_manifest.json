@@ -1622,6 +1622,20 @@
       "name": "App frame"
     },
     {
+      "path": "preview/cards/app-header-menu.card.html",
+      "group": "Blocks",
+      "viewport": "390x844",
+      "subtitle": "The phone's AppHeader with its menu open: person, pages, theme and sign-out; going to a page closes it",
+      "name": "App header menu, 390px"
+    },
+    {
+      "path": "preview/cards/app-shell-phone.card.html",
+      "group": "Blocks",
+      "viewport": "390x844",
+      "subtitle": "Without a phoneHeader the sidebar is a sheet on a phone; a press on a page closes it",
+      "name": "App shell, 390px"
+    },
+    {
       "path": "preview/cards/app-shell.card.html",
       "group": "Blocks",
       "viewport": "1200x760",
@@ -1676,6 +1690,20 @@
       "viewport": "1100x900",
       "subtitle": "A product told as a short film of its app: chapter pill, app window per chapter, camera, subtitles, scrubber and chapters",
       "name": "Film player"
+    },
+    {
+      "path": "preview/cards/film-still.card.html",
+      "group": "Blocks",
+      "viewport": "900x420",
+      "subtitle": "One chapter of a film as a still: the poster, with no clock and no controls",
+      "name": "Film still"
+    },
+    {
+      "path": "preview/cards/flow.card.html",
+      "group": "Blocks",
+      "viewport": "1200x1080",
+      "subtitle": "A chain of cards with a labelled connector, the same chain upright, and a graph with a fan-in, a decision and a way back",
+      "name": "Flow"
     },
     {
       "path": "preview/cards/hex-board.card.html",
@@ -1760,6 +1788,13 @@
       "viewport": "1100x640",
       "subtitle": "Timeline as a vertical history and, with milestones, side by side; solid line up to the current step, dashed after it",
       "name": "Timeline and milestones"
+    },
+    {
+      "path": "preview/cards/user-menu.card.html",
+      "group": "Blocks",
+      "viewport": "1200x760",
+      "subtitle": "UserMenu at the foot of the sidebar, opened by a press: company, person, ThemeMenu with its choices, sign-out; CompanyLabel on its own",
+      "name": "User menu"
     },
     {
       "path": "preview/cards/charts.card.html",

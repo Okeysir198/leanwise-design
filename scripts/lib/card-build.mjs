@@ -1,5 +1,6 @@
 /* The specimen cards. Each is authored as preview/cards/<name>.card.jsx, whose first line is
      // @dsCard group="" name="" subtitle="" viewport=""
+   (a card that opens a menu adds press="" shows="" closes="": readMarker in cards.mjs)
    and generates <name>.card.html (that marker as its first line, the shared page shell)
    and <name>.card.js (classic JSX over the global React). */
 import fs from "node:fs";
@@ -36,7 +37,7 @@ function marker(ROOT, f) {
   if (!m) throw new Error(`${CARDS_DIR}/${f}: first line is not a // @dsCard marker`);
   return m[1].trim();
 }
-const attrs = (s) => Object.fromEntries([...s.matchAll(/([a-z]+)="([^"]*)"/g)].map((x) => [x[1], x[2]]));
+export const attrs = (s) => Object.fromEntries([...s.matchAll(/([a-z]+)="([^"]*)"/g)].map((x) => [x[1], x[2]]));
 
 const page = (mark, base) => `<!-- @dsCard ${mark} -->
 <!doctype html>

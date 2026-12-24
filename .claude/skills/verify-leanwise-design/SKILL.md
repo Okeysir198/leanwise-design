@@ -18,6 +18,11 @@ LW_CDP=<cdp url> LW_BROWSER_GATE=<command> node scripts/qa/smoke.mjs L2
 node scripts/qa/smoke.mjs L1 --force     # re-run although a passing record exists
 ```
 
+**What opens the components:** `a11y`, `rendered` and `focus` open every card in `preview/cards/` at its own size,
+`a11y` and `rendered` in light and dark. A card with `press=` in its marker has its menu opened first; `a11y` then
+presses what has to close it (the user menu, the phone header's menu, the sidebar's sheet on a phone).
+`npm test` fails when a component of an installable block is on no card.
+
 ## Preconditions
 
 - Commit first: the record is keyed on HEAD, so the script refuses a dirty tree. Tag after it passes.
