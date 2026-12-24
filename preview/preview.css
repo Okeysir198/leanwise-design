@@ -5220,6 +5220,24 @@
       outline-offset: 2px;
     }
   }
+  .\[\&_\[data-slot\=alert-description\]\]\:col-span-full [data-slot=alert-description] {
+    grid-column: 1 / -1;
+  }
+  .\[\&_\[data-slot\=alert-description\]\]\:text-balance [data-slot=alert-description] {
+    text-wrap: balance;
+  }
+  .\[\&_\[data-slot\=alert\]\]\:justify-center [data-slot=alert] {
+    justify-content: center;
+  }
+  .\[\&_\[data-slot\=alert\]\]\:text-center [data-slot=alert] {
+    text-align: center;
+  }
+  .\[\&_\[data-slot\=alert\]\:has\(\>svg\)\]\:grid-cols-\[auto_auto\] [data-slot=alert]:has( > svg) {
+    grid-template-columns: auto auto;
+  }
+  .\[\&_\[data-slot\=alert\]\>svg\]\:row-span-1 [data-slot=alert] > svg {
+    grid-row: span 1 / span 1;
+  }
   .\[\&_\[data-slot\=sidebar-container\]\]\:absolute [data-slot=sidebar-container] {
     position: absolute;
   }

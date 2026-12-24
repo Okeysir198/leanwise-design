@@ -270,3 +270,11 @@ test("app-shell: the fold button and the sidebar's edge take the app's own words
     assert.doesNotMatch(tag, /Toggle/);
   }
 });
+
+test("login-card: a notice is centred in both shapes, and none leaves no gap", async () => {
+  const at = (props) => renderBlock("registry/blocks/login-card.tsx", "LoginCard", { title: "Sign in", children: "FORM", ...props });
+  for (const aside of [undefined, "brand"]) {
+    assert.match(await at({ aside, notice: "NOTE" }), /<div class="[^"]*alert\]\]:text-center[^"]*">NOTE<\/div>FORM/);
+    assert.match(await at({ aside, notice: false }), /gap-4">FORM/);
+  }
+});
