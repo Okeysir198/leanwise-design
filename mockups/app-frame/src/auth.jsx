@@ -1,5 +1,5 @@
 import * as React from "react"
-import { AlertCircleIcon, CheckIcon, ChevronRightIcon, ClockIcon, MailIcon, PlusIcon } from "lucide-react"
+import { AlertCircleIcon, CheckIcon, ChevronRightIcon, ClockIcon, PlusIcon } from "lucide-react"
 
 import { CodeInput } from "@/blocks/code-input"
 import { CompanyLine } from "@/blocks/company-switcher"
@@ -9,7 +9,7 @@ import { PasswordInput } from "@/blocks/password-input"
 import { Timeline } from "@/blocks/timeline"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
+import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
 import { APPS, cellsOf, COMPANIES, USER } from "./data.js"
@@ -86,7 +86,7 @@ function Form({ fields, submit, onDone, children }) {
             <FieldLabel htmlFor={f.id}>{f.label}</FieldLabel>
             <Control f={f} id={f.id} name={f.id} autoComplete={f.auto} defaultValue={f.value} readOnly={f.readOnly} placeholder={f.hint}
               className="h-11 md:h-10" aria-invalid={bad[f.id] ? true : undefined} aria-describedby={bad[f.id] ? `${f.id}-error` : undefined} />
-            {bad[f.id] ? <FieldError id={`${f.id}-error`}>{bad[f.id]}</FieldError> : f.help ? <FieldDescription>{f.help}</FieldDescription> : null}
+            {bad[f.id] ? <FieldError id={`${f.id}-error`}>{bad[f.id]}</FieldError> : null}
           </Field>
         ))}
         {children}
@@ -103,16 +103,15 @@ function SignIn({ error }) {
   const go = useGo()
   return {
     title: t("Sign in", "Đăng nhập"),
-    description: t("to your company's workspace", "vào không gian làm việc của công ty"),
-    notice: error ? <Problem title={t("Google did not sign you in", "Chưa đăng nhập được bằng Google")}>{t("Try again, or use a code by email.", "Hãy thử lại hoặc nhận mã qua email.")}</Problem> : null,
+    notice: error ? <Problem title={t("Google did not sign you in", "Chưa đăng nhập được bằng Google")}>{t("Try again or use your email.", "Hãy thử lại hoặc dùng email.")}</Problem> : null,
     body: (
       <>
         <Providers next={{ screen: "choose" }} />
-        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or with a code by email", "hoặc nhận mã qua email")}</FieldSeparator>
+        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
         <Form fields={[{ id: "email", type: "email", label: "Email", auto: "email", value: s.email, hint: t("name@company.com", "ten@congty.com") }]}
           submit={t("Send me a code", "Gửi mã cho tôi")} onDone={(d) => go("code", { email: d.email, after: "choose" })} />
-        <p className="text-muted-foreground text-center text-sm text-balance">
-          {t("New here?", "Chưa có tài khoản?")} <Button variant="link" className={LINK} onClick={() => go("newco")}>{t("Register your company", "Đăng ký công ty")}</Button>
+        <p className="text-center text-sm">
+          <Button variant="link" className={LINK} onClick={() => go("newco")}>{t("Register your company", "Đăng ký công ty")}</Button>
         </p>
       </>
     ),
@@ -138,13 +137,13 @@ function Code({ error, locked }) {
   }
   return {
     title: t("Enter the code", "Nhập mã"),
-    description: <>{t("We sent 6 digits to", "Chúng tôi đã gửi 6 chữ số đến")} <span className="text-foreground block font-medium wrap-anywhere">{s.email || USER.email}</span></>,
-    notice: locked ? <Problem title={t("Too many tries", "Bạn đã thử quá nhiều lần")}>{t("Wait 10 minutes, then ask for a new code.", "Hãy đợi 10 phút rồi yêu cầu mã mới.")}</Problem>
-      : wrong ? <Problem title={t("This code is not right", "Mã không đúng")}>{t("Check the newest email from us and type it again.", "Hãy xem email mới nhất của chúng tôi và nhập lại.")}</Problem> : null,
+    description: <>{t("Sent to", "Đã gửi đến")} <span className="text-foreground block font-medium wrap-anywhere">{s.email || USER.email}</span></>,
+    notice: locked ? <Problem title={t("Too many tries", "Bạn đã thử quá nhiều lần")}>{t("Try again in 10 minutes.", "Hãy thử lại sau 10 phút.")}</Problem>
+      : wrong ? <Problem title={t("This code is not right", "Mã không đúng")} /> : null,
     body: (
       <>
         <CodeInput value={code} onChange={type} invalid={wrong || locked} disabled={locked} label={t("Code, 6 digits", "Mã 6 chữ số")} />
-        <p className="text-muted-foreground text-center text-sm text-balance">{t("The code works for 10 minutes. Look in your spam folder too.", "Mã có hiệu lực trong 10 phút. Hãy xem cả thư mục thư rác.")}</p>
+        {locked ? null : <p className="text-muted-foreground text-center text-sm text-balance">{t("Works for 10 minutes.", "Có hiệu lực trong 10 phút.")}</p>}
         <div className="flex flex-col gap-2">
           <Button variant="outline" className={BIG} disabled={locked || sent} onClick={() => { clearTimeout(timer.current); setSent(true); setCode(""); setWrong(false) }}>
             {sent ? <><CheckIcon />{t("New code sent", "Đã gửi mã mới")}</> : t("Send a new code", "Gửi mã mới")}
@@ -162,16 +161,16 @@ function Password({ error }) {
   return {
     title: t("Sign in", "Đăng nhập"),
     description: <>{t("to", "vào")} <span className="text-foreground font-medium">{COMPANIES[0].name}</span></>,
-    notice: error ? <Problem title={t("Email or password is not right", "Email hoặc mật khẩu không đúng")}>{t("Try again, or use a code by email.", "Hãy thử lại hoặc nhận mã qua email.")}</Problem> : null,
+    notice: error ? <Problem title={t("Email or password is not right", "Email hoặc mật khẩu không đúng")} /> : null,
     body: (
       <>
         <Providers next={HOME} />
-        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or with your password", "hoặc dùng mật khẩu")}</FieldSeparator>
+        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
         <Form submit={t("Sign in", "Đăng nhập")} onDone={() => go("home", HOME)} fields={[
           { id: "email", type: "email", label: "Email", auto: "username", value: s.email },
           { id: "password", type: "password", label: t("Password", "Mật khẩu"), auto: "off" },
         ]} />
-        <p className="text-center text-sm"><Button variant="link" className={LINK} onClick={() => go("code", { after: "home" })}>{t("No password? Get a code by email", "Không nhớ mật khẩu? Nhận mã qua email")}</Button></p>
+        <p className="text-center text-sm"><Button variant="link" className={LINK} onClick={() => go("code", { after: "home" })}>{t("Get a code by email", "Nhận mã qua email")}</Button></p>
       </>
     ),
   }
@@ -182,7 +181,6 @@ function Choose() {
   const go = useGo()
   return {
     title: t("Choose a company", "Chọn công ty"),
-    description: t("You can switch at any time in the menu.", "Bạn có thể chuyển bất cứ lúc nào trong menu."),
     body: (
       <>
         <ul className="flex flex-col gap-2">
@@ -206,19 +204,18 @@ function NewCompany() {
   const go = useGo()
   return {
     title: t("Register your company", "Đăng ký công ty"),
-    description: t("We check each new company before it starts.", "Chúng tôi duyệt từng công ty mới trước khi bắt đầu."),
     body: (
       <>
         <Form submit={t("Send", "Gửi đăng ký")} onDone={(d) => go("pending", { email: d.email })} fields={[
-          { id: "company", label: t("Company name", "Tên công ty"), auto: "organization", help: t("More sites can be added later.", "Có thể thêm các cơ sở sau.") },
+          { id: "company", label: t("Company name", "Tên công ty"), auto: "organization" },
           { id: "name", label: t("Your name", "Tên của bạn"), auto: "name", value: USER.name },
           { id: "email", type: "email", label: t("Work email", "Email công việc"), auto: "email", value: s.email },
           { id: "phone", type: "tel", label: t("Phone (optional)", "Điện thoại (không bắt buộc)"), auto: "tel", optional: true },
         ]}>
-          <p className="text-muted-foreground text-center text-sm text-balance">{t("By sending this you accept the terms and the privacy notice below.", "Khi gửi, bạn đồng ý với điều khoản và chính sách riêng tư bên dưới.")}</p>
+          <p className="text-muted-foreground text-center text-sm text-balance">{t("By sending you accept the terms and privacy notice.", "Khi gửi, bạn đồng ý với điều khoản và quyền riêng tư.")}</p>
         </Form>
         <p className="text-muted-foreground text-center text-sm text-balance">
-          {t("Colleagues already here? Ask them for an invitation.", "Đồng nghiệp đã dùng? Hãy nhờ họ gửi lời mời.")}{" "}
+          {t("Have an account?", "Đã có tài khoản?")}{" "}
           <Button variant="link" className={LINK} onClick={() => go("signin")}>{t("Sign in", "Đăng nhập")}</Button>
         </p>
       </>
@@ -236,7 +233,7 @@ function Pending() {
   ]
   return {
     title: t("Waiting for approval", "Đang chờ duyệt"),
-    description: <>{t("We will write to", "Chúng tôi sẽ gửi email đến")} <span className="text-foreground block font-medium wrap-anywhere">{s.email || USER.email}</span> {t("when you can start.", "khi bạn có thể bắt đầu.")}</>,
+    description: <>{t("We will write to", "Chúng tôi sẽ báo qua")} <span className="text-foreground block font-medium wrap-anywhere">{s.email || USER.email}</span></>,
     body: (
       <>
         <Timeline items={steps} />
@@ -270,9 +267,9 @@ function Invite({ expired }) {
           </span>
         </div>
         <Providers next={HOME} />
-        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or with a code by email", "hoặc nhận mã qua email")}</FieldSeparator>
+        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
         <Form submit={t("Send me a code", "Gửi mã cho tôi")} onDone={() => go("code", { email: USER.email, after: "home" })}
-          fields={[{ id: "email", type: "email", label: "Email", value: USER.email, readOnly: true, help: t("The invitation is for this address only.", "Lời mời chỉ dành cho địa chỉ này.") }]} />
+          fields={[{ id: "email", type: "email", label: "Email", value: USER.email, readOnly: true }]} />
       </>
     ),
   }
@@ -283,10 +280,9 @@ function NoCompany() {
   const go = useGo()
   return {
     title: t("No company yet", "Chưa có công ty"),
-    description: <><span className="text-foreground block font-medium wrap-anywhere">{s.email || USER.email}</span> {t("is not a member of any company here.", "chưa thuộc công ty nào ở đây.")}</>,
+    description: <><span className="text-foreground block font-medium wrap-anywhere">{s.email || USER.email}</span> {t("Ask your administrator to invite you.", "Hãy nhờ quản trị viên mời bạn.")}</>,
     body: (
       <>
-        <Alert><MailIcon /><AlertTitle>{t("Does your company use this app?", "Công ty bạn đang dùng ứng dụng này?")}</AlertTitle><AlertDescription>{t("Ask your administrator to invite this address.", "Hãy nhờ quản trị viên mời địa chỉ email này.")}</AlertDescription></Alert>
         <Button className={BIG} onClick={() => go("newco")}>{t("Register your company", "Đăng ký công ty")}</Button>
         <Button variant="ghost" className={BIG} onClick={() => go("signin")}>{t("Use another address", "Dùng địa chỉ khác")}</Button>
       </>
