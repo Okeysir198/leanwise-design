@@ -34,12 +34,10 @@
   --warning: #FCB603;
   :is([data-slot="work-panel"], [data-slot="login-aside"], [data-slot="feature-card"]) { background: oklch(0.43 0.11 251); --muted-foreground: oklch(0.88 0.03 211); --gauge-to: var(--primary) !important; }
 }
-/* The logo's honeycomb, very light: behind the page, and on the solid surfaces. Cards, menu and header stay plain. */
-:root[data-look="new"][data-pattern][data-pattern] {
-  --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96'%3E%3Cpath d='M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98' fill='none' stroke='%230C727B' stroke-opacity='0.07' stroke-width='1.2'/%3E%3C/svg%3E"); --comb-solid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96'%3E%3Cpath d='M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98' fill='none' stroke='%23ffffff' stroke-opacity='0.08' stroke-width='1.2'/%3E%3C/svg%3E");
-  :is([data-slot="sidebar-inset"], [data-slot="login-aside"] + div) { background-image: var(--comb); }
-  :is([data-slot="work-panel"], [data-slot="login-aside"]) { background-image: var(--comb-solid); }
-  &.dark { --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96'%3E%3Cpath d='M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98' fill='none' stroke='%23ffffff' stroke-opacity='0.035' stroke-width='1.2'/%3E%3C/svg%3E"); --comb-solid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96'%3E%3Cpath d='M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98' fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='1.2'/%3E%3C/svg%3E"); }
+/* The logo's honeycomb, very light, where a page has nothing to show yet. Pages with content stay plain. */
+:root[data-look="new"] {
+  [data-slot="state-view"][data-state="empty"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96'%3E%3Cpath d='M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98' fill='none' stroke='%230C727B' stroke-opacity='0.13' stroke-width='1.2'/%3E%3C/svg%3E"); background-position: center; @media (width >= 48rem) { min-height: 72svh; } }
+  &.dark [data-slot="state-view"][data-state="empty"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96'%3E%3Cpath d='M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98' fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.2'/%3E%3C/svg%3E"); }
 }
 /* Tables: the header is a flat band in the brand hue with strong labels; the lines between rows are finer than the card's edge. */
 :root[data-look="new"] {
