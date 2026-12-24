@@ -1492,14 +1492,14 @@
   .bg-card {
     background-color: var(--card);
   }
-  .bg-chart-4 {
-    background-color: var(--chart-4);
-  }
   .bg-cta {
     background-color: var(--cta);
   }
   .bg-current {
     background-color: currentcolor;
+  }
+  .bg-destructive-bright {
+    background-color: var(--destructive-bright);
   }
   .bg-destructive-soft {
     background-color: var(--destructive-soft);
@@ -1579,6 +1579,20 @@
   .bg-white {
     background-color: var(--color-white);
   }
+  .bg-linear-30 {
+    --tw-gradient-position: 30deg;
+    @supports (background-image: linear-gradient(in lab, red, red)) {
+      --tw-gradient-position: 30deg in oklab;
+    }
+    background-image: linear-gradient(var(--tw-gradient-stops));
+  }
+  .bg-linear-45 {
+    --tw-gradient-position: 45deg;
+    @supports (background-image: linear-gradient(in lab, red, red)) {
+      --tw-gradient-position: 45deg in oklab;
+    }
+    background-image: linear-gradient(var(--tw-gradient-stops));
+  }
   .bg-linear-160 {
     --tw-gradient-position: 160deg;
     @supports (background-image: linear-gradient(in lab, red, red)) {
@@ -1597,12 +1611,25 @@
     --tw-gradient-from: var(--brand-900);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
+  .from-chart-4 {
+    --tw-gradient-from: var(--chart-4);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-primary-deep {
+    --tw-gradient-from: var(--primary-deep);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
   .from-primary\/15 {
     --tw-gradient-from: var(--primary);
     @supports (color: color-mix(in lab, red, red)) {
       --tw-gradient-from: color-mix(in oklab, var(--primary) 15%, transparent);
     }
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .via-primary {
+    --tw-gradient-via: var(--primary);
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
   }
   .via-primary\/5 {
     --tw-gradient-via: var(--primary);
@@ -1616,12 +1643,26 @@
     --tw-gradient-to: var(--background);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
+  .to-destructive-bright {
+    --tw-gradient-to: var(--destructive-bright);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .to-primary-bright {
+    --tw-gradient-to: var(--primary-bright);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
   .to-transparent {
     --tw-gradient-to: transparent;
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
   .bg-clip-padding {
     background-clip: padding-box;
+  }
+  .fill-\[color-mix\(in_oklch\,var\(--primary-deep\)\,var\(--primary-bright\)_var\(--hex-light\,55\%\)\)\] {
+    fill: var(--primary-deep);
+    @supports (color: color-mix(in lab, red, red)) {
+      fill: color-mix(in oklch,var(--primary-deep),var(--primary-bright) var(--hex-light,55%));
+    }
   }
   .fill-brand-300 {
     fill: var(--brand-300);
@@ -1641,11 +1682,11 @@
   .fill-card {
     fill: var(--card);
   }
-  .fill-chart-4 {
-    fill: var(--chart-4);
-  }
   .fill-current {
     fill: currentcolor;
+  }
+  .fill-destructive-bright {
+    fill: var(--destructive-bright);
   }
   .fill-destructive\/15 {
     fill: var(--destructive);
@@ -2131,6 +2172,9 @@
   .text-primary {
     color: var(--primary-ink, var(--primary));
   }
+  .text-primary-bright {
+    color: var(--primary-bright);
+  }
   .text-primary-foreground {
     color: var(--primary-foreground);
   }
@@ -2353,6 +2397,9 @@
   .transition-none {
     transition-property: none;
   }
+  .delay-900 {
+    transition-delay: 900ms;
+  }
   .duration-100 {
     --tw-duration: 100ms;
     transition-duration: 100ms;
@@ -2389,6 +2436,10 @@
     --muted-foreground: var(--selected-muted-foreground);
     --primary-ink: var(--selected-link);
   }
+  .delay-900 {
+    animation-delay: calc(900*1ms);
+    --tw-animation-delay: calc(900*1ms);
+  }
   .fill-mode-backwards {
     animation-fill-mode: backwards;
     --tw-animation-fill-mode: backwards;
@@ -2400,6 +2451,10 @@
   .select-none {
     -webkit-user-select: none;
     user-select: none;
+  }
+  .zoom-in-0 {
+    --tw-enter-scale: calc(0*1%);
+    --tw-enter-scale: 0;
   }
   .zoom-in-50 {
     --tw-enter-scale: calc(50*1%);
@@ -4495,12 +4550,25 @@
       background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
     }
   }
+  .dark\:from-background:is(.dark *) {
+    --tw-gradient-from: var(--background);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
   .dark\:from-brand-900:is(.dark *) {
     --tw-gradient-from: var(--brand-900);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
+  .dark\:via-brand-900:is(.dark *) {
+    --tw-gradient-via: var(--brand-900);
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
   .dark\:to-background:is(.dark *) {
     --tw-gradient-to: var(--background);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .dark\:to-brand-600:is(.dark *) {
+    --tw-gradient-to: var(--brand-600);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
   .dark\:text-foreground:is(.dark *) {
@@ -5662,6 +5730,9 @@
   --warning-foreground: #024576;
   --info: oklch(0.5 0.11 240);
   --info-foreground: oklch(1 0 0);
+  --primary-deep: oklch(0.46 0.078 208);
+  --primary-bright: oklch(0.65 0.11 200);
+  --destructive-bright: oklch(0.63 0.21 25);
   --chart-1: #0C727B;
   --chart-2: #024576;
   --chart-3: oklch(0.66 0.15 80);
@@ -5771,6 +5842,9 @@
   --warning-foreground: oklch(0.22 0.045 248);
   --info: oklch(0.72 0.1 235);
   --info-foreground: oklch(0.22 0.045 248);
+  --primary-deep: oklch(0.56 0.1 225);
+  --primary-bright: #8FEAF4;
+  --destructive-bright: oklch(0.68 0.18 22);
   --chart-1: oklch(0.7 0.09 205);
   --chart-2: #8FEAF4;
   --chart-3: #FCB603;
