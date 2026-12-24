@@ -160,7 +160,6 @@ function Password({ error }) {
   const go = useGo()
   return {
     title: t("Sign in", "Đăng nhập"),
-    description: <>{t("to", "vào")} <span className="text-foreground font-medium">{COMPANIES[0].name}</span></>,
     notice: error ? <Problem title={t("Email or password is not right", "Email hoặc mật khẩu không đúng")} /> : null,
     body: (
       <>
