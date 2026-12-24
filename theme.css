@@ -476,7 +476,7 @@
 }
 
 /* The ink of those headings. */
-[data-slot="table-head"].text-foreground {
+[data-slot="table-header"] [data-slot="table-head"].text-foreground {
   color: var(--muted-foreground);
 }
 
@@ -500,17 +500,17 @@
 }
 
 /* On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge; focus and an invalid state keep theirs. */
-[data-slot="button"][data-variant="outline"].border-border:not(:focus-visible, [aria-invalid="true"], .dark *) {
+[data-slot="button"].border-border.bg-background:not(:focus-visible, [aria-invalid="true"], .dark *) {
   border-color: var(--primary-border);
 }
 
 /* The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable in light; it takes a clearer cyan. */
-[data-slot="button"][data-variant="secondary"].bg-secondary:not(.dark *) {
+[data-slot="button"].bg-secondary:not(.dark *) {
   background-color: color-mix(in oklab, var(--primary-border) 60%, var(--background));
 }
 
 /* The same button under the pointer. */
-[data-slot="button"][data-variant="secondary"].bg-secondary:not(.dark *):hover {
+[data-slot="button"].bg-secondary:not(.dark *):hover {
   background-color: color-mix(in oklab, var(--primary-border) 85%, var(--background));
 }
 
@@ -552,13 +552,24 @@
 }
 
 /* Stock Switch paints "off" with --input, a teal-grey too close to the primary "on". */
-[data-slot="switch"][data-state="unchecked"] {
+[data-slot="switch"]:is([data-state="unchecked"], [data-unchecked]) {
   background-color: var(--switch-track);
 }
 
 /* Stock inactive Tabs trigger is text-foreground/60: 4.5:1 exactly on muted, under once rendered. */
-[data-slot="tabs-trigger"].text-foreground\/60:not([data-state="active"]):not(:hover) {
+[data-slot="tabs-trigger"].text-foreground\/60:not([data-state="active"], [data-active], :hover) {
   color: var(--muted-foreground);
+}
+
+/* The line under the current tab is stock foreground; every other current mark (section nav, bottom nav, sidebar) is the primary. */
+[data-slot="tabs-trigger"].after\:bg-foreground::after {
+  background-color: var(--primary);
+}
+
+/* Stock fills the Command search field with input/30: on a white panel that is the grey of a disabled field. */
+[data-slot="command-input-wrapper"] > .bg-input\/30:not(.dark *) {
+  background-color: transparent;
+  border-color: var(--input);
 }
 
 /* The neutral secondary chip has no edge: on a selected row it is the same tint as the ground and disappears. The soft status chips all carry a -border role; this gives it one (not while focused, where the stock focus border wins). */

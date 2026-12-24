@@ -7,12 +7,7 @@
     Input,
     Avatar,
     AvatarFallback,
-    Badge,
-    Card,
-    CardHeader,
-    CardDescription,
-    CardTitle,
-    CardAction,
+    StatCard,
     HomeIcon,
     MessageSquareIcon,
     DatabaseIcon,
@@ -20,8 +15,6 @@
     UsersIcon,
     SettingsIcon,
     GalleryVerticalEndIcon,
-    TrendingUpIcon,
-    TrendingDownIcon,
     Breadcrumb,
     BreadcrumbList,
     BreadcrumbItem,
@@ -39,9 +32,9 @@
     { label: "Admin", items: [{ title: "Members", icon: UsersIcon, url: "#members" }, { title: "Settings", icon: SettingsIcon, url: "#settings" }] }
   ];
   const METRICS = [
-    { label: "Questions", value: "12,480", delta: "+8.2%", up: true },
-    { label: "Hit rate", value: "91.4%", delta: "+1.1 pt", up: true },
-    { label: "Latency", value: "1.8 s", delta: "+0.3 s" }
+    { label: "Questions", value: "12,480", change: { direction: "up", tone: "good", children: "8.2 % more" } },
+    { label: "Hit rate", value: "91.4", unit: "%", change: { direction: "up", tone: "good", children: "1.1 points" } },
+    { label: "Latency", value: "1.8", unit: "s", change: { direction: "up", tone: "bad", children: "0.3 s slower" } }
   ];
   lwCard("App shell", "One rail for the whole product; only the current item changes per screen.", /* @__PURE__ */ React.createElement("div", { className: "overflow-hidden rounded-xl border [&_[data-slot=sidebar-container]]:absolute [&_[data-slot=sidebar-wrapper]]:relative" }, /* @__PURE__ */ React.createElement(
     AppShell,
@@ -53,7 +46,7 @@
       breadcrumb: /* @__PURE__ */ React.createElement(Breadcrumb, null, /* @__PURE__ */ React.createElement(BreadcrumbList, null, /* @__PURE__ */ React.createElement(BreadcrumbItem, null, /* @__PURE__ */ React.createElement(BreadcrumbLink, { href: "#workspace" }, "Workspace")), /* @__PURE__ */ React.createElement(BreadcrumbSeparator, null), /* @__PURE__ */ React.createElement(BreadcrumbItem, null, /* @__PURE__ */ React.createElement(BreadcrumbPage, null, "Overview")))),
       actions: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Input, { className: "w-56", placeholder: "Search", "aria-label": "Search" }), /* @__PURE__ */ React.createElement(Button, null, "New question"))
     },
-    /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card" }, METRICS.map((m) => /* @__PURE__ */ React.createElement(Card, { key: m.label, className: "@container/card" }, /* @__PURE__ */ React.createElement(CardHeader, null, /* @__PURE__ */ React.createElement(CardDescription, null, m.label), /* @__PURE__ */ React.createElement(CardTitle, { className: "text-2xl font-semibold tabular-nums" }, m.value), /* @__PURE__ */ React.createElement(CardAction, null, /* @__PURE__ */ React.createElement(Badge, { variant: "outline" }, m.up ? /* @__PURE__ */ React.createElement(TrendingUpIcon, null) : /* @__PURE__ */ React.createElement(TrendingDownIcon, null), m.delta)))))),
+    /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-4" }, METRICS.map((m) => /* @__PURE__ */ React.createElement(StatCard, { key: m.label, ...m }))),
     /* @__PURE__ */ React.createElement("div", { className: "mt-2 grid grid-cols-[180px_1fr] gap-7" }, /* @__PURE__ */ React.createElement(SectionNav, { "aria-label": "Overview sections", items: [
       { title: "Summary", href: "#summary", current: true },
       { title: "Sources", href: "#sources" },

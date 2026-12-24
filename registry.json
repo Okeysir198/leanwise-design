@@ -652,7 +652,7 @@
         "[data-slot=\"card-content\"].px-0 [data-slot=\"table-row\"] > :last-child": {
           "padding-inline-end": "var(--card-spacing)"
         },
-        "[data-slot=\"table-head\"].text-foreground": {
+        "[data-slot=\"table-header\"] [data-slot=\"table-head\"].text-foreground": {
           "color": "var(--muted-foreground)"
         },
         "[data-slot=\"card-title\"].font-medium": {
@@ -663,13 +663,13 @@
           "background-color": "color-mix(in oklab, var(--sidebar-accent) 45%, transparent)",
           "color": "var(--sidebar-foreground)"
         },
-        "[data-slot=\"button\"][data-variant=\"outline\"].border-border:not(:focus-visible, [aria-invalid=\"true\"], .dark *)": {
+        "[data-slot=\"button\"].border-border.bg-background:not(:focus-visible, [aria-invalid=\"true\"], .dark *)": {
           "border-color": "var(--primary-border)"
         },
-        "[data-slot=\"button\"][data-variant=\"secondary\"].bg-secondary:not(.dark *)": {
+        "[data-slot=\"button\"].bg-secondary:not(.dark *)": {
           "background-color": "color-mix(in oklab, var(--primary-border) 60%, var(--background))"
         },
-        "[data-slot=\"button\"][data-variant=\"secondary\"].bg-secondary:not(.dark *):hover": {
+        "[data-slot=\"button\"].bg-secondary:not(.dark *):hover": {
           "background-color": "color-mix(in oklab, var(--primary-border) 85%, var(--background))"
         },
         "[data-slot=\"sidebar-menu\"].gap-0": {
@@ -695,11 +695,18 @@
         "[data-slot=\"scroll-area-thumb\"]": {
           "background-color": "var(--scrollbar)"
         },
-        "[data-slot=\"switch\"][data-state=\"unchecked\"]": {
+        "[data-slot=\"switch\"]:is([data-state=\"unchecked\"], [data-unchecked])": {
           "background-color": "var(--switch-track)"
         },
-        "[data-slot=\"tabs-trigger\"].text-foreground\\/60:not([data-state=\"active\"]):not(:hover)": {
+        "[data-slot=\"tabs-trigger\"].text-foreground\\/60:not([data-state=\"active\"], [data-active], :hover)": {
           "color": "var(--muted-foreground)"
+        },
+        "[data-slot=\"tabs-trigger\"].after\\:bg-foreground::after": {
+          "background-color": "var(--primary)"
+        },
+        "[data-slot=\"command-input-wrapper\"] > .bg-input\\/30:not(.dark *)": {
+          "background-color": "transparent",
+          "border-color": "var(--input)"
         },
         "[data-slot=\"badge\"].bg-secondary:not(:focus-visible)": {
           "border-color": "var(--accent-border)"
@@ -1198,13 +1205,12 @@
       "name": "user-menu",
       "type": "registry:block",
       "title": "User menu",
-      "description": "The person signed in, their company and their menu items: a row at the foot of the sidebar or, `compact`, the round picture for a phone's header.",
+      "description": "The person signed in, their company and their menu items: a row at the foot of the sidebar. UserLabel is its picture and name alone, for a phone's menu.",
       "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
         "avatar",
-        "button",
         "dropdown-menu",
         "sidebar",
         "@leanwise/company-label"
@@ -1221,7 +1227,7 @@
       "name": "app-header",
       "type": "registry:block",
       "title": "App header",
-      "description": "An app's header on a phone: brand, one action, the person, and a full-screen native <details> menu with the pages and a footer. Styled by marketing.css.",
+      "description": "An app's header on a phone: one bar with the brand, the page's title or the way back, one action, and a full-screen native <details> menu with the person, the pages and a footer. It steps aside while the page scrolls down. Styled by marketing.css.",
       "dependencies": [
         "lucide-react"
       ],

@@ -355,7 +355,7 @@
     "[data-slot=\"card-content\"].px-0 [data-slot=\"table-row\"] > :last-child": {
       "padding-inline-end": "var(--card-spacing)"
     },
-    "[data-slot=\"table-head\"].text-foreground": {
+    "[data-slot=\"table-header\"] [data-slot=\"table-head\"].text-foreground": {
       "color": "var(--muted-foreground)"
     },
     "[data-slot=\"card-title\"].font-medium": {
@@ -366,13 +366,13 @@
       "background-color": "color-mix(in oklab, var(--sidebar-accent) 45%, transparent)",
       "color": "var(--sidebar-foreground)"
     },
-    "[data-slot=\"button\"][data-variant=\"outline\"].border-border:not(:focus-visible, [aria-invalid=\"true\"], .dark *)": {
+    "[data-slot=\"button\"].border-border.bg-background:not(:focus-visible, [aria-invalid=\"true\"], .dark *)": {
       "border-color": "var(--primary-border)"
     },
-    "[data-slot=\"button\"][data-variant=\"secondary\"].bg-secondary:not(.dark *)": {
+    "[data-slot=\"button\"].bg-secondary:not(.dark *)": {
       "background-color": "color-mix(in oklab, var(--primary-border) 60%, var(--background))"
     },
-    "[data-slot=\"button\"][data-variant=\"secondary\"].bg-secondary:not(.dark *):hover": {
+    "[data-slot=\"button\"].bg-secondary:not(.dark *):hover": {
       "background-color": "color-mix(in oklab, var(--primary-border) 85%, var(--background))"
     },
     "[data-slot=\"sidebar-menu\"].gap-0": {
@@ -398,11 +398,18 @@
     "[data-slot=\"scroll-area-thumb\"]": {
       "background-color": "var(--scrollbar)"
     },
-    "[data-slot=\"switch\"][data-state=\"unchecked\"]": {
+    "[data-slot=\"switch\"]:is([data-state=\"unchecked\"], [data-unchecked])": {
       "background-color": "var(--switch-track)"
     },
-    "[data-slot=\"tabs-trigger\"].text-foreground\\/60:not([data-state=\"active\"]):not(:hover)": {
+    "[data-slot=\"tabs-trigger\"].text-foreground\\/60:not([data-state=\"active\"], [data-active], :hover)": {
       "color": "var(--muted-foreground)"
+    },
+    "[data-slot=\"tabs-trigger\"].after\\:bg-foreground::after": {
+      "background-color": "var(--primary)"
+    },
+    "[data-slot=\"command-input-wrapper\"] > .bg-input\\/30:not(.dark *)": {
+      "background-color": "transparent",
+      "border-color": "var(--input)"
     },
     "[data-slot=\"badge\"].bg-secondary:not(:focus-visible)": {
       "border-color": "var(--accent-border)"

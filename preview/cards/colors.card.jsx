@@ -3,8 +3,8 @@ const { Card, CardContent } = window.LeanWiseDesign_f2d907;
 
 const GROUPS = [
   ["Surfaces", ["background", "foreground", "card", "popover", "muted", "muted-foreground", "border", "input"]],
-  ["Brand", ["primary", "primary-foreground", "secondary", "accent", "ring", "navy", "cta", "cta-foreground"]],
-  ["Status", ["success", "warning", "info", "destructive", "info-soft", "info-border", "destructive-soft", "destructive-border"]],
+  ["Brand", ["primary", "primary-foreground", "primary-deep", "primary-bright", "secondary", "accent", "ring", "navy", "cta", "cta-foreground"]],
+  ["Status", ["success", "warning", "info", "destructive", "destructive-bright", "info-soft", "info-border", "destructive-soft", "destructive-border"]],
   ["Sidebar", ["sidebar", "sidebar-foreground", "sidebar-primary", "sidebar-accent", "sidebar-border"]],
 ];
 const RAMP = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900"];
