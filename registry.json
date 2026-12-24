@@ -11,7 +11,7 @@
       "cssVars": {
         "theme": {
           "color-brand": "var(--brand-600)",
-          "radius-xl": "calc(var(--radius) * 1.6)",
+          "radius-xl": "calc(var(--radius) * 1.5)",
           "text-color-primary": "var(--primary-ink, var(--primary))",
           "color-brand-50": "var(--brand-50)",
           "color-brand-100": "var(--brand-100)",
@@ -25,7 +25,7 @@
           "color-brand-900": "var(--brand-900)"
         },
         "light": {
-          "radius": "0.625rem",
+          "radius": "0.5rem",
           "brand-50": "oklch(0.982 0.013 211)",
           "brand-100": "oklch(0.958 0.028 211)",
           "brand-200": "oklch(0.915 0.05 211)",
@@ -314,7 +314,7 @@
       "cssVars": {
         "theme": {
           "color-brand": "var(--brand-600)",
-          "radius-xl": "calc(var(--radius) * 1.6)",
+          "radius-xl": "calc(var(--radius) * 1.5)",
           "text-color-primary": "var(--primary-ink, var(--primary))",
           "color-brand-50": "var(--brand-50)",
           "color-brand-100": "var(--brand-100)",
@@ -328,7 +328,7 @@
           "color-brand-900": "var(--brand-900)"
         },
         "light": {
-          "radius": "0.625rem",
+          "radius": "0.5rem",
           "brand-50": "oklch(0.982 0.013 211)",
           "brand-100": "oklch(0.958 0.028 211)",
           "brand-200": "oklch(0.915 0.05 211)",
@@ -762,6 +762,9 @@
         "[data-slot=\"command-input-wrapper\"] > .bg-input\\/30:not(.dark *)": {
           "background-color": "transparent",
           "border-color": "var(--input)"
+        },
+        "[data-slot=\"badge\"].rounded-4xl": {
+          "border-radius": "calc(var(--radius) * 0.8)"
         },
         "[data-slot=\"badge\"].bg-secondary:not(:focus-visible)": {
           "border-color": "var(--accent-border)"

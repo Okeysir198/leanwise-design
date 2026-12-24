@@ -1794,7 +1794,7 @@
   "tokens": [
     {
       "name": "--radius",
-      "value": "0.625rem",
+      "value": "0.5rem",
       "kind": "radius",
       "definedIn": "theme.css"
     },

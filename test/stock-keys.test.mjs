@@ -6,7 +6,7 @@ import { ROOT } from "./_root.mjs";
 import { renderTree } from "./_render.mjs";
 import { compile, selectorOf } from "../scripts/lib/tw.mjs";
 import { themes } from "../src/palette.mjs";
-import { HOVER_FILL, STOCK_OVERRIDES } from "../scripts/lib/theme.mjs";
+import { HOVER_FILL, RADIUS_XL, STOCK_OVERRIDES } from "../scripts/lib/theme.mjs";
 
 /* An override keyed on a stock class matches NOTHING once shadcn renames that class, and
    nothing else notices: the page just drifts back to the stock look. */
@@ -134,4 +134,14 @@ test("the amber button's own padding and a menu's own width stay with the caller
   const sels = STOCK_OVERRIDES.flatMap((o) => o.sel);
   for (const s of sels.filter((s) => s.includes(".bg-cta.h-8") && !s.endsWith(".h-8"))) assert.match(s, /\.px-2\\\.5/);
   assert.ok(sels.some((s) => s.includes("dropdown-menu-content") && s.includes("trigger-width")));
+});
+
+test("one scale of corners: a chip is less round than a control, a control less than a card", async () => {
+  const px = (v) => Number(/\* ([\d.]+)\)/.exec(v)?.[1] ?? 1);
+  const badge = STOCK_OVERRIDES.find((o) => o.sel[0] === '[data-slot="badge"].rounded-4xl').decl["border-radius"];
+  assert.ok(px(badge) < 1 && px(RADIUS_XL) > 1, `${badge}, ${RADIUS_XL}`);
+  const chip = fs.readFileSync(path.join(ROOT, "marketing.css"), "utf8").match(/--chip-border[^;]*;\s*border-radius: ([^;]+);/)?.[1];
+  assert.equal(chip, badge, "lw-chip and Badge differ");
+  const html = await renderTree("preview/src/ui/badge.tsx", (M, h) => h(M.Badge, { className: "rounded-full" }));
+  assert.ok(!html.includes("rounded-4xl"), "a call-site radius does not win");
 });

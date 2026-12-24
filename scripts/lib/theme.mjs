@@ -238,6 +238,9 @@ export const STOCK_OVERRIDES = [
   { why: "Stock fills the Command search field with input/30: on a white panel that is the grey of a disabled field.",
     sel: ['[data-slot="command-input-wrapper"] > .bg-input\\/30:not(.dark *)'], decl: { "background-color": "transparent", "border-color": "var(--input)" },
     keys: [["command", "border-input/30 bg-input/30"]] },
+  { why: "A stock Badge is a full pill, softer than anything beside it; a chip has the small corner of the same scale. A call-site radius wins.",
+    sel: ['[data-slot="badge"].rounded-4xl'], decl: { "border-radius": "calc(var(--radius) * 0.8)" },
+    keys: [["badge", "rounded-4xl"]] },
   { why: "The neutral secondary chip has no edge: on a selected row it is the same tint as the ground and disappears. The soft status chips all carry a -border role; this gives it one (not while focused, where the stock focus border wins).",
     sel: ['[data-slot="badge"].bg-secondary:not(:focus-visible)'], decl: { "border-color": "var(--accent-border)" },
     keys: [["badge", "bg-secondary"]] },
@@ -444,9 +447,9 @@ export const FOCUS_FIELDS =
   'input:not([data-slot]):not([type="checkbox"]):not([type="radio"]), textarea:not([data-slot]), select:not([data-slot])):focus-visible, ' +
   '[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible)';
 
-export const RADIUS = "0.625rem";
-/* Cards and panels. */
-export const RADIUS_XL = "calc(var(--radius) * 1.6)";
+/* 8px for a control; a card or panel is 12px, a chip 6px. */
+export const RADIUS = "0.5rem";
+export const RADIUS_XL = "calc(var(--radius) * 1.5)";
 
 
 /* Every palette role, plus the ramp, becomes a Tailwind colour utility. */

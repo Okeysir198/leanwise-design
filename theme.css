@@ -9,7 +9,7 @@
 @custom-variant current (&[aria-current]:not([aria-current="false"]));
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --brand-50: oklch(0.982 0.013 211);
@@ -382,7 +382,7 @@
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.6);
+  --radius-xl: calc(var(--radius) * 1.5);
 }
 
 @theme static {
@@ -659,6 +659,11 @@
 [data-slot="command-input-wrapper"] > .bg-input\/30:not(.dark *) {
   background-color: transparent;
   border-color: var(--input);
+}
+
+/* A stock Badge is a full pill, softer than anything beside it; a chip has the small corner of the same scale. A call-site radius wins. */
+[data-slot="badge"].rounded-4xl {
+  border-radius: calc(var(--radius) * 0.8);
 }
 
 /* The neutral secondary chip has no edge: on a selected row it is the same tint as the ground and disappears. The soft status chips all carry a -border role; this gives it one (not while focused, where the stock focus border wins). */
