@@ -16,6 +16,8 @@
 
 const L_MIN = 0.38, L_MAX = 0.52, C_MIN = 0.04, C_ACHROMATIC = 0.02;
 const DARK_L = 0.765;
+/* White on the solid surface: room for the lighter fill of a hovered button. */
+const PANEL_MIN = { light: 5.62, dark: 7.4 };
 const WHITE = "#FFFFFF", NAVY = "#152B45", DARK_BG = "#0E1E33";
 
 /* Lightness of every ramp tier; 600 is the anchor. Chroma is a share of the anchor's. */
@@ -136,7 +138,11 @@ export function brandVars(hex, scheme = "light") {
   out["--ring"] = primary;
   /* The solid surface, its quiet ink and a done hexagon on it. */
   const [, C, H] = anchor;
-  out["--panel"] = scheme === "dark" ? paint([0.41, C * 1.3, H]) : primary;
+  /* Darkened until white on it, on a hovered button too, and the amber and red hexagons read. */
+  let l = scheme === "dark" ? 0.41 : anchor[0];
+  const panel = () => paint([l, scheme === "dark" ? C * 1.3 : C, H]);
+  while (contrast(panel(), WHITE) < PANEL_MIN[scheme === "dark" ? "dark" : "light"]) l -= 0.005;
+  out["--panel"] = panel();
   out["--panel-muted-foreground"] = paint([scheme === "dark" ? 0.88 : 0.95, 0.03, H]);
   out["--panel-tile"] = scheme === "dark" ? primary : paint([0.87, C, H]);
   out["--sidebar-primary"] = primary;

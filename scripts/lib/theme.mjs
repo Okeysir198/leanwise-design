@@ -17,8 +17,8 @@ export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH
 
 /* The fill, in percent, a stock Button (and a link Badge) keeps under the pointer. Stock fades to
    primary/80 (white on it is 3.8:1 in light) and deepens to destructive/20, dark /30 (4.2:1, 4.1:1 on
-   a card). `check contrast` measures the label on these same numbers. */
-export const HOVER_FILL = { primary: 90, destructive: 11, destructiveDark: 22 };
+   a card), and an outline one in dark fills to input/50 (4.3:1 on a card). `check contrast` measures the label on these same numbers. */
+export const HOVER_FILL = { primary: 90, destructive: 10, destructiveDark: 22, inputDark: 40 };
 /* The secondary button's fill in light, a share of --primary-border on white: at rest and under the pointer. */
 export const SECONDARY_FILL = { rest: 60, hover: 85 };
 const secondaryFill = (pct) => `color-mix(in oklab, var(--primary-border) ${pct}%, var(--card))`;
@@ -39,6 +39,7 @@ export const HOVER_UTILITIES = {
   ...hoverFill("bg-primary/80", "primary", HOVER_FILL.primary),
   ...hoverFill("bg-destructive/20", "destructive", HOVER_FILL.destructive, ":where(:not(.dark *))"),
   ...hoverFill("bg-destructive/30", "destructive", HOVER_FILL.destructiveDark, ":where(.dark *)"),
+  ...hoverFill("bg-input/50", "input", HOVER_FILL.inputDark, ":where(.dark *)"),
 };
 
 /* The link cyan falls under 4.5:1 on a selected row, and in dark on a hovered one; the muted ink in dark
@@ -53,35 +54,34 @@ export const ROW_INKS = {
 /* The solid brand surface. Like the row grounds it brings what reads on it to everything inside: the
    inks, the hexagon states, the fill of a hovered button, and in light a white button with a brand
    label. A Card or another white surface does not belong on it: it would take the white inks. */
-export const PANEL_HOVER = 10;
-const panelHover = `color-mix(in oklab, var(--panel-foreground) ${PANEL_HOVER}%, var(--panel))`;
+export const PANEL_HOVER = 14;
+const panelHover = `color-mix(in srgb, black ${PANEL_HOVER}%, var(--panel))`;
 export const PANEL = {
   "@utility bg-panel": {
     "--background": "var(--panel)", "--foreground": "var(--panel-foreground)", "--muted-foreground": "var(--panel-muted-foreground)",
     "--hex-done": "var(--panel-tile)", "--hex-alert": "var(--panel-alert)", "--hex-alert-ink": "var(--cta-foreground)", "--warning": "var(--cta)", "--warning-foreground": "var(--cta-foreground)",
     "--muted": panelHover, "--accent": panelHover, "--accent-foreground": "var(--panel-foreground)", "--destructive": "var(--panel-foreground)",
     "&:where(:not(.dark, .dark *))": { "--primary": "var(--panel-foreground)", "--primary-foreground": "var(--panel)", "--ring": "var(--panel-foreground)" },
+    /* Forced colours take the fill away but leave the drawings alone, so those take the system's ink. */
+    "@media (forced-colors: active)": {
+      "--primary": "CanvasText", "--primary-foreground": "Canvas", "--hex-done": "CanvasText", "--hex-alert": "CanvasText", "--hex-alert-ink": "Canvas", "--warning": "CanvasText", "--warning-foreground": "Canvas", "--ring": "Highlight",
+    },
   },
 };
 /* The logo's honeycomb, very light, from the top left corner and faintly at the bottom right, fading
-   out: on an element with the `honeycomb` utility, and on the <main> of a page that is one empty
+   out: on an element with the class `honeycomb`, and on the <main> of a page that is one empty
    StateView. The drawing is a mask, so it takes the primary, a tenant's too. */
 const LATTICE = `url("data:image/svg+xml,${encodeURIComponent(fs.readFileSync(new URL("../../assets/hex-lattice-ink.svg", import.meta.url), "utf8").trim().replaceAll('"', "'").replace(/ stroke-opacity='[^']*'/, "")).replace(/%(20|2F|3A|3D|2C)/g, decodeURIComponent)}")`;
-const COMB_GROUND = { position: "relative", isolation: "isolate" };
 const comb = (pct) => `color-mix(in oklab, var(--primary) ${pct}%, transparent)`;
 const COMB = {
   content: '""', position: "absolute", inset: "0", "z-index": "-1", "pointer-events": "none", "background-color": comb(10),
   "mask-image": `${LATTICE}, radial-gradient(min(44rem, 110vw) min(30rem, 44svh) at 2% 2%, #000 6%, transparent 82%), radial-gradient(min(30rem, 80vw) min(20rem, 30svh) at 100% 100%, rgb(0 0 0 / 0.75), transparent 80%)`,
   "mask-size": "132px 76.2px, auto, auto", "mask-composite": "intersect, add, add",
 };
-const EMPTY_PAGE = 'main:has([data-slot="state-view"][data-page])';
-export const HONEYCOMB = {
-  "@utility honeycomb": { ...COMB_GROUND, "&::before": COMB, "&:where(.dark *)::before": { "background-color": comb(7) } },
-  [`${EMPTY_PAGE}::before`]: COMB,
-  [`.dark ${EMPTY_PAGE}::before`]: { "background-color": comb(7) },
-};
-/* Layered, so a <main> that is `fixed` or `absolute` stays so. */
-export const HONEYCOMB_GROUND = { [EMPTY_PAGE]: COMB_GROUND };
+const COMB_ON = ':is(.honeycomb, main:has([data-slot="state-view"][data-page]))';
+export const HONEYCOMB = { [`${COMB_ON}::before`]: COMB, [`.dark ${COMB_ON}::before`]: { "background-color": comb(7) } };
+/* Layered, so an element that is `fixed` or `absolute` stays so. */
+export const HONEYCOMB_GROUND = { [COMB_ON]: { position: "relative", isolation: "isolate" } };
 /* A dark panel inside a light selected row starts afresh. Layered, so an element that is both keeps the link ink. */
 export const DARK_INK_RESET = { ".dark": { "--primary-ink": "initial" } };
 export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--primary))" };

@@ -175,7 +175,7 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   brand side of `login-card` use it).
 - **The honeycomb is for a page with nothing on it:** `<StateView state="empty" page>` inside the page's `<main>`, and
   the form side of `login-card`. It stands very light in two corners and fades out. Pages with content stay plain;
-  the `honeycomb` utility puts it on another empty ground.
+  the class `honeycomb` puts it on another empty ground.
 - **Borders** are quiet (`border`); **control boundaries** are stronger (`input`, 3:1 on every
   surface) so a text field reads as a field.
 - **Messages and status chips are soft.** A soft trio, e.g. `bg-info-soft
