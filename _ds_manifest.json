@@ -110,6 +110,10 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "Trash2Icon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "TrendingDownIcon",
       "sourcePath": "node_modules/lucide-react"
     },
@@ -1350,6 +1354,10 @@
       "sourcePath": "registry/blocks/illustrations.tsx"
     },
     {
+      "name": "InfoCard",
+      "sourcePath": "registry/blocks/info-card.tsx"
+    },
+    {
       "name": "LanguageToggle",
       "sourcePath": "registry/blocks/language-toggle.tsx"
     },
@@ -1372,6 +1380,10 @@
     {
       "name": "SetupChecklist",
       "sourcePath": "registry/blocks/setup-checklist.tsx"
+    },
+    {
+      "name": "Action",
+      "sourcePath": "registry/blocks/sign-in-form.tsx"
     },
     {
       "name": "SignInForm",
@@ -1639,6 +1651,13 @@
       "viewport": "1100x760",
       "subtitle": "HexBoard, HexLegend and HexMark: one cell per piece of work in the logo's hexagon; a waiting cell has a dot, an alert a cross",
       "name": "Hex board"
+    },
+    {
+      "path": "preview/cards/info-card.card.html",
+      "group": "Blocks",
+      "viewport": "1100x640",
+      "subtitle": "InfoCard: icon, title and description at the top left, the badge at the top right, more information at the bottom left, buttons at the bottom right, a destructive one apart",
+      "name": "Info cards"
     },
     {
       "path": "preview/cards/login-card.card.html",
@@ -1969,7 +1988,7 @@
     },
     {
       "name": "--cta-foreground",
-      "value": "#024576",
+      "value": "oklch(0.27 0.055 215)",
       "kind": "color",
       "definedIn": "theme.css"
     },

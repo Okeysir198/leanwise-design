@@ -42,7 +42,9 @@ follow its component guidance.
   row), `@leanwise/save-bar` (unsaved changes), `@leanwise/setup-checklist` (first-run steps);
   `@leanwise/app-shell` with `@leanwise/user-menu`, and `@leanwise/app-header` on a phone; sign-in is
   `@leanwise/login-card` with `@leanwise/sign-in-form` and `@leanwise/code-input`; numbers are
-  `@leanwise/stat-card`, work by state is `@leanwise/hex-board`, a history is `@leanwise/timeline`.
+  `@leanwise/stat-card`, work by state is `@leanwise/hex-board`, a history is `@leanwise/timeline`, and one thing
+  with a state and buttons is `@leanwise/info-card` (badge top right, information bottom left, buttons bottom right,
+  the first choice last, a destructive one far left).
 - **Toasts are stock Sonner** with `richColors` (themed by `theme.css`), never a hand-made toaster. **A table on a
   phone** is `<Table className="table-stack">` with `data-label` on each `TableCell`.
 - **Alerts and callouts are soft**: `bg-info-soft text-info-soft-foreground border-info-border`,

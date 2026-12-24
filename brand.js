@@ -15,7 +15,7 @@
  */
 
 const L_MIN = 0.38, L_MAX = 0.52, C_MIN = 0.04, C_ACHROMATIC = 0.02;
-const DARK_L = 0.765;
+const DARK_L = 0.795;
 /* White on the solid surface: room for the lighter fill of a hovered button. */
 const PANEL_MIN = { light: 5.62, dark: 7.4 };
 const WHITE = "#FFFFFF", NAVY = "#152B45", DARK_BG = "#0E1E33";

@@ -16,6 +16,7 @@ type StatChangeProps = {
 }
 
 const INK: Record<StatTone, string> = { good: "text-success-soft-foreground", bad: "text-destructive-soft-foreground", even: "text-muted-foreground" }
+const SOFT: Record<StatTone, string> = { good: "bg-success-soft", bad: "bg-destructive-soft", even: "bg-muted" }
 const LINE: Record<StatTone, string> = { good: "text-success", bad: "text-destructive-bright", even: "text-primary" }
 const ARROW = { up: ArrowUpIcon, down: ArrowDownIcon, same: MinusIcon }
 
@@ -43,8 +44,9 @@ function Trend({ values, tone = "even", className }: { values: number[]; tone?: 
   )
 }
 
-/* One number someone acts on: what it is, the number, how it changed, and its last values. Four on
-   a page at most, two side by side on a phone. */
+/* One number someone acts on: its icon and name, how it changed at the top right, the number, and its
+   last values. Four on a page at most, two side by side on a phone, where the change stands under the number;
+   one too long for its corner takes the line below the name. */
 function StatCard({ label, value, unit, icon, change, trend, className, ...props }: Omit<React.ComponentProps<"div">, "children"> & {
   label: React.ReactNode
   value: React.ReactNode
@@ -57,15 +59,15 @@ function StatCard({ label, value, unit, icon, change, trend, className, ...props
   const drawn = trend != null && trend.length > 1
   return (
     <Card className={cn("@container/stat justify-between gap-3", className)} {...props}>
-      <div className="flex flex-col gap-2 px-(--card-spacing)">
-        <div className="flex items-start justify-between gap-2">
-          <span className="text-muted-foreground text-sm leading-snug font-medium">{label}</span>
-          {icon != null ? <HexMark aria-hidden="true" tone="done" className="-mt-1 h-9 @max-[11rem]/stat:hidden">{icon}</HexMark> : null}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2 px-(--card-spacing) @min-[16rem]/stat:gap-y-3">
+        <div className="flex min-w-0 grow items-center gap-2.5">
+          {icon != null ? <HexMark aria-hidden="true" tone="done" className="h-9 @max-[11rem]/stat:hidden">{icon}</HexMark> : null}
+          <span className="text-muted-foreground min-w-0 text-sm leading-snug font-medium">{label}</span>
         </div>
-        <span className="text-4xl leading-none font-semibold tracking-tight tabular-nums @min-[16rem]/stat:text-5xl">
+        <span className="order-1 basis-full text-4xl leading-none font-semibold tracking-tight tabular-nums @min-[16rem]/stat:text-5xl">
           {value}{unit != null ? <span className="text-muted-foreground ml-1 text-lg font-medium tracking-normal">{unit}</span> : null}
         </span>
-        {change ? <StatChange {...change} /> : null}
+        {change ? <StatChange {...change} className={cn("order-2 max-w-full rounded-full px-2 py-0.5 @min-[16rem]/stat:order-none", SOFT[change.tone ?? "even"])} /> : null}
       </div>
       {drawn ? <Trend values={trend} tone={change?.tone} className="mx-(--card-spacing)" /> : null}
     </Card>

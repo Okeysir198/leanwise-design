@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "info-card",
+  "type": "registry:block",
+  "title": "Info card",
+  "description": "One thing with its state and what can be done with it, every part in the same place: icon, title and description at the top left, the badge at the top right, more information at the bottom left, the buttons at the bottom right.",
+  "registryDependencies": [
+    "card",
+    "@leanwise/hex-board"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/info-card.tsx",
+      "type": "registry:component",
+      "target": "components/info-card.tsx",
+      "content": "import * as React from \"react\"\n\nimport { HexMark, type HexTone } from \"./hex-board\"\nimport { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from \"@/components/ui/card\"\nimport { cn } from \"@/lib/utils\"\n\ntype InfoCardProps = Omit<React.ComponentProps<\"div\">, \"title\"> & {\n  /** Top left, in the logo's hexagon; a very narrow card leaves it out, so the title keeps its words whole. */\n  icon?: React.ReactNode\n  /** The hexagon's state. */\n  tone?: HexTone | \"brand\"\n  /** Pass a heading (`<h2>`) where the page needs one. */\n  title: React.ReactNode\n  /** One short line under the title. */\n  description?: React.ReactNode\n  /** Top right: the state, as one Badge. */\n  badge?: React.ReactNode\n  /** Bottom left: more information, such as a person or a date. */\n  info?: React.ReactNode\n  /** Bottom right: the buttons, the first choice last. */\n  actions?: React.ReactNode\n  /** Bottom left, far from the first choice: the button that deletes, rejects or closes. `info` then stands on a line above. */\n  destructive?: React.ReactNode\n}\n\n/* `can && <Button/>` is false when it is not there. */\nconst has = (part: React.ReactNode) => part != null && part !== false\n\n/* One thing with its state and what can be done with it, every part in the same place in every app:\n   icon, title and description at the top left, the badge at the top right, `children` in the middle,\n   more information at the bottom left and the buttons at the bottom right, a destructive one apart from them. */\nfunction InfoCard({ icon, tone = \"brand\", title, description, badge, info, actions, destructive, children, className, ...props }: InfoCardProps) {\n  return (\n    <Card className={className} {...props}>\n      <CardHeader>\n        <div className=\"flex min-w-0 items-center gap-3\">\n          {has(icon) ? <HexMark aria-hidden=\"true\" tone={tone} className=\"h-11 @max-[17rem]/card-header:hidden\">{icon}</HexMark> : null}\n          <div className=\"grid min-w-0 gap-0.5 wrap-anywhere\">\n            <CardTitle>{title}</CardTitle>\n            {has(description) ? <CardDescription>{description}</CardDescription> : null}\n          </div>\n        </div>\n        {has(badge) ? <CardAction>{badge}</CardAction> : null}\n      </CardHeader>\n      {has(children) ? <CardContent>{children}</CardContent> : null}\n      {has(info) || has(actions) || has(destructive) ? (\n        <CardFooter className=\"mt-auto flex-wrap justify-between gap-x-4 gap-y-2 py-3\">\n          {has(info) ? <div data-slot=\"info-card-info\" className={cn(\"text-muted-foreground flex min-w-0 items-center gap-1.5 text-sm wrap-anywhere [&>svg]:size-4 [&>svg]:shrink-0\", has(destructive) && \"basis-full\")}>{info}</div> : null}\n          {destructive}\n          {has(actions) ? <div data-slot=\"info-card-actions\" className=\"ml-auto flex flex-wrap items-center justify-end gap-2\">{actions}</div> : null}\n        </CardFooter>\n      ) : null}\n    </Card>\n  )\n}\n\nexport { InfoCard }\n"
+    }
+  ]
+}

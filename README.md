@@ -150,11 +150,21 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
 - **Amber is rationed.** It is the one high-energy action: once per file by default, or, where an
   app gives it one meaning (say, "Book a demo"), only in the files that render that action.
   Everything else is the default (cyan) button or quieter. `lw-token-lint` enforces either form.
-- **Ink follows the fill.** White on cyan and on navy; navy on amber and on warning.
+- **Ink follows the fill.** White on cyan and on navy; navy on warning; the darkest teal on the amber button.
 - **Action order follows shadcn.** Button groups sit on the right, primary last: `Cancel` then
   `Save`. Use the stock `DialogFooter`/`AlertDialogFooter`/`SheetFooter`; elsewhere
   `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`, which stacks full width with the
   primary on top on phones.
+- **A destructive button stands apart.** Beside a first choice, `Delete` or `Reject` goes to the far left
+  (`className="mr-auto"`), never next to the primary. In a dialog that asks "Delete this?" it is the answer, so it
+  takes the primary's place at the right, after `Cancel`. In a row it comes last. It carries an icon: `Trash2Icon`
+  for delete and remove.
+- **The icon of the amber button** stands in the logo's hexagon: mark it `data-icon="inline-start"`. Not on `size="sm"`.
+- **One layout for a card or a row**, top to bottom: icon (`HexMark`) with title and description at the left, the state as
+  one `Badge` at the top right; the content; more information (who, when) at the bottom left, buttons at the bottom
+  right. `@leanwise/info-card` lays it out; with stock parts it is `CardHeader` + `CardAction` for the badge and `CardFooter`.
+- **Menus and selects have a floor:** a menu is at least 12rem wide, a select field 10rem. Change it with `min-w-*`; on a dropdown menu or a select
+  field a `w-*` does it too.
 - **Button order.** One amber CTA per view; `default` (solid cyan) for the first choice; `outline`
   for the second choice beside it; `secondary` (light cyan) for small tools in a toolbar or table;
   `ghost` for the least important.
@@ -277,12 +287,13 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 
 | Block | What it is |
 |---|---|
-| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive` |
+| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; `phoneHeader` takes an `app-header` for below `md` |
 | `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md` |
 | `company-label` | Which company the person works in, at the top of the `user-menu` or on an invitation |
 | `user-menu` | The person signed in, their company and their menu: a sidebar row; `UserLabel` heads the phone's menu |
 | `work-panel` | The top of a start page: what needs the person, one button, and all the work as a `hex-board` |
 | `stat-card` | The numbers of a report page: a number with its change and trend, a share as the logo's hexagon, the one filled card of a page, and a share bar for a table cell |
+| `info-card` | One thing with its state: icon, title and description, a badge at the top right, more information and the buttons at the bottom, every part always in the same place |
 | `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
 | `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
 | `state-view` | Empty, loading and error states on stock `Empty`; `page` for one that is the whole page |

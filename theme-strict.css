@@ -46,7 +46,7 @@
   --input: oklch(0.59 0.05 211);
   --ring: #0C727B;
   --cta: #FCB603;
-  --cta-foreground: #024576;
+  --cta-foreground: oklch(0.27 0.055 215);
   --navy: #024576;
   --navy-foreground: oklch(1 0 0);
   --success: oklch(0.53 0.11 165);
@@ -162,7 +162,7 @@
   --input: oklch(0.72 0.09 208);
   --ring: oklch(0.81 0.115 203);
   --cta: #FCB603;
-  --cta-foreground: #024576;
+  --cta-foreground: oklch(0.27 0.055 215);
   --navy: oklch(0.46 0.11 248);
   --navy-foreground: oklch(1 0 0);
   --success: oklch(0.76 0.13 165);
@@ -525,25 +525,97 @@
   color: var(--sidebar-foreground);
 }
 
-/* On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge. The variable, not the edge itself, so focus, an invalid state and a call-site border keep theirs. */
+/* A button's label is semibold, so it reads as something to press and not as text in a box. A call-site weight wins. */
+.group\/button.font-medium {
+  font-weight: 600;
+}
+
+/* On a white page the stock outline button is a grey hairline, a box more than a button; a clear brand edge says it can be pressed. Dark has its own stronger edge. The variable, not the edge itself, so focus, an invalid state and a call-site border keep theirs. */
 .group\/button.border-border.bg-background:not(.dark *) {
-  --border: var(--primary-border);
+  --border: color-mix(in oklab, var(--primary) 75%, var(--card));
 }
 
-/* The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable in light; it takes a clearer cyan. */
+/* Its label takes the brand colour. Layered, so a call-site ink wins. */
+@layer base {
+  .group\/button.border-border.bg-background {
+    color: var(--primary-ink, var(--primary));
+  }
+}
+
+/* The same button under the pointer: the light brand tint, and the full brand colour on its edge. */
+.group\/button.border-border.bg-background[class*="hover:bg-muted hover:text-foreground"]:not(.dark *):hover {
+  --border: var(--primary);
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable; it takes the clear light brand colour. */
 .group\/button.bg-secondary:not(.dark *) {
-  --secondary: color-mix(in oklab, var(--primary-border) 60%, var(--card));
+  --secondary: color-mix(in oklab, var(--panel-tile) 90%, var(--card));
 }
 
-/* The same button under the pointer. */
+/* The same in dark. */
+.group\/button.bg-secondary:is(.dark *) {
+  --secondary: color-mix(in oklab, var(--primary) 18%, var(--accent));
+}
+
+/* The light one under the pointer. */
 .group\/button.bg-secondary[class*="hover:bg-[color-mix(in_oklch,var(--secondary)"]:not(.dark *):hover {
-  background-color: color-mix(in oklab, var(--primary-border) 85%, var(--card));
+  background-color: color-mix(in oklab, var(--primary) 8%, var(--panel-tile));
 }
 
 /* Those two variables are the button's own: a Separator or a Badge inside it keeps the page's. */
 .group\/button:is(.border-border.bg-background, .bg-secondary):not(.dark *) > * {
   --border: oklch(0.895 0.02 203);
   --secondary: oklch(0.935 0.03 205);
+}
+
+/* The same in dark, where only the secondary is changed. */
+.group\/button.bg-secondary:is(.dark *) > * {
+  --secondary: oklch(0.425 0.076 236);
+}
+
+/* The one amber button of a page stands a step above the others: 36px. A call-site height wins. */
+.group\/button.bg-cta.h-8 {
+  height: 2.25rem;
+}
+
+/* And has a little more air at its end; a call-site px- or pr- wins. */
+.group\/button.bg-cta.h-8.px-2\.5:not([class*=" pr-"]) {
+  padding-inline-end: 0.875rem;
+}
+
+/* The same at its start, where no icon stands. */
+.group\/button.bg-cta.h-8.px-2\.5:not([class*=" pl-"], :has(> [data-icon="inline-start"])) {
+  padding-inline-start: 0.875rem;
+}
+
+/* Its leading icon stands in the logo's hexagon. Only an icon marked the shadcn way, data-icon="inline-start", and not in a small button, where the drawing would be too fine. */
+.group\/button.bg-cta:not(.h-7, .h-6) > svg[data-icon="inline-start"]:not(.animate-spin) {
+  width: 1.3125rem;
+  height: 1.5rem;
+  padding: 0.375rem 0.28125rem;
+  stroke-width: 2.75;
+  background-color: var(--cta-foreground);
+  color: var(--cta);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* Stock menus are as wide as the button that opens them, down to 128px, so a name breaks or is cut. 192px holds an icon and two or three words. A call-site min-width wins, on a dropdown menu a call-site width too. */
+[data-slot="dropdown-menu-content"].min-w-32.w-\(--radix-dropdown-menu-trigger-width\),
+[data-slot="dropdown-menu-sub-content"].min-w-\[96px\],
+[data-slot="context-menu-content"].min-w-36,
+[data-slot="context-menu-sub-content"].min-w-32,
+[data-slot="select-content"].min-w-36 {
+  min-width: 12rem;
+}
+
+/* A select that takes the width of its text jumps with every choice and is hard to hit; 160px at least. Keyed on the stock w-fit, so a call-site width wins, and layered, so a call-site min-width does too. */
+@layer base {
+  [data-slot="select-trigger"].w-fit,
+  [data-slot="native-select-wrapper"].w-fit {
+    min-width: 10rem;
+  }
 }
 
 /* Stock sidebar items touch, so the hovered one and the current page beside it read as one box. */
@@ -772,7 +844,13 @@
 @utility bg-primary/80 {
   --tw-sort: background-image;
   &:where(:hover):where([class^="hover:bg-primary/80"], [class*=" hover:bg-primary/80"], [class*=":hover:bg-primary/80"]) {
-    background-color: color-mix(in oklab, var(--primary) 90%, transparent);
+    background-color: var(--primary-hover, color-mix(in oklab, var(--primary) 84%, var(--foreground)));
+  }
+}
+@utility bg-cta/90 {
+  --tw-sort: background-image;
+  &:where(:hover):where([class^="hover:bg-cta/90"], [class*=" hover:bg-cta/90"], [class*=":hover:bg-cta/90"]) {
+    background-color: color-mix(in srgb, black 6%, var(--cta));
   }
 }
 @utility bg-destructive/20 {
@@ -780,11 +858,20 @@
   &:where(:hover):where([class^="hover:bg-destructive/20"], [class*=" hover:bg-destructive/20"], [class*=":hover:bg-destructive/20"]):where(:not(.dark *)) {
     background-color: color-mix(in oklab, var(--destructive) 10%, transparent);
   }
+  &:where([class^="dark:bg-destructive/20"], [class*=" dark:bg-destructive/20"]):where(.dark *) {
+    background-color: var(--destructive-soft);
+  }
 }
 @utility bg-destructive/30 {
   --tw-sort: background-image;
   &:where(:hover):where([class^="hover:bg-destructive/30"], [class*=" hover:bg-destructive/30"], [class*=":hover:bg-destructive/30"]):where(.dark *) {
-    background-color: color-mix(in oklab, var(--destructive) 22%, transparent);
+    background-color: color-mix(in srgb, black 18%, var(--destructive-soft));
+  }
+}
+@utility bg-input/30 {
+  --tw-sort: background-image;
+  &:where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(.group\/button):where(.dark *) {
+    background-color: transparent;
   }
 }
 @utility bg-input/50 {
@@ -815,9 +902,11 @@
   --accent: color-mix(in srgb, black 14%, var(--panel));
   --accent-foreground: var(--panel-foreground);
   --destructive: var(--panel-foreground);
+  --primary-ink: var(--panel-foreground);
   &:where(:not(.dark, .dark *)) {
     --primary: var(--panel-foreground);
     --primary-foreground: var(--panel);
+    --primary-hover: color-mix(in srgb, var(--panel-foreground) 90%, var(--panel));
     --ring: var(--panel-foreground);
   }
   @media (forced-colors: active) {

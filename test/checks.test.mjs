@@ -59,13 +59,24 @@ test("contrast: sabotage goes red", () => {
 /* Stock's own hover fills must stay red, or the override that replaces them proves nothing. */
 test("contrast: the label of a hovered button is measured on its hover fill", () => {
   for (const [k, stock, re] of [
-    ["primary", 80, /light: --primary-foreground on --primary\/80@background is 3\.8/],
     ["destructive", 20, /light: --destructive on --destructive\/20@card/],
-    ["destructiveDark", 30, /dark: --destructive on --destructive\/30@card/],
   ]) {
     const shipped = HOVER_FILL[k];
     try { HOVER_FILL[k] = stock; fails(clone(), re); } finally { HOVER_FILL[k] = shipped; }
   }
+});
+
+test("contrast: a hovered primary, amber, secondary and panel button is measured", () => {
+  let p = clone(); p.themes.light.foreground = "oklch(1 0 0)";
+  fails(p, /light: --primary-foreground on --primary\/84@foreground/);
+  p = clone(); p.themes.light["cta-foreground"] = "#0C727B";
+  fails(p, /light: --cta-foreground on --black\/6@cta/);
+  p = clone(); p.themes.light["panel-tile"] = "oklch(0.7 0.09 198)";
+  fails(p, /light: --secondary-foreground on --primary\/8@panel-tile/);
+  p = clone(); p.themes.dark["destructive-soft"] = "oklch(0.6 0.12 25)";
+  fails(p, /dark: --destructive on --destructive-soft /);
+  p = clone(); p.themes.dark.accent = "oklch(0.6 0.066 225)";
+  fails(p, /dark: --secondary-foreground on --foreground\/5@primary\/18@accent/);
 });
 
 test("contrast: the extended chart ramp and the syntax roles are required", () => {
