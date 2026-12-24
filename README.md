@@ -163,11 +163,14 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   open `EyeIcon`, invite `UserPlusIcon`, send `SendIcon`, filter `FunnelIcon`, search `SearchIcon`, copy `CopyIcon`, download
   `DownloadIcon`, upload `UploadIcon`, undo and withdraw `Undo2Icon`; a button that goes to a page takes that page's icon from
   the navigation. No icon on `Cancel` and `Back`, nor on the one full-width button of a sign-in form.
-- **One layout for a card or a row**, top to bottom: icon (`HexMark`) with title and description at the left, the state as
-  one `Badge` at the top right; the content; more information (who, when) at the bottom left, buttons at the bottom
-  right. `@leanwise/info-card` lays it out; with stock parts it is `CardHeader` + `CardAction` for the badge and `CardFooter`.
+- **One layout for a card or a row:** icon (`HexMark`) with title and description at the top left, the state as one
+  `Badge` at the top right; the content; more information (who, when) at the bottom left, buttons at the bottom right.
+  `@leanwise/info-card` lays it out.
+- **A card is one calm surface.** No line and no tinted bar inside it, a hexagon in the light brand tint, and the state said
+  once, by the badge. The whole card is the link (`href`), so it has no "Open" button; a button stands on it only where
+  something waits for a decision, two at most, the refusing one as `ghost` with `text-destructive`.
 - **Cards side by side are equally high.** Put them in a `grid` and leave its `items-*` alone: it stretches them, and the
-  buttons of an `info-card` stay at the bottom. A card inside a wrapper, such as an `<li>`, takes `h-full`.
+  last line of an `info-card` stays at the bottom. A card inside a wrapper, such as an `<li>`, takes `h-full`.
 - **Menus and selects have a floor:** a menu is at least 12rem wide, a select field 10rem. Change it with `min-w-*`; on a dropdown menu or a select
   field a `w-*` does it too.
 - **Button order.** One amber CTA per view; `default` (solid cyan) for the first choice; `outline`
@@ -298,7 +301,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `user-menu` | The person signed in, their company and their menu: a sidebar row; `UserLabel` heads the phone's menu |
 | `work-panel` | The top of a start page: what needs the person, one button, and all the work as a `hex-board` |
 | `stat-card` | The numbers of a report page: a number with its change and trend, a share as the logo's hexagon, the one filled card of a page, and a share bar for a table cell |
-| `info-card` | One thing with its state: icon, title and description, a badge at the top right, more information and the buttons at the bottom, every part always in the same place |
+| `info-card` | One thing with its state on one calm surface; with `href` the whole card is the link |
 | `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
 | `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
 | `state-view` | Empty, loading and error states on stock `Empty`; `page` for one that is the whole page |
