@@ -343,6 +343,12 @@
         "--card-spacing": "1.25rem"
       }
     },
+    "[data-slot=\"card-content\"].px-0 [data-slot=\"table-row\"] > :first-child": {
+      "padding-inline-start": "var(--card-spacing)"
+    },
+    "[data-slot=\"card-content\"].px-0 [data-slot=\"table-row\"] > :last-child": {
+      "padding-inline-end": "var(--card-spacing)"
+    },
     "[data-slot=\"table-head\"].text-foreground": {
       "color": "var(--muted-foreground)"
     },

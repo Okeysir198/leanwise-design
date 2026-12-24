@@ -1,6 +1,6 @@
-// @dsCard group="Blocks" name="App frame" subtitle="AppShell with CompanyLabel and UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput empty, half typed and wrong" viewport="1200x940"
+// @dsCard group="Blocks" name="App frame" subtitle="AppShell with UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput empty, half typed and wrong" viewport="1200x940"
 const {
-  AppShell, AppHeader, AppHeaderRow, CompanyLabel, UserMenu, WorkPanel, CodeInput, Button, DropdownMenuItem,
+  AppShell, AppHeader, AppHeaderRow, UserMenu, WorkPanel, CodeInput, Button, DropdownMenuItem,
   HomeIcon, FileTextIcon, UsersIcon, LogOutIcon,
 } = window.LeanWiseDesign_f2d907;
 const COMPANY = { name: "Minh Hoa Furniture", short: "MH" };
@@ -16,7 +16,7 @@ function Frame() {
     <div className="flex flex-col gap-8">
       <div className="h-[34rem] overflow-hidden rounded-xl border [transform:translateZ(0)] [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-full">
         <AppShell
-          brand={<CompanyLabel company={COMPANY} />} footer={<UserMenu user={USER}>{signOut}</UserMenu>}
+          brand={<a href="#home" className="px-2 py-1 font-semibold">LeanWise Inspect</a>} footer={<UserMenu user={USER} company={COMPANY}>{signOut}</UserMenu>}
           nav={[{ items: PAGES.map((p) => ({ title: p.title, url: `#${p.id}`, icon: p.icon, isActive: p.now, badge: p.badge })) }]} breadcrumb={<span className="text-sm font-semibold">Home</span>}
         >
           {panel}
@@ -25,8 +25,8 @@ function Frame() {
       <div className="flex flex-wrap items-start gap-10">
         <div className="w-[390px] max-w-full overflow-hidden rounded-xl border">
           <AppHeader
-            brand={<a href="#home" className="font-semibold">LeanWise Inspect</a>} action={cta} user={<UserMenu compact user={USER}>{signOut}</UserMenu>}
-            top={<CompanyLabel company={COMPANY} className="mx-3 my-2" />} items={PAGES.map((p) => ({ title: p.title, href: `#m-${p.id}`, icon: p.icon, badge: p.badge, current: p.now }))}
+            brand={<a href="#home" className="font-semibold">LeanWise Inspect</a>} action={cta} user={<UserMenu compact user={USER} company={COMPANY}>{signOut}</UserMenu>}
+            items={PAGES.map((p) => ({ title: p.title, href: `#m-${p.id}`, icon: p.icon, badge: p.badge, current: p.now }))}
             footer={<AppHeaderRow>Sign out</AppHeaderRow>}
           />
         </div>

@@ -16,19 +16,18 @@ type AppHeaderItem = {
 }
 
 /* An app's header on a phone, the site-header's bar and full-screen menu: brand, one main action,
-   the person's picture, and a menu with `top` (CompanyLabel), the pages, and `footer`
+   the person's picture, and a menu with the pages and `footer`
    (AppHeaderRow: language, dark mode, sign-out). From md up use AppShell instead. The menu is a native
    <details>, so it opens before any script; `closeKey` (the path) closes it after a client-side
    navigation. Styled by marketing.css. */
 function AppHeader({
-  brand, action, user, items, top, footer, menuLabel = "Menu", navLabel = "Main",
+  brand, action, user, items, footer, menuLabel = "Menu", navLabel = "Main",
   linkAs: Link = "a", closeKey, open, onOpenChange, className, ...props
 }: Omit<React.ComponentProps<"header">, "children"> & {
   brand: React.ReactNode
   action?: React.ReactNode
   user?: React.ReactNode
   items: AppHeaderItem[]
-  top?: React.ReactNode
   footer?: React.ReactNode
   menuLabel?: string
   navLabel?: string
@@ -66,8 +65,7 @@ function AppHeader({
             <XIcon aria-hidden="true" className="lw-site-menu-close" />
           </summary>
           <div className="lw-site-menu-panel">
-            {top}
-            <nav aria-label={navLabel} className={cn(top != null && "pt-0!")}>
+            <nav aria-label={navLabel}>
               {/* Filled rows stand apart; they need no rules between them. */}
               <ul className="flex flex-col gap-1 [&>li]:border-0!">
                 {items.map(({ title, href, icon: Icon, badge, current }) => (

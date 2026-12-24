@@ -634,6 +634,12 @@
             "--card-spacing": "1.25rem"
           }
         },
+        "[data-slot=\"card-content\"].px-0 [data-slot=\"table-row\"] > :first-child": {
+          "padding-inline-start": "var(--card-spacing)"
+        },
+        "[data-slot=\"card-content\"].px-0 [data-slot=\"table-row\"] > :last-child": {
+          "padding-inline-end": "var(--card-spacing)"
+        },
         "[data-slot=\"table-head\"].text-foreground": {
           "color": "var(--muted-foreground)"
         },
@@ -1155,7 +1161,7 @@
       "name": "company-label",
       "type": "registry:block",
       "title": "Company label",
-      "description": "Which company the person works in, for the top of the app-shell sidebar and of a phone's menu: its hexagon and name, nothing to press; the hexagon alone when the sidebar is collapsed.",
+      "description": "Which company the person works in, for the top of the user-menu and an invitation: its hexagon and name, nothing to press.",
       "registryDependencies": [
         "@leanwise/hex-board"
       ],
@@ -1171,7 +1177,7 @@
       "name": "user-menu",
       "type": "registry:block",
       "title": "User menu",
-      "description": "The person signed in and their menu items: a row at the foot of the sidebar or, `compact`, the round picture for a phone's header.",
+      "description": "The person signed in, their company and their menu items: a row at the foot of the sidebar or, `compact`, the round picture for a phone's header.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1179,7 +1185,8 @@
         "avatar",
         "button",
         "dropdown-menu",
-        "sidebar"
+        "sidebar",
+        "@leanwise/company-label"
       ],
       "files": [
         {
@@ -1193,7 +1200,7 @@
       "name": "app-header",
       "type": "registry:block",
       "title": "App header",
-      "description": "An app's header on a phone: brand, one action, the person, and a full-screen native <details> menu with the company, the pages and a footer. Styled by marketing.css.",
+      "description": "An app's header on a phone: brand, one action, the person, and a full-screen native <details> menu with the pages and a footer. Styled by marketing.css.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1206,6 +1213,26 @@
           "path": "registry/blocks/app-header.tsx",
           "type": "registry:component",
           "target": "components/app-header.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stat-card",
+      "type": "registry:block",
+      "title": "Statistic card",
+      "description": "The numbers of a report page: StatCard (a number, its change and its trend), HexGauge (a share as the logo's hexagon), FeatureCard (the one filled card of a page), Meter (a share in a table cell) and StatChange.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card",
+        "@leanwise/hex-board"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/stat-card.tsx",
+          "type": "registry:component",
+          "target": "components/stat-card.tsx"
         }
       ]
     },
