@@ -1837,13 +1837,13 @@
     },
     {
       "name": "--background",
-      "value": "oklch(1 0 0)",
+      "value": "oklch(0.995 0.003 200)",
       "kind": "color",
       "definedIn": "theme.css"
     },
     {
       "name": "--foreground",
-      "value": "oklch(0.21 0.05 245)",
+      "value": "oklch(0.26 0.035 225)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -1855,7 +1855,7 @@
     },
     {
       "name": "--card-foreground",
-      "value": "oklch(0.21 0.05 245)",
+      "value": "oklch(0.26 0.035 225)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -1867,7 +1867,7 @@
     },
     {
       "name": "--popover-foreground",
-      "value": "oklch(0.21 0.05 245)",
+      "value": "oklch(0.26 0.035 225)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -1897,7 +1897,7 @@
     },
     {
       "name": "--muted",
-      "value": "oklch(0.958 0.022 205)",
+      "value": "oklch(0.965 0.014 200)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -1945,7 +1945,7 @@
     },
     {
       "name": "--border",
-      "value": "oklch(0.88 0.02 205)",
+      "value": "oklch(0.895 0.02 203)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2022,14 +2022,32 @@
       "definedIn": "theme.css"
     },
     {
-      "name": "--primary-deep",
-      "value": "oklch(0.46 0.078 208)",
+      "name": "--panel",
+      "value": "#0C727B",
       "kind": "color",
       "definedIn": "theme.css"
     },
     {
-      "name": "--primary-bright",
-      "value": "oklch(0.65 0.11 200)",
+      "name": "--panel-foreground",
+      "value": "oklch(1 0 0)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--panel-muted-foreground",
+      "value": "oklch(0.94 0.03 200)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--panel-tile",
+      "value": "oklch(0.87 0.075 198)",
+      "kind": "color",
+      "definedIn": "theme.css"
+    },
+    {
+      "name": "--panel-alert",
+      "value": "oklch(0.72 0.16 28)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2251,13 +2269,13 @@
     },
     {
       "name": "--sidebar",
-      "value": "oklch(1 0 0)",
+      "value": "oklch(0.995 0.003 200)",
       "kind": "color",
       "definedIn": "theme.css"
     },
     {
       "name": "--sidebar-foreground",
-      "value": "oklch(0.21 0.05 245)",
+      "value": "oklch(0.26 0.035 225)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2275,7 +2293,7 @@
     },
     {
       "name": "--sidebar-accent",
-      "value": "oklch(0.9 0.05 205)",
+      "value": "oklch(0.92 0.038 202)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2287,7 +2305,7 @@
     },
     {
       "name": "--sidebar-border",
-      "value": "oklch(0.88 0.02 205)",
+      "value": "oklch(0.895 0.02 203)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2299,13 +2317,13 @@
     },
     {
       "name": "--selected",
-      "value": "oklch(0.915 0.045 205)",
+      "value": "oklch(0.915 0.04 202)",
       "kind": "color",
       "definedIn": "theme.css"
     },
     {
       "name": "--selected-foreground",
-      "value": "oklch(0.21 0.05 245)",
+      "value": "oklch(0.26 0.035 225)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2485,7 +2503,7 @@
     },
     {
       "name": "--field",
-      "value": "oklch(0.98 0.007 205)",
+      "value": "oklch(1 0 0)",
       "kind": "color",
       "definedIn": "theme.css"
     }

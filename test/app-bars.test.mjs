@@ -92,8 +92,8 @@ test("the shadcn CLI writes the same rules from leanwise-base", () => {
   }
 });
 
-test("the shadcn CLI writes the hover fills as theme.css does", () => {
+test("the shadcn CLI writes the hover fills and the solid surface as theme.css does", () => {
   const fills = (css) => [...stripComments(css).matchAll(/@utility bg-[^{]+\{[^{}]*\{[^}]*\}\s*\}/g)].map((m) => m[0].replace(/\s+/g, " "));
-  assert.equal(fills(cli).length, 3);
+  assert.equal(fills(cli).length, 4);
   assert.deepEqual(fills(cli), fills(read("theme.css")));
 });

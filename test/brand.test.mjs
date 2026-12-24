@@ -46,7 +46,7 @@ test("the ramp has ten tiers, light to dark", () => {
 test("a tenant never owns --accent, and emits only known vars", () => {
   const v = brandVars("#8A2BE2", "dark");
   for (const k of Object.keys(v)) {
-    assert.match(k, /^--(brand-\d+|primary|primary-foreground|ring|sidebar-primary|sidebar-primary-foreground|sidebar-ring|chart-1|chart-1-foreground|primary-border|primary-deep|primary-bright|selected-link)$/);
+    assert.match(k, /^--(brand-\d+|primary|primary-foreground|ring|sidebar-primary|sidebar-primary-foreground|sidebar-ring|chart-1|chart-1-foreground|primary-border|panel|panel-muted-foreground|panel-tile|selected-link)$/);
   }
 });
 
@@ -57,13 +57,21 @@ test("a tenant's chart-1 ink stays readable on the page (>= 4.5:1)", () => {
   }
 });
 
-test("a tenant's hexagons run from deep to bright, and the bright end shows on the card", () => {
+test("a tenant's solid surface carries its text and its hexagons", () => {
   for (const hex of ["#8A2BE2", "#E4572E", "#2E8B57", "#1E90FF", "#FFD700"]) {
     for (const scheme of ["light", "dark"]) {
       const v = brandVars(hex, scheme);
-      assert.ok(contrast(v["--primary-bright"], toRgb(themes[scheme].card)) >= 3, `${hex} ${scheme}`);
-      assert.ok(rgbToOklch(parseHex(v["--primary-deep"]))[0] < rgbToOklch(parseHex(v["--primary-bright"]))[0], `${hex} ${scheme}`);
+      for (const ink of [toRgb(themes[scheme]["panel-foreground"]), v["--panel-muted-foreground"]]) assert.ok(contrast(ink, v["--panel"]) >= 4.5, `${hex} ${scheme}`);
+      assert.ok(contrast(v["--panel-tile"], v["--panel"]) >= 3, `${hex} ${scheme}`);
     }
+  }
+});
+
+test("a tenant's link and chart ink stay readable on every dark ground (>= 4.5:1)", () => {
+  for (const hex of ["#8A2BE2", "#E4572E", "#2E8B57", "#1E90FF", "#FFD700"]) {
+    const v = brandVars(hex, "dark");
+    for (const s of ["background", "card", "popover"]) for (const ink of ["--primary", "--chart-1-foreground"])
+      assert.ok(contrast(v[ink], toRgb(themes.dark[s])) >= 4.5, `${hex} ${ink} on ${s}: ${contrast(v[ink], toRgb(themes.dark[s])).toFixed(2)}`);
   }
 });
 
