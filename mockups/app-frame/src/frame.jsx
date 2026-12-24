@@ -1,10 +1,11 @@
 import * as React from "react"
-import { ArrowUpIcon, CameraIcon, ChevronRightIcon, GlobeIcon, LogOutIcon, MoonIcon, PackageIcon, SunIcon, TimerIcon, UserIcon, WrenchIcon } from "lucide-react"
+import { ArrowUpIcon, CameraIcon, CheckIcon, ChevronRightIcon, GlobeIcon, LogOutIcon, MoonIcon, PackageIcon, SunIcon, TimerIcon, Trash2Icon, UserIcon, WrenchIcon, XIcon } from "lucide-react"
 
 import { AppHeader, AppHeaderRow } from "@/blocks/app-header"
 import { AppShell } from "@/blocks/app-shell"
 import { BottomNav } from "@/blocks/bottom-nav"
 import { HexMark } from "@/blocks/hex-board"
+import { InfoCard } from "@/blocks/info-card"
 import { FeatureCard, HexGauge, Meter, StatCard, StatChange } from "@/blocks/stat-card"
 import { StateView } from "@/blocks/state-view"
 import { Timeline } from "@/blocks/timeline"
@@ -13,7 +14,7 @@ import { WorkPanel } from "@/blocks/work-panel"
 import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
@@ -73,6 +74,7 @@ const titleOf = (app, page, t, x) =>
   page === "action" ? x(app.action.label)
   : page === "account" ? t("My account", "Tài khoản của tôi")
   : page === "buttons" ? t("Buttons", "Nút bấm")
+  : page === "cards" ? t("Cards", "Thẻ")
   : x(app.pages.find((p) => p.id === page).title)
 
 function PhoneHeader({ app, page }) {
@@ -223,11 +225,12 @@ function First({ app }) {
 function Buttons({ app }) {
   const { t, x } = useMock()
   const kinds = [
-    [t("Main action of the page, once", "Việc chính của trang, chỉ một nút"), <Button className={`${CTA} h-10 px-4`}><app.action.icon />{x(app.action.label)}</Button>],
+    [t("Main action of the page, once", "Việc chính của trang, chỉ một nút"), <Button className={CTA}><app.action.icon data-icon="inline-start" />{x(app.action.label)}</Button>],
     [t("First choice", "Lựa chọn thứ nhất"), <Button className="h-10 px-4">{t("Save", "Lưu")}</Button>],
     [t("Second choice, beside the first", "Lựa chọn thứ hai, cạnh nút thứ nhất"), <Button variant="outline" className="h-10 px-4">{t("Invite colleagues", "Mời đồng nghiệp")}</Button>],
     [t("Small tool in a list or table", "Công cụ nhỏ trong danh sách hoặc bảng"), <Button variant="secondary" className="h-10 px-4">{t("Filter", "Lọc")}</Button>],
     [t("Least important", "Ít quan trọng nhất"), <Button variant="ghost" className="h-10 px-4">{t("Cancel", "Hủy")}</Button>],
+    [t("Delete, remove, reject", "Xóa, gỡ, từ chối"), <Button variant="destructive" className="h-10 px-4"><Trash2Icon data-icon="inline-start" />{t("Delete", "Xóa")}</Button>],
   ]
   return (
     <>
@@ -235,6 +238,39 @@ function Buttons({ app }) {
       <Card><CardContent><ItemGroup className="item-rows">
         {kinds.map(([name, button]) => <Item key={name} role="listitem" className="px-0"><ItemContent><ItemTitle className="text-base">{name}</ItemTitle></ItemContent><ItemActions>{button}</ItemActions></Item>)}
       </ItemGroup></CardContent></Card>
+      <Card>
+        <CardHeader><CardTitle className="text-lg">{t("Where they stand", "Vị trí")}</CardTitle><CardDescription>{t("First choice at the right, delete far from it at the left.", "Nút chính bên phải, nút xóa tách riêng bên trái.")}</CardDescription></CardHeader>
+        <CardFooter className="flex-wrap gap-2 py-3">
+          <Button variant="destructive" className="mr-auto"><Trash2Icon data-icon="inline-start" />{t("Delete", "Xóa")}</Button>
+          <Button variant="outline">{t("Cancel", "Hủy")}</Button>
+          <Button>{t("Save", "Lưu")}</Button>
+        </CardFooter>
+      </Card>
+    </>
+  )
+}
+
+/* The app's own rows as cards: every part in its place. */
+function Cards({ app }) {
+  const { t, x } = useMock()
+  return (
+    <>
+      <h1 className="headline text-3xl max-md:sr-only">{t("Cards", "Thẻ")}</h1>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {app.rows.map(([Icon, name, meta, tone, status], i) => {
+          const I = Icon ?? ICONS[app.id]
+          const waits = tone === "warn"
+          return (
+            <InfoCard
+              key={x(name)} icon={<I />} tone={MARK[tone]} title={<h2 className="text-lg">{x(name)}</h2>} description={x(meta)}
+              badge={<Badge className={TONE[tone]}>{x(status)}</Badge>}
+              info={<><UserIcon aria-hidden="true" />{["Trần Quốc Bảo", "Lê Minh Châu"][i % 2]}</>}
+              destructive={waits ? <Button variant="destructive"><XIcon data-icon="inline-start" />{t("Reject", "Từ chối")}</Button> : null}
+              actions={<><Button variant="outline">{t("Open", "Mở")}</Button>{waits ? <Button><CheckIcon data-icon="inline-start" />{t("Approve", "Duyệt")}</Button> : null}</>}
+            />
+          )
+        })}
+      </div>
     </>
   )
 }
@@ -294,6 +330,7 @@ function Content({ app, page }) {
   if (page === "people") return <People key={`${s.company}/${s.n}`} app={app} />
   if (page === "settings") return <CompanyPage key={`${s.company}/${s.n}`} />
   if (page === "buttons") return <Buttons app={app} />
+  if (page === "cards") return <Cards app={app} />
   if (page === "reports" && !s.company) return <Report app={app} />
   return (
     <>
@@ -311,8 +348,8 @@ export function Frame() {
   const { s, send, t, x } = useMock()
   const phone = useIsMobile()
   const app = { ...APPS[s.app], id: s.app }
-  const asked = s.page ?? (["reports", "people", "settings", "buttons"].includes(s.screen) ? s.screen : null)
-  const page = asked && (rowOf(app, asked) || asked === "action" || asked === "buttons" || asked === "account" || app.pages.some((p) => p.id === asked)) ? asked : app.pages[0].id
+  const asked = s.page ?? (["reports", "people", "settings", "buttons", "cards"].includes(s.screen) ? s.screen : null)
+  const page = asked && (rowOf(app, asked) || asked === "action" || ["buttons", "cards"].includes(asked) || asked === "account" || app.pages.some((p) => p.id === asked)) ? asked : app.pages[0].id
   const tabs = s.tabs ? app.pages.filter((p) => p.tab) : []
   if (phone) {
     return (
@@ -331,8 +368,8 @@ export function Frame() {
       brand={<Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem]" />}
       nav={[{ items: app.pages.map((p) => ({ title: x(p.title), url: `#${p.id}`, icon: p.icon, isActive: p.id === page, badge: s.company ? undefined : p.badge })) }]}
       footer={<Person />}
-      breadcrumb={rowOf(app, page) ? <Trail app={app} page={page} /> : <span className="text-sm font-semibold">{current ? x(current.title) : page === "buttons" ? t("Buttons", "Nút bấm") : null}</span>}
-      actions={<Button className={CTA} onClick={() => send({ page: "action", screen: "home" })}><app.action.icon />{x(app.action.label)}</Button>}
+      breadcrumb={rowOf(app, page) ? <Trail app={app} page={page} /> : <span className="text-sm font-semibold">{current ? x(current.title) : ["buttons", "cards"].includes(page) ? titleOf(app, page, t, x) : null}</span>}
+      actions={<Button className={CTA} onClick={() => send({ page: "action", screen: "home" })}><app.action.icon data-icon="inline-start" />{x(app.action.label)}</Button>}
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 md:gap-6"><Content app={app} page={page} /></div>
     </AppShell>

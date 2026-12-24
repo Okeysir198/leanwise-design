@@ -1,7 +1,7 @@
 /* The company's own pages: who works in it, and what it is called. The same in every app; only the
    names of the roles differ. */
 import * as React from "react"
-import { UserPlusIcon } from "lucide-react"
+import { Trash2Icon, Undo2Icon, UserPlusIcon } from "lucide-react"
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -92,16 +92,16 @@ export function People({ app }) {
                 <ItemTitle className="max-w-full text-base"><span className="truncate">{p.name ?? p.email}</span></ItemTitle>
                 <ItemDescription className="truncate">{p.name ? p.email : x(rolesOf(app).find(([id]) => id === p.role)[1])}</ItemDescription>
               </ItemContent>
+              {p.waiting ? <Badge className="bg-warning-soft text-warning-soft-foreground self-start md:self-center">{t("Invited", "Đã mời")}</Badge> : null}
               <ItemActions className="max-md:basis-full max-md:pl-14">
                 {p.waiting ? (
                   <>
-                    <Badge className="bg-warning-soft text-warning-soft-foreground">{t("Invited", "Đã mời")}</Badge>
-                    <Button variant="ghost" size="sm" className="max-md:ml-auto max-md:min-h-11" onClick={() => drop(p.email)}>{t("Withdraw", "Thu hồi")}</Button>
+                    <Button variant="ghost" size="sm" className="max-md:ml-auto max-md:min-h-11" onClick={() => drop(p.email)}><Undo2Icon data-icon="inline-start" />{t("Withdraw", "Thu hồi")}</Button>
                   </>
                 ) : p.email === USER.email ? <span className="text-muted-foreground text-sm">{x(rolesOf(app)[0][1])}, {t("you", "bạn")}</span> : (
                   <>
                     <RoleSelect app={app} size="sm" defaultValue={p.role} aria-label={t(`Role of ${p.name}`, `Vai trò của ${p.name}`)} />
-                    <Button variant="ghost" size="sm" className="max-md:ml-auto max-md:min-h-11" onClick={() => drop(p.email)}>{t("Remove", "Xóa")}</Button>
+                    <Button variant="ghost" size="sm" className="text-destructive max-md:ml-auto max-md:min-h-11" onClick={() => drop(p.email)}><Trash2Icon data-icon="inline-start" />{t("Remove", "Xóa")}</Button>
                   </>
                 )}
               </ItemActions>

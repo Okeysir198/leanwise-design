@@ -14,7 +14,7 @@ import { Ctx } from "./shared.jsx"
 
 const root = document.documentElement
 const dark = () => root.dataset.theme === "dark" || (root.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
-const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: false, page: null, company: null, name: null, invited: false, email: USER.email, n: 0 }
+const START = { app: "inspect", screen: "cards", lang: "vi", theme: "light", tabs: false, page: null, company: null, name: null, invited: false, email: USER.email, n: 0 }
 
 /* A patch with `from` counts only while that screen is still shown: a menu that closes because
    another screen was picked must not undo the pick. */
