@@ -492,6 +492,9 @@
   .mt-4 {
     margin-top: calc(var(--spacing) * 4);
   }
+  .mt-28 {
+    margin-top: calc(var(--spacing) * 28);
+  }
   .mt-auto {
     margin-top: auto;
   }
@@ -768,6 +771,9 @@
   }
   .h-24 {
     height: calc(var(--spacing) * 24);
+  }
+  .h-48 {
+    height: calc(var(--spacing) * 48);
   }
   .h-72 {
     height: calc(var(--spacing) * 72);
@@ -4347,6 +4353,9 @@
     }
     .max-md\:justify-center {
       justify-content: center;
+    }
+    .max-md\:justify-end {
+      justify-content: flex-end;
     }
     .max-md\:gap-1 {
       gap: var(--spacing);

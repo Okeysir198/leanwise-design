@@ -26,7 +26,9 @@ export function People({ app }) {
           count: (n) => t(n === 1 ? "1 person" : `${n} people`, `${n} người`),
           invite: t("Invite", "Mời"), inviteTitle: t("Invite a person", "Mời một người"), placeholder: t("name@company.com", "ten@congty.com"),
           role: t("Role", "Vai trò"), roleOf: (name) => t(`Role of ${name}`, `Vai trò của ${name}`), send: t("Send invitation", "Gửi lời mời"),
-          cancel: t("Cancel", "Hủy"), invited: t("Invited", "Đã mời"), withdraw: t("Withdraw", "Thu hồi"), remove: t("Remove", "Xóa"), you: t("you", "bạn"),
+          cancel: t("Cancel", "Hủy"), invited: t("Invited", "Đã mời"), withdraw: t("Withdraw", "Thu hồi"), remove: t("Remove", "Xóa"), you: t("you", "bạn"), close: t("Close", "Đóng"),
+          removeTitle: (p) => t(`Remove ${p.name}?`, `Xóa ${p.name}?`), removeText: () => t("This person loses access at once.", "Người này mất quyền truy cập ngay."),
+          roleTitle: (p) => t(`Change the role of ${p.name}?`, `Đổi vai trò của ${p.name}?`), changeRole: t("Change role", "Đổi vai trò"),
           incomplete: t("This address is not complete.", "Địa chỉ email chưa đầy đủ."), here: t("This person is already here.", "Người này đã có trong công ty."),
         }}
       />

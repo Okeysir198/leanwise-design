@@ -369,6 +369,12 @@ test("people-list: your own row has nothing to press, an invited one only its wi
   assert.match(other, /Remove<\/button>/);
   assert.ok(!/<select/.test(invited));
   assert.match(invited, /Thu hồi<\/button>/);
+  assert.match(invited, />Invited</);
+  assert.doesNotMatch(invited, /Send again/, "no button without onResend");
+  const again = await renderBlock("registry/blocks/people-list.tsx", "PeopleList", { title: "People", people: [{ ...PEOPLE[2], state: "Expired", ended: true, detail: "Until 20 December" }], roles: ROLES, onResend() {} });
+  assert.match(again, />Expired</);
+  assert.match(again, /Until 20 December/);
+  assert.match(again, /Send again<\/button>/);
 });
 
 test("company-settings: the customer number is shown when set, and is never a field", async () => {

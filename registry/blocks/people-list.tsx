@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { SendIcon, Trash2Icon, Undo2Icon, UserPlusIcon, XIcon } from "lucide-react"
+import { CheckIcon, SendIcon, Trash2Icon, Undo2Icon, UserPlusIcon, XIcon } from "lucide-react"
 
 import { useAnswer, type Answer } from "./use-answer"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,6 +27,11 @@ type Person = {
   role: string
   /** Invited, not here yet. */
   waiting?: boolean
+  /** How the invitation stands, in place of "Invited": "Expired". With `ended` it no longer works, and looks calm. */
+  state?: string
+  ended?: boolean
+  /** A second line under the address: until when the invitation is good, or that this person gets the bills. */
+  detail?: React.ReactNode
   /** The person who looks at the page: their own row has nothing to press. */
   you?: boolean
 }
@@ -44,8 +50,15 @@ const TEXT = {
   cancel: "Cancel",
   close: "Close",
   invited: "Invited",
+  resend: "Send again",
   withdraw: "Withdraw",
   remove: "Remove",
+  /* The questions, and what follows from a yes. The app knows best what its removal does. */
+  removeTitle: (person: Person) => `Remove ${person.name ?? person.email}?`,
+  removeText: (_person: Person): string => "This person loses access at once.",
+  roleTitle: (person: Person) => `Change the role of ${person.name ?? person.email}?`,
+  roleText: (_person: Person, role: PersonRole) => (role.may ? `${role.label}: ${role.may}` : `New role: ${role.label}.`),
+  changeRole: "Change role",
   you: "you",
   incomplete: "This address is not complete.",
   here: "This person is already here.",
@@ -126,12 +139,10 @@ function Invite({ people, roles, defaultRole, onInvite, t }: Pick<PeopleListProp
   )
 }
 
-function PersonRow({ person: p, roles, onRoleChange, onRemove, onWithdraw, list, t }: Pick<PeopleListProps, "roles" | "onRoleChange" | "onRemove" | "onWithdraw"> & { person: Person; list: React.RefObject<HTMLDivElement | null>; t: PeopleTexts }) {
+type Question = { person: Person; /** The new role, itself and not its id: it may leave `roles` while the question stands. Without it the question is the removal. */ role?: PersonRole; /** What was pressed: the focus goes back to it. */ from: HTMLElement }
+
+function PersonRow({ person: p, roles, onResend, onWithdraw, onAsk, list, t }: Pick<PeopleListProps, "roles" | "onResend" | "onWithdraw"> & { person: Person; onAsk: (question: Question) => void; list: React.RefObject<HTMLDivElement | null>; t: PeopleTexts }) {
   const { busy, refused, ask } = useAnswer(t.failed)
-  /* The new role stands in the field while the app is asked, the old one again after a no. The arrow keys choose
-     each role they pass: what is chosen meanwhile is asked next, so the last choice is the one that counts. */
-  const wanted = React.useRef<string | null>(null)
-  const [next, setNext] = React.useState<string | null>(null)
   const row = React.useRef<HTMLDivElement>(null)
   /* A row that leaves with the focus hands it to the list, so the next Tab goes on from here. */
   React.useLayoutEffect(() => {
@@ -140,27 +151,8 @@ function PersonRow({ person: p, roles, onRoleChange, onRemove, onWithdraw, list,
     return () => { if (el?.contains(document.activeElement)) list.current?.focus({ preventScroll: true }) }
   }, [list])
   const role = roles.find((r) => r.id === p.role)?.label ?? p.role
-  const change = async (to: string) => {
-    const asking = wanted.current !== null
-    if (busy && !asking) return
-    wanted.current = to
-    setNext(to)
-    if (asking) return
-    try {
-      await ask(async () => {
-        for (;;) {
-          const sent = wanted.current!
-          const no = await onRoleChange(p, sent)
-          if (wanted.current === sent) return no
-        }
-      })
-    } finally {
-      wanted.current = null
-      setNext(null)
-    }
-  }
   const press = { type: "button", variant: "ghost", size: "sm", "aria-disabled": busy || undefined } as const
-  const button = "aria-disabled:opacity-50 max-md:ml-auto max-md:min-h-11"
+  const button = "aria-disabled:opacity-50 max-md:min-h-11"
   return (
     <div ref={row} role="listitem">
       <Item className="px-0">
@@ -168,20 +160,61 @@ function PersonRow({ person: p, roles, onRoleChange, onRemove, onWithdraw, list,
         <ItemContent className="min-w-0">
           <ItemTitle className="max-w-full text-base"><span className="truncate">{p.name ?? p.email}</span></ItemTitle>
           <ItemDescription className="truncate">{p.name ? p.email : role}</ItemDescription>
+          {p.detail != null ? <div className="text-muted-foreground text-sm wrap-anywhere">{p.detail}</div> : null}
         </ItemContent>
-        {p.waiting ? <Badge className="bg-warning-soft text-warning-soft-foreground self-start md:self-center">{t.invited}</Badge> : null}
-        <ItemActions className="max-md:basis-full max-md:pl-12.5">
-          {p.waiting ? <Button {...press} className={button} onClick={() => void ask(() => onWithdraw(p))}><Undo2Icon data-icon="inline-start" aria-hidden="true" />{t.withdraw}</Button>
-            : p.you ? <span className="text-muted-foreground text-sm">{role}, {t.you}</span> : (
-              <>
-                <RoleSelect roles={roles} size="sm" value={next ?? p.role} aria-label={t.roleOf(p.name ?? p.email)} onChange={(e) => void change(e.target.value)} />
-                <Button {...press} className={cn(button, "text-destructive")} onClick={() => void ask(() => onRemove(p))}><Trash2Icon data-icon="inline-start" aria-hidden="true" />{t.remove}</Button>
-              </>
-            )}
+        {p.waiting ? <Badge variant={p.ended ? "outline" : "default"} className={cn("self-start md:self-center", !p.ended && "bg-warning-soft text-warning-soft-foreground")}>{p.state ?? t.invited}</Badge> : null}
+        <ItemActions className={cn("max-md:basis-full max-md:pl-12.5", p.waiting && "max-md:justify-end")}>
+          {p.waiting ? (
+            <>
+              {onResend ? <Button {...press} className={button} onClick={() => void ask(() => onResend(p))}><SendIcon data-icon="inline-start" aria-hidden="true" />{t.resend}</Button> : null}
+              <Button {...press} className={button} onClick={() => void ask(() => onWithdraw(p))}><Undo2Icon data-icon="inline-start" aria-hidden="true" />{t.withdraw}</Button>
+            </>
+          ) : p.you ? <span className="text-muted-foreground text-sm">{role}, {t.you}</span> : (
+            <>
+              <RoleSelect roles={roles} size="sm" value={p.role} aria-label={t.roleOf(p.name ?? p.email)} onChange={(e) => { const to = roles.find((r) => r.id === e.target.value); if (to) onAsk({ person: p, role: to, from: e.currentTarget }) }} />
+              <Button {...press} className={cn(button, "text-destructive max-md:ml-auto")} onClick={(e) => onAsk({ person: p, from: e.currentTarget })}><Trash2Icon data-icon="inline-start" aria-hidden="true" />{t.remove}</Button>
+            </>
+          )}
         </ItemActions>
         {refused ? <p role="alert" className="text-destructive basis-full pl-12.5 text-sm">{refused.text}</p> : null}
       </Item>
     </div>
+  )
+}
+
+/* The question before a removal or a new role. With three roles or more the role can still be changed in it: on
+   some systems an arrow key picks the next role in the closed field, and the question comes at the first one. */
+function Ask({ question, onQuestion, onClosed, roles, onRoleChange, onRemove, list, t }: Pick<PeopleListProps, "roles" | "onRoleChange" | "onRemove"> & { question: Question; onQuestion: (question: Question) => void; onClosed: () => void; list: React.RefObject<HTMLDivElement | null>; t: PeopleTexts }) {
+  const id = React.useId()
+  const [open, setOpen] = React.useState(true)
+  const { busy, refused, ask } = useAnswer(t.failed)
+  const { person, role: next, from } = question
+  const Icon = next ? CheckIcon : Trash2Icon
+  return (
+    <AlertDialog open={open} onOpenChange={(to) => { if (!busy) setOpen(to) }}>
+      <AlertDialogContent onCloseAutoFocus={(e) => { e.preventDefault(); (from.isConnected ? from : list.current)?.focus(); onClosed() }}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{next ? t.roleTitle(person) : t.removeTitle(person)}</AlertDialogTitle>
+          <AlertDialogDescription>{next ? t.roleText(person, next) : t.removeText(person)}</AlertDialogDescription>
+        </AlertDialogHeader>
+        {next && roles.length > 2 ? (
+          <Field>
+            <FieldLabel htmlFor={`${id}-role`}>{t.role}</FieldLabel>
+            <RoleSelect roles={roles} id={`${id}-role`} className="w-full" value={next.id} onChange={(e) => { const to = roles.find((r) => r.id === e.target.value); if (to && !busy) onQuestion({ ...question, role: to }) }} />
+          </Field>
+        ) : null}
+        {refused ? <p role="alert" className="text-destructive text-sm">{refused.text}</p> : null}
+        <AlertDialogFooter>
+          <AlertDialogCancel aria-disabled={busy || undefined} className="aria-disabled:opacity-50">{t.cancel}</AlertDialogCancel>
+          <AlertDialogAction
+            variant={next ? "default" : "destructive"} aria-disabled={busy || undefined} className="aria-disabled:opacity-50"
+            onClick={(e) => { e.preventDefault(); void ask(() => (next ? onRoleChange(person, next.id) : onRemove(person)), () => setOpen(false)) }}
+          >
+            {busy ? <Spinner data-icon="inline-start" aria-hidden="true" /> : <Icon data-icon="inline-start" aria-hidden="true" />}{next ? t.changeRole : t.remove}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
 
@@ -197,15 +230,18 @@ type PeopleListProps = Omit<React.ComponentProps<"div">, "title" | "children"> &
   onRoleChange: (person: Person, role: string) => Answer | Promise<Answer>
   onRemove: (person: Person) => Answer | Promise<Answer>
   onWithdraw: (person: Person) => Answer | Promise<Answer>
+  /** Sends an invitation again; no button without it. */
+  onResend?: (person: Person) => Answer | Promise<Answer>
   texts?: Partial<PeopleTexts>
 }
 
-/* The page of who works in the company: invite someone, change a role, remove a person, withdraw an
-   invitation. The app does each request and has the new `people` in place before it answers; an answer in words is a no, shown where
+/* The page of who works in the company: invite someone, change a role or remove a person after a question,
+   send an invitation again or withdraw it. The app does each request and has the new `people` in place before it answers; an answer in words is a no, shown where
    it was asked. The app also checks every request on its server: a missing button protects nothing. */
-function PeopleList({ title, people, roles, defaultRole, onInvite, onRoleChange, onRemove, onWithdraw, texts, className, ...props }: PeopleListProps) {
+function PeopleList({ title, people, roles, defaultRole, onInvite, onRoleChange, onRemove, onWithdraw, onResend, texts, className, ...props }: PeopleListProps) {
   const t = { ...TEXT, ...texts }
   const list = React.useRef<HTMLDivElement>(null)
+  const [question, setQuestion] = React.useState<Question | null>(null)
   return (
     <div data-slot="people-list" className={cn("flex flex-col gap-4 md:gap-6", className)} {...props}>
       <div className="flex items-center justify-between gap-4">
@@ -217,11 +253,12 @@ function PeopleList({ title, people, roles, defaultRole, onInvite, onRoleChange,
         <CardContent>
           <div ref={list} tabIndex={-1} className="outline-none">
             <ItemGroup className="item-rows">
-              {people.map((p) => <PersonRow key={p.id} person={p} roles={roles} onRoleChange={onRoleChange} onRemove={onRemove} onWithdraw={onWithdraw} list={list} t={t} />)}
+              {people.map((p) => <PersonRow key={p.id} person={p} roles={roles} onResend={onResend} onWithdraw={onWithdraw} onAsk={setQuestion} list={list} t={t} />)}
             </ItemGroup>
           </div>
         </CardContent>
       </Card>
+      {question ? <Ask question={question} onQuestion={setQuestion} onClosed={() => setQuestion(null)} roles={roles} onRoleChange={onRoleChange} onRemove={onRemove} list={list} t={t} /> : null}
     </div>
   )
 }

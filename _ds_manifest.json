@@ -1613,6 +1613,13 @@
       "name": "Sheet"
     },
     {
+      "path": "preview/cards/slider-scroll-menu.card.html",
+      "group": "Components",
+      "viewport": "1000x640",
+      "subtitle": "Slider, Toggle, ScrollArea and NavigationMenu with a panel open — stock shadcn",
+      "name": "Slider, toggle, scroll area, navigation menu"
+    },
+    {
       "path": "preview/cards/table-stack-375.card.html",
       "group": "Components",
       "viewport": "375x1060",
@@ -1762,8 +1769,8 @@
     {
       "path": "preview/cards/people-list-375.card.html",
       "group": "Blocks",
-      "viewport": "375x760",
-      "subtitle": "On a phone the actions stand under the name; the last removal was refused",
+      "viewport": "375x860",
+      "subtitle": "On a phone the actions stand under the name; an invitation that ran out, with who sent it; the question before a removal",
       "name": "People list, 375px"
     },
     {

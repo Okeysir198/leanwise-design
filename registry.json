@@ -1380,11 +1380,12 @@
       "name": "people-list",
       "type": "registry:block",
       "title": "People list",
-      "description": "The page of who works in the company: invite someone with a role, change a role, remove a person, withdraw an invitation. The app does each request; an answer in words is shown where it was asked.",
+      "description": "The page of who works in the company: invite someone with a role, change a role or remove a person after a question, send an invitation again or withdraw it. The app does each request; an answer in words is shown where it was asked.",
       "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
+        "alert-dialog",
         "avatar",
         "badge",
         "button",

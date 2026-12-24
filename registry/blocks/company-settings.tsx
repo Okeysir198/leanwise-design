@@ -25,16 +25,20 @@ const TEXT = {
 
 /* What the company is called: its name, its tax code and, once LeanWise has set it, the customer number, which
    nobody can change here. `onSave` does the request; an answer in words is a no, shown above the button. */
-function CompanySettings({ company, onSave, texts, className, ...props }: Omit<React.ComponentProps<typeof Card>, "children"> & {
+function CompanySettings({ company, onSave, unsaved = false, hint, texts, className, ...props }: Omit<React.ComponentProps<typeof Card>, "children"> & {
   company: { name: string; taxCode?: string; customerNo?: string }
   onSave: (values: { name: string; taxCode: string }) => Answer | Promise<Answer>
+  /** The form starts as changed: `company` is the app's proposal, such as the last bill's, and one press saves it. */
+  unsaved?: boolean
+  /** A line of the app above the button. */
+  hint?: React.ReactNode
   texts?: Partial<typeof TEXT>
 }) {
   const t = { ...TEXT, ...texts }
   const id = React.useId()
   const form = React.useRef<HTMLFormElement>(null)
   /* `saved` stays until the next letter: typed on while the request ran, the form is unsaved again. */
-  const [state, setState] = React.useState<"same" | "changed" | "saved">("same")
+  const [state, setState] = React.useState<"same" | "changed" | "saved">(unsaved ? "changed" : "same")
   const edits = React.useRef(0)
   const { busy, refused, setRefused, ask } = useAnswer(t.failed)
   const [empty, setEmpty] = React.useState(false)
@@ -67,6 +71,7 @@ function CompanySettings({ company, onSave, texts, className, ...props }: Omit<R
             {company.customerNo ? (
               <dl className="flex items-center justify-between gap-4 border-t pt-5 text-sm"><dt className="font-medium">{t.customerNo}</dt><dd className="tabular-nums">{company.customerNo}</dd></dl>
             ) : null}
+            {hint != null ? <div className="text-muted-foreground text-sm">{hint}</div> : null}
             {refused ? <p role="alert" className="text-destructive text-sm">{refused.text}</p> : null}
             <div className="flex items-center justify-end gap-3">
               <span role="status" className="text-success text-sm font-medium">{state === "saved" ? t.saved : null}</span>

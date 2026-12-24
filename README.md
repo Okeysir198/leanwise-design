@@ -383,14 +383,18 @@ import google from "@leanwise/design/assets/providers/google.svg"
 ```
 
 - **The app does every request.** A handler may return a promise. A returned sentence is a no and is shown where it was
-  asked; nothing returned is a yes. Answer once the new `people` are in: until then the field shows the new role,
-  after it what `people` says. The server checks each request
-  itself: a missing button protects nothing.
+  asked; nothing returned is a yes. Answer once the new `people` are in, or the old ones show for a moment. The server
+  checks each request itself: a missing button protects nothing.
+- **A removal and a new role ask first.** Say in `removeText(person)` and `roleText(person, role)` what follows in your
+  app: that the account is deleted, or what an admin may do.
+- **An invitation** says "Invited", or your `state` ("Expired"; with `ended` in a calm look). `onResend` gives it a button
+  to send it again. `detail` is a second line for any person, such as until when an invitation is good.
+- **`unsaved`** starts `CompanySettings` as changed, so one press saves what your app filled in; `hint` is a line above the button.
 - **The person's own row has nothing to press** (`you`), so the last admin can't step down by mistake.
 - **`customerNo` is read-only** and shown only when it is set.
 - **Someone invited who already has a company** gets a `LoginCard` with the title "You are already in a company", a
   `CompanyLabel` of the company they are in, one sentence on what to do, and one `outline` button to that company.
-- **Every word is in `texts`**, English by default; `count`, `roleOf` and `question` are functions.
+- **Every word is in `texts`**, English by default; those that name a person or a number are functions.
 
 ### bottom-nav, save-bar and setup-checklist
 
