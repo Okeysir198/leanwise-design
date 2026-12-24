@@ -82,10 +82,10 @@ function Form({ fields, submit, onDone, children }) {
       <FieldGroup className="gap-4">
         {fields.map((f) => (
           <Field key={f.id} data-invalid={bad[f.id] ? true : undefined}>
-            <FieldLabel htmlFor={f.id}>{f.label}</FieldLabel>
+            <FieldLabel htmlFor={f.id} className={f.alone ? "w-full! justify-center" : undefined}>{f.label}</FieldLabel>
             <Control f={f} id={f.id} name={f.id} autoComplete={f.auto} defaultValue={f.value} readOnly={f.readOnly} placeholder={f.hint}
-              className="h-11 md:h-10" aria-invalid={bad[f.id] ? true : undefined} aria-describedby={bad[f.id] ? `${f.id}-error` : undefined} />
-            {bad[f.id] ? <FieldError id={`${f.id}-error`}>{bad[f.id]}</FieldError> : null}
+              className={`h-11 md:h-10 ${f.alone ? "text-center" : ""}`} aria-invalid={bad[f.id] ? true : undefined} aria-describedby={bad[f.id] ? `${f.id}-error` : undefined} />
+            {bad[f.id] ? <FieldError id={`${f.id}-error`} className={f.alone ? "text-center" : undefined}>{bad[f.id]}</FieldError> : null}
           </Field>
         ))}
         {children}
@@ -183,7 +183,7 @@ function NewCompany() {
     body: (
       <>
         <Form submit={t("Start", "Bắt đầu")} onDone={(d) => go("home", { ...HOME, company: d.company.trim() })}
-          fields={[{ id: "company", label: t("Company name or your name", "Tên công ty hoặc tên của bạn"), auto: "organization" }]}>
+          fields={[{ id: "company", label: t("Company name or your name", "Tên công ty hoặc tên của bạn"), auto: "organization", alone: true }]}>
           <p className="text-muted-foreground text-center text-sm text-balance">{t("By starting you accept the terms and privacy notice.", "Khi bắt đầu, bạn đồng ý với điều khoản và quyền riêng tư.")}</p>
         </Form>
         <p className="text-muted-foreground text-center text-sm text-balance">{t("Colleagues already here? Ask them to invite you.", "Đồng nghiệp đã dùng? Hãy nhờ họ mời bạn.")}</p>
