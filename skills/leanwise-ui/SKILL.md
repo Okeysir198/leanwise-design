@@ -44,7 +44,8 @@ follow its component guidance.
   `@leanwise/login-card` with `@leanwise/sign-in-form` and `@leanwise/code-input`; numbers are
   `@leanwise/stat-card`, work by state is `@leanwise/hex-board`, a history is `@leanwise/timeline`, and one thing
   with a state and buttons is `@leanwise/info-card` (badge top right, information bottom left, buttons bottom right,
-  the first choice last, a destructive one far left).
+  the first choice last, a destructive one far left). An action button carries its icon, the same in every app
+  (`<SaveIcon data-icon="inline-start" />Save`; the list is in the README); `Cancel` has none.
 - **Toasts are stock Sonner** with `richColors` (themed by `theme.css`), never a hand-made toaster. **A table on a
   phone** is `<Table className="table-stack">` with `data-label` on each `TableCell`.
 - **Alerts and callouts are soft**: `bg-info-soft text-info-soft-foreground border-info-border`,

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { SaveIcon, Undo2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -60,9 +61,9 @@ function Bar({
       {...props}
     >
       <p aria-hidden="true" className="text-muted-foreground min-w-0 flex-1 text-sm">{note}</p>
-      <Button {...busy} type="button" variant="ghost" className="aria-disabled:opacity-50" onClick={() => !saving && onUndo()}>{undoLabel}</Button>
+      <Button {...busy} type="button" variant="ghost" className="aria-disabled:opacity-50" onClick={() => !saving && onUndo()}><Undo2Icon data-icon="inline-start" aria-hidden="true" />{undoLabel}</Button>
       <Button {...busy} type="submit" className="px-4 aria-disabled:opacity-50" onClick={(e) => saving && e.preventDefault()}>
-        {saving && <Spinner aria-hidden="true" />}
+        {saving ? <Spinner data-icon="inline-start" aria-hidden="true" /> : <SaveIcon data-icon="inline-start" aria-hidden="true" />}
         {saveLabel}
       </Button>
     </div>

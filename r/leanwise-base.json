@@ -424,15 +424,6 @@
     ".group\\/button.bg-cta.h-8.px-2\\.5:not([class*=\" pl-\"], :has(> [data-icon=\"inline-start\"]))": {
       "padding-inline-start": "0.875rem"
     },
-    ".group\\/button.bg-cta:not(.h-7, .h-6) > svg[data-icon=\"inline-start\"]:not(.animate-spin)": {
-      "width": "1.3125rem",
-      "height": "1.5rem",
-      "padding": "0.375rem 0.28125rem",
-      "stroke-width": "2.75",
-      "background-color": "var(--cta-foreground)",
-      "color": "var(--cta)",
-      "clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"
-    },
     "[data-slot=\"dropdown-menu-content\"].min-w-32.w-\\(--radix-dropdown-menu-trigger-width\\), [data-slot=\"dropdown-menu-sub-content\"].min-w-\\[96px\\], [data-slot=\"context-menu-content\"].min-w-36, [data-slot=\"context-menu-sub-content\"].min-w-32, [data-slot=\"select-content\"].min-w-36": {
       "min-width": "12rem"
     },
