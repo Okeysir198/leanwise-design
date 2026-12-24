@@ -10,11 +10,11 @@
 }
 /* Light: a very light teal white under white cards, and one solid teal surface on a page. */
 :root[data-look="new"]:not(.dark) {
-  --background: oklch(0.982 0.009 200); --sidebar: oklch(0.982 0.009 200); --field: white;
+  --background: oklch(0.991 0.005 200); --sidebar: oklch(0.991 0.005 200); --field: white;
   --foreground: oklch(0.26 0.035 225); --card-foreground: var(--foreground); --popover-foreground: var(--foreground); --sidebar-foreground: var(--foreground);
-  --muted: oklch(0.96 0.016 200); --border: oklch(0.89 0.02 203); --sidebar-border: var(--border);
-  --selected: oklch(0.92 0.038 202); --sidebar-accent: oklch(0.92 0.038 202); --row-hover: oklch(0.96 0.016 200);
-  [data-slot="card"] { box-shadow: none; }
+  --muted: oklch(0.968 0.013 200); --border: oklch(0.9 0.019 203); --sidebar-border: var(--border);
+  --selected: oklch(0.92 0.038 202); --sidebar-accent: oklch(0.92 0.038 202); --row-hover: oklch(0.968 0.013 200);
+  [data-slot="card"]:not([data-slot="feature-card"]) { box-shadow: 0 0 0 1px oklch(0.93 0.014 203); }
   [data-slot="feature-card"] { background: var(--teal); color: white; --gauge-to: white !important; }
   :is([data-slot="work-panel"], [data-slot="login-aside"]) {
     background: var(--teal); box-shadow: none; color: white;
@@ -27,10 +27,10 @@
 }
 /* Dark: the navy stays. Clearer steps from ground to card, a livelier teal, and flat navy surfaces. */
 :root[data-look="new"].dark {
-  --background: oklch(0.235 0.05 250); --sidebar: oklch(0.205 0.046 250); --card: oklch(0.295 0.056 249); --popover: oklch(0.315 0.058 249);
-  --muted: oklch(0.345 0.058 247); --field: oklch(0.33 0.056 248); --secondary: oklch(0.4 0.068 235); --border: oklch(0.42 0.06 240); --sidebar-border: oklch(0.33 0.055 245);
-  --primary: oklch(0.79 0.115 203); --ring: var(--primary); --sidebar-primary: var(--primary);
-  --selected: oklch(0.4 0.07 225); --sidebar-accent: oklch(0.37 0.068 228); --row-hover: oklch(0.345 0.058 245);
+  --background: oklch(0.268 0.058 251); --sidebar: oklch(0.238 0.053 251); --card: oklch(0.328 0.064 250); --popover: oklch(0.345 0.066 250);
+  --muted: oklch(0.375 0.066 248); --field: oklch(0.365 0.064 249); --secondary: oklch(0.43 0.075 236); --border: oklch(0.45 0.068 242); --sidebar-border: oklch(0.36 0.062 246);
+  --primary: oklch(0.81 0.115 203); --ring: var(--primary); --sidebar-primary: var(--primary); --input: oklch(0.7 0.09 208);
+  --selected: oklch(0.43 0.078 226); --sidebar-accent: oklch(0.4 0.076 229); --row-hover: oklch(0.375 0.066 246);
   --warning: #FCB603;
-  :is([data-slot="work-panel"], [data-slot="login-aside"], [data-slot="feature-card"]) { background: oklch(0.39 0.1 250); --gauge-to: var(--primary) !important; }
+  :is([data-slot="work-panel"], [data-slot="login-aside"], [data-slot="feature-card"]) { background: oklch(0.41 0.105 251); --gauge-to: var(--primary) !important; }
 }
