@@ -4,7 +4,7 @@ import { ArrowLeftIcon, ArrowUpIcon, CameraIcon, ChevronRightIcon, GlobeIcon, Lo
 import { AppHeader, AppHeaderRow } from "@/blocks/app-header"
 import { AppShell } from "@/blocks/app-shell"
 import { BottomNav } from "@/blocks/bottom-nav"
-import { CompanySwitcher } from "@/blocks/company-switcher"
+import { CompanyLabel } from "@/blocks/company-label"
 import { HexMark } from "@/blocks/hex-board"
 import { StateView } from "@/blocks/state-view"
 import { Timeline } from "@/blocks/timeline"
@@ -19,8 +19,8 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useIsMobile } from "@/hooks/use-mobile"
 
-import { APPS, cellsOf, USER } from "./data.js"
-import { Brand, companiesOf, Language, Theme, useMock } from "./shared.jsx"
+import { APPS, cellsOf, COMPANY, USER } from "./data.js"
+import { Brand, Language, Theme, useMock } from "./shared.jsx"
 
 const TONE = {
   ok: "bg-success-soft text-success-soft-foreground",
@@ -30,7 +30,7 @@ const TONE = {
 }
 const CTA = "bg-cta text-cta-foreground hover:bg-cta/90"
 
-/* Open state that the "Menu open" and "Company switcher open" screens can set. */
+/* Open state that the "Menu open" screen can set. */
 function useOpen(screen, on = true, then = "home") {
   const { s, send } = useMock()
   const [open, setOpen] = React.useState(on && s.screen === screen)
@@ -40,18 +40,6 @@ function useOpen(screen, on = true, then = "home") {
     if (!v) send({ screen: then, from: screen })
   }
   return [open, change]
-}
-
-function Companies({ inline }) {
-  const { s, send, t, x } = useMock()
-  const [open, setOpen] = useOpen("switcher", true, inline ? "menu" : "home")
-  return (
-    <CompanySwitcher
-      inline={inline} open={open} onOpenChange={setOpen} companies={companiesOf(t, x)} value={s.co}
-      onSelect={(co) => send({ co })} onAdd={() => send({ screen: "newco" })}
-      labels={{ list: t("Your companies", "Công ty của bạn"), add: t("Add a company", "Thêm công ty"), current: t("Current", "Đang chọn"), trigger: (name) => t(`Company: ${name}. Switch`, `Công ty: ${name}. Chuyển`) }}
-    />
-  )
 }
 
 function Person({ phone }) {
@@ -77,10 +65,10 @@ function PhoneHeader({ app, page }) {
   const { s, send, t, x } = useMock()
   return (
     <AppHeader
-      brand={<Brand name={app.name} />} user={<Person phone />} top={<Companies inline />}
+      brand={<Brand name={app.name} />} user={<Person phone />} top={<CompanyLabel company={COMPANY} className="mx-3 my-2" />}
       action={<Button size="sm" className={`${CTA} min-h-9 px-2.5`} onClick={() => send({ page: "action", screen: "home" })}>{x(app.action.label)}</Button>}
       items={app.pages.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, badge: p.badge, current: p.id === page }))}
-      navLabel={t("Main", "Chính")} closeKey={`${s.app}/${page}`} open={s.screen === "menu" || s.screen === "switcher"}
+      navLabel={t("Main", "Chính")} closeKey={`${s.app}/${page}`} open={s.screen === "menu"}
       onOpenChange={(open) => { if (!open) send({ screen: "home", from: s.screen }) }}
       footer={<>
         <AppHeaderRow>{t("Language", "Ngôn ngữ")}<Language /></AppHeaderRow>
@@ -95,10 +83,10 @@ function PhoneHeader({ app, page }) {
 function Now({ app }) {
   const { s, send, x } = useMock()
   const b = app.board
-  const cells = cellsOf(app, s.co, x)
+  const cells = cellsOf(app, x)
   return (
     <WorkPanel
-      key={`${s.app}/${s.co}`} className="max-md:-mx-4 max-md:-mt-4 max-md:rounded-none max-md:inset-ring-0 max-md:border-b" cells={cells} rows={cells.length < 20 ? 3 : 4} label={x(b.title)}
+      key={s.app} className="max-md:-mx-4 max-md:-mt-4 max-md:rounded-none max-md:inset-ring-0 max-md:border-b" cells={cells} rows={cells.length < 20 ? 3 : 4} label={x(b.title)}
       title={<h1 className="headline">{x(b.now(cells.filter((c) => c.tone === b.from).length))}</h1>}
       action={<Button className="h-10 px-4" onClick={() => send({ page: b.go })}>{x(b.button)}</Button>}
       states={{ done: x(b.names.done), wait: x(b.names.wait), alert: x(b.names.alert) }}
@@ -238,7 +226,7 @@ export function Frame() {
   const current = app.pages.find((p) => p.id === page)
   return (
     <AppShell
-      brand={<><Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem]" /><Companies /></>}
+      brand={<><Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem]" /><CompanyLabel company={COMPANY} /></>}
       nav={[{ items: app.pages.map((p) => ({ title: x(p.title), url: `#${p.id}`, icon: p.icon, isActive: p.id === page, badge: p.badge })) }]}
       footer={<Person />}
       breadcrumb={rowOf(app, page) ? <Trail app={app} page={page} /> : <span className="text-sm font-semibold">{current ? x(current.title) : null}</span>}

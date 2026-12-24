@@ -5,8 +5,6 @@ import markOnDark from "@/assets/logo-mark-ondark.svg"
 import { LanguageToggle } from "@/blocks/language-toggle"
 import { ThemeToggle } from "@/blocks/theme-toggle"
 
-import { COMPANIES } from "./data.js"
-
 /* s: the shared state (app, screen, lang, theme, ...); send(patch) changes it; t picks the language. */
 export const Ctx = React.createContext(null)
 export const useMock = () => React.useContext(Ctx)
@@ -37,9 +35,3 @@ export function Theme() {
     />
   )
 }
-
-/* The companies as the switcher and the choice after sign-in take them. */
-export const companiesOf = (t, x) => COMPANIES.map((c) => ({
-  ...c, disabled: c.pending,
-  detail: c.pending ? t("Waiting for approval", "Chờ duyệt") : `${t(c.sites === 1 ? "1 site" : `${c.sites} sites`, `${c.sites} cơ sở`)}, ${x(c.role)}`,
-}))

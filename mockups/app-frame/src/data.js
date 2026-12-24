@@ -6,11 +6,7 @@ import {
 } from "lucide-react"
 
 /* Every text is [English, Vietnamese]. */
-export const COMPANIES = [
-  { id: "minh", name: "Nội thất Minh Họa", short: "MH", sites: 3, role: ["Administrator", "Quản trị viên"] },
-  { id: "vidu", name: "Bao bì Ví Dụ", short: "VD", sites: 1, role: ["Member", "Thành viên"] },
-  { id: "thu", name: "Cơ khí Thử Nghiệm", short: "TN", sites: 2, role: ["Member", "Thành viên"], pending: true },
-]
+export const COMPANY = { name: "Nội thất Minh Họa", short: "MH" }
 export const USER = { name: "Nguyễn Thu Lan", initials: "TL", email: "lan.nguyen@example.com" }
 
 const SETTINGS = { id: "settings", title: ["Settings", "Cài đặt"], icon: SettingsIcon }
@@ -32,7 +28,7 @@ export const APPS = {
       now: (n) => [`${n} people wait for a reply`, `${n} khách đang chờ trả lời`], from: "wait", go: "contacts", button: ["See who", "Xem khách"],
       title: ["Conversations today", "Hội thoại hôm nay"], cell: ["Conversation", "Hội thoại"], first: 611,
       names: { done: ["Answered", "Đã trả lời"], wait: ["Needs a person", "Cần người trả lời"], alert: ["No answer found", "Chưa có câu trả lời"] },
-      counts: { minh: [31, 5, 2], vidu: [12, 2, 1] },
+      counts: [31, 5, 2],
     },
     list: ["Your websites", "Website của bạn"],
     rows: [
@@ -56,7 +52,7 @@ export const APPS = {
       now: (n) => [`${n} people have not checked in`, `${n} người chưa chấm công`], from: "wait", go: "team", button: ["See who", "Xem danh sách"],
       title: ["People on shift now", "Người trong ca này"], cell: ["Person", "Người"], first: 1,
       names: { done: ["At work", "Đang làm"], wait: ["Not checked in", "Chưa chấm công"], alert: ["Absent", "Vắng mặt"] },
-      counts: { minh: [41, 4, 3], vidu: [16, 1, 1] },
+      counts: [41, 4, 3],
     },
     list: ["Your last days", "Những ngày gần đây"],
     rows: [
@@ -82,7 +78,7 @@ export const APPS = {
       now: (n) => [`${n} inspections wait for your approval`, `${n} phiếu kiểm chờ bạn duyệt`], from: "wait", go: "approvals", button: ["Open approvals", "Mở phê duyệt"],
       title: ["Lots this week", "Các lô tuần này"], cell: ["Lot", "Lô"], first: 2380,
       names: { done: ["Passed", "Đạt"], wait: ["Waiting", "Chờ duyệt"], alert: ["Failed", "Không đạt"] },
-      counts: { minh: [34, 4, 2], vidu: [13, 1, 1] },
+      counts: [34, 4, 2],
     },
     list: ["Latest inspections", "Phiếu kiểm mới nhất"],
     rows: [
@@ -105,7 +101,7 @@ export const APPS = {
       now: (n) => [`${n} stations are slower than the line`, `${n} trạm chậm hơn nhịp chuyền`], from: "alert", go: "balance", button: ["Balance the line", "Cân bằng chuyền"],
       title: ["Stations on the line", "Các trạm trên chuyền"], cell: ["Station", "Trạm"], first: 1,
       names: { done: ["In time", "Kịp nhịp"], wait: ["Close to the limit", "Sát giới hạn"], alert: ["Too slow", "Quá chậm"] },
-      counts: { minh: [13, 3, 2], vidu: [6, 1, 2] },
+      counts: [13, 3, 2],
     },
     list: ["Latest studies", "Nghiên cứu mới nhất"],
     rows: [
@@ -128,7 +124,7 @@ export const APPS = {
       now: (n) => [`${n} actions are late`, `${n} việc đã trễ hạn`], from: "alert", go: "board", button: ["Open the board", "Mở bảng CAPA"],
       title: ["Problems this quarter", "Lỗi trong quý này"], cell: ["Problem", "Lỗi"], first: 108,
       names: { done: ["Closed with proof", "Đã đóng"], wait: ["Being fixed", "Đang khắc phục"], alert: ["Late", "Trễ hạn"] },
-      counts: { minh: [23, 7, 2], vidu: [7, 2, 2] },
+      counts: [23, 7, 2],
     },
     list: ["Needs you now", "Cần bạn xử lý"],
     rows: [
@@ -140,9 +136,9 @@ export const APPS = {
 }
 
 /* The cells of an app's board: finished work in order, the trouble spread through it, what waits at the end. */
-export function cellsOf(app, co, x) {
+export function cellsOf(app, x) {
   const b = app.board
-  const [done, wait, alert] = b.counts[co] ?? b.counts.minh
+  const [done, wait, alert] = b.counts
   const n = done + wait + alert
   const bad = new Set(Array.from({ length: alert }, (_, k) => Math.floor(((k + 0.6) * (n - wait)) / alert)))
   return Array.from({ length: n }, (_, i) => {
@@ -154,15 +150,13 @@ export function cellsOf(app, co, x) {
 /* The screens of the switch: id, name, and what to try there. */
 export const SCREENS = [
   ["In the app", [
-    ["home", "Start page", "Move over the cells. Open a row in the list, the company or the user picture."],
+    ["home", "Start page", "Move over the cells. Open a row in the list or the user picture."],
     ["menu", "Menu open", "Phone: the full-screen menu. Computer: the user menu."],
-    ["switcher", "Company switcher open", "Pick another company. One is still waiting for approval."],
   ]],
   ["Sign in", [
     ["signin", "Sign-in page", "Google and Microsoft go straight on. The email button asks for a code."],
     ["code", "Enter the code", "Type any 6 digits. 111111 shows the wrong-code message."],
     ["password", "With password (variant)", "Only for a company that has switched passwords on."],
-    ["choose", "Choose a company", "Only for people in more than one company."],
   ]],
   ["Sign up", [
     ["newco", "New company", "Send the form to see the waiting page."],

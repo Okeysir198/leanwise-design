@@ -1,9 +1,9 @@
 import * as React from "react"
-import { AlertCircleIcon, CheckIcon, ChevronRightIcon, ClockIcon, PlusIcon } from "lucide-react"
+import { AlertCircleIcon, CheckIcon } from "lucide-react"
 
 import { CodeInput } from "@/blocks/code-input"
-import { CompanyLine } from "@/blocks/company-switcher"
-import { HexBoard, HexMark } from "@/blocks/hex-board"
+import { CompanyLabel } from "@/blocks/company-label"
+import { HexBoard } from "@/blocks/hex-board"
 import { LoginCard } from "@/blocks/login-card"
 import { PasswordInput } from "@/blocks/password-input"
 import { Timeline } from "@/blocks/timeline"
@@ -12,8 +12,8 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
-import { APPS, cellsOf, COMPANIES, USER } from "./data.js"
-import { Brand, Language, Theme, useMock, companiesOf } from "./shared.jsx"
+import { APPS, cellsOf, COMPANY, USER } from "./data.js"
+import { Brand, Language, Theme, useMock } from "./shared.jsx"
 
 const BIG = "h-11 w-full text-base md:text-sm"
 const LINK = "h-auto p-0 underline underline-offset-4"
@@ -39,8 +39,8 @@ const Problem = ({ title, children }) => (
   <Alert variant="destructive"><AlertCircleIcon /><AlertTitle>{title}</AlertTitle>{children ? <AlertDescription>{children}</AlertDescription> : null}</Alert>
 )
 
-/* Into the company that invited, or whose own sign-in page this is. */
-const HOME = { screen: "home", co: COMPANIES[0].id, page: null }
+/* Into the app: a person belongs to one company, so there is nothing to choose. */
+const HOME = { screen: "home", page: null }
 
 function Providers({ next }) {
   const { send, t } = useMock()
@@ -106,10 +106,10 @@ function SignIn({ error }) {
     notice: error ? <Problem title={t("Google did not sign you in", "Chưa đăng nhập được bằng Google")}>{t("Try again or use your email.", "Hãy thử lại hoặc dùng email.")}</Problem> : null,
     body: (
       <>
-        <Providers next={{ screen: "choose" }} />
+        <Providers next={HOME} />
         <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
         <Form fields={[{ id: "email", type: "email", label: "Email", auto: "email", value: s.email, hint: t("name@company.com", "ten@congty.com") }]}
-          submit={t("Send me a code", "Gửi mã cho tôi")} onDone={(d) => go("code", { email: d.email, after: "choose" })} />
+          submit={t("Send me a code", "Gửi mã cho tôi")} onDone={(d) => go("code", { email: d.email })} />
         <p className="text-center text-sm">
           <Button variant="link" className={LINK} onClick={() => go("newco")}>{t("Register your company", "Đăng ký công ty")}</Button>
         </p>
@@ -133,7 +133,7 @@ function Code({ error, locked }) {
     setCode(no ? "" : v)
     if (no) setWrong(true)
     else if (v) setWrong(false)
-    if (v.length === 6 && !no) timer.current = setTimeout(() => (s.after === "home" ? go("home", HOME) : go("choose")), 350)
+    if (v.length === 6 && !no) timer.current = setTimeout(() => go("home", HOME), 350)
   }
   return {
     title: t("Enter the code", "Nhập mã"),
@@ -169,30 +169,7 @@ function Password({ error }) {
           { id: "email", type: "email", label: "Email", auto: "username", value: s.email },
           { id: "password", type: "password", label: t("Password", "Mật khẩu"), auto: "off" },
         ]} />
-        <p className="text-center text-sm"><Button variant="link" className={LINK} onClick={() => go("code", { after: "home" })}>{t("Get a code by email", "Nhận mã qua email")}</Button></p>
-      </>
-    ),
-  }
-}
-
-function Choose() {
-  const { t, x } = useMock()
-  const go = useGo()
-  return {
-    title: t("Choose a company", "Chọn công ty"),
-    body: (
-      <>
-        <ul className="flex flex-col gap-2">
-          {companiesOf(t, x).map((c) => (
-            <li key={c.id}>
-              <Button variant="outline" disabled={c.pending} className="h-auto min-h-16! w-full justify-start gap-3 px-3 text-left" onClick={() => go("home", { co: c.id, page: null })}>
-                <CompanyLine company={c} />
-                {c.pending ? <ClockIcon className="size-4" /> : <ChevronRightIcon className="size-4" />}
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <Button variant="ghost" className={BIG} onClick={() => go("newco")}><PlusIcon />{t("Add a company", "Thêm công ty")}</Button>
+        <p className="text-center text-sm"><Button variant="link" className={LINK} onClick={() => go("code")}>{t("Get a code by email", "Nhận mã qua email")}</Button></p>
       </>
     ),
   }
@@ -258,16 +235,10 @@ function Invite({ expired }) {
     description: t(`${who} has invited you.`, `${who} đã mời bạn.`),
     body: (
       <>
-        <div className="bg-muted flex items-center gap-3 rounded-lg p-3">
-          <HexMark aria-hidden="true">{COMPANIES[0].short}</HexMark>
-          <span className="grid min-w-0 text-sm leading-snug">
-            <span className="truncate font-medium">{COMPANIES[0].name}</span>
-            <span className="text-muted-foreground truncate text-xs">{t("As a member, at Factory 2", "Là thành viên, tại Nhà máy 2")}</span>
-          </span>
-        </div>
+        <CompanyLabel company={{ ...COMPANY, detail: t("As a member, at Factory 2", "Là thành viên, tại Nhà máy 2") }} className="bg-muted rounded-lg p-3" />
         <Providers next={HOME} />
         <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
-        <Form submit={t("Send me a code", "Gửi mã cho tôi")} onDone={() => go("code", { email: USER.email, after: "home" })}
+        <Form submit={t("Send me a code", "Gửi mã cho tôi")} onDone={() => go("code", { email: USER.email })}
           fields={[{ id: "email", type: "email", label: "Email", value: USER.email, readOnly: true }]} />
       </>
     ),
@@ -294,7 +265,7 @@ const PAGES = {
   signin: [SignIn], "err-provider": [SignIn, { error: true }],
   code: [Code], "err-code": [Code, { error: true }], "err-many": [Code, { locked: true }],
   password: [Password], "err-password": [Password, { error: true }],
-  choose: [Choose], newco: [NewCompany], pending: [Pending],
+  newco: [NewCompany], pending: [Pending],
   invite: [Invite], "err-invite": [Invite, { expired: true }], "err-nocompany": [NoCompany],
 }
 export const isAuth = (screen) => screen in PAGES
@@ -305,7 +276,7 @@ function Aside() {
   /* On a phone the whole picture belongs to the first page; after it the form comes first. */
   const later = s.screen === "signin" ? "" : "max-lg:hidden"
   const app = APPS[s.app]
-  const cells = cellsOf(app, "minh", x)
+  const cells = cellsOf(app, x)
   return (
     <div className="flex h-full flex-col justify-between gap-5 p-5 lg:gap-10 lg:p-12 lg:pt-8">
       <Brand name={app.name} className="[&_.lw-site-brand-name]:text-lg! lg:[&_.lw-site-brand-name]:text-xl!" />
