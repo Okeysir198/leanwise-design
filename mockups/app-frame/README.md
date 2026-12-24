@@ -14,4 +14,3 @@ python3 -m http.server -d mockups/app-frame/dist     # then open /
 - `src/main.jsx`: the page with the switches; it shows `app.html` in a 390 px and a 1280 px frame
 
 The blocks come from `registry/blocks` and the stock components from `preview/src/ui`, both unchanged. `LW_ROOT=<checkout>` builds it from another checkout of this repo.
-The headline face on trial is Archivo (SIL Open Font License, `fonts/`).

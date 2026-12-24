@@ -14,7 +14,7 @@ import { Ctx } from "./shared.jsx"
 
 const root = document.documentElement
 const dark = () => root.dataset.theme === "dark" || (root.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
-const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: false, archivo: true, page: null, company: null, email: USER.email, n: 0 }
+const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: false, page: null, company: null, email: USER.email, n: 0 }
 
 /* A patch with `from` counts only while that screen is still shown: a menu that closes because
    another screen was picked must not undo the pick. */
@@ -48,7 +48,6 @@ function Shown({ s, send }) {
   const down = React.useRef(false)
   React.useEffect(() => { down.current = true; setMode(s.theme); down.current = false }, [s.theme, setMode])
   React.useEffect(() => { root.lang = s.lang }, [s.lang])
-  React.useEffect(() => { root.style.setProperty("--headline", s.archivo ? "" : "var(--font-sans)") }, [s.archivo])
   React.useEffect(() => { window.scrollTo(0, 0) }, [s.app, s.screen, s.page])
   React.useEffect(() => {
     const on = (e) => { if (!down.current) send({ theme: e.detail.resolved }) }
@@ -149,9 +148,6 @@ function Stage() {
           <Switch checked={canTab && s.tabs} disabled={!canTab} onCheckedChange={(tabs) => pick({ tabs, screen: "home" })} />
           Bottom tabs on the phone (Time and Inspect)
         </Label>
-        {[["archivo", "New headline face"]].map(([k, name]) => (
-          <Label key={k} className="min-h-8"><Switch checked={s[k]} onCheckedChange={(v) => setS((o) => ({ ...o, [k]: v }))} />{name}</Label>
-        ))}
         <p className="text-muted-foreground text-sm">{hint}</p>
       </div>
       <div className="flex gap-5">
