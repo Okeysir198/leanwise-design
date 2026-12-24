@@ -74,12 +74,12 @@ const panelHover = `color-mix(in srgb, black ${PANEL_HOVER}%, var(--panel))`;
 export const PANEL = {
   "@utility bg-panel": {
     "--background": "var(--panel)", "--foreground": "var(--panel-foreground)", "--muted-foreground": "var(--panel-muted-foreground)",
-    "--hex-done": "var(--panel-tile)", "--hex-alert": "var(--panel-alert)", "--hex-alert-ink": "var(--cta-foreground)", "--warning": "var(--cta)", "--warning-foreground": "var(--cta-foreground)",
+    "--hex-done": "var(--panel-tile)", "--hex-done-ink": "var(--cta-foreground)", "--hex-alert": "var(--panel-alert)", "--hex-alert-ink": "var(--cta-foreground)", "--warning": "var(--cta)", "--warning-foreground": "var(--cta-foreground)",
     "--muted": panelHover, "--accent": panelHover, "--accent-foreground": "var(--panel-foreground)", "--destructive": "var(--panel-foreground)", "--primary-ink": "var(--panel-foreground)",
     "&:where(:not(.dark, .dark *))": { "--primary": "var(--panel-foreground)", "--primary-foreground": "var(--panel)", "--primary-hover": `color-mix(in srgb, var(--panel-foreground) ${HOVER_FILL.panelLabel}%, var(--panel))`, "--ring": "var(--panel-foreground)" },
     /* Forced colours take the fill away but leave the drawings alone, so those take the system's ink. */
     "@media (forced-colors: active)": {
-      "--primary": "CanvasText", "--primary-foreground": "Canvas", "--hex-done": "CanvasText", "--hex-alert": "CanvasText", "--hex-alert-ink": "Canvas", "--warning": "CanvasText", "--warning-foreground": "Canvas", "--ring": "Highlight",
+      "--primary": "CanvasText", "--primary-foreground": "Canvas", "--hex-done": "CanvasText", "--hex-done-ink": "Canvas", "--hex-alert": "CanvasText", "--hex-alert-ink": "Canvas", "--warning": "CanvasText", "--warning-foreground": "Canvas", "--ring": "Highlight",
     },
   },
 };
@@ -95,14 +95,20 @@ const COMB = {
 };
 const COMB_ON = ':is(.honeycomb, main:has([data-slot="state-view"][data-page]))';
 export const HONEYCOMB = { [`${COMB_ON}::before`]: COMB, [`.dark ${COMB_ON}::before`]: { "background-color": comb(7) } };
-/* Layered, so an element that is `fixed` or `absolute` stays so. */
-export const HONEYCOMB_GROUND = { [COMB_ON]: { position: "relative", isolation: "isolate" } };
+/* Layered, so an element that is `fixed` or `absolute` stays so. While the phone's menu is open the page is
+   no layer of its own: the menu, inside this <main>, has to cover a bottom-nav outside it. */
+export const HONEYCOMB_GROUND = {
+  [COMB_ON]: { position: "relative" },
+  [`${COMB_ON}:not(:has([data-slot="app-header"] details[open]))`]: { isolation: "isolate" },
+};
 /* A dark panel inside a light selected row starts afresh. Layered, so an element that is both keeps the link ink. */
 export const DARK_INK_RESET = { ".dark": { "--primary-ink": "initial" } };
 export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--primary))" };
 
 /* Every Button, also one that a menu trigger or a dialog's close gave its own data-slot (`asChild`). */
 const BUTTON = ".group\\/button";
+/* An unlayered rule beats `md:h-11`, which tailwind-merge keeps beside the stock class: such an element is left alone. */
+const noVariant = (utility) => `:not([class*=":${utility}-"])`;
 const OUTLINE = `${BUTTON}.border-border.bg-background`;
 /* The sidebar's current page: data-active is "true" on Radix, empty on Base UI, and "false" on the other Radix items. */
 const ACTIVE = '[data-active]:not([data-active="false"])';
@@ -185,18 +191,18 @@ export const STOCK_OVERRIDES = [
   { why: "The same in dark, where only the secondary is changed.",
     sel: [`${BUTTON}.bg-secondary:is(.dark *) > *`], decl: { "--secondary": themes.dark.secondary },
     keys: [["button", "bg-secondary text-secondary-foreground"]] },
-  { why: "The one amber button of a page stands a step above the others: 36px. A call-site height wins.",
-    sel: [`${BUTTON}.bg-cta.h-8`], decl: { height: "2.25rem" },
+  { why: "The one amber button of a page stands a step above the others: 36px. A call-site height wins, one at a breakpoint too.",
+    sel: [`${BUTTON}.bg-cta.h-8${noVariant("h")}`], decl: { height: "2.25rem" },
     keys: [["button", "h-8 gap-1.5 px-2.5"]] },
   { why: "And has a little more air at its end; a call-site px- or pr- wins.",
-    sel: [`${BUTTON}.bg-cta.h-8.px-2\\.5:not([class*=" pr-"])`], decl: { "padding-inline-end": "0.875rem" },
+    sel: [`${BUTTON}.bg-cta.h-8.px-2\\.5${noVariant("px")}:not([class*=" pr-"])`], decl: { "padding-inline-end": "0.875rem" },
     keys: [["button", "h-8 gap-1.5 px-2.5"]] },
   { why: "The same at its start, where no icon stands.",
-    sel: [`${BUTTON}.bg-cta.h-8.px-2\\.5:not([class*=" pl-"], :has(> [data-icon="inline-start"]))`], decl: { "padding-inline-start": "0.875rem" },
+    sel: [`${BUTTON}.bg-cta.h-8.px-2\\.5${noVariant("px")}:not([class*=" pl-"], :has(> [data-icon="inline-start"]))`], decl: { "padding-inline-start": "0.875rem" },
     keys: [["button", "h-8 gap-1.5 px-2.5"], ["button", "has-data-[icon=inline-start]:pl-2"]] },
   { why: "Stock menus are as wide as the button that opens them, down to 128px, so a name breaks or is cut. 192px holds an icon and two or three words. A call-site min-width wins, on a dropdown menu a call-site width too.",
     sel: ['[data-slot="dropdown-menu-content"].min-w-32.w-\\(--radix-dropdown-menu-trigger-width\\)', '[data-slot="dropdown-menu-sub-content"].min-w-\\[96px\\]', '[data-slot="context-menu-content"].min-w-36',
-          '[data-slot="context-menu-sub-content"].min-w-32', '[data-slot="select-content"].min-w-36'],
+          '[data-slot="context-menu-sub-content"].min-w-32', '[data-slot="select-content"].min-w-36'].map((sel) => sel + noVariant("min-w")),
     decl: { "min-width": "12rem" },
     keys: [["dropdown-menu", "w-(--radix-dropdown-menu-trigger-width) min-w-32"], ["dropdown-menu", "min-w-[96px]"], ["context-menu", "min-w-36"], ["context-menu", "min-w-32"], ["select", "min-w-36"]] },
   { why: "A select that takes the width of its text jumps with every choice and is hard to hit; 160px at least. Keyed on the stock w-fit, so a call-site width wins, and layered, so a call-site min-width does too.",

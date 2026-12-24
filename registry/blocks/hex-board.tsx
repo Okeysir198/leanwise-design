@@ -84,7 +84,7 @@ function HexLegend({ items, className, ...props }: Omit<React.ComponentProps<"ul
     <ul data-slot="hex-legend" className={cn("grid w-fit max-w-full auto-cols-fr grid-flow-col gap-x-6 max-md:w-full max-md:gap-x-2", className)} {...props}>
       {items.map((it, i) => (
         <li key={i} className="flex min-w-0 flex-wrap content-start items-center gap-x-2 gap-y-0.5 max-md:justify-center">
-          <svg viewBox="-31 -27 62 54" aria-hidden="true" className="h-6 w-7 shrink-0"><path d={HEX} strokeWidth="2" className={FILL[it.tone]} />{it.tone === "done" ? <path d="M-9 0-3 6 9-6" className="fill-none stroke-(--hex-alert-ink,var(--background))" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /> : <Mark tone={it.tone} />}</svg>
+          <svg viewBox="-31 -27 62 54" aria-hidden="true" className="h-6 w-7 shrink-0"><path d={HEX} strokeWidth="2" className={FILL[it.tone]} />{it.tone === "done" ? <path d="M-9 0-3 6 9-6" className="fill-none stroke-(--hex-done-ink,var(--primary-foreground))" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /> : <Mark tone={it.tone} />}</svg>
           <span className="text-xl leading-6 font-semibold tabular-nums">{it.value}</span>
           <span className="text-muted-foreground basis-full text-xs max-md:text-center">{it.label}</span>
         </li>
@@ -99,7 +99,7 @@ function HexLegend({ items, className, ...props }: Omit<React.ComponentProps<"ul
    size inside a stock menu button or item, which sets every svg in it to 16px. */
 function HexMark({ tone = "brand", className, children, ...props }: React.ComponentProps<"span"> & { tone?: HexTone | "brand" }) {
   const ink = {
-    brand: "bg-secondary text-secondary-foreground", done: "bg-(--hex-done,var(--primary)) text-primary-foreground", wait: "bg-warning text-warning-foreground",
+    brand: "bg-secondary text-secondary-foreground", done: "bg-(--hex-done,var(--primary)) text-(--hex-done-ink,var(--primary-foreground))", wait: "bg-warning text-warning-foreground",
     alert: "bg-(--hex-alert,var(--destructive-bright)) text-(--hex-alert-ink,var(--background))", empty: "text-foreground",
   }[tone]
   return (

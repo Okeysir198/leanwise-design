@@ -162,7 +162,7 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   `PlusIcon`, save `SaveIcon`, approve `CheckIcon`, reject `XIcon`, delete and remove `Trash2Icon`, edit `SquarePenIcon`,
   open `EyeIcon`, invite `UserPlusIcon`, send `SendIcon`, filter `FunnelIcon`, search `SearchIcon`, copy `CopyIcon`, download
   `DownloadIcon`, upload `UploadIcon`, undo and withdraw `Undo2Icon`; a button that goes to a page takes that page's icon from
-  the navigation. No icon on `Cancel` and `Back`, nor on the one full-width button of a sign-in form.
+  the navigation. No icon on `Cancel` and `Back`, nor on the one full-width button of a sign-in form, unless the app gives it a `submitIcon`.
 - **One layout for a card or a row:** icon (`HexMark`) with title and description at the top left, the state as one
   `Badge` at the top right; the content; more information (who, when) at the bottom left, buttons at the bottom right.
   `@leanwise/info-card` lays it out.

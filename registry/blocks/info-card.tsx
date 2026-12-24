@@ -37,10 +37,11 @@ const has = (part: React.ReactNode) => part != null && part !== false
 function InfoCard({ icon, tone = "brand", title, as: Title = "div", href, linkAs: Link = "a", description, badge, info, actions, children, className, ...props }: InfoCardProps) {
   const foot = has(info) || has(actions) || href != null
   return (
-    <Card className={cn("relative", href != null && "group/info hover:ring-primary/50 hover:bg-row-hover active:bg-row-hover transition-[box-shadow,background-color] has-[a[data-card-link]:focus-visible]:ring-0", className)} {...props}>
-      <CardHeader>
+    <Card className={cn("@container/info relative", href != null && "group/info hover:ring-primary/50 hover:bg-row-hover active:bg-row-hover transition-[box-shadow,background-color] has-[a[data-card-link]:focus-visible]:ring-0", className)} {...props}>
+      {/* The Card is the container: one between it and the link would hold the link's overlay in older browsers. */}
+      <CardHeader className="[container-type:normal]!">
         <div className="flex min-w-0 items-center gap-4">
-          {has(icon) ? <HexMark aria-hidden="true" tone={tone} className="h-12 @max-[17rem]/card-header:hidden">{icon}</HexMark> : null}
+          {has(icon) ? <HexMark aria-hidden="true" tone={tone} className="h-12 @max-[19rem]/info:hidden">{icon}</HexMark> : null}
           <div className="grid min-w-0 gap-0.5 wrap-anywhere">
             <CardTitle className="text-lg leading-snug">
               <Title>

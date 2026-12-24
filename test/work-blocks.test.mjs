@@ -30,7 +30,7 @@ test("honeycomb: its mask is one a browser takes: no percentage inside the size 
 test("the solid surface in forced colours: its hexagons and logo take the system's colours", () => {
   const at = (file, re) => fs.readFileSync(path.join(ROOT, file), "utf8").match(re)?.[0] ?? "";
   const panel = at("theme.css", /@utility bg-panel \{[^]*?\n\}/);
-  assert.match(panel, /forced-colors: active[^]*--primary: CanvasText[^]*--hex-done: CanvasText[^]*--hex-alert-ink: Canvas/);
+  assert.match(panel, /forced-colors: active[^]*--primary: CanvasText[^]*--hex-done: CanvasText[^]*--hex-done-ink: Canvas[^]*--hex-alert-ink: Canvas/);
   const rule = ".bg-panel .lw-site-brand:not(.dark *)";
   assert.ok(at("marketing.css", /@media \(forced-colors: active\) \{ \.bg-panel[^\n]*/).includes(`${rule} { filter: none; }`), "the reset needs the same weight as the rule it undoes");
 });
@@ -207,6 +207,11 @@ test("sign-in-form: with an email only, the field is type email and the button s
   assert.match(html, /<form[^>]*method="post"/, "a submit before the script runs must not put the fields in the address");
 });
 
+test("sign-in-form: the button's own icon gives way to the spinner", async () => {
+  assert.match(await signIn({ submitIcon: "ICON" }), /type="submit"[^>]*>ICON/);
+  assert.ok(!(await signIn({ submitIcon: "ICON", busy: true })).includes("ICON"));
+});
+
 test("sign-in-form: email or username is plain text that a phone does not correct, named for a password manager", async () => {
   const html = await signIn({ identifier: "email-or-username", password: true });
   const field = input(html, "username");
@@ -280,6 +285,7 @@ test("info-card: with href the title's one link covers the card, and a button li
   assert.doesNotMatch(await at({ href: undefined }), /hover:bg-row-hover/);
   assert.match(html, /<h2><a href="#lot"[^>]*class="[^"]*after:absolute after:inset-0[^"]*"[^>]*>Lot 1<\/a><\/h2>/);
   assert.match(html, /class="relative z-10[^"]*">SAVE/);
+  assert.match(html, /data-slot="card-header" class="[^"]*\[container-type:normal\]!/, "a container between the Card and the link holds its overlay in older browsers");
   assert.ok(!html.includes("lucide-arrow-right") && (await at({})).includes("lucide-arrow-right"), "the arrow stands only where no button does");
 });
 

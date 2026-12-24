@@ -82,6 +82,8 @@ export function pairsFor(t) {
   }
   /* What bg-panel re-points: the quiet ink, and in light the brand label on a white button, hovered too. */
   pairs.push(["panel-muted-foreground", "panel", FLOORS.text], ["panel", "panel-foreground", FLOORS.text, 1, "light"], ["panel", `panel-foreground/${HOVER_FILL.panelLabel}@panel`, FLOORS.text, 1, "light"]);
+  /* Letters or a number in a done hexagon on the panel. */
+  pairs.push(["cta-foreground", "panel-tile", FLOORS.text]);
   /* A hovered destructive button, whose label is white there, and what stands on the muted fill. */
   pairs.push(["panel-foreground", `panel-foreground/${HOVER_FILL.destructive}@panel`, FLOORS.text]);
   for (const ink of ["panel-foreground", "panel-muted-foreground"]) pairs.push([ink, `black/${PANEL_HOVER}@panel`, FLOORS.text]);

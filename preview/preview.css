@@ -223,12 +223,19 @@
     container-type: inline-size;
     container-name: field-group;
   }
+  .\@container\/info {
+    container-type: inline-size;
+    container-name: info;
+  }
   .\@container\/stat {
     container-type: inline-size;
     container-name: stat;
   }
   .\@container {
     container-type: inline-size;
+  }
+  .\[container-type\:normal\]\! {
+    container-type: normal !important;
   }
   .pointer-events-none {
     pointer-events: none;
@@ -1778,6 +1785,9 @@
   .stroke-\(--hex-alert-ink\,var\(--background\)\) {
     stroke: var(--hex-alert-ink,var(--background));
   }
+  .stroke-\(--hex-done-ink\,var\(--primary-foreground\)\) {
+    stroke: var(--hex-done-ink,var(--primary-foreground));
+  }
   .stroke-border {
     stroke: var(--border);
   }
@@ -2169,6 +2179,9 @@
   .text-\(--hex-alert-ink\,var\(--background\)\) {
     color: var(--hex-alert-ink,var(--background));
   }
+  .text-\(--hex-done-ink\,var\(--primary-foreground\)\) {
+    color: var(--hex-done-ink,var(--primary-foreground));
+  }
   .text-\[CanvasText\] {
     color: CanvasText;
   }
@@ -2492,6 +2505,7 @@
     --foreground: var(--panel-foreground);
     --muted-foreground: var(--panel-muted-foreground);
     --hex-done: var(--panel-tile);
+    --hex-done-ink: var(--cta-foreground);
     --hex-alert: var(--panel-alert);
     --hex-alert-ink: var(--cta-foreground);
     --warning: var(--cta);
@@ -2520,6 +2534,7 @@
       --primary: CanvasText;
       --primary-foreground: Canvas;
       --hex-done: CanvasText;
+      --hex-done-ink: Canvas;
       --hex-alert: CanvasText;
       --hex-alert-ink: Canvas;
       --warning: CanvasText;
@@ -4649,8 +4664,8 @@
       line-height: var(--tw-leading, var(--text-4xl--line-height));
     }
   }
-  @container card-header (width < 17rem) {
-    .\@max-\[17rem\]\/card-header\:hidden {
+  @container info (width < 19rem) {
+    .\@max-\[19rem\]\/info\:hidden {
       display: none;
     }
   }
@@ -6199,6 +6214,8 @@
   }
   :is(.honeycomb, main:has([data-slot="state-view"][data-page])) {
     position: relative;
+  }
+  :is(.honeycomb, main:has([data-slot="state-view"][data-page])):not(:has([data-slot="app-header"] details[open])) {
     isolation: isolate;
   }
 }
@@ -6292,16 +6309,16 @@
 .group\/button.bg-secondary:is(.dark *) > * {
   --secondary: oklch(0.425 0.076 236);
 }
-.group\/button.bg-cta.h-8 {
+.group\/button.bg-cta.h-8:not([class*=":h-"]) {
   height: 2.25rem;
 }
-.group\/button.bg-cta.h-8.px-2\.5:not([class*=" pr-"]) {
+.group\/button.bg-cta.h-8.px-2\.5:not([class*=":px-"]):not([class*=" pr-"]) {
   padding-inline-end: 0.875rem;
 }
-.group\/button.bg-cta.h-8.px-2\.5:not([class*=" pl-"], :has(> [data-icon="inline-start"])) {
+.group\/button.bg-cta.h-8.px-2\.5:not([class*=":px-"]):not([class*=" pl-"], :has(> [data-icon="inline-start"])) {
   padding-inline-start: 0.875rem;
 }
-[data-slot="dropdown-menu-content"].min-w-32.w-\(--radix-dropdown-menu-trigger-width\), [data-slot="dropdown-menu-sub-content"].min-w-\[96px\], [data-slot="context-menu-content"].min-w-36, [data-slot="context-menu-sub-content"].min-w-32, [data-slot="select-content"].min-w-36 {
+[data-slot="dropdown-menu-content"].min-w-32.w-\(--radix-dropdown-menu-trigger-width\):not([class*=":min-w-"]), [data-slot="dropdown-menu-sub-content"].min-w-\[96px\]:not([class*=":min-w-"]), [data-slot="context-menu-content"].min-w-36:not([class*=":min-w-"]), [data-slot="context-menu-sub-content"].min-w-32:not([class*=":min-w-"]), [data-slot="select-content"].min-w-36:not([class*=":min-w-"]) {
   min-width: 12rem;
 }
 @layer base {
