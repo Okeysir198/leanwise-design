@@ -68,10 +68,11 @@ function AppHeader({
           <div className="lw-site-menu-panel">
             {top}
             <nav aria-label={navLabel} className={cn(top != null && "pt-0!")}>
-              <ul>
+              {/* Filled rows stand apart; they need no rules between them. */}
+              <ul className="flex flex-col gap-1 [&>li]:border-0!">
                 {items.map(({ title, href, icon: Icon, badge, current }) => (
                   <li key={href}>
-                    <Link href={href} className="lw-site-row min-h-14!" aria-current={current ? "page" : undefined}>
+                    <Link href={href} className={cn("lw-site-row min-h-13!", current ? "bg-sidebar-accent! [&_.lw-site-link-title]:font-semibold!" : "hover:bg-sidebar-accent/45!")} aria-current={current ? "page" : undefined}>
                       {Icon ? <span className="lw-site-link-icon"><Icon aria-hidden="true" /></span> : null}
                       <span className="lw-site-link-title">{title}{badge != null ? <Badge variant="secondary" className="ml-auto">{badge}</Badge> : null}</span>
                     </Link>

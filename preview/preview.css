@@ -774,8 +774,8 @@
   .min-h-12 {
     min-height: calc(var(--spacing) * 12);
   }
-  .min-h-14\! {
-    min-height: calc(var(--spacing) * 14) !important;
+  .min-h-13\! {
+    min-height: calc(var(--spacing) * 13) !important;
   }
   .min-h-16 {
     min-height: calc(var(--spacing) * 16);
@@ -1531,6 +1531,9 @@
   }
   .bg-sidebar {
     background-color: var(--sidebar);
+  }
+  .bg-sidebar-accent\! {
+    background-color: var(--sidebar-accent) !important;
   }
   .bg-sidebar-border {
     background-color: var(--sidebar-border);
@@ -2956,6 +2959,14 @@
     }
     .hover\:bg-sidebar-accent:hover {
       background-color: var(--sidebar-accent);
+    }
+    .hover\:bg-sidebar-accent\/45\!:hover {
+      background-color: var(--sidebar-accent) !important;
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-sidebar-accent\/45\!:hover {
+        background-color: color-mix(in oklab, var(--sidebar-accent) 45%, transparent) !important;
+      }
     }
     .hover\:bg-destructive\/20:hover:where(:hover):where([class^="hover:bg-destructive/20"], [class*=" hover:bg-destructive/20"], [class*=":hover:bg-destructive/20"]):where(:not(.dark *)) {
       background-color: var(--destructive);
@@ -4935,6 +4946,10 @@
   .group-data-\[collapsible\=icon\]\:\[\&_\.lw-site-brand-name\]\:hidden\!:is(:where(.group)[data-collapsible="icon"] *) .lw-site-brand-name {
     display: none !important;
   }
+  .\[\&_\.lw-site-link-title\]\:font-semibold\! .lw-site-link-title {
+    --tw-font-weight: var(--font-weight-semibold) !important;
+    font-weight: var(--font-weight-semibold) !important;
+  }
   .\[\&_\.recharts-cartesian-axis-tick_text\]\:fill-muted-foreground .recharts-cartesian-axis-tick text {
     fill: var(--muted-foreground);
   }
@@ -5312,6 +5327,10 @@
   }
   .\[\&\>kbd\]\:rounded-\[calc\(var\(--radius\)-5px\)\] > kbd {
     border-radius: calc(var(--radius) - 5px);
+  }
+  .\[\&\>li\]\:border-0\! > li {
+    border-style: var(--tw-border-style) !important;
+    border-width: 0px !important;
   }
   .\[\&\>span\]\:text-xs > span {
     font-size: var(--text-xs);
@@ -5852,6 +5871,9 @@
     background-color: color-mix(in oklab, var(--sidebar-accent) 45%, transparent);
   }
   color: var(--sidebar-foreground);
+}
+[data-slot="sidebar-menu"].gap-0 {
+  gap: 0.25rem;
 }
 [data-slot="sidebar-menu-button"][data-active="true"] {
   font-weight: 600;

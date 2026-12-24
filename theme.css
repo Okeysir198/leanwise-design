@@ -480,6 +480,11 @@
   color: var(--sidebar-foreground);
 }
 
+/* Stock sidebar items touch, so the hovered one and the current page beside it read as one box. */
+[data-slot="sidebar-menu"].gap-0 {
+  gap: 0.25rem;
+}
+
 /* The current page in the sidebar is a tint alone, a weak sign on its own: its name is semibold. */
 [data-slot="sidebar-menu-button"][data-active="true"] {
   font-weight: 600;
