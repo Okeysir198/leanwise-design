@@ -32,10 +32,18 @@ export function probe(FLOORS) {
   };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
   const opacityOf = (el) => { let o = 1; for (let n = el; n instanceof Element; n = n.parentElement) o *= +getComputedStyle(n).opacity; return o; };
-  /* The ground under el: its own and its ancestors' backgrounds, stacked, over the canvas. */
+  /* The ground under el: its own and its ancestors' backgrounds, stacked, over the canvas. An ancestor
+     el is placed outside of (words under a connector's line) paints nothing beneath it; one that clips or
+     scrolls does, once el is scrolled in, and from there on the clipper's place is what counts. */
   const groundOf = (el, self = true) => {
     const layers = [];
+    const centre = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+    let [x, y] = centre(el.getBoundingClientRect());
     for (let n = self ? el : el.parentElement; n instanceof Element; n = n.parentElement) {
+      const r = n.getBoundingClientRect();
+      const { overflowX, overflowY } = getComputedStyle(n);
+      if (overflowX !== "visible" || overflowY !== "visible") [x, y] = centre(r);
+      else if (n !== document.body && n !== document.documentElement && (x < r.left || x > r.right || y < r.top || y > r.bottom)) continue;
       const c = rgba(getComputedStyle(n).backgroundColor);
       if (c[3] > 0) layers.push(c);
       if (c[3] >= 1) break;

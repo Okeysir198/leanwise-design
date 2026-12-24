@@ -4,10 +4,12 @@
    its tabbable sibling's geometry), lets the browser scroll it into view as Tab does, reads
    the ring's reach from computed style, and compares the ring with the padding box of each
    clipping ancestor on its containing-block chain. Opt out with data-focus-expect="<why>".
-   Returns { problems, checked, focused }. Serialised into the page: no module scope, so the
+   `{ focusable, within }` sweeps only the controls inside `within`.
+   Returns { problems, checked, focused, found }. Serialised into the page: no module scope, so the
    selector comes in as an argument. */
 export const FOCUSABLE = 'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [contenteditable=""], [contenteditable="true"], [tabindex]';
-export function probe(focusable) {
+export function probe(what) {
+  const { focusable, within } = typeof what === "string" ? { focusable: what } : what;
   const px = (v) => parseFloat(v) || 0;
   const clear = (c) => /transparent|rgba\([^)]*,\s*0\)|\/\s*0\)/.test(c);
   /* What paints outside the border box: the outline, and each outer box-shadow, keyed so a
@@ -66,7 +68,7 @@ export function probe(focusable) {
   const problems = [];
   let checked = 0, focused = 0;
   const els = [...document.querySelectorAll(focusable)].filter((el) =>
-    el.tabIndex >= 0 && !el.disabled && el.getAttribute("aria-disabled") !== "true" && !el.closest("[data-focus-expect]") && visible(el));
+    el.tabIndex >= 0 && !el.disabled && el.getAttribute("aria-disabled") !== "true" && !el.closest("[data-focus-expect]") && (!within || el.closest(within)) && visible(el));
   for (const el of els) {
     /* The ring is what focus ADDS: a decorative shadow present at rest is not a ring. */
     if (document.activeElement === el) el.blur(); /* an autofocused control: read it at rest */
@@ -98,5 +100,5 @@ export function probe(focusable) {
     }
   }
   document.activeElement?.blur?.();
-  return { problems, checked, focused };
+  return { problems, checked, focused, found: els.length };
 }
