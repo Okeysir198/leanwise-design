@@ -4,8 +4,8 @@ import { ArrowLeftIcon, ArrowUpIcon, CameraIcon, ChevronRightIcon, GlobeIcon, Lo
 import { AppHeader, AppHeaderRow } from "@/blocks/app-header"
 import { AppShell } from "@/blocks/app-shell"
 import { BottomNav } from "@/blocks/bottom-nav"
-import { CompanyLabel } from "@/blocks/company-label"
 import { HexMark } from "@/blocks/hex-board"
+import { FeatureCard, HexGauge, Meter, StatCard, StatChange } from "@/blocks/stat-card"
 import { StateView } from "@/blocks/state-view"
 import { Timeline } from "@/blocks/timeline"
 import { UserMenu } from "@/blocks/user-menu"
@@ -14,9 +14,9 @@ import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 import { APPS, cellsOf, USER } from "./data.js"
@@ -47,7 +47,7 @@ function Person({ phone }) {
   const [open, setOpen] = useOpen("menu", !phone)
   const dark = s.theme === "dark"
   return (
-    <UserMenu user={USER} compact={phone} label={t(`Account of ${USER.name}`, `Tài khoản của ${USER.name}`)} open={open} onOpenChange={setOpen}>
+    <UserMenu user={USER} company={companyOf(s)} compact={phone} label={t(`Account of ${USER.name}`, `Tài khoản của ${USER.name}`)} open={open} onOpenChange={setOpen}>
       <DropdownMenuItem onSelect={() => send({ page: "account", screen: "home" })}><UserIcon />{t("My account", "Tài khoản của tôi")}</DropdownMenuItem>
       <DropdownMenuItem onSelect={(e) => { e.preventDefault(); send({ lang: s.lang === "vi" ? "en" : "vi" }) }}>
         <GlobeIcon />{t("Language", "Ngôn ngữ")}<span className="text-muted-foreground ml-auto">{t("English", "Tiếng Việt")}</span>
@@ -65,7 +65,7 @@ function PhoneHeader({ app, page }) {
   const { s, send, t, x } = useMock()
   return (
     <AppHeader
-      brand={<Brand name={app.name} />} user={<Person phone />} top={<CompanyLabel company={companyOf(s)} className="mx-3 my-2" />}
+      brand={<Brand name={app.name} />} user={<Person phone />}
       action={<Button size="sm" className={`${CTA} min-h-9 px-2.5`} onClick={() => send({ page: "action", screen: "home" })}>{x(app.action.label)}</Button>}
       items={app.pages.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, badge: s.company ? undefined : p.badge, current: p.id === page }))}
       navLabel={t("Main", "Chính")} closeKey={`${s.app}/${page}`} open={s.screen === "menu"}
@@ -203,11 +203,59 @@ function First({ app }) {
   )
 }
 
+/* The report: the number that matters most on the one filled card, four more, and where they come from. */
+function Report({ app }) {
+  const { t, x } = useMock()
+  const { share: [part, name, of], stats, head, rows } = app.report
+  const I = ICONS[app.id]
+  return (
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h1 className="headline text-3xl">{t("Reports", "Báo cáo")}</h1>
+        <p className="text-muted-foreground text-sm">{t("This week, compared with last week", "Tuần này, so với tuần trước")}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-[1.15fr_1fr_1fr]">
+        <FeatureCard className="col-span-2 gap-3 py-7 xl:col-span-1 xl:row-span-2">
+          <HexGauge key={app.id} value={part} label={`${x(name)}: ${part}%`} className="xl:w-64"><span className="text-5xl font-semibold tracking-tight tabular-nums xl:text-6xl">{part}%</span></HexGauge>
+          <div><p className="text-xl font-semibold">{x(name)}</p><p className="text-base">{x(of)}</p></div>
+        </FeatureCard>
+        {stats.map(([Icon, label, value, unit, change, direction, tone, trend]) => (
+          <StatCard key={x(label)} label={x(label)} value={t(value.replace(/[.,]/, (c) => (c === "," ? "." : ",")), value)} unit={x(unit)} icon={<Icon />} trend={trend} change={{ children: x(change), direction, tone }} />
+        ))}
+      </div>
+      <Card>
+        <CardHeader><CardTitle className="text-lg">{x(head[0])}</CardTitle></CardHeader>
+        <CardContent className="px-0">
+          <Table>
+            <TableHeader><TableRow><TableHead>{x(head[1])}</TableHead><TableHead className="text-right max-md:hidden">{x(head[2])}</TableHead><TableHead className="md:pl-10">{x(head[3])}</TableHead><TableHead className="pl-8 max-md:hidden">{t("Change", "Thay đổi")}</TableHead></TableRow></TableHeader>
+            <TableBody>
+              {rows.map(([label, count, rate, change, direction, tone]) => (
+                <TableRow key={x(label)}>
+                  <TableCell className="h-15">
+                    <span className="flex items-center gap-3">
+                      <HexMark aria-hidden="true" tone={tone === "bad" ? "alert" : "brand"}><I /></HexMark>
+                      <span className="grid"><span className="text-base font-medium">{x(label)}</span><span className="text-muted-foreground text-xs md:hidden">{x(head[2])}: {count}</span></span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right text-base max-md:hidden">{count}</TableCell>
+                  <TableCell className="w-2/5 max-md:pr-(--card-spacing) md:pl-10"><Meter value={rate} tone={tone} /></TableCell>
+                  <TableCell className="pl-8 max-md:hidden"><StatChange direction={direction} tone={tone}>{direction === "same" ? t("No change", "Không đổi") : t(`${change[0]} points`, `${change[1]} điểm`)}</StatChange></TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </>
+  )
+}
+
 function Content({ app, page }) {
   const { s, t, x, send } = useMock()
   const row = rowOf(app, page)
   if (row) return <Detail app={app} row={row} />
   if (page === app.pages[0].id) return s.company ? <First app={app} /> : <><Now app={app} /><Rows app={app} /></>
+  if (page === "reports" && !s.company) return <Report app={app} />
   const title = page === "action" ? app.action.label : page === "account" ? ["My account", "Tài khoản của tôi"] : app.pages.find((p) => p.id === page).title
   return (
     <>
@@ -226,7 +274,8 @@ export function Frame() {
   const { s, send, t, x } = useMock()
   const phone = useIsMobile()
   const app = { ...APPS[s.app], id: s.app }
-  const page = s.page && (rowOf(app, s.page) || s.page === "action" || s.page === "account" || app.pages.some((p) => p.id === s.page)) ? s.page : app.pages[0].id
+  const asked = s.page ?? (s.screen === "reports" ? "reports" : null)
+  const page = asked && (rowOf(app, asked) || asked === "action" || asked === "account" || app.pages.some((p) => p.id === asked)) ? asked : app.pages[0].id
   const tabs = s.tabs ? app.pages.filter((p) => p.tab) : []
   if (phone) {
     return (
@@ -242,7 +291,7 @@ export function Frame() {
   const current = app.pages.find((p) => p.id === page)
   return (
     <AppShell
-      brand={<><Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem]" /><CompanyLabel company={companyOf(s)} /></>}
+      brand={<Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem]" />}
       nav={[{ items: app.pages.map((p) => ({ title: x(p.title), url: `#${p.id}`, icon: p.icon, isActive: p.id === page, badge: s.company ? undefined : p.badge })) }]}
       footer={<Person />}
       breadcrumb={rowOf(app, page) ? <Trail app={app} page={page} /> : <span className="text-sm font-semibold">{current ? x(current.title) : null}</span>}

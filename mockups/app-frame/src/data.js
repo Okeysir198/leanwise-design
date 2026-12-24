@@ -1,6 +1,6 @@
 import {
   ArmchairIcon, LampDeskIcon, LibraryBigIcon,
-  BookOpenIcon, CameraIcon, ClipboardCheckIcon, ClipboardListIcon, CreditCardIcon, FileInputIcon, FileTextIcon, GaugeIcon, GlobeIcon,
+  BookOpenIcon, CameraIcon, ChartColumnIcon, ClipboardCheckIcon, ClipboardListIcon, CreditCardIcon, FileInputIcon, FileTextIcon, GaugeIcon, GlobeIcon,
   HandshakeIcon, HomeIcon, KanbanIcon, LayoutDashboardIcon, ListChecksIcon, MessageSquareIcon, PackageIcon, PlayIcon, PlusIcon,
   RefreshCwIcon, ScanLineIcon, SettingsIcon, SlidersHorizontalIcon, TimerIcon, UserCheckIcon, UsersIcon, WrenchIcon,
 } from "lucide-react"
@@ -10,6 +10,7 @@ export const COMPANY = { name: "Nội thất Minh Họa", short: "MH" }
 export const USER = { name: "Nguyễn Thu Lan", initials: "TL", email: "lan.nguyen@example.com" }
 
 const SETTINGS = { id: "settings", title: ["Settings", "Cài đặt"], icon: SettingsIcon }
+const REPORTS = { id: "reports", title: ["Reports", "Báo cáo"], icon: ChartColumnIcon }
 const PEOPLE = { id: "people", title: ["People", "Người dùng"], icon: UsersIcon }
 
 export const APPS = {
@@ -22,7 +23,7 @@ export const APPS = {
       { id: "contacts", title: ["Contacts", "Khách cần liên hệ"], icon: HandshakeIcon, badge: 5 },
       { id: "answers", title: ["Answers", "Câu trả lời"], icon: BookOpenIcon },
       { id: "plan", title: ["Plan and billing", "Gói và thanh toán"], icon: CreditCardIcon },
-      PEOPLE, SETTINGS,
+      REPORTS, PEOPLE, SETTINGS,
     ],
     board: {
       now: (n) => [`${n} people wait for a reply`, `${n} khách đang chờ trả lời`], from: "wait", go: "contacts", button: ["See who", "Xem khách"],
@@ -46,7 +47,7 @@ export const APPS = {
       { id: "requests", title: ["Requests", "Đơn từ"], icon: FileInputIcon, badge: 2, tab: true },
       { id: "team", title: ["Team", "Quản lý"], icon: UsersIcon, tab: true },
       { id: "match", title: ["Reconciliation", "Đối soát"], icon: ListChecksIcon },
-      { ...PEOPLE, icon: UserCheckIcon }, SETTINGS,
+      REPORTS, { ...PEOPLE, icon: UserCheckIcon }, SETTINGS,
     ],
     board: {
       now: (n) => [`${n} people have not checked in`, `${n} người chưa chấm công`], from: "wait", go: "team", button: ["See who", "Xem danh sách"],
@@ -72,7 +73,7 @@ export const APPS = {
       { id: "approvals", title: ["Approvals", "Phê duyệt"], icon: ListChecksIcon, badge: 4 },
       { id: "checklists", title: ["Checklists", "Biểu mẫu"], icon: FileTextIcon },
       { id: "catalogue", title: ["Catalogue", "Danh mục"], icon: PackageIcon },
-      PEOPLE, SETTINGS,
+      REPORTS, PEOPLE, SETTINGS,
     ],
     board: {
       now: (n) => [`${n} inspections wait for your approval`, `${n} phiếu kiểm chờ bạn duyệt`], from: "wait", go: "approvals", button: ["Open approvals", "Mở phê duyệt"],
@@ -95,7 +96,7 @@ export const APPS = {
       { id: "review", title: ["To review", "Cần xem lại"], icon: ClipboardCheckIcon, badge: 2 },
       { id: "balance", title: ["Line balancing", "Cân bằng chuyền"], icon: GaugeIcon },
       { id: "stations", title: ["Stations", "Trạm làm việc"], icon: WrenchIcon },
-      PEOPLE, SETTINGS,
+      REPORTS, PEOPLE, SETTINGS,
     ],
     board: {
       now: (n) => [`${n} stations are slower than the line`, `${n} trạm chậm hơn nhịp chuyền`], from: "alert", go: "balance", button: ["Balance the line", "Cân bằng chuyền"],
@@ -118,7 +119,7 @@ export const APPS = {
       { id: "board", title: ["CAPA board", "Bảng CAPA"], icon: KanbanIcon, badge: 2 },
       { id: "problems", title: ["Problem reports", "Báo cáo lỗi"], icon: ClipboardListIcon },
       { id: "setup", title: ["Set up", "Thiết lập"], icon: SlidersHorizontalIcon },
-      PEOPLE, SETTINGS,
+      REPORTS, PEOPLE, SETTINGS,
     ],
     board: {
       now: (n) => [`${n} actions are late`, `${n} việc đã trễ hạn`], from: "alert", go: "board", button: ["Open the board", "Mở bảng CAPA"],
@@ -134,6 +135,67 @@ export const APPS = {
     ],
   },
 }
+
+/* The report page. share: number, name, what it is made of. stats: name, number, unit, change, way, good or bad, last values.
+   rows: name, count, share, change, way, good or bad. */
+const REPORT = {
+  chat: {
+    share: [82, ["Answered on its own", "Tự trả lời"], ["31 of 38 conversations", "31 trong 38 hội thoại"]],
+    stats: [
+      [MessageSquareIcon, ["Conversations", "Hội thoại"], "38", null, ["9 more", "thêm 9"], "up", "good", [18, 22, 20, 27, 25, 29, 38]],
+      [HandshakeIcon, ["People to call", "Khách cần liên hệ"], "5", null, ["2 more", "thêm 2"], "up", "good", [2, 1, 3, 2, 4, 3, 5]],
+      [BookOpenIcon, ["No answer found", "Chưa có câu trả lời"], "2", null, ["3 fewer", "bớt 3"], "down", "good", [7, 6, 8, 6, 4, 5, 2]],
+      [TimerIcon, ["Time to answer", "Thời gian trả lời"], "2", ["s", "giây"], ["No change", "Không đổi"], "same", "even", [2, 3, 2, 2, 3, 2, 2]],
+    ],
+    head: [["By topic", "Theo chủ đề"], ["Topic", "Chủ đề"], ["Conversations", "Hội thoại"], ["Answered", "Đã trả lời"]],
+    rows: [[["Prices", "Giá"], 14, 93, ["2", "2"], "up", "good"], [["Delivery", "Giao hàng"], 11, 91, ["5", "5"], "up", "good"], [["Opening hours", "Giờ mở cửa"], 7, 100, ["0", "0"], "same", "even"], [["Repairs", "Bảo hành"], 6, 33, ["8", "8"], "down", "bad"]],
+  },
+  time: {
+    share: [85, ["At work now", "Đang có mặt"], ["41 of 48 people", "41 trong 48 người"]],
+    stats: [
+      [TimerIcon, ["Hours this week", "Giờ công tuần này"], "1.920", null, ["40 more", "thêm 40"], "up", "even", [1840, 1860, 1850, 1890, 1870, 1880, 1920]],
+      [UserCheckIcon, ["Late arrivals", "Đi trễ"], "6", null, ["4 fewer", "bớt 4"], "down", "good", [12, 11, 13, 9, 10, 10, 6]],
+      [ClipboardListIcon, ["Overtime", "Làm thêm"], "52", ["h", "giờ"], ["12 more", "thêm 12"], "up", "bad", [30, 34, 31, 38, 36, 40, 52]],
+      [FileInputIcon, ["Open requests", "Đơn đang chờ"], "2", null, ["No change", "Không đổi"], "same", "even", [2, 3, 2, 4, 3, 2, 2]],
+    ],
+    head: [["By team", "Theo tổ"], ["Team", "Tổ"], ["People", "Người"], ["At work", "Có mặt"]],
+    rows: [[["Sanding", "Chà nhám"], 14, 93, ["7", "7"], "up", "good"], [["Assembly", "Lắp ráp"], 16, 94, ["0", "0"], "same", "even"], [["Paint", "Sơn"], 10, 80, ["2", "2"], "up", "good"], [["Packing", "Đóng gói"], 8, 63, ["12", "12"], "down", "bad"]],
+  },
+  inspect: {
+    share: [94, ["Pass rate", "Tỷ lệ đạt"], ["34 of 36 lots", "34 trong 36 lô"]],
+    stats: [
+      [PackageIcon, ["Lots inspected", "Lô đã kiểm"], "36", null, ["6 more", "thêm 6"], "up", "good", [22, 25, 24, 30, 28, 30, 36]],
+      [ClipboardCheckIcon, ["Failed", "Không đạt"], "2", null, ["3 fewer", "bớt 3"], "down", "good", [6, 5, 7, 4, 6, 5, 2]],
+      [TimerIcon, ["Time to approve", "Thời gian duyệt"], "1,8", ["h", "giờ"], ["0,6 longer", "lâu hơn 0,6"], "up", "bad", [1.1, 1.3, 1.2, 1.4, 1.1, 1.2, 1.8]],
+      [ListChecksIcon, ["Waiting", "Chờ duyệt"], "4", null, ["No change", "Không đổi"], "same", "even", [3, 5, 4, 2, 5, 4, 4]],
+    ],
+    head: [["By product", "Theo sản phẩm"], ["Product", "Sản phẩm"], ["Lots", "Số lô"], ["Passed", "Đạt"]],
+    rows: [[["Oak chair", "Ghế gỗ sồi"], 13, 100, ["4", "4"], "up", "good"], [["Bookshelf", "Kệ sách"], 10, 100, ["0", "0"], "same", "even"], [["Side table", "Bàn phụ"], 8, 88, ["3", "3"], "up", "good"], [["Drawer cabinet", "Tủ ngăn kéo"], 5, 80, ["15", "15"], "down", "bad"]],
+  },
+  vision: {
+    share: [72, ["Line balance", "Cân bằng chuyền"], ["One piece every 45 s", "45 giây một sản phẩm"]],
+    stats: [
+      [WrenchIcon, ["Slow stations", "Trạm quá chậm"], "2", null, ["1 fewer", "bớt 1"], "down", "good", [5, 4, 4, 3, 4, 3, 2]],
+      [TimerIcon, ["Longest cycle", "Chu kỳ dài nhất"], "51", ["s", "giây"], ["3 shorter", "nhanh hơn 3"], "down", "good", [62, 60, 58, 57, 55, 54, 51]],
+      [GaugeIcon, ["Waiting time", "Thời gian chờ"], "11", "%", ["2 more", "thêm 2"], "up", "bad", [8, 9, 8, 10, 9, 9, 11]],
+      [PlayIcon, ["Studies", "Nghiên cứu"], "14", null, ["5 more", "thêm 5"], "up", "good", [4, 6, 5, 8, 7, 9, 14]],
+    ],
+    head: [["By station", "Theo trạm"], ["Station", "Trạm"], ["Seconds", "Giây"], ["Load", "Tải"]],
+    rows: [[["Sanding", "Chà nhám"], 41, 91, ["2", "2"], "up", "good"], [["Gluing", "Dán keo"], 36, 80, ["0", "0"], "same", "even"], [["Packing", "Đóng gói"], 33, 73, ["6", "6"], "up", "good"], [["Drawer assembly", "Lắp ngăn kéo"], 51, 100, ["9", "9"], "up", "bad"]],
+  },
+  quality: {
+    share: [72, ["Closed with proof", "Đóng có bằng chứng"], ["23 of 32 problems", "23 trong 32 lỗi"]],
+    stats: [
+      [ClipboardListIcon, ["New problems", "Lỗi mới"], "8", null, ["3 fewer", "bớt 3"], "down", "good", [14, 12, 13, 11, 12, 11, 8]],
+      [TimerIcon, ["Late", "Trễ hạn"], "2", null, ["1 more", "thêm 1"], "up", "bad", [1, 0, 1, 2, 1, 1, 2]],
+      [ClipboardCheckIcon, ["Days to close", "Số ngày để đóng"], "12", null, ["4 fewer", "bớt 4"], "down", "good", [21, 19, 20, 17, 18, 16, 12]],
+      [RefreshCwIcon, ["Came back", "Lặp lại"], "1", null, ["2 fewer", "bớt 2"], "down", "good", [4, 3, 4, 3, 2, 3, 1]],
+    ],
+    head: [["By cause", "Theo nguyên nhân"], ["Cause", "Nguyên nhân"], ["Problems", "Số lỗi"], ["Closed", "Đã đóng"]],
+    rows: [[["Material", "Vật liệu"], 12, 83, ["6", "6"], "up", "good"], [["Machine setting", "Cài đặt máy"], 9, 78, ["0", "0"], "same", "even"], [["Working method", "Cách làm"], 7, 71, ["3", "3"], "up", "good"], [["Wrong label", "Sai nhãn"], 4, 25, ["10", "10"], "down", "bad"]],
+  },
+}
+for (const id in APPS) APPS[id].report = REPORT[id]
 
 /* The cells of an app's board: finished work in order, the trouble spread through it, what waits at the end. */
 export function cellsOf(app, x) {
@@ -151,6 +213,7 @@ export function cellsOf(app, x) {
 export const SCREENS = [
   ["In the app", [
     ["home", "Start page", "Move over the cells. Open a row in the list or the user picture."],
+    ["reports", "Reports", "Statistic cards and a table: one filled card, four white ones."],
     ["menu", "Menu open", "Phone: the full-screen menu. Computer: the user menu."],
   ]],
   ["Sign in", [
