@@ -10,6 +10,12 @@ mount(<div className="w-[390px] max-w-full overflow-hidden rounded-xl border"><A
 mount(<div className="overflow-hidden rounded-xl border [transform:translateZ(0)] [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-full" style={{ height: 290 }}><SidebarProvider style={{ height: 288 }}><Sidebar><SidebarContent /><SidebarFooter><UserMenu open user={{ name: "Lan Nguyen", initials: "LN", email: "lan@example.com" }} company={{ name: "Minh Hoa Furniture", short: "MH" }}><DropdownMenuItem>Settings</DropdownMenuItem><DropdownMenuItem>Sign out</DropdownMenuItem></UserMenu></SidebarFooter></Sidebar></SidebarProvider></div>);
 //@ CompanyLabel | Blocks | 150
 mount(<div className="flex max-w-sm flex-col gap-4"><CompanyLabel company={{ name: "Minh Hoa Furniture", short: "MH" }} /><CompanyLabel company={{ name: "Viet Duc Tools", short: "VD", detail: "Plant 2" }} /></div>);
+//@ PeopleList | Blocks | 330 | 900
+const PEOPLE = [{ id: "1", name: "Lan Nguyen", initials: "LN", email: "lan@example.com", role: "admin", you: true }, { id: "2", name: "Bao Tran", initials: "BT", email: "bao@example.com", role: "member" }, { id: "3", email: "dung@example.com", role: "member", waiting: true }];
+const ROLES = [{ id: "admin", label: "Admin", may: "People and settings of the company." }, { id: "member", label: "Member", may: "The daily work in the app." }];
+mount(<PeopleList title={<h2 className="text-2xl font-semibold tracking-tight">People</h2>} people={PEOPLE} roles={ROLES} onInvite={() => {}} onRoleChange={() => {}} onRemove={() => {}} onWithdraw={() => {}} />);
+//@ CompanySettings | Blocks | 530 | 720
+mount(<div className="flex flex-col gap-4"><CompanySettings company={{ name: "Minh Hoa Furniture", taxCode: "0312345678", customerNo: "LW-00184" }} onSave={() => {}} /><CloseAccount name="Minh Hoa Furniture" onClose={() => {}} /></div>);
 //@ WorkPanel | Blocks | 380 | 1200
 const CELLS = Array.from({ length: 40 }, (_, i) => ({ tone: i === 9 || i === 21 ? "alert" : i > 35 ? "wait" : "done", label: `Lot ${2380 + i}` }));
 mount(<WorkPanel title={<h2>4 inspections wait for your approval</h2>} action={<Button>Open approvals</Button>} cells={CELLS} states={{ done: "Passed", wait: "Waiting", alert: "Failed" }} label="Lots this week" />);

@@ -492,6 +492,9 @@
   .mt-4 {
     margin-top: calc(var(--spacing) * 4);
   }
+  .mt-28 {
+    margin-top: calc(var(--spacing) * 28);
+  }
   .mt-auto {
     margin-top: auto;
   }
@@ -769,6 +772,9 @@
   .h-24 {
     height: calc(var(--spacing) * 24);
   }
+  .h-48 {
+    height: calc(var(--spacing) * 48);
+  }
   .h-72 {
     height: calc(var(--spacing) * 72);
   }
@@ -810,6 +816,9 @@
   }
   .min-h-0 {
     min-height: 0px;
+  }
+  .min-h-0\! {
+    min-height: 0px !important;
   }
   .min-h-5 {
     min-height: calc(var(--spacing) * 5);
@@ -1975,6 +1984,9 @@
   .pt-3 {
     padding-top: calc(var(--spacing) * 3);
   }
+  .pt-5 {
+    padding-top: calc(var(--spacing) * 5);
+  }
   .pt-7\.5 {
     padding-top: calc(var(--spacing) * 7.5);
   }
@@ -2034,6 +2046,9 @@
   }
   .pl-4 {
     padding-left: calc(var(--spacing) * 4);
+  }
+  .pl-12\.5 {
+    padding-left: calc(var(--spacing) * 12.5);
   }
   .text-center {
     text-align: center;
@@ -2600,6 +2615,9 @@
   }
   .fade-in {
     --tw-enter-opacity: 0;
+  }
+  .running {
+    animation-play-state: running;
   }
   :is(.\*\:w-full > *) {
     width: 100%;
@@ -4300,17 +4318,26 @@
     .max-md\:z-20 {
       z-index: 20;
     }
+    .max-md\:ml-auto {
+      margin-left: auto;
+    }
     .max-md\:grid {
       display: grid;
     }
     .max-md\:hidden {
       display: none;
     }
+    .max-md\:min-h-11 {
+      min-height: calc(var(--spacing) * 11);
+    }
     .max-md\:min-h-14 {
       min-height: calc(var(--spacing) * 14);
     }
     .max-md\:w-full {
       width: 100%;
+    }
+    .max-md\:basis-full {
+      flex-basis: 100%;
     }
     .max-md\:auto-cols-fr {
       grid-auto-columns: minmax(0, 1fr);
@@ -4326,6 +4353,9 @@
     }
     .max-md\:justify-center {
       justify-content: center;
+    }
+    .max-md\:justify-end {
+      justify-content: flex-end;
     }
     .max-md\:gap-1 {
       gap: var(--spacing);
@@ -4348,6 +4378,9 @@
     }
     .max-md\:pb-\[env\(safe-area-inset-bottom\)\] {
       padding-bottom: env(safe-area-inset-bottom);
+    }
+    .max-md\:pl-12\.5 {
+      padding-left: calc(var(--spacing) * 12.5);
     }
     .max-md\:text-center {
       text-align: center;
@@ -4525,6 +4558,9 @@
     }
     .md\:gap-6 {
       gap: calc(var(--spacing) * 6);
+    }
+    .md\:self-center {
+      align-self: center;
     }
     .md\:border-t-2 {
       border-top-style: var(--tw-border-style);

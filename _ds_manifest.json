@@ -1330,6 +1330,14 @@
       "sourcePath": "registry/blocks/company-label.tsx"
     },
     {
+      "name": "CloseAccount",
+      "sourcePath": "registry/blocks/company-settings.tsx"
+    },
+    {
+      "name": "CompanySettings",
+      "sourcePath": "registry/blocks/company-settings.tsx"
+    },
+    {
       "name": "FileUpload",
       "sourcePath": "registry/blocks/file-upload.tsx"
     },
@@ -1388,6 +1396,10 @@
     {
       "name": "PasswordInput",
       "sourcePath": "registry/blocks/password-input.tsx"
+    },
+    {
+      "name": "PeopleList",
+      "sourcePath": "registry/blocks/people-list.tsx"
     },
     {
       "name": "SaveBar",
@@ -1601,6 +1613,13 @@
       "name": "Sheet"
     },
     {
+      "path": "preview/cards/slider-scroll-menu.card.html",
+      "group": "Components",
+      "viewport": "1000x640",
+      "subtitle": "Slider, Toggle, ScrollArea and NavigationMenu with a panel open — stock shadcn",
+      "name": "Slider, toggle, scroll area, navigation menu"
+    },
+    {
       "path": "preview/cards/table-stack-375.card.html",
       "group": "Components",
       "viewport": "375x1060",
@@ -1678,6 +1697,13 @@
       "name": "Chat"
     },
     {
+      "path": "preview/cards/company-settings.card.html",
+      "group": "Blocks",
+      "viewport": "1200x700",
+      "subtitle": "Name, tax code and customer number; closing the account asks first; someone invited who is already in a company",
+      "name": "Company settings"
+    },
+    {
       "path": "preview/cards/display-fit.card.html",
       "group": "Blocks",
       "viewport": "375x900",
@@ -1739,6 +1765,20 @@
       "viewport": "1200x900",
       "subtitle": "SiteHeader (no-JS <details> nav), ThemeToggle, wrapping lw-chip status tones, sticky SectionNav",
       "name": "Marketing chrome"
+    },
+    {
+      "path": "preview/cards/people-list-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x860",
+      "subtitle": "On a phone the actions stand under the name; an invitation that ran out, with who sent it; the question before a removal",
+      "name": "People list, 375px"
+    },
+    {
+      "path": "preview/cards/people-list.card.html",
+      "group": "Blocks",
+      "viewport": "1100x720",
+      "subtitle": "Who works in the company, the invitation open",
+      "name": "People list"
     },
     {
       "path": "preview/cards/setup-checklist.card.html",

@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.2.0
+npm i github:Okeysir198/leanwise-design#v8.3.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.2.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.3.0/r/{name}.json"
   }
 }
 ```
@@ -312,6 +312,8 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language |
 | `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md` |
 | `company-label` | Which company the person works in, at the top of the `user-menu` or on an invitation |
+| `people-list` | The page of who works in the company: invite, change a role, remove, withdraw an invitation ([People and company](#people-and-company)) |
+| `company-settings` | The company's own page: `CompanySettings` (name, tax code, customer number) and `CloseAccount` |
 | `user-menu` | The person signed in, their company and their menu: a sidebar row; `UserLabel` heads the phone's menu |
 | `work-panel` | The top of a start page: what needs the person, one button, and all the work as a `hex-board` |
 | `stat-card` | The numbers of a report page: a number with its change and trend, a share as the logo's hexagon, the one filled card of a page, and a share bar for a table cell |
@@ -370,6 +372,29 @@ import google from "@leanwise/design/assets/providers/google.svg"
   `form`. A `required` one left empty stops the form; a message from the server is the app's to show at the field.
 - **Every word is in `texts`**, English by default. The Google and Microsoft marks ship in
   `assets/providers/`; no provider passed, no buttons and no "or".
+
+### People and company
+
+```tsx
+<PeopleList title={<h1>People</h1>} people={people} roles={[{ id: "admin", label: "Admin", may: "People and settings." }, { id: "member", label: "Member" }]}
+  onInvite={async ({ email, role }) => (await invite(email, role)).problem} onRoleChange={…} onRemove={…} onWithdraw={…} />
+<CompanySettings company={{ name, taxCode, customerNo }} onSave={save} />
+<CloseAccount name={name} onClose={close} />
+```
+
+- **The app does every request.** A handler may return a promise. A returned sentence is a no and is shown where it was
+  asked; nothing returned is a yes. Answer once the new `people` are in, or the old ones show for a moment. The server
+  checks each request itself: a missing button protects nothing.
+- **A removal and a new role ask first.** Say in `removeText(person)` and `roleText(person, role)` what follows in your
+  app: that the account is deleted, or what an admin may do.
+- **An invitation** says "Invited", or your `state` ("Expired"; with `ended` in a calm look). `onResend` gives it a button
+  to send it again. `detail` is a second line for any person, such as until when an invitation is good.
+- **`unsaved`** starts `CompanySettings` as changed, so one press saves what your app filled in; `hint` is a line above the button.
+- **The person's own row has nothing to press** (`you`), so the last admin can't step down by mistake.
+- **`customerNo` is read-only** and shown only when it is set.
+- **Someone invited who already has a company** gets a `LoginCard` with the title "You are already in a company", a
+  `CompanyLabel` of the company they are in, one sentence on what to do, and one `outline` button to that company.
+- **Every word is in `texts`**, English by default; those that name a person or a number are functions.
 
 ### bottom-nav, save-bar and setup-checklist
 

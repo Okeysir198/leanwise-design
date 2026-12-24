@@ -1113,7 +1113,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.2.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.3.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -1131,7 +1131,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.2.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.3.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -1165,7 +1165,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.2.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.3.0"
       ],
       "registryDependencies": [
         "button"
@@ -1184,7 +1184,7 @@
       "title": "Theme menu",
       "description": "The theme as one row of a user-menu or any DropdownMenu: it names the choice in force and opens to light, dark and system, on useTheme from @leanwise/design/hooks.",
       "dependencies": [
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.2.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.3.0"
       ],
       "registryDependencies": [
         "dropdown-menu",
@@ -1373,6 +1373,69 @@
           "path": "registry/blocks/company-label.tsx",
           "type": "registry:component",
           "target": "components/company-label.tsx"
+        }
+      ]
+    },
+    {
+      "name": "people-list",
+      "type": "registry:block",
+      "title": "People list",
+      "description": "The page of who works in the company: invite someone with a role, change a role or remove a person after a question, send an invitation again or withdraw it. The app does each request; an answer in words is shown where it was asked.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "alert-dialog",
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "dialog",
+        "field",
+        "input",
+        "item",
+        "native-select",
+        "spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/people-list.tsx",
+          "type": "registry:component",
+          "target": "components/people-list.tsx"
+        },
+        {
+          "path": "registry/blocks/use-answer.tsx",
+          "type": "registry:component",
+          "target": "components/use-answer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "company-settings",
+      "type": "registry:block",
+      "title": "Company settings",
+      "description": "The company's own page: CompanySettings (name, tax code and the customer number LeanWise sets) and CloseAccount (the end of the account, with its question).",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "alert-dialog",
+        "button",
+        "card",
+        "field",
+        "input",
+        "spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/company-settings.tsx",
+          "type": "registry:component",
+          "target": "components/company-settings.tsx"
+        },
+        {
+          "path": "registry/blocks/use-answer.tsx",
+          "type": "registry:component",
+          "target": "components/use-answer.tsx"
         }
       ]
     },

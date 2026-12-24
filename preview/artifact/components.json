@@ -52,6 +52,8 @@
   "AppHeader": "An app's header on a phone, with a full-screen menu. From the `md` width up the `AppShell` takes over.",
   "UserMenu": "The person who is signed in, their company and their menu, at the foot of the sidebar.",
   "CompanyLabel": "Says which company the person works in. There is nothing to press.",
+  "PeopleList": "The page of who works in the company: invite someone, change a role, remove a person. A refusal is said in words where it was asked.",
+  "CompanySettings": "The company's name, tax code and customer number, and under it `CloseAccount`, which asks before it deletes everything.",
   "WorkPanel": "The top of a start page: what needs the person, one button to it, and all the work as a honeycomb.",
   "SectionNav": "Moves between the sections of one page. For the pages of an app use the sidebar.",
   "StateView": "The loading, empty and error states of a page or a card, in one shape. An error takes `onRetry`; `texts` holds the words in the app's language.",

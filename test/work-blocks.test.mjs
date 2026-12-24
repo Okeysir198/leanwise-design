@@ -357,3 +357,30 @@ test("login-card: a notice is centred in both shapes, and none leaves no gap", a
     assert.match(await at({ aside, notice: false }), /gap-4">FORM/);
   }
 });
+
+const PEOPLE = [{ id: "1", name: "Lan", email: "lan@example.com", role: "admin", you: true }, { id: "2", name: "Bao", email: "bao@example.com", role: "member" }, { id: "3", email: "dung@example.com", role: "member", waiting: true }];
+const ROLES = [{ id: "admin", label: "Admin" }, { id: "member", label: "Member" }];
+
+test("people-list: your own row has nothing to press, an invited one only its withdrawal", async () => {
+  const html = await renderBlock("registry/blocks/people-list.tsx", "PeopleList", { title: "People", people: PEOPLE, roles: ROLES, texts: { withdraw: "Thu hồi", roleOf: (n) => `Vai trò của ${n}` } });
+  const [you, other, invited] = html.split('role="listitem"').slice(1);
+  assert.ok(!/<button|<select/.test(you), "the last admin could step down");
+  assert.match(other, /<select[^>]*aria-label="Vai trò của Bao"/);
+  assert.match(other, /Remove<\/button>/);
+  assert.ok(!/<select/.test(invited));
+  assert.match(invited, /Thu hồi<\/button>/);
+  assert.match(invited, />Invited</);
+  assert.doesNotMatch(invited, /Send again/, "no button without onResend");
+  const again = await renderBlock("registry/blocks/people-list.tsx", "PeopleList", { title: "People", people: [{ ...PEOPLE[2], state: "Expired", ended: true, detail: "Until 20 December" }], roles: ROLES, onResend() {} });
+  assert.match(again, />Expired</);
+  assert.match(again, /Until 20 December/);
+  assert.match(again, /Send again<\/button>/);
+});
+
+test("company-settings: the customer number is shown when set, and is never a field", async () => {
+  const at = (company) => renderBlock("registry/blocks/company-settings.tsx", "CompanySettings", { company: { name: "Minh Hoa", ...company } });
+  const html = await at({ customerNo: "LW-00184" });
+  assert.match(html, /<dd[^>]*>LW-00184<\/dd>/);
+  assert.equal(count(html, /<input/g), 2);
+  assert.doesNotMatch(await at({}), /customer number/);
+});
