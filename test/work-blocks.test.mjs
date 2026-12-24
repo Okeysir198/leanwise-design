@@ -68,6 +68,17 @@ test("timeline: a history of things that happened has no dashed line, a late one
   assert.equal(count(html, /border-primary/g), 2);
 });
 
+test("timeline: up to four milestones stay side by side on a phone, more become a column there; the current step is the one solid mark", async () => {
+  const at = (n, props) => renderBlock("registry/blocks/timeline.tsx", "Timeline", { items: Array.from({ length: n }, (_, i) => ({ title: `S${i}`, state: i === 1 ? "now" : i > 1 ? "next" : "done" })), ...props });
+  const list = (html) => html.match(/data-slot="timeline" class="([^"]*)"/)[1].split(" ");
+  const four = await at(4, { milestones: true });
+  assert.ok(list(four).includes("grid"));
+  const six = list(await at(6, { milestones: true }));
+  assert.ok(six.includes("md:grid") && !six.includes("grid"));
+  assert.ok(!list(await at(4, {})).some((c) => /grid/.test(c)), "a history is a column");
+  assert.equal(count(four, /bg-\(--hex-done/g), 1);
+});
+
 test("password-input: hidden at first, and the button says what a press does", async () => {
   const html = await renderBlock("registry/blocks/password-input.tsx", "PasswordInput", { id: "p", showLabel: "Hiện mật khẩu" });
   assert.match(html, /<input[^>]*type="password"/);
