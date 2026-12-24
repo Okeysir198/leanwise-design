@@ -5,7 +5,7 @@ import { CodeInput } from "@/blocks/code-input"
 import { CompanyLabel } from "@/blocks/company-label"
 import { HexBoard } from "@/blocks/hex-board"
 import { LoginCard } from "@/blocks/login-card"
-import { PasswordInput } from "@/blocks/password-input"
+import { SignInForm } from "@/blocks/sign-in-form"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
@@ -15,7 +15,6 @@ import { APPS, cellsOf, COMPANY, USER } from "./data.js"
 import { Brand, Language, Theme, useMock } from "./shared.jsx"
 
 const BIG = "h-11 w-full text-base md:text-sm"
-const LINK = "h-auto p-0 underline underline-offset-4"
 /* The label is centred in the button; the two icons stand in one column at the left. */
 const PROVIDER = `${BIG} relative [&>svg]:absolute [&>svg]:left-3 [&>svg]:size-5`
 
@@ -51,12 +50,32 @@ function Providers({ next }) {
   )
 }
 
-function Control({ f, ...props }) {
-  const { t } = useMock()
-  /* An email or a username: the email keyboard, and nothing a phone would correct. */
-  if (f.type === "login") return <Input type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} {...props} />
-  if (f.type !== "password") return <Input type={f.type ?? "text"} {...props} />
-  return <PasswordInput showLabel={t("Show password", "Hiện mật khẩu")} hideLabel={t("Hide password", "Ẩn mật khẩu")} {...props} />
+/* The sign-in-form block, in the language of the mock-up. The sandbox this page runs in may block a
+   form from being sent, so the press is handed on as the event the block listens for. */
+function SignInBlock(props) {
+  const { send, s, t } = useMock()
+  const hand = (e, form) => { if (form) { e.preventDefault(); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })) } }
+  return (
+    <div
+      onClickCapture={(e) => hand(e, e.target.closest('button[type="submit"]')?.form)}
+      onKeyDownCapture={(e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") hand(e, e.target.form) }}
+    >
+      <SignInForm
+        defaultIdentifier={s.email}
+        providers={[
+          { label: t("Continue with Google", "Tiếp tục với Google"), icon: <Google />, onClick: () => send(HOME) },
+          { label: t("Continue with Microsoft", "Tiếp tục với Microsoft"), icon: <Microsoft />, onClick: () => send(HOME) },
+        ]}
+        texts={{
+          or: t("or", "hoặc"), emailOrUsername: t("Email or username", "Email hoặc tên đăng nhập"), placeholder: t("name@company.com", "ten@congty.com"),
+          password: t("Password", "Mật khẩu"), showPassword: t("Show password", "Hiện mật khẩu"), hidePassword: t("Hide password", "Ẩn mật khẩu"),
+          signIn: t("Sign in", "Đăng nhập"), sendCode: t("Send me a code", "Gửi mã cho tôi"),
+          missing: t("Please fill this in.", "Hãy điền ô này."), incomplete: t("This address is not complete.", "Địa chỉ email chưa đầy đủ."),
+        }}
+        {...props}
+      />
+    </div>
+  )
 }
 
 /* One form: checks what is empty, shows the message at the field, and goes on. It never submits:
@@ -85,7 +104,7 @@ function Form({ fields, submit, onDone, children }) {
         {fields.map((f) => (
           <Field key={f.id} data-invalid={bad[f.id] ? true : undefined}>
             <FieldLabel htmlFor={f.id} className={f.alone ? "w-full! justify-center" : undefined}>{f.label}</FieldLabel>
-            <Control f={f} id={f.id} name={f.id} autoComplete={f.auto} defaultValue={f.value} readOnly={f.readOnly} placeholder={f.hint}
+            <Input type={f.type ?? "text"} id={f.id} name={f.id} autoComplete={f.auto} defaultValue={f.value} readOnly={f.readOnly} placeholder={f.hint}
               className={`h-11 md:h-10 ${f.alone ? "text-center" : ""}`} aria-invalid={bad[f.id] ? true : undefined} aria-describedby={bad[f.id] ? `${f.id}-error` : undefined} />
             {bad[f.id] ? <FieldError id={`${f.id}-error`} className={f.alone ? "text-center" : undefined}>{bad[f.id]}</FieldError> : null}
           </Field>
@@ -100,19 +119,12 @@ function Form({ fields, submit, onDone, children }) {
 const useGo = () => { const { send } = useMock(); return (screen, more) => send({ screen, ...more }) }
 
 function SignIn({ error }) {
-  const { s, t } = useMock()
+  const { t } = useMock()
   const go = useGo()
   return {
     title: t("Sign in", "Đăng nhập"),
     notice: error ? <Problem title={t("Google did not sign you in", "Chưa đăng nhập được bằng Google")}>{t("Try again or use your email.", "Hãy thử lại hoặc dùng email.")}</Problem> : null,
-    body: (
-      <>
-        <Providers next={HOME} />
-        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
-        <Form fields={[{ id: "email", type: "email", label: "Email", auto: "email", value: s.email, hint: t("name@company.com", "ten@congty.com") }]}
-          submit={t("Send me a code", "Gửi mã cho tôi")} onDone={(d) => go("code", { email: d.email })} />
-      </>
-    ),
+    body: <SignInBlock onSubmit={({ identifier }) => go("code", { email: identifier })} />,
   }
 }
 
@@ -156,22 +168,12 @@ function Code({ error, locked }) {
 }
 
 function Password({ error }) {
-  const { s, t } = useMock()
+  const { t } = useMock()
   const go = useGo()
   return {
     title: t("Sign in", "Đăng nhập"),
     notice: error ? <Problem title={t("These details are not right", "Thông tin đăng nhập không đúng")} /> : null,
-    body: (
-      <>
-        <Providers next={HOME} />
-        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
-        <Form submit={t("Sign in", "Đăng nhập")} onDone={() => go("home", HOME)} fields={[
-          { id: "login", type: "login", label: t("Email or username", "Email hoặc tên đăng nhập"), auto: "username", value: s.email },
-          { id: "password", type: "password", label: t("Password", "Mật khẩu"), auto: "off" },
-        ]} />
-        <p className="text-center text-sm"><Button variant="link" className={LINK} onClick={() => go("code")}>{t("Get a code by email", "Nhận mã qua email")}</Button></p>
-      </>
-    ),
+    body: <SignInBlock identifier="email-or-username" password link={{ label: t("Get a code by email", "Nhận mã qua email"), onClick: () => go("code") }} onSubmit={() => go("home", HOME)} />,
   }
 }
 

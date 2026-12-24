@@ -27,7 +27,7 @@ try { void document.cookie } catch { Object.defineProperty(document, "cookie", {
 /* ---- one app, inside a frame ---- */
 function App() {
   const framed = window.parent !== window
-  const [s, setS] = React.useState(framed ? null : START)
+  const [s, setS] = React.useState(framed ? null : { ...START, ...Object.fromEntries(new URLSearchParams(location.search)) })
   React.useEffect(() => {
     if (!framed) return
     const on = (e) => { if (e.source === window.parent && e.data?.state) setS(e.data.state) }
