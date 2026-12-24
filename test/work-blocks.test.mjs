@@ -94,6 +94,8 @@ test("work-panel: the counts are those of its cells, in the legend and in the bo
   const html = await renderBlock("registry/blocks/work-panel.tsx", "WorkPanel", { title: "1 waits", cells, states: { done: "Passed", wait: "Waiting" }, label: "Lots" });
   assert.match(html, /aria-label="Lots: Passed 2, Waiting 1"/);
   assert.match(html, /data-slot="work-panel" class="bg-panel text-panel-foreground/);
+  for (const [part, cls] of [[/<div class="([^"]*items-start[^"]*)"/, "max-md:items-center"], [/data-slot="hex-board" class="([^"]*)"/, "max-md:items-center"], [/data-slot="hex-legend" class="([^"]*lg:hidden)"/, "max-md:justify-center"]])
+    assert.ok([...html.matchAll(new RegExp(part, "g"))].some((m) => m[1].includes(cls)), `${cls}: a part is not centred on a phone`);
 });
 
 test("code-input: as many sides are drawn as digits typed; a wrong code says so to the field", async () => {

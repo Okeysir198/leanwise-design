@@ -166,6 +166,8 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
 - **One layout for a card or a row**, top to bottom: icon (`HexMark`) with title and description at the left, the state as
   one `Badge` at the top right; the content; more information (who, when) at the bottom left, buttons at the bottom
   right. `@leanwise/info-card` lays it out; with stock parts it is `CardHeader` + `CardAction` for the badge and `CardFooter`.
+- **Cards side by side are equally high.** Put them in a `grid` and leave its `items-*` alone: it stretches them, and the
+  buttons of an `info-card` stay at the bottom. A card inside a wrapper, such as an `<li>`, takes `h-full`.
 - **Menus and selects have a floor:** a menu is at least 12rem wide, a select field 10rem. Change it with `min-w-*`; on a dropdown menu or a select
   field a `w-*` does it too.
 - **Button order.** One amber CTA per view; `default` (solid cyan) for the first choice; `outline`

@@ -4211,11 +4211,17 @@
     .max-md\:flex-col {
       flex-direction: column;
     }
+    .max-md\:items-center {
+      align-items: center;
+    }
     .max-md\:justify-center {
       justify-content: center;
     }
     .max-md\:gap-1 {
       gap: var(--spacing);
+    }
+    .max-md\:gap-x-5 {
+      column-gap: calc(var(--spacing) * 5);
     }
     .max-md\:border-t {
       border-top-style: var(--tw-border-style);
@@ -4232,6 +4238,9 @@
     }
     .max-md\:pb-\[env\(safe-area-inset-bottom\)\] {
       padding-bottom: env(safe-area-inset-bottom);
+    }
+    .max-md\:text-center {
+      text-align: center;
     }
     .max-md\:text-xs {
       font-size: var(--text-xs);
