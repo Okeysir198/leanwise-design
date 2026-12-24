@@ -1470,7 +1470,7 @@
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
-      "description": "The stock sidebar-07 shape with the nav as data: collapsible Sidebar, grouped menu with badges, rail, and a header with trigger + Breadcrumb slot.",
+      "description": "The stock sidebar-07 shape with the nav as data: collapsible Sidebar, grouped menu with badges, rail, and a header with trigger + Breadcrumb slot. The nav renders through linkAs.",
       "registryDependencies": [
         "sidebar",
         "separator",
@@ -1482,6 +1482,11 @@
           "path": "registry/blocks/app-shell.tsx",
           "type": "registry:component",
           "target": "components/app-shell.tsx"
+        },
+        {
+          "path": "registry/blocks/app-shell-nav.tsx",
+          "type": "registry:component",
+          "target": "components/app-shell-nav.tsx"
         }
       ]
     }

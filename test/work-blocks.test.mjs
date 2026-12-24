@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
+import esbuild from "esbuild";
 import { ROOT } from "./_root.mjs";
 import { renderBlock, renderTree } from "./_render.mjs";
 
@@ -305,6 +307,24 @@ test("app-shell: every nav item goes through the app's own link, with its addres
   for (const link of links) assert.match(link, /data-slot="sidebar-menu-button"/);
   assert.equal((html.match(/<a /g)).length, 2, "no plain link beside them");
   assert.match(html, /data-slot="sidebar-inset"[^>]*class="[^"]*min-w-0/);
+});
+
+test("app-shell: a press on a nav item closes the phone's sheet, and the shell itself needs no client", async () => {
+  const built = await esbuild.build({
+    entryPoints: [path.join(ROOT, "registry/blocks/app-shell-nav.tsx")], bundle: true, write: false, format: "cjs", platform: "node", jsx: "automatic", external: ["react", "react/jsx-runtime"],
+    plugins: [{ name: "sidebar", setup(b) {
+      b.onResolve({ filter: /ui\/sidebar$/ }, () => ({ path: "sidebar", namespace: "stub" }));
+      b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const calls = globalThis.__sheet = []; export const SidebarMenuButton = 'button'; export const useSidebar = () => ({ setOpenMobile: (open) => calls.push(open) })" }));
+    } }],
+  });
+  const module = { exports: {} };
+  new Function("module", "exports", "require", built.outputFiles[0].text)(module, module.exports, createRequire(import.meta.url));
+  const { props } = module.exports.AppShellNavButton({ isActive: true });
+  props.onClick();
+  assert.deepEqual(globalThis.__sheet, [false]);
+  assert.ok(props.asChild && props.isActive);
+  const shell = fs.readFileSync(path.join(ROOT, "registry/blocks/app-shell.tsx"), "utf8");
+  assert.ok(!/use client|useSidebar|onClick/.test(shell), "a server component cannot hold these");
 });
 
 test("app-shell: the fold button and the sidebar's edge take the app's own words", async () => {

@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { AppShellNavButton } from "./app-shell-nav"
 import { Separator } from "@/components/ui/separator"
 import {
   Sidebar,
@@ -11,7 +12,6 @@ import {
   SidebarInset,
   SidebarMenu,
   SidebarMenuBadge,
-  SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
@@ -34,7 +34,8 @@ type AppShellProps = React.ComponentProps<typeof SidebarProvider> & {
   /** Sidebar header: logo, team switcher. */
   brand?: React.ReactNode
   nav: AppShellNavGroup[]
-  /** The router's Link for the nav, so a page change does not reload the app; it gets `href`, `children` and what the stock menu button passes. */
+  /** The router's Link for the nav, so a page change does not reload the app. It takes `href` and has to pass
+      every other prop on to its <a>, the ref too: the stock menu button's look and tooltip come that way. */
   linkAs?: React.ElementType
   /** Sidebar footer: the user menu. */
   footer?: React.ReactNode
@@ -67,12 +68,12 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
               <SidebarMenu>
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={item.isActive} tooltip={typeof item.badge === "string" || typeof item.badge === "number" ? `${item.title} (${item.badge})` : item.title}>
+                    <AppShellNavButton isActive={item.isActive} tooltip={typeof item.badge === "string" || typeof item.badge === "number" ? `${item.title} (${item.badge})` : item.title}>
                       <Link href={item.url} aria-current={item.isActive ? "page" : undefined}>
                         {item.icon && <item.icon />}
                         <span>{item.title}</span>
                       </Link>
-                    </SidebarMenuButton>
+                    </AppShellNavButton>
                     {item.badge != null && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
                   </SidebarMenuItem>
                 ))}
@@ -83,7 +84,7 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
         {footer != null && <SidebarFooter>{footer}</SidebarFooter>}
         <SidebarRail aria-label={toggleLabel} title={toggleLabel} />
       </Sidebar>
-      {/* A wide child scrolls inside the page instead of widening it. */}
+      {/* A wide child with a scroll area of its own, such as a stock Table, scrolls there instead of widening the page. */}
       <SidebarInset className="min-w-0">
         {phone && <div className="contents md:hidden">{phoneHeader}</div>}
         <header className={cn("flex h-16 shrink-0 items-center gap-2 px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12", phone && "max-md:hidden")}>

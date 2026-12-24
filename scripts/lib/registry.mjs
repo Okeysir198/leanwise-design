@@ -19,14 +19,15 @@ const POINTER =
   'button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"], a[href], summary, select, label[for], input[type="checkbox"], input[type="radio"]';
 
 
-const block = (name, title, description, registryDependencies, dependencies = []) => ({
+/* `parts`: further files of the block, installed beside it. */
+const block = (name, title, description, registryDependencies, dependencies = [], parts = []) => ({
   name,
   type: "registry:block",
   title,
   description,
   ...(dependencies.length ? { dependencies } : {}),
   registryDependencies,
-  files: [{ path: `registry/blocks/${name}.tsx`, type: "registry:component", target: `components/${name}.tsx` }],
+  files: [name, ...parts].map((f) => ({ path: `registry/blocks/${f}.tsx`, type: "registry:component", target: `components/${f}.tsx` })),
 });
 
 /* shadcn overwrites a project's existing vars only for the theme item named on
@@ -151,7 +152,7 @@ export const ITEMS = [
   block("info-card", "Info card", "One thing with its state on one calm surface: icon, title and description at the top left, the badge at the top right, more information at the bottom left, at most two buttons at the bottom right. With `href` the whole card is the link; links render through linkAs.", ["card", `${NS}/hex-board`], ["lucide-react"]),
   block("work-panel", "Work panel", "The top of a start page: what needs the person, one button, and all the work as a hex-board with its counts.", [`${NS}/hex-board`]),
   block("code-input", "Code input", "A 6-digit sign-in code on the stock InputOTP; each digit draws one side of the logo's hexagon.", ["input-otp"]),
-  block("app-shell", "App shell", "The stock sidebar-07 shape with the nav as data: collapsible Sidebar, grouped menu with badges, rail, and a header with trigger + Breadcrumb slot.", ["sidebar", "separator", "breadcrumb", "tooltip"]),
+  block("app-shell", "App shell", "The stock sidebar-07 shape with the nav as data: collapsible Sidebar, grouped menu with badges, rail, and a header with trigger + Breadcrumb slot. The nav renders through linkAs.", ["sidebar", "separator", "breadcrumb", "tooltip"], [], ["app-shell-nav"]),
 ];
 
 const SCHEMA = "https://ui.shadcn.com/schema/registry.json";
