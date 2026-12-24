@@ -7,7 +7,7 @@ stock shadcn on Tailwind v4, import `theme.css`, and install `@leanwise/*` regis
 `package.json` is the authority for the version. README.md is the user-facing doc.
 
 The repo is also the source of a Design System artifact in Claude
-(`b7e08530-4786-458d-9270-005dfe7bd242`); see "Claude Design sync".
+(`1cda683b-429f-44ae-ac64-5452eae1a118`); see "Claude Design sync".
 
 ## Rules
 
@@ -53,6 +53,7 @@ src/palette.mjs        THE source: ANCHORS, the cyan ramp, themes.light/.dark ro
 scripts/gen.mjs        every generated file; --check fails on a stale one
 scripts/check.mjs      the checks: lint | contrast | presence | a11y | rendered | focus | visual | pack
 scripts/qa/smoke.mjs   the release smoke: L1 (no browser) | L2, writes .verify/<sha>.json
+scripts/artifact.mjs   builds the Design System artifact of a release into .artifact/ (see "Claude Design sync")
 scripts/{assets,favicon,affordance,forced-colors,templates}.mjs   standalone generators/checks
 scripts/lib/           oklch, theme (theme.css), tokens-json, registry (r/), bundle (preview
                        bundle + preview.css + manifest), card-build, tw, contrast, lint, color,
@@ -76,6 +77,8 @@ registry/blocks/       OUR blocks (app-shell, state-view, file-upload, section-n
 preview/src/ui/        stock radix-nova shadcn (lucide), UNMODIFIED; shadcn-blocks/ = stock blocks
                        (sidebar-07, login-04), unmodified; index.ts = the bundle namespace
 preview/cards/*.card.jsx   card sources -> generated .card.js/.card.html (@dsCard marker)
+preview/artifact/      the hand-written parts of that artifact: previews, a text per component and role, the cover
+mockups/app-frame/     a clickable mock-up of the app frame and sign-in; not shipped
 templates/*/*.dc.html  Claude Design templates over the namespace (x-import)
 ```
 
@@ -150,26 +153,29 @@ Never move a published tag — cut the next version.
 
 ## Claude Design sync
 
-The design system is an artifact made from the Design System type, reached with the
-`claude-artifacts` tools (main loop); its rules are the type's `SKILL.md` (`read_file`), read
-before a sync. Files sit under `project/` at their repo paths, with these differences, which a sync
-keeps:
+The design system is an artifact made from the Design System type, reached with the `claude-artifacts`
+tools from its own account; its rules are the type's `SKILL.md`. After a release, one command builds what
+it should hold, from the tag and the hand-written parts in `preview/artifact/`:
 
-| repo | artifact |
-|---|---|
-| `_ds_bundle.js` | `project/components/bundle.js` (header's component list rewritten; code identical) |
-| `preview/_vendor/react*.js` | `project/components/lib/react*.js` (paths to them repaired in templates and `scripts/lib/bundle.mjs`) |
-| `package.json`, `package-lock.json`, `tsconfig.json` | `project/*.from-standalone.json` |
-| `tokens.json` (DTCG) | `project/tokens.json` in the type's list shape, with `project/tokens.css`: never overwrite with ours; edit the changed entries |
-| `README.md` | `project/README.md` + a generated "Consuming this system" tail: keep the tail |
-| `preview/cards/*` | `project/components/<Comp>/{README.md,preview.html}`; old cards in `project/archived/` |
+```bash
+node scripts/artifact.mjs                       # the tag of package.json's version -> .artifact/project/
+node scripts/artifact.mjs --live F --index G    # and lists what to send and what to remove
+```
 
-1. **What changed**: compare `list_files` sha256 with the repo (the artifact has no version file);
-   `git diff --name-status` from the last synced commit gives the writes and removes.
-2. Stage each changed file at its artifact path, applying the table.
-3. `project/design-system.json` is the index: read it right before, keep every key, set
-   `lastChange`, send it in the LAST call.
-4. `publish_files`, `mode: "patch"`, `base_version` from `list_files`.
+`F` is the answer of `list_files`, saved, or the session transcript that holds it; `G` is the artifact's own
+`project/design-system.json`, read right before.
+
+1. **Edits made on the page**: run it with `--ref` of the last synced release (`lastChange.via` in `G`).
+   Anything it lists beyond a change of the build itself was edited there: bring it into the repo or ask, before it is overwritten.
+2. Run it for the new release. `publish_files` with the listed files (`as` = the path shown), `mode: "patch"`,
+   `base_version` from `list_files`; the index is last in the list and goes in the LAST call.
+3. Look at each `remove` line before removing: a person may have added the file.
+4. `list_files` again, then the same command: "the artifact already holds exactly this".
+
+`scripts/lib/artifact.mjs` makes the only differences from the repo: assets in groups, the fonts inside `components/bundle.css`, dark mode
+that also answers to `data-theme`, a React 18 adapter in `components/bundle.js` (design canvases supply 18), `tokens.json` in the
+type's list form, and `using.md` after the README. A new component needs a preview and a text in
+`preview/artifact/`, a new role a text in its `tokens.json`: the build and `npm test` stop without them.
 
 Anything computed there is a claim: re-derive every colour here and run `npm run check` before
 trusting it. `NAMESPACE` in `scripts/lib/bundle.mjs` is the global every card and template
