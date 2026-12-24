@@ -53,7 +53,7 @@ function Action({ action: { label, href, onClick }, icon, variant, className, di
    these two fields on its own. `children` are the app's own fields, each a stock Field with a `name` and
    its own message; the browser says what is wrong with one that is `required` or has a pattern. */
 function SignInForm({
-  providers = [], identifier = "email", password = false, defaultIdentifier, onSubmit, busy = false, errors, link, texts, children, className, ref, ...props
+  providers = [], identifier = "email", password = false, defaultIdentifier, onSubmit, submitIcon, busy = false, errors, link, texts, children, className, ref, ...props
 }: Omit<React.ComponentProps<"form">, "onSubmit"> & {
   providers?: SignInProvider[]
   /** What the first field takes; it is named "email" or "username". */
@@ -62,6 +62,8 @@ function SignInForm({
   password?: boolean
   defaultIdentifier?: string
   onSubmit: (values: SignInValues) => void
+  /** Before the button's label, such as <MailIcon /> or <LogInIcon />, where every action of the app has one. */
+  submitIcon?: React.ReactNode
   /** While the app's request runs: the buttons and links wait. */
   busy?: boolean
   /** Messages for the fields of this form, by name: { email: "…" }. */
@@ -136,7 +138,7 @@ function SignInForm({
             : row(who, t.emailOrUsername, <Input type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" {...asked} />)}
           {password ? row("password", t.password, <PasswordInput showLabel={t.showPassword} hideLabel={t.hidePassword} {...field("password")} />) : null}
           {children}
-          <Button type="submit" className={BIG} disabled={busy}>{busy ? <Spinner aria-label={t.busy} /> : null}{password ? t.signIn : t.sendCode}</Button>
+          <Button type="submit" className={BIG} disabled={busy}>{busy ? <Spinner aria-label={t.busy} /> : submitIcon}{password ? t.signIn : t.sendCode}</Button>
         </FieldGroup>
       </form>
       {link ? <p className="text-center text-sm"><Action action={link} variant="link" className="h-auto p-0 underline underline-offset-4" disabled={busy} /></p> : null}

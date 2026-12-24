@@ -127,12 +127,20 @@ test("the dark fill at rest: soft red for destructive, open for an outline Butto
   for (const c of states) assert.ok(css.indexOf(selectorOf(c)) > Math.max(soft, open), `${c} sorts before the fill at rest`);
 });
 
+test("an unlayered size rule leaves an element with a size at a breakpoint alone", () => {
+  const sized = STOCK_OVERRIDES.filter((o) => !o.layer && o.sel.some((x) => /\.bg-cta\.h-8|\.min-w-/.test(x)));
+  assert.ok(sized.length >= 4);
+  for (const s of sized.flatMap((o) => o.sel)) assert.match(s, /:not\(\[class\*=":(h|px|min-w)-"\]\)/, s);
+});
+
 test("the amber button's own padding and a menu's own width stay with the caller", async () => {
   const cls = async (file, name, props) => (await renderTree(`preview/src/ui/${file}.tsx`, (M, h) => h(M[name], props))).match(/class="([^"]*)"/)[1].split(" ");
   assert.ok((await cls("button", "Button", { className: "bg-cta" })).includes("px-2.5"));
   assert.ok(!(await cls("button", "Button", { className: "bg-cta px-6" })).includes("px-2.5"));
   const sels = STOCK_OVERRIDES.flatMap((o) => o.sel);
-  for (const s of sels.filter((s) => s.includes(".bg-cta.h-8") && !s.endsWith(".h-8"))) assert.match(s, /\.px-2\\\.5/);
+  const padded = STOCK_OVERRIDES.filter((o) => o.sel[0].includes(".bg-cta") && Object.keys(o.decl).some((d) => d.startsWith("padding"))).flatMap((o) => o.sel);
+  assert.ok(padded.length >= 2);
+  for (const s of padded) assert.match(s, /\.px-2\\\.5/);
   assert.ok(sels.some((s) => s.includes("dropdown-menu-content") && s.includes("trigger-width")));
 });
 

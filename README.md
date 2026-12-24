@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v7.28.0
+npm i github:Okeysir198/leanwise-design#v8.0.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v7.28.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.0.0/r/{name}.json"
   }
 }
 ```
@@ -155,14 +155,14 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   `Save`. Use the stock `DialogFooter`/`AlertDialogFooter`/`SheetFooter`; elsewhere
   `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`, which stacks full width with the
   primary on top on phones.
-- **A destructive button stands apart.** Beside a first choice, `Delete` or `Reject` goes to the far left
+- **A destructive button stands apart.** In a form or a page's button row, `Delete` or `Reject` goes to the far left
   (`className="mr-auto"`), never next to the primary. In a dialog that asks "Delete this?" it is the answer, so it
-  takes the primary's place at the right, after `Cancel`. In a row it comes last.
+  takes the primary's place at the right, after `Cancel`. In a table row it comes last; on an `info-card`, see below.
 - **An action carries its icon**, the same one in every app (lucide, `data-icon="inline-start"`, before the label): new
   `PlusIcon`, save `SaveIcon`, approve `CheckIcon`, reject `XIcon`, delete and remove `Trash2Icon`, edit `SquarePenIcon`,
   open `EyeIcon`, invite `UserPlusIcon`, send `SendIcon`, filter `FunnelIcon`, search `SearchIcon`, copy `CopyIcon`, download
   `DownloadIcon`, upload `UploadIcon`, undo and withdraw `Undo2Icon`; a button that goes to a page takes that page's icon from
-  the navigation. No icon on `Cancel` and `Back`, nor on the one full-width button of a sign-in form.
+  the navigation. No icon on `Cancel` and `Back`, nor on the one full-width button of a sign-in form, unless the app gives it a `submitIcon`.
 - **One layout for a card or a row:** icon (`HexMark`) with title and description at the top left, the state as one
   `Badge` at the top right; the content; more information (who, when) at the bottom left, buttons at the bottom right.
   `@leanwise/info-card` lays it out.

@@ -595,7 +595,9 @@
             "--primary-ink": "initial"
           },
           ":is(.honeycomb, main:has([data-slot=\"state-view\"][data-page]))": {
-            "position": "relative",
+            "position": "relative"
+          },
+          ":is(.honeycomb, main:has([data-slot=\"state-view\"][data-page])):not(:has([data-slot=\"app-header\"] details[open]))": {
             "isolation": "isolate"
           },
           "@media (width < 40rem)": {
@@ -718,16 +720,16 @@
         ".group\\/button.bg-secondary:is(.dark *) > *": {
           "--secondary": "oklch(0.425 0.076 236)"
         },
-        ".group\\/button.bg-cta.h-8": {
+        ".group\\/button.bg-cta.h-8:not([class*=\":h-\"])": {
           "height": "2.25rem"
         },
-        ".group\\/button.bg-cta.h-8.px-2\\.5:not([class*=\" pr-\"])": {
+        ".group\\/button.bg-cta.h-8.px-2\\.5:not([class*=\":px-\"]):not([class*=\" pr-\"])": {
           "padding-inline-end": "0.875rem"
         },
-        ".group\\/button.bg-cta.h-8.px-2\\.5:not([class*=\" pl-\"], :has(> [data-icon=\"inline-start\"]))": {
+        ".group\\/button.bg-cta.h-8.px-2\\.5:not([class*=\":px-\"]):not([class*=\" pl-\"], :has(> [data-icon=\"inline-start\"]))": {
           "padding-inline-start": "0.875rem"
         },
-        "[data-slot=\"dropdown-menu-content\"].min-w-32.w-\\(--radix-dropdown-menu-trigger-width\\), [data-slot=\"dropdown-menu-sub-content\"].min-w-\\[96px\\], [data-slot=\"context-menu-content\"].min-w-36, [data-slot=\"context-menu-sub-content\"].min-w-32, [data-slot=\"select-content\"].min-w-36": {
+        "[data-slot=\"dropdown-menu-content\"].min-w-32.w-\\(--radix-dropdown-menu-trigger-width\\):not([class*=\":min-w-\"]), [data-slot=\"dropdown-menu-sub-content\"].min-w-\\[96px\\]:not([class*=\":min-w-\"]), [data-slot=\"context-menu-content\"].min-w-36:not([class*=\":min-w-\"]), [data-slot=\"context-menu-sub-content\"].min-w-32:not([class*=\":min-w-\"]), [data-slot=\"select-content\"].min-w-36:not([class*=\":min-w-\"])": {
           "min-width": "12rem"
         },
         "[data-slot=\"sidebar-menu\"].gap-0": {
@@ -874,6 +876,7 @@
           "--foreground": "var(--panel-foreground)",
           "--muted-foreground": "var(--panel-muted-foreground)",
           "--hex-done": "var(--panel-tile)",
+          "--hex-done-ink": "var(--cta-foreground)",
           "--hex-alert": "var(--panel-alert)",
           "--hex-alert-ink": "var(--cta-foreground)",
           "--warning": "var(--cta)",
@@ -893,6 +896,7 @@
             "--primary": "CanvasText",
             "--primary-foreground": "Canvas",
             "--hex-done": "CanvasText",
+            "--hex-done-ink": "Canvas",
             "--hex-alert": "CanvasText",
             "--hex-alert-ink": "Canvas",
             "--warning": "CanvasText",
@@ -1105,7 +1109,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.28.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.0.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -1123,7 +1127,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.28.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.0.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -1157,7 +1161,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v7.28.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.0.0"
       ],
       "registryDependencies": [
         "button"

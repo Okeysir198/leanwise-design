@@ -447,6 +447,8 @@
   }
   :is(.honeycomb, main:has([data-slot="state-view"][data-page])) {
     position: relative;
+  }
+  :is(.honeycomb, main:has([data-slot="state-view"][data-page])):not(:has([data-slot="app-header"] details[open])) {
     isolation: isolate;
   }
 }
@@ -567,27 +569,27 @@
   --secondary: oklch(0.425 0.076 236);
 }
 
-/* The one amber button of a page stands a step above the others: 36px. A call-site height wins. */
-.group\/button.bg-cta.h-8 {
+/* The one amber button of a page stands a step above the others: 36px. A call-site height wins, one at a breakpoint too. */
+.group\/button.bg-cta.h-8:not([class*=":h-"]) {
   height: 2.25rem;
 }
 
 /* And has a little more air at its end; a call-site px- or pr- wins. */
-.group\/button.bg-cta.h-8.px-2\.5:not([class*=" pr-"]) {
+.group\/button.bg-cta.h-8.px-2\.5:not([class*=":px-"]):not([class*=" pr-"]) {
   padding-inline-end: 0.875rem;
 }
 
 /* The same at its start, where no icon stands. */
-.group\/button.bg-cta.h-8.px-2\.5:not([class*=" pl-"], :has(> [data-icon="inline-start"])) {
+.group\/button.bg-cta.h-8.px-2\.5:not([class*=":px-"]):not([class*=" pl-"], :has(> [data-icon="inline-start"])) {
   padding-inline-start: 0.875rem;
 }
 
 /* Stock menus are as wide as the button that opens them, down to 128px, so a name breaks or is cut. 192px holds an icon and two or three words. A call-site min-width wins, on a dropdown menu a call-site width too. */
-[data-slot="dropdown-menu-content"].min-w-32.w-\(--radix-dropdown-menu-trigger-width\),
-[data-slot="dropdown-menu-sub-content"].min-w-\[96px\],
-[data-slot="context-menu-content"].min-w-36,
-[data-slot="context-menu-sub-content"].min-w-32,
-[data-slot="select-content"].min-w-36 {
+[data-slot="dropdown-menu-content"].min-w-32.w-\(--radix-dropdown-menu-trigger-width\):not([class*=":min-w-"]),
+[data-slot="dropdown-menu-sub-content"].min-w-\[96px\]:not([class*=":min-w-"]),
+[data-slot="context-menu-content"].min-w-36:not([class*=":min-w-"]),
+[data-slot="context-menu-sub-content"].min-w-32:not([class*=":min-w-"]),
+[data-slot="select-content"].min-w-36:not([class*=":min-w-"]) {
   min-width: 12rem;
 }
 
@@ -880,6 +882,7 @@
   --foreground: var(--panel-foreground);
   --muted-foreground: var(--panel-muted-foreground);
   --hex-done: var(--panel-tile);
+  --hex-done-ink: var(--cta-foreground);
   --hex-alert: var(--panel-alert);
   --hex-alert-ink: var(--cta-foreground);
   --warning: var(--cta);
@@ -899,6 +902,7 @@
     --primary: CanvasText;
     --primary-foreground: Canvas;
     --hex-done: CanvasText;
+    --hex-done-ink: Canvas;
     --hex-alert: CanvasText;
     --hex-alert-ink: Canvas;
     --warning: CanvasText;
