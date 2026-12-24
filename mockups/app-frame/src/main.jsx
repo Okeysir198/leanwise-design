@@ -14,7 +14,7 @@ import { Ctx } from "./shared.jsx"
 
 const root = document.documentElement
 const dark = () => root.dataset.theme === "dark" || (root.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
-const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: false, archivo: true, page: null, email: USER.email, n: 0 }
+const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: false, archivo: true, page: null, company: null, email: USER.email, n: 0 }
 
 /* A patch with `from` counts only while that screen is still shown: a menu that closes because
    another screen was picked must not undo the pick. */
@@ -104,7 +104,7 @@ function Stage() {
     return () => { window.removeEventListener("message", on); fit.disconnect() }
   }, [])
 
-  const pick = (patch) => setS((old) => ({ ...old, ...patch, n: old.n + 1 }))
+  const pick = (patch) => setS((old) => ({ ...old, ...(patch.screen ? { company: null } : null), ...patch, n: old.n + 1 }))
   const hold = React.useCallback((el) => { if (!el) return; frames.current.add(el); return () => frames.current.delete(el) }, [])
   const hint = SCREENS.flatMap(([, list]) => list).find(([id]) => id === s.screen)?.[2]
   const canTab = APPS[s.app].pages.some((p) => p.tab)

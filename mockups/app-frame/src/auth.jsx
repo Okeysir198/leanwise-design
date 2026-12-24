@@ -6,7 +6,6 @@ import { CompanyLabel } from "@/blocks/company-label"
 import { HexBoard } from "@/blocks/hex-board"
 import { LoginCard } from "@/blocks/login-card"
 import { PasswordInput } from "@/blocks/password-input"
-import { Timeline } from "@/blocks/timeline"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
@@ -40,7 +39,7 @@ const Problem = ({ title, children }) => (
 )
 
 /* Into the app: a person belongs to one company, so there is nothing to choose. */
-const HOME = { screen: "home", page: null }
+const HOME = { screen: "home", page: null, company: null }
 
 function Providers({ next }) {
   const { send, t } = useMock()
@@ -110,9 +109,6 @@ function SignIn({ error }) {
         <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
         <Form fields={[{ id: "email", type: "email", label: "Email", auto: "email", value: s.email, hint: t("name@company.com", "ten@congty.com") }]}
           submit={t("Send me a code", "Gửi mã cho tôi")} onDone={(d) => go("code", { email: d.email })} />
-        <p className="text-center text-sm">
-          <Button variant="link" className={LINK} onClick={() => go("newco")}>{t("Register your company", "Đăng ký công ty")}</Button>
-        </p>
       </>
     ),
   }
@@ -126,6 +122,8 @@ function Code({ error, locked }) {
   const [sent, setSent] = React.useState(false)
   const timer = React.useRef(0)
   React.useEffect(() => () => clearTimeout(timer.current), [])
+  /* One door: an address the app knows goes straight in, a new one is asked for its company. */
+  const enter = () => (s.email && s.email !== USER.email ? go("newco") : go("home", HOME))
   /* A wrong code empties the boxes; the message stays until the next digit. */
   const type = (v) => {
     clearTimeout(timer.current)
@@ -133,7 +131,7 @@ function Code({ error, locked }) {
     setCode(no ? "" : v)
     if (no) setWrong(true)
     else if (v) setWrong(false)
-    if (v.length === 6 && !no) timer.current = setTimeout(() => go("home", HOME), 350)
+    if (v.length === 6 && !no) timer.current = setTimeout(enter, 350)
   }
   return {
     title: t("Enter the code", "Nhập mã"),
@@ -175,45 +173,21 @@ function Password({ error }) {
   }
 }
 
+/* The only question for someone new. A person working alone gives their own name. */
 function NewCompany() {
   const { s, t } = useMock()
   const go = useGo()
   return {
-    title: t("Register your company", "Đăng ký công ty"),
+    title: t("One last step", "Bước cuối cùng"),
+    description: s.email || USER.email,
     body: (
       <>
-        <Form submit={t("Send", "Gửi đăng ký")} onDone={(d) => go("pending", { email: d.email })} fields={[
-          { id: "company", label: t("Company name", "Tên công ty"), auto: "organization" },
-          { id: "name", label: t("Your name", "Tên của bạn"), auto: "name", value: USER.name },
-          { id: "email", type: "email", label: t("Work email", "Email công việc"), auto: "email", value: s.email },
-          { id: "phone", type: "tel", label: t("Phone (optional)", "Điện thoại (không bắt buộc)"), auto: "tel", optional: true },
-        ]}>
-          <p className="text-muted-foreground text-center text-sm text-balance">{t("By sending you accept the terms and privacy notice.", "Khi gửi, bạn đồng ý với điều khoản và quyền riêng tư.")}</p>
+        <Form submit={t("Start", "Bắt đầu")} onDone={(d) => go("home", { ...HOME, company: d.company.trim() })}
+          fields={[{ id: "company", label: t("Company name or your name", "Tên công ty hoặc tên của bạn"), auto: "organization" }]}>
+          <p className="text-muted-foreground text-center text-sm text-balance">{t("By starting you accept the terms and privacy notice.", "Khi bắt đầu, bạn đồng ý với điều khoản và quyền riêng tư.")}</p>
         </Form>
-        <p className="text-muted-foreground text-center text-sm text-balance">
-          {t("Have an account?", "Đã có tài khoản?")}{" "}
-          <Button variant="link" className={LINK} onClick={() => go("signin")}>{t("Sign in", "Đăng nhập")}</Button>
-        </p>
-      </>
-    ),
-  }
-}
-
-function Pending() {
-  const { s, t } = useMock()
-  const go = useGo()
-  const steps = [
-    { title: t("Registration received", "Đã nhận đăng ký") },
-    { title: t("We check your company", "Chúng tôi duyệt công ty"), state: "now" },
-    { title: t("You start and invite colleagues", "Bạn bắt đầu và mời đồng nghiệp"), state: "next" },
-  ]
-  return {
-    title: t("Waiting for approval", "Đang chờ duyệt"),
-    description: <>{t("We will write to", "Chúng tôi sẽ báo qua")} <span className="text-foreground block font-medium wrap-anywhere">{s.email || USER.email}</span></>,
-    body: (
-      <>
-        <Timeline items={steps} />
-        <Button variant="outline" className={BIG} onClick={() => go("signin")}>{t("Sign out", "Đăng xuất")}</Button>
+        <p className="text-muted-foreground text-center text-sm text-balance">{t("Colleagues already here? Ask them to invite you.", "Đồng nghiệp đã dùng? Hãy nhờ họ mời bạn.")}</p>
+        <Button variant="ghost" className={BIG} onClick={() => go("signin")}>{t("Use another address", "Dùng địa chỉ khác")}</Button>
       </>
     ),
   }
@@ -245,28 +219,13 @@ function Invite({ expired }) {
   }
 }
 
-function NoCompany() {
-  const { s, t } = useMock()
-  const go = useGo()
-  return {
-    title: t("No company yet", "Chưa có công ty"),
-    description: <><span className="text-foreground block font-medium wrap-anywhere">{s.email || USER.email}</span> {t("Ask your administrator to invite you.", "Hãy nhờ quản trị viên mời bạn.")}</>,
-    body: (
-      <>
-        <Button className={BIG} onClick={() => go("newco")}>{t("Register your company", "Đăng ký công ty")}</Button>
-        <Button variant="ghost" className={BIG} onClick={() => go("signin")}>{t("Use another address", "Dùng địa chỉ khác")}</Button>
-      </>
-    ),
-  }
-}
-
 /* Each page returns { title, description, notice, body }; it runs as a component so it may hold state. */
 const PAGES = {
   signin: [SignIn], "err-provider": [SignIn, { error: true }],
   code: [Code], "err-code": [Code, { error: true }], "err-many": [Code, { locked: true }],
   password: [Password], "err-password": [Password, { error: true }],
-  newco: [NewCompany], pending: [Pending],
-  invite: [Invite], "err-invite": [Invite, { expired: true }], "err-nocompany": [NoCompany],
+  newco: [NewCompany],
+  invite: [Invite], "err-invite": [Invite, { expired: true }],
 }
 export const isAuth = (screen) => screen in PAGES
 

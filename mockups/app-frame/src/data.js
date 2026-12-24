@@ -154,13 +154,12 @@ export const SCREENS = [
     ["menu", "Menu open", "Phone: the full-screen menu. Computer: the user menu."],
   ]],
   ["Sign in", [
-    ["signin", "Sign-in page", "Google and Microsoft go straight on. The email button asks for a code."],
+    ["signin", "Sign-in page", "One door for everyone. The address shown is a member; type another one to arrive as someone new."],
     ["code", "Enter the code", "Type any 6 digits. 111111 shows the wrong-code message."],
     ["password", "With password (variant)", "Only for a company that has switched passwords on."],
   ]],
-  ["Sign up", [
-    ["newco", "New company", "Send the form to see the waiting page."],
-    ["pending", "Waiting for approval", "What the person sees until we approve the company."],
+  ["New here", [
+    ["newco", "New company or person", "One question, then straight into an empty app."],
     ["invite", "Join by invitation", "The invited address is fixed."],
   ]],
   ["Errors", [
@@ -168,7 +167,6 @@ export const SCREENS = [
     ["err-code", "Wrong code", "Typing again clears the message."],
     ["err-many", "Too many tries", "The code boxes are locked."],
     ["err-password", "Wrong password", "It never says which of the two was wrong."],
-    ["err-nocompany", "No company for this person", "Signed in, but not a member anywhere."],
     ["err-invite", "Invitation expired", "The way out is to ask for a new one."],
   ]],
 ]

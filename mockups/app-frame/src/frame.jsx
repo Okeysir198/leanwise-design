@@ -19,8 +19,8 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useIsMobile } from "@/hooks/use-mobile"
 
-import { APPS, cellsOf, COMPANY, USER } from "./data.js"
-import { Brand, Language, Theme, useMock } from "./shared.jsx"
+import { APPS, cellsOf, USER } from "./data.js"
+import { Brand, companyOf, Language, Theme, useMock } from "./shared.jsx"
 
 const TONE = {
   ok: "bg-success-soft text-success-soft-foreground",
@@ -65,9 +65,9 @@ function PhoneHeader({ app, page }) {
   const { s, send, t, x } = useMock()
   return (
     <AppHeader
-      brand={<Brand name={app.name} />} user={<Person phone />} top={<CompanyLabel company={COMPANY} className="mx-3 my-2" />}
+      brand={<Brand name={app.name} />} user={<Person phone />} top={<CompanyLabel company={companyOf(s)} className="mx-3 my-2" />}
       action={<Button size="sm" className={`${CTA} min-h-9 px-2.5`} onClick={() => send({ page: "action", screen: "home" })}>{x(app.action.label)}</Button>}
-      items={app.pages.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, badge: p.badge, current: p.id === page }))}
+      items={app.pages.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, badge: s.company ? undefined : p.badge, current: p.id === page }))}
       navLabel={t("Main", "Chính")} closeKey={`${s.app}/${page}`} open={s.screen === "menu"}
       onOpenChange={(open) => { if (!open) send({ screen: "home", from: s.screen }) }}
       footer={<>
@@ -187,11 +187,27 @@ function Trail({ app, page }) {
   )
 }
 
+/* The start page of a company that has just begun: two things to do, no made-up numbers. */
+function First({ app }) {
+  const { send, t, x } = useMock()
+  return (
+    <StateView
+      state="empty" className="bg-card border" icon={<app.action.icon />} title={<h1 className="headline text-2xl">{t("Ready to start", "Đã sẵn sàng")}</h1>}
+      action={
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button className="h-10 px-4" onClick={() => send({ page: "action" })}>{x(app.action.label)}</Button>
+          <Button variant="outline" className="h-10 px-4" onClick={() => send({ page: "people" })}>{t("Invite colleagues", "Mời đồng nghiệp")}</Button>
+        </div>
+      }
+    />
+  )
+}
+
 function Content({ app, page }) {
-  const { t, x, send } = useMock()
+  const { s, t, x, send } = useMock()
   const row = rowOf(app, page)
   if (row) return <Detail app={app} row={row} />
-  if (page === app.pages[0].id) return <><Now app={app} /><Rows app={app} /></>
+  if (page === app.pages[0].id) return s.company ? <First app={app} /> : <><Now app={app} /><Rows app={app} /></>
   const title = page === "action" ? app.action.label : page === "account" ? ["My account", "Tài khoản của tôi"] : app.pages.find((p) => p.id === page).title
   return (
     <>
@@ -226,8 +242,8 @@ export function Frame() {
   const current = app.pages.find((p) => p.id === page)
   return (
     <AppShell
-      brand={<><Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem]" /><CompanyLabel company={COMPANY} /></>}
-      nav={[{ items: app.pages.map((p) => ({ title: x(p.title), url: `#${p.id}`, icon: p.icon, isActive: p.id === page, badge: p.badge })) }]}
+      brand={<><Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem]" /><CompanyLabel company={companyOf(s)} /></>}
+      nav={[{ items: app.pages.map((p) => ({ title: x(p.title), url: `#${p.id}`, icon: p.icon, isActive: p.id === page, badge: s.company ? undefined : p.badge })) }]}
       footer={<Person />}
       breadcrumb={rowOf(app, page) ? <Trail app={app} page={page} /> : <span className="text-sm font-semibold">{current ? x(current.title) : null}</span>}
       actions={<Button className={CTA} onClick={() => send({ page: "action", screen: "home" })}><app.action.icon />{x(app.action.label)}</Button>}

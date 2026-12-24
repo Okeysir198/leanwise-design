@@ -5,9 +5,14 @@ import markOnDark from "@/assets/logo-mark-ondark.svg"
 import { LanguageToggle } from "@/blocks/language-toggle"
 import { ThemeToggle } from "@/blocks/theme-toggle"
 
+import { COMPANY } from "./data.js"
+
 /* s: the shared state (app, screen, lang, theme, ...); send(patch) changes it; t picks the language. */
 export const Ctx = React.createContext(null)
 export const useMock = () => React.useContext(Ctx)
+
+/* The sample company, or the one just started: its letters are the first of its last two words. */
+export const companyOf = (s) => s.company ? { name: s.company, short: s.company.split(/\s+/).slice(-2).map((w) => w[0]).join("").toUpperCase() } : COMPANY
 
 export function Brand({ name, className = "" }) {
   return (
