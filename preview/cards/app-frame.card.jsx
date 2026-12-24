@@ -1,4 +1,4 @@
-// @dsCard group="Blocks" name="App frame" subtitle="AppShell with UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput empty, half typed and wrong" viewport="1200x940"
+// @dsCard group="Blocks" name="App frame" subtitle="AppShell with UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput half typed, wrong, and wrong with its digits kept" viewport="1200x940"
 const {
   AppShell, AppHeader, AppHeaderRow, UserMenu, UserLabel, WorkPanel, CodeInput, Button, DropdownMenuItem,
   HomeIcon, FileTextIcon, UsersIcon, LogOutIcon,
@@ -32,6 +32,7 @@ function Frame() {
         </div>
         <CodeInput value={code} onChange={setCode} label="Code, half typed" />
         <CodeInput value="" onChange={() => {}} invalid label="Code, not right" />
+        <CodeInput value="481205" onChange={() => {}} invalid label="Code, not right, digits kept" />
       </div>
     </div>
   );

@@ -1206,6 +1206,10 @@
       "sourcePath": "registry/blocks/app-header.tsx"
     },
     {
+      "name": "stepAside",
+      "sourcePath": "registry/blocks/app-header.tsx"
+    },
+    {
       "name": "AppShell",
       "sourcePath": "registry/blocks/app-shell.tsx"
     },
@@ -1370,8 +1374,8 @@
       "sourcePath": "registry/blocks/setup-checklist.tsx"
     },
     {
-      "name": "placeOnOpen",
-      "sourcePath": "registry/blocks/site-header.tsx"
+      "name": "SignInForm",
+      "sourcePath": "registry/blocks/sign-in-form.tsx"
     },
     {
       "name": "SiteHeader",
@@ -1379,6 +1383,10 @@
     },
     {
       "name": "useDisclosureDismiss",
+      "sourcePath": "registry/blocks/site-header.tsx"
+    },
+    {
+      "name": "usePlaceOnOpen",
       "sourcePath": "registry/blocks/site-header.tsx"
     },
     {
@@ -1566,7 +1574,7 @@
       "path": "preview/cards/app-frame.card.html",
       "group": "Blocks",
       "viewport": "1200x940",
-      "subtitle": "AppShell with UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput empty, half typed and wrong",
+      "subtitle": "AppShell with UserMenu, WorkPanel at the top of the start page; the phone's AppHeader; CodeInput half typed, wrong, and wrong with its digits kept",
       "name": "App frame"
     },
     {
@@ -1659,6 +1667,13 @@
       "viewport": "1000x900",
       "subtitle": "Setup checklist, the bottom nav's desktop row and the save bar",
       "name": "Setup checklist"
+    },
+    {
+      "path": "preview/cards/sign-in-form.card.html",
+      "group": "Blocks",
+      "viewport": "1200x1180",
+      "subtitle": "SignInForm inside a LoginCard: an email and a code; email or username with a password; a field error; while the request runs",
+      "name": "Sign-in form"
     },
     {
       "path": "preview/cards/site-header-panel.card.html",
@@ -2032,7 +2047,7 @@
     },
     {
       "name": "--chart-2",
-      "value": "#024576",
+      "value": "oklch(0.64 0.12 233)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2062,7 +2077,7 @@
     },
     {
       "name": "--chart-2-foreground",
-      "value": "#024576",
+      "value": "oklch(0.49 0.1 235)",
       "kind": "color",
       "definedIn": "theme.css"
     },

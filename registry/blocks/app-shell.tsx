@@ -41,8 +41,8 @@ type AppShellProps = React.ComponentProps<typeof SidebarProvider> & {
   actions?: React.ReactNode
 }
 
-/* Collapsed to icons, the site-header brand keeps its mark, centred, and drops its name. */
-const COLLAPSED_BRAND = "group-data-[collapsible=icon]:[&_.lw-site-brand]:justify-center group-data-[collapsible=icon]:[&_.lw-site-brand]:px-0 group-data-[collapsible=icon]:[&_.lw-site-brand-name]:hidden!"
+/* Collapsed to icons, the site-header brand keeps its mark, centred; its name stays for a screen reader. */
+const COLLAPSED_BRAND = "group-data-[collapsible=icon]:[&_.lw-site-brand]:justify-center group-data-[collapsible=icon]:[&_.lw-site-brand]:px-0 group-data-[collapsible=icon]:[&_.lw-site-brand-name]:sr-only!"
 
 /* The shape of the stock sidebar-07 block, with the nav passed in as data. */
 function AppShell({ brand, nav, footer, breadcrumb, actions, children, ...props }: AppShellProps) {

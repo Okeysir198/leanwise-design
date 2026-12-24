@@ -432,6 +432,9 @@
   .-my-2 {
     margin-block: calc(var(--spacing) * -2);
   }
+  .my-0 {
+    margin-block: 0px;
+  }
   .my-0\.5 {
     margin-block: calc(var(--spacing) * 0.5);
   }
@@ -721,6 +724,9 @@
   .h-10 {
     height: calc(var(--spacing) * 10);
   }
+  .h-11 {
+    height: calc(var(--spacing) * 11);
+  }
   .h-12 {
     height: calc(var(--spacing) * 12);
   }
@@ -790,11 +796,11 @@
   .min-h-11 {
     min-height: calc(var(--spacing) * 11);
   }
+  .min-h-11\! {
+    min-height: calc(var(--spacing) * 11) !important;
+  }
   .min-h-12 {
     min-height: calc(var(--spacing) * 12);
-  }
-  .min-h-13\! {
-    min-height: calc(var(--spacing) * 13) !important;
   }
   .min-h-16 {
     min-height: calc(var(--spacing) * 16);
@@ -1753,6 +1759,9 @@
   .stroke-destructive {
     stroke: var(--destructive);
   }
+  .stroke-destructive-bright {
+    stroke: var(--destructive-bright);
+  }
   .stroke-destructive\/40 {
     stroke: var(--destructive);
     @supports (color: color-mix(in lab, red, red)) {
@@ -1860,6 +1869,9 @@
   }
   .py-1 {
     padding-block: var(--spacing);
+  }
+  .py-1\! {
+    padding-block: var(--spacing) !important;
   }
   .py-1\.5 {
     padding-block: calc(var(--spacing) * 1.5);
@@ -3422,6 +3434,9 @@
       --tw-ring-color: color-mix(in oklab, var(--destructive) 20%, transparent);
     }
   }
+  .has-\[details\[open\]\]\:transition-none:has(:is(details[open])) {
+    transition-property: none;
+  }
   .has-\[select\:disabled\]\:opacity-50:has(:is(select:disabled)) {
     opacity: 50%;
   }
@@ -3596,7 +3611,7 @@
   .aria-\[current\=page\]\:text-primary[aria-current="page"] {
     color: var(--primary-ink, var(--primary));
   }
-  .not-has-\[\:focus-visible\]\:data-away\:-translate-y-full:not(:has(:is(:focus-visible)))[data-away] {
+  .not-has-\[\:focus-visible\,details\[open\]\]\:data-away\:-translate-y-full:not(:has(:is(:focus-visible, details[open])))[data-away] {
     --tw-translate-y: -100%;
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
@@ -3928,7 +3943,13 @@
   :is(.\*\:data-\[slot\=field-label\]\:flex-auto > *)[data-slot="field-label"] {
     flex: auto;
   }
+  :is(.\*\:data-\[slot\=field-separator-content\]\:bg-background > *)[data-slot="field-separator-content"] {
+    background-color: var(--background);
+  }
   :is(.\*\:data-\[slot\=field-separator-content\]\:bg-card > *)[data-slot="field-separator-content"] {
+    background-color: var(--card);
+  }
+  :is(:where([data-slot="card"]) .in-data-\[slot\=card\]\:\*\:data-\[slot\=field-separator-content\]\:bg-card > *)[data-slot="field-separator-content"] {
     background-color: var(--card);
   }
   :is(.\*\:data-\[slot\=input-group-addon\]\:pl-2\! > *)[data-slot="input-group-addon"] {
@@ -4264,6 +4285,9 @@
     .md\:size-4 {
       width: calc(var(--spacing) * 4);
       height: calc(var(--spacing) * 4);
+    }
+    .md\:h-10 {
+      height: calc(var(--spacing) * 10);
     }
     .md\:min-h-0 {
       min-height: 0px;
@@ -5078,8 +5102,16 @@
     white-space: nowrap !important;
     border-width: 0 !important;
   }
-  .group-data-\[collapsible\=icon\]\:\[\&_\.lw-site-brand-name\]\:hidden\!:is(:where(.group)[data-collapsible="icon"] *) .lw-site-brand-name {
-    display: none !important;
+  .group-data-\[collapsible\=icon\]\:\[\&_\.lw-site-brand-name\]\:sr-only\!:is(:where(.group)[data-collapsible="icon"] *) .lw-site-brand-name {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border-width: 0 !important;
   }
   .\[\&_\.lw-site-link-title\]\:font-semibold\! .lw-site-link-title {
     --tw-font-weight: var(--font-weight-semibold) !important;
@@ -5391,6 +5423,16 @@
   }
   .\[\&\>\.sr-only\]\:w-auto > .sr-only {
     width: auto;
+  }
+  .\[\&\>\:is\(img\,svg\)\]\:absolute > :is(img, svg) {
+    position: absolute;
+  }
+  .\[\&\>\:is\(img\,svg\)\]\:left-3 > :is(img, svg) {
+    left: calc(var(--spacing) * 3);
+  }
+  .\[\&\>\:is\(img\,svg\)\]\:size-5 > :is(img, svg) {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
   }
   .\[\&\>\[data-hex\]_path\]\:stroke-primary > [data-hex] path {
     stroke: var(--primary);
@@ -5746,12 +5788,12 @@
   --primary-bright: oklch(0.65 0.11 200);
   --destructive-bright: oklch(0.63 0.21 25);
   --chart-1: #0C727B;
-  --chart-2: #024576;
+  --chart-2: oklch(0.64 0.12 233);
   --chart-3: oklch(0.66 0.15 80);
   --chart-4: oklch(0.52 0.17 15);
   --chart-5: oklch(0.56 0.13 125);
   --chart-1-foreground: oklch(0.49 0.08 205);
-  --chart-2-foreground: #024576;
+  --chart-2-foreground: oklch(0.49 0.1 235);
   --chart-3-foreground: oklch(0.5 0.105 81);
   --chart-4-foreground: oklch(0.5 0.17 15);
   --chart-5-foreground: oklch(0.49 0.12 125);
@@ -6009,43 +6051,49 @@
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-[data-slot="sidebar-menu-button"].hover\:bg-sidebar-accent:not([data-active="true"]):hover {
+[data-slot="sidebar-menu-button"].hover\:bg-sidebar-accent:not([data-active]:not([data-active="false"])):hover {
   background-color: var(--sidebar-accent);
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--sidebar-accent) 45%, transparent);
   }
   color: var(--sidebar-foreground);
 }
-[data-slot="button"].border-border.bg-background:not(:focus-visible, [aria-invalid="true"], .dark *) {
-  border-color: var(--primary-border);
+.group\/button.border-border.bg-background:not(.dark *) {
+  --border: var(--primary-border);
 }
-[data-slot="button"].bg-secondary:not(.dark *) {
-  background-color: var(--primary-border);
+.group\/button.bg-secondary:not(.dark *) {
+  --secondary: var(--primary-border);
   @supports (color: color-mix(in lab, red, red)) {
-    background-color: color-mix(in oklab, var(--primary-border) 60%, var(--background));
+    --secondary: color-mix(in oklab, var(--primary-border) 60%, var(--background));
   }
 }
-[data-slot="button"].bg-secondary:not(.dark *):hover {
+.group\/button.bg-secondary[class*="hover:bg-[color-mix(in_oklch,var(--secondary)"]:not(.dark *):hover {
   background-color: var(--primary-border);
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--primary-border) 85%, var(--background));
   }
 }
+.group\/button:is(.border-border.bg-background, .bg-secondary):not(.dark *) > * {
+  --border: oklch(0.88 0.02 205);
+  --secondary: oklch(0.935 0.03 205);
+}
 [data-slot="sidebar-menu"].gap-0 {
   gap: 0.25rem;
 }
-[data-slot="sidebar-menu-button"][data-active="true"] {
+[data-slot="sidebar-menu-button"].data-active\:font-medium[data-active]:not([data-active="false"]) {
   font-weight: 600;
 }
-[data-slot="sidebar-menu-button"][data-active="true"] > svg {
-  color: var(--sidebar-primary);
+@layer base {
+  [data-slot="sidebar-menu-button"][data-active]:not([data-active="false"]) > svg {
+    color: var(--sidebar-primary);
+  }
 }
-[data-collapsible="icon"] [data-slot="sidebar-menu-button"][data-active="true"], [data-collapsible="icon"] [data-slot="sidebar-menu-button"][data-active="true"] > svg {
+[data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\:bg-sidebar-accent[data-active]:not([data-active="false"]), [data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\:bg-sidebar-accent[data-active]:not([data-active="false"]) > svg {
   background-color: var(--sidebar-primary);
   color: var(--sidebar-primary-foreground);
 }
 @media (forced-colors: active) {
-  [data-slot="sidebar-menu-button"][data-active="true"], [data-slot="sidebar-menu-button"][data-active="true"] > svg {
+  [data-slot="sidebar-menu-button"][data-active]:not([data-active="false"]), [data-slot="sidebar-menu-button"][data-active]:not([data-active="false"]) > svg, [data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\:bg-sidebar-accent[data-active]:not([data-active="false"]), [data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\:bg-sidebar-accent[data-active]:not([data-active="false"]) > svg {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;

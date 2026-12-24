@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "./_root.mjs";
+import { renderTree } from "./_render.mjs";
 import { compile, selectorOf } from "../scripts/lib/tw.mjs";
+import { themes } from "../src/palette.mjs";
 import { HOVER_FILL, STOCK_OVERRIDES } from "../scripts/lib/theme.mjs";
 
 /* An override keyed on a stock class matches NOTHING once shadcn renames that class, and
@@ -70,7 +72,49 @@ test("a rule on a button or a state holds for the Base UI variant of the stock f
   const sels = STOCK_OVERRIDES.flatMap((o) => o.sel);
   assert.ok(sels.length > 20);
   for (const s of sels) {
-    if (s.includes('[data-slot="button"]')) assert.doesNotMatch(s, /data-variant/, s);
+    if (/\[data-slot="button"\]|group\\\/button/.test(s)) assert.doesNotMatch(s, /data-variant/, s);
     if (/data-slot="(switch|tabs-trigger)"/.test(s) && s.includes("data-state=")) assert.match(s, /\[data-(unchecked|active)\]/, s);
   }
+});
+
+test("a Button keeps its look when a trigger or a close replaces its slot", async () => {
+  const html = await renderTree(["button", "dropdown-menu", "dialog"].map((f) => `preview/src/ui/${f}.tsx`), (M, h) => h("div", null,
+    h(M.DropdownMenu, null, h(M.DropdownMenuTrigger, { asChild: true }, h(M.Button, { variant: "outline" }, "Filter"))),
+    h(M.Dialog, null, h(M.DialogClose, { asChild: true }, h(M.Button, { variant: "secondary" }, "Close")))));
+  const button = (slot) => html.match(new RegExp(`<button[^>]*data-slot="${slot}"[^>]*>`))?.[0] ?? "";
+  const has = (tag, ...names) => { const own = tag.match(/class="([^"]*)"/)?.[1].split(" ") ?? []; for (const n of names) assert.ok(own.includes(n), `${n} is not on ${tag}`); };
+  has(button("dropdown-menu-trigger"), "group/button", "border-border", "bg-background");
+  has(button("dialog-close"), "group/button", "bg-secondary");
+  const sels = STOCK_OVERRIDES.flatMap((o) => o.sel).filter((s) => /\.bg-background|\.bg-secondary/.test(s) && !s.includes('"badge"'));
+  assert.equal(sels.length, 4);
+  for (const s of sels) assert.ok(s.startsWith(".group\\/button"), `${s} misses a Button whose slot is replaced`);
+});
+
+test("a call-site hover fill replaces the secondary button's", async () => {
+  const hover = STOCK_OVERRIDES.flatMap((o) => o.sel).find((s) => s.includes(".bg-secondary") && s.endsWith(":hover"));
+  const key = hover.match(/\[class\*="([^"]+)"\]/)?.[1];
+  assert.ok(key, "the hover rule is not keyed on the stock hover class");
+  const html = (props) => renderTree("preview/src/ui/button.tsx", (M, h) => h(M.Button, { variant: "secondary", ...props }));
+  assert.ok((await html()).includes(key));
+  assert.ok(!(await html({ className: "hover:bg-navy" })).includes(key));
+});
+
+test("the sidebar's current page is matched as Radix and as Base UI write it", () => {
+  const sels = STOCK_OVERRIDES.flatMap((o) => o.sel).filter((s) => s.includes('"sidebar-menu-button"') && s.includes("data-active"));
+  assert.ok(sels.length >= 6);
+  for (const s of sels) assert.match(s, /\[data-active\]:not\(\[data-active="false"\]\)/, s);
+});
+
+test("forced colours win over the collapsed sidebar's square", () => {
+  const forced = STOCK_OVERRIDES.find((o) => o.media?.includes("forced-colors"));
+  const square = STOCK_OVERRIDES.find((o) => !o.media && o.sel[0].startsWith('[data-collapsible="icon"]'));
+  for (const s of square.sel) assert.ok(forced.sel.includes(s), `${s} keeps the brand colours`);
+  assert.ok(STOCK_OVERRIDES.indexOf(forced) > STOCK_OVERRIDES.indexOf(square));
+});
+
+test("what stands inside an outline or secondary Button keeps the page's own border and secondary", () => {
+  const own = STOCK_OVERRIDES.filter((o) => Object.keys(o.decl).some((k) => k === "--border" || k === "--secondary"));
+  const inside = own.filter((o) => o.sel.every((s) => s.endsWith("> *")));
+  assert.equal(inside.length, 1);
+  assert.deepEqual(inside[0].decl, { "--border": themes.light.border, "--secondary": themes.light.secondary });
 });

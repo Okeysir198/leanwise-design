@@ -27,8 +27,7 @@ const Mark = ({ tone }: { tone: HexTone }) =>
 
 /* Work as a honeycomb: one cell per lot, person, conversation or station, filled column by
    column, so the newest are at the end. The cells arrive once, in that order, and brighten along it like the
-   logo. `caption` stands
-   under the board and gives way to the label of the cell under the pointer. The board is one
+   logo. `caption` stands under the board and gives way to the label of the cell under the pointer. The board is one
    image to a screen reader: put the counts in `label`, and beside it as a HexLegend. */
 function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...props }: Omit<React.ComponentProps<"figure">, "children"> & {
   cells: HexCell[]
@@ -43,9 +42,11 @@ function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...pr
   const cols = Math.ceil(cells.length / rows)
   const w = cols * STEP_X + 15
   const h = rows * STEP_Y + (cols > 1 ? STEP_Y / 2 : 0)
+  /* The columns follow each other, on a big board faster: the newest never keep the reader waiting. */
+  const wait = Math.min(45, 600 / cols)
   return (
     <figure data-slot="hex-board" className={cn("flex flex-col gap-2", className)} {...props}>
-      <svg
+      {cells.length ? <svg
         viewBox={`1 1 ${w - 2} ${h - 2}`}
         role="img"
         aria-label={label}
@@ -64,7 +65,7 @@ function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...pr
             <g key={i} data-cell={i} transform={`translate(${30 + col * STEP_X} ${STEP_Y / 2 + (i % rows) * STEP_Y + (col % 2 ? STEP_Y / 2 : 0)}) scale(.92)`}>
               <g
                 className="animate-in fade-in zoom-in-50 fill-mode-backwards origin-center duration-300 [transform-box:fill-box] motion-reduce:animate-none"
-                style={{ animationDelay: `${col * 45 + (i % rows) * 20}ms`, "--hex-light": `${Math.round((100 * (col + (rows - 1 - (i % rows)) / 2)) / (cols - 1 + (rows - 1) / 2 || 1))}%` } as React.CSSProperties}
+                style={{ animationDelay: `${Math.round(col * wait) + (i % rows) * 20}ms`, "--hex-light": `${Math.round((100 * (col + (rows - 1 - (i % rows)) / 2)) / (cols - 1 + (rows - 1) / 2 || 1))}%` } as React.CSSProperties}
               >
                 <path d={HEX} className={cn(FILL[c.tone], over === i && "stroke-foreground")} strokeWidth={over === i ? 3 : 1.5} />
                 {c.tone === "empty" ? null : <path d={HEX} fill={`url(#${shine})`} />}
@@ -73,7 +74,7 @@ function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...pr
             </g>
           )
         })}
-      </svg>
+      </svg> : null}
       {caption != null ? <figcaption className="text-muted-foreground min-h-5 text-sm">{(over != null && cells[over]?.label) || caption}</figcaption> : null}
     </figure>
   )
@@ -98,7 +99,8 @@ function HexLegend({ items, className, ...props }: Omit<React.ComponentProps<"ul
   )
 }
 
-/* A company, app or row in the logo's shape: two or three letters, or an icon. People stay round
+/* A company, app or row in the logo's shape: two or three letters on `brand`, `wait` or `empty`, or an
+   icon on any tone (`done` and `alert` are too bright under small letters). People stay round
    (stock Avatar), so the two never look alike. Size it by height. `size-full!` holds the drawing's
    size inside a stock menu button or item, which sets every svg in it to 16px. */
 function HexMark({ tone = "brand", className, children, ...props }: React.ComponentProps<"span"> & { tone?: HexTone | "brand" }) {

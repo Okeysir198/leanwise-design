@@ -43,7 +43,8 @@
         footer: /* @__PURE__ */ React.createElement(AppHeaderRow, null, "Sign out")
       }
     )), /* @__PURE__ */ React.createElement(CodeInput, { value: code, onChange: setCode, label: "Code, half typed" }), /* @__PURE__ */ React.createElement(CodeInput, { value: "", onChange: () => {
-    }, invalid: true, label: "Code, not right" })));
+    }, invalid: true, label: "Code, not right" }), /* @__PURE__ */ React.createElement(CodeInput, { value: "481205", onChange: () => {
+    }, invalid: true, label: "Code, not right, digits kept" })));
   }
   lwCard("App frame", "One frame for every app: company, pages, person, and what needs them.", /* @__PURE__ */ React.createElement(Frame, null));
 })();

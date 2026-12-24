@@ -39,7 +39,10 @@ follow its component guidance.
   `bg-selected` (never `bg-accent`), which also sets the muted and link inks inside it; a row under the pointer = `hover:bg-row-hover`, which sets the link ink; in-content sections =
   `@leanwise/section-nav`; menus keep the stock tint.
 - **App furniture is the registry's**: `@leanwise/bottom-nav` (phone section bar, `row` for the desktop
-  row), `@leanwise/save-bar` (unsaved changes), `@leanwise/setup-checklist` (first-run steps).
+  row), `@leanwise/save-bar` (unsaved changes), `@leanwise/setup-checklist` (first-run steps);
+  `@leanwise/app-shell` with `@leanwise/user-menu`, and `@leanwise/app-header` on a phone; sign-in is
+  `@leanwise/login-card` with `@leanwise/sign-in-form` and `@leanwise/code-input`; numbers are
+  `@leanwise/stat-card`, work by state is `@leanwise/hex-board`, a history is `@leanwise/timeline`.
 - **Toasts are stock Sonner** with `richColors` (themed by `theme.css`), never a hand-made toaster. **A table on a
   phone** is `<Table className="table-stack">` with `data-label` on each `TableCell`.
 - **Alerts and callouts are soft**: `bg-info-soft text-info-soft-foreground border-info-border`,

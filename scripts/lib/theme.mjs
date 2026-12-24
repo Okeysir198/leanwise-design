@@ -17,9 +17,10 @@ export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH
 /* The fill, in percent, a stock Button (and a link Badge) keeps under the pointer. Stock fades to
    primary/80 (white on it is 3.8:1 in light) and deepens to destructive/20, dark /30 (4.2:1, 4.1:1 on
    a card). `check contrast` measures the label on these same numbers. */
+export const HOVER_FILL = { primary: 90, destructive: 12, destructiveDark: 22 };
 /* The secondary button's fill in light, a share of --primary-border on the page: at rest and under the pointer. */
 export const SECONDARY_FILL = { rest: 60, hover: 85 };
-export const HOVER_FILL = { primary: 90, destructive: 12, destructiveDark: 22 };
+const secondaryFill = (pct) => `color-mix(in oklab, var(--primary-border) ${pct}%, var(--background))`;
 /* Added to the stock utility of the same name, so Tailwind sorts it with that class: --tw-sort puts
    it right after the stock fill, and every other variant background (dark:, active:, aria-*:) after
    both. A rule outside the utility would beat those. Only an element carrying the utility under
@@ -51,6 +52,13 @@ export const ROW_INKS = {
 /* A dark panel inside a light selected row starts afresh. Layered, so an element that is both keeps the link ink. */
 export const DARK_INK_RESET = { ".dark": { "--primary-ink": "initial" } };
 export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--primary))" };
+
+/* Every Button, also one that a menu trigger or a dialog's close gave its own data-slot (`asChild`). */
+const BUTTON = ".group\\/button";
+/* The sidebar's current page: data-active is "true" on Radix, empty on Base UI, and "false" on the other Radix items. */
+const ACTIVE = '[data-active]:not([data-active="false"])';
+const CURRENT_PAGE = `[data-slot="sidebar-menu-button"]${ACTIVE}`;
+const COLLAPSED_PAGE = `[data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\\:bg-sidebar-accent${ACTIVE}`;
 
 /**
  * Overrides of STOCK shadcn defaults, keyed on the stock class so a call-site utility
@@ -95,34 +103,38 @@ export const STOCK_OVERRIDES = [
     sel: ['[data-slot="card-title"].font-medium'], decl: { "font-weight": "600", "letter-spacing": "-0.01em" },
     keys: [["card", "text-base leading-snug font-medium"]] },
   { why: "Stock fills a hovered sidebar item like the current page, so two items look current; hover is half that tint.",
-    sel: ['[data-slot="sidebar-menu-button"].hover\\:bg-sidebar-accent:not([data-active="true"]):hover'],
+    sel: [`[data-slot="sidebar-menu-button"].hover\\:bg-sidebar-accent:not(${ACTIVE}):hover`],
     decl: { "background-color": "color-mix(in oklab, var(--sidebar-accent) 45%, transparent)", color: "var(--sidebar-foreground)" },
     keys: [["sidebar", "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"]] },
-  { why: "On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge; focus and an invalid state keep theirs.",
-    sel: ['[data-slot="button"].border-border.bg-background:not(:focus-visible, [aria-invalid="true"], .dark *)'], decl: { "border-color": "var(--primary-border)" },
+  { why: "On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge. The variable, not the edge itself, so focus, an invalid state and a call-site border keep theirs.",
+    sel: [`${BUTTON}.border-border.bg-background:not(.dark *)`], decl: { "--border": "var(--primary-border)" },
     keys: [["button", "border-border bg-background hover:bg-muted"]] },
   { why: "The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable in light; it takes a clearer cyan.",
-    sel: ['[data-slot="button"].bg-secondary:not(.dark *)'], decl: { "background-color": `color-mix(in oklab, var(--primary-border) ${SECONDARY_FILL.rest}%, var(--background))` },
+    sel: [`${BUTTON}.bg-secondary:not(.dark *)`], decl: { "--secondary": secondaryFill(SECONDARY_FILL.rest) },
     keys: [["button", "bg-secondary text-secondary-foreground"]] },
   { why: "The same button under the pointer.",
-    sel: ['[data-slot="button"].bg-secondary:not(.dark *):hover'], decl: { "background-color": `color-mix(in oklab, var(--primary-border) ${SECONDARY_FILL.hover}%, var(--background))` },
-    keys: [["button", "bg-secondary text-secondary-foreground"]] },
+    sel: [`${BUTTON}.bg-secondary[class*="hover:bg-[color-mix(in_oklch,var(--secondary)"]:not(.dark *):hover`], decl: { "background-color": secondaryFill(SECONDARY_FILL.hover) },
+    keys: [["button", "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary)"]] },
+  { why: "Those two variables are the button's own: a Separator or a Badge inside it keeps the page's.",
+    sel: [`${BUTTON}:is(.border-border.bg-background, .bg-secondary):not(.dark *) > *`], decl: { "--border": themes.light.border, "--secondary": themes.light.secondary },
+    keys: [["button", "border-border bg-background hover:bg-muted"], ["button", "bg-secondary text-secondary-foreground"]] },
   { why: "Stock sidebar items touch, so the hovered one and the current page beside it read as one box.",
     sel: ['[data-slot="sidebar-menu"].gap-0'], decl: { gap: "0.25rem" },
     keys: [["sidebar", "flex w-full min-w-0 flex-col gap-0"]] },
   { why: "The current page in the sidebar is a tint alone, a weak sign on its own: its name is semibold.",
-    sel: ['[data-slot="sidebar-menu-button"][data-active="true"]'], decl: { "font-weight": "600" },
-    keys: [["sidebar", "data-active={isActive}"]] },
+    sel: [`[data-slot="sidebar-menu-button"].data-active\\:font-medium${ACTIVE}`], decl: { "font-weight": "600" },
+    keys: [["sidebar", "data-active={isActive}"], ["sidebar", "data-active:font-medium"]] },
   { why: "The same page's icon takes the primary, so the row is marked twice.",
-    sel: ['[data-slot="sidebar-menu-button"][data-active="true"] > svg'], decl: { color: "var(--sidebar-primary)" },
+    layer: "base",
+    sel: [`${CURRENT_PAGE} > svg`], decl: { color: "var(--sidebar-primary)" },
     keys: [["sidebar", "data-active={isActive}"]] },
   { why: "Collapsed to icons there is no name to embolden, so the current page is a solid square with a light icon.",
-    sel: ['[data-collapsible="icon"] [data-slot="sidebar-menu-button"][data-active="true"]', '[data-collapsible="icon"] [data-slot="sidebar-menu-button"][data-active="true"] > svg'],
+    sel: [COLLAPSED_PAGE, `${COLLAPSED_PAGE} > svg`],
     decl: { "background-color": "var(--sidebar-primary)", color: "var(--sidebar-primary-foreground)" },
-    keys: [["sidebar", "data-active={isActive}"], ["sidebar", 'data-collapsible={state === "collapsed" ? collapsible : ""}']] },
+    keys: [["sidebar", "data-active:bg-sidebar-accent"], ["sidebar", 'data-collapsible={state === "collapsed" ? collapsible : ""}']] },
   { why: "Forced colours drop every tint, the current page's too; the system's own selection colours mark it.",
     media: "(forced-colors: active)",
-    sel: ['[data-slot="sidebar-menu-button"][data-active="true"]', '[data-slot="sidebar-menu-button"][data-active="true"] > svg'],
+    sel: [CURRENT_PAGE, `${CURRENT_PAGE} > svg`, COLLAPSED_PAGE, `${COLLAPSED_PAGE} > svg`],
     decl: { "forced-color-adjust": "none", "background-color": "Highlight", color: "HighlightText" },
     keys: [["sidebar", "data-active={isActive}"]] },
   { why: "The stock ScrollArea thumb paints bg-border, too faint to find on a card.",
