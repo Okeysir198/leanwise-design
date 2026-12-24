@@ -31,7 +31,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lw-artifact-"));
 let files;
 try {
   execFileSync("tar", ["-x", "-C", dir], { input: execFileSync("git", ["archive", sha], { cwd: ROOT, maxBuffer: 1 << 28 }) });
-  files = buildArtifact(dir, path.join(ROOT, "preview/artifact"), release);
+  files = buildArtifact(dir, release);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }

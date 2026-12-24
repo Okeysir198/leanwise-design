@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.1.0
+npm i github:Okeysir198/leanwise-design#v8.2.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.1.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.2.0/r/{name}.json"
   }
 }
 ```
@@ -91,6 +91,12 @@ npx shadcn add @leanwise/leanwise-base
 npx shadcn add @leanwise/app-shell @leanwise/stat-card   # frame and number tiles
 npx shadcn add button card dialog table           # stock, as always
 ```
+
+**`--overwrite` also replaces stock files.** A block names the stock components it needs, so
+`npx shadcn add @leanwise/<name> --overwrite` writes those in `components/ui` again as well: your edits
+there are gone, and the new files import `cn` from the `cn` package instead of your `@/lib/utils`. To keep
+your own, leave `--overwrite` out and answer no for each file in `components/ui`; or commit first, run it,
+and take them back with `git checkout -- components/ui`.
 
 Stock Nova needs three things from you:
 
@@ -140,6 +146,12 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   by CSS, so it is right before hydration.
 - `labels`, or `describe(current, next)`, words it in another language. 44px on a coarse pointer.
 
+`@leanwise/theme-menu` is the same choice as one row of the person's menu, with the same `labels`:
+`<UserMenu user={user}><ThemeMenu labels={{ theme: "Giao diện", light: "Sáng", dark: "Tối", system: "Theo thiết bị" }} />…</UserMenu>`.
+The row exists only while the menu is open, so call `useTheme()` once in the app's frame as well: that is what
+follows the device and other tabs while the menu is closed. In a phone's `AppHeader` menu use
+`<AppHeaderRow>Theme<ThemeToggle /></AppHeaderRow>`.
+
 ## The brand
 
 - **Three fixed anchors**, asserted exact by `npm run check`: cyan `#0C727B` (`--primary`),
@@ -161,7 +173,7 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
 - **An action carries its icon**, the same one in every app (lucide, `data-icon="inline-start"`, before the label): new
   `PlusIcon`, save `SaveIcon`, approve `CheckIcon`, reject `XIcon`, delete and remove `Trash2Icon`, edit `SquarePenIcon`,
   open `EyeIcon`, invite `UserPlusIcon`, send `SendIcon`, filter `FunnelIcon`, search `SearchIcon`, copy `CopyIcon`, download
-  `DownloadIcon`, upload `UploadIcon`, undo and withdraw `Undo2Icon`; a button that goes to a page takes that page's icon from
+  `DownloadIcon`, upload `UploadIcon`, undo and withdraw `Undo2Icon`, try again `RotateCwIcon`; a button that goes to a page takes that page's icon from
   the navigation. No icon on `Cancel` and `Back`, nor on the one full-width button of a sign-in form, unless the app gives it a `submitIcon`.
 - **One layout for a card or a row:** icon (`HexMark`) with title and description at the top left, the state as one
   `Badge` at the top right; the content; more information (who, when) at the bottom left, buttons at the bottom right.
@@ -306,17 +318,18 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `info-card` | One thing with its state on one calm surface; with `href` the whole card is the link |
 | `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
 | `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
-| `state-view` | Empty, loading and error states on stock `Empty`; `page` for one that is the whole page |
+| `state-view` | Empty, loading and error states on stock `Empty`; `page` for one that is the whole page; `onRetry` gives an error its button; `texts` words the titles and that button |
 | `file-upload` | Drop zone, browse button and removable file list, with optional progress |
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
 | `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |
 | `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it |
-| `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes |
+| `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes; `error` says why a save was refused |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
 | `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel; `corner` and `footer` slots |
 | `sign-in-form` | The form inside a `login-card`, the same in every app ([Sign-in](#sign-in)) |
 | `timeline` | What happened and what comes next, in order: a vertical history, or `milestones`, side by side: up to four on every screen, five or six from `md` up. The current step is the one solid mark |
 | `theme-toggle` | The theme button ([Dark mode](#dark-mode)) |
+| `theme-menu` | The theme as a row of the `user-menu`: light, dark and system |
 | `language-toggle` | One link to the other locale |
 | `illustrations` | A matched icon and 16:9 illustration per module |
 | `site-header` **mkt** | Marketing header that works with JavaScript off |
@@ -362,8 +375,8 @@ import google from "@leanwise/design/assets/providers/google.svg"
 
 ```tsx
 <BottomNav row aria-label="Sections" items={[{ title: "Customers", href: "#customers", icon: UsersIcon, current: true }, …]} />
-<form onSubmit={save}>… <SaveBar changed={changed} saving={busy} onUndo={reset} /></form>
-<SetupChecklist title="Get started" steps={[{ title: "Add a site", detail: "…", done: true }, { title: "Try it", detail: "…", action: { label: "Try", href: "#try" } }]} />
+<form onSubmit={save}>… <SaveBar changed={changed} saving={busy} error={refused} onUndo={reset} /></form>
+<SetupChecklist title="Get started" steps={[{ title: "Add a site", detail: "…", done: true }, { title: "Try it", detail: "…", action: { label: "Try", href: "#try", icon: MessageSquareIcon } }]} />
 ```
 
 - **One `BottomNav` per page**, placed where the desktop row belongs: the phone bar is fixed, so its
@@ -373,6 +386,8 @@ import google from "@leanwise/design/assets/providers/google.svg"
 - **`SaveBar` is the form's last child.** Save submits the form, as Enter in a field does. It sits on the
   bottom nav on a phone, 1rem above the bottom elsewhere. A stock `Card` around the form is fine; any other
   `overflow-hidden` ancestor keeps it from sticking (use `overflow-clip`).
+- **`error` is why a save was refused**, a sentence above the buttons that a screen reader reads out when it
+  appears. Clear it when the next save starts.
 - **A focused field scrolls clear of both bars** when the page itself scrolls (`scroll-padding-bottom`
   on `html`, in `@layer base`). A scroll area of your own takes
   `scroll-pb-(--bottom-clear)`.
@@ -425,7 +440,7 @@ Complete with JavaScript off: the nav renders twice, in the bar and in the menu.
 - **Links** render through `linkAs`, which receives `href`, `className`, `aria-current` and
   `children`. Pass `closeKey` (the pathname) to close open menus on navigation; Escape and an
   outside click close them too (`useDisclosureDismiss`, exported for your own `<details>`).
-- **Brand.** At least the mark's 1.75rem. From 640px the image is `--site-brand-h` tall (default
+- **Brand.** At least the mark's 1.75rem, and 2.75rem to press on a touch screen. From 640px the image is `--site-brand-h` tall (default
   2.25rem); below, 1.75rem. A phone has no room for the lockup: swap it for the mark below 480px
   with `<picture>`.
 - **Layout.** Panels and the sheet align to `--lw-gutter`, the `.lw-container` padding: change the

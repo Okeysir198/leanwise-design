@@ -446,6 +446,9 @@
   html:has([data-slot="save-bar"]) {
     --bottom-clear: calc(var(--bottom-nav-h, 1rem) + 4.5rem);
   }
+  html:has([data-slot="save-bar-error"]) {
+    --bottom-clear: calc(var(--bottom-nav-h, 1rem) + 9rem);
+  }
   html:has([data-slot="bottom-nav"], [data-slot="save-bar"]) {
     scroll-padding-bottom: var(--bottom-clear, auto);
   }

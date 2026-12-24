@@ -11,7 +11,9 @@ import { cn } from "@/lib/utils"
    the form it saves, so it sticks to the bottom of the screen while the form is in view, and
    above a bottom-nav on a phone (--bottom-nav-h, set by theme.css). Save submits that form. The
    status line is always in the page: it announces the bar, and takes the focus when the bar
-   leaves with it, so the next Tab goes on from here. */
+   leaves with it, so the next Tab goes on from here. `error` says why a save was refused, above
+   the buttons, and is read out when it appears: clear it when the next save starts, so the same
+   answer twice is read out twice. */
 function SaveBar({ changed, note = "Unsaved changes", ...props }: SaveBarProps & { changed: boolean }) {
   const status = React.useRef<HTMLParagraphElement>(null)
   return (
@@ -28,6 +30,7 @@ type SaveBarProps = Omit<React.ComponentProps<"div">, "children"> & {
   undoLabel?: string
   saveLabel?: string
   onUndo: () => void
+  error?: React.ReactNode
 }
 
 /* While saving, the buttons are aria-disabled, not disabled: they keep the focus, and the
@@ -38,6 +41,7 @@ function Bar({
   undoLabel = "Undo",
   saveLabel = "Save",
   onUndo,
+  error,
   status,
   className,
   ...props
@@ -56,10 +60,12 @@ function Bar({
       data-slot="save-bar"
       className={cn(
         "bg-background sticky bottom-(--bottom-nav-h,1rem) z-10 flex items-center gap-2 rounded-xl border py-2 pr-2 pl-4 shadow-lg",
+        error && "flex-wrap",
         className
       )}
       {...props}
     >
+      {error ? <div role="alert" data-slot="save-bar-error" className="text-destructive basis-full pt-1 pr-2 text-sm">{error}</div> : null}
       <p aria-hidden="true" className="text-muted-foreground min-w-0 flex-1 text-sm">{note}</p>
       <Button {...busy} type="button" variant="ghost" className="aria-disabled:opacity-50" onClick={() => !saving && onUndo()}><Undo2Icon data-icon="inline-start" aria-hidden="true" />{undoLabel}</Button>
       <Button {...busy} type="submit" className="px-4 aria-disabled:opacity-50" onClick={(e) => saving && e.preventDefault()}>

@@ -370,6 +370,8 @@ export const BOTTOM_BARS = {
     },
   },
   'html:has([data-slot="save-bar"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)" },
+  /* Room for a refusal of three lines. */
+  'html:has([data-slot="save-bar-error"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 9rem)" },
   'html:has([data-slot="bottom-nav"], [data-slot="save-bar"])': { "scroll-padding-bottom": "var(--bottom-clear, auto)" },
 };
 

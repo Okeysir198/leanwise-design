@@ -86,6 +86,10 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "LogOutIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "MessageSquareIcon",
       "sourcePath": "node_modules/lucide-react"
     },
@@ -1450,6 +1454,18 @@
       "sourcePath": "registry/blocks/story.tsx"
     },
     {
+      "name": "ThemeMenu",
+      "sourcePath": "registry/blocks/theme-menu.tsx"
+    },
+    {
+      "name": "themeIcons",
+      "sourcePath": "registry/blocks/theme-toggle.tsx"
+    },
+    {
+      "name": "themeLabels",
+      "sourcePath": "registry/blocks/theme-toggle.tsx"
+    },
+    {
       "name": "ThemeToggle",
       "sourcePath": "registry/blocks/theme-toggle.tsx"
     },
@@ -1594,8 +1610,8 @@
     {
       "path": "preview/cards/app-bars-375.card.html",
       "group": "Blocks",
-      "viewport": "375x1500",
-      "subtitle": "Bottom nav and save bar at 375px: the save bar sits on the nav; alone, 1rem above the bottom",
+      "viewport": "375x2140",
+      "subtitle": "Bottom nav and save bar at 375px: the save bar sits on the nav; alone, 1rem above the bottom; with the reason a save was refused",
       "name": "App bars, 375px"
     },
     {

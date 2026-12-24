@@ -16,19 +16,21 @@ mount(<WorkPanel title={<h2>4 inspections wait for your approval</h2>} action={<
 //@ SectionNav | Blocks | 190
 mount(<div className="w-56"><SectionNav aria-label="Settings sections" items={[{ title: "General", href: "#general", current: true }, { title: "Members", href: "#members" }, { title: "Billing", href: "#billing" }, { title: "Security", href: "#security" }]} /></div>);
 //@ StateView | Blocks | 260 | 1000
-mount(<div className="grid grid-cols-3 gap-4"><StateView className="border border-dashed" state="loading" description="Fetching the latest answers." /><StateView className="border border-dashed" state="empty" title="No answers yet" description="Ask a question to see it here." action={<Button>Ask a question</Button>} /><StateView className="border border-dashed" state="error" description="The search index is unreachable." action={<Button variant="outline">Retry</Button>} /></div>);
+mount(<div className="grid grid-cols-3 gap-4"><StateView className="border border-dashed" state="loading" description="Fetching the latest answers." /><StateView className="border border-dashed" state="empty" title="No answers yet" description="Ask a question to see it here." action={<Button>Ask a question</Button>} /><StateView className="border border-dashed" state="error" description="The search index is unreachable." onRetry={() => {}} /></div>);
 //@ FileUpload | Blocks | 420
 const FILES = [new File([new Uint8Array(2516582)], "master-services-agreement.pdf"), new File([new Uint8Array(880640)], "handbook.docx")];
 mount(<FileUpload value={FILES} onValueChange={() => {}} multiple progress={[64]} hint="PDF or DOCX, up to 25 MB" />);
 //@ BottomNav | Blocks | 100 | 800
 const S = [{ title: "Customers", href: "#customers", icon: UsersIcon, current: true }, { title: "Ask", href: "#ask", icon: MessageSquareIcon }, { title: "Sources", href: "#sources", icon: DatabaseIcon }, { title: "Settings", href: "#settings", icon: SettingsIcon }];
 mount(<BottomNav row aria-label="Sections" items={S} />);
-//@ SaveBar | Blocks | 200
-mount(<form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}><Field><FieldLabel htmlFor="org">Business name</FieldLabel><Input id="org" defaultValue="Acme Dental" /></Field><SaveBar changed onUndo={() => {}} /></form>);
+//@ SaveBar | Blocks | 380
+mount(<div className="flex flex-col gap-8"><form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}><Field><FieldLabel htmlFor="org">Business name</FieldLabel><Input id="org" defaultValue="Acme Dental" /></Field><SaveBar changed onUndo={() => {}} /></form><form onSubmit={(e) => e.preventDefault()}><SaveBar changed error="Not saved: another person changed the name. Load the page again to see it." onUndo={() => {}} /></form></div>);
 //@ SetupChecklist | Blocks | 340 | 900
-mount(<SetupChecklist title="Get started in 3 steps" steps={[{ title: "Add your website", detail: "The assistant reads its pages to learn.", done: true }, { title: "Try the assistant", detail: "Ask what a customer would, and correct it.", action: { label: "Ask", href: "#ask" } }, { title: "Install it", detail: "Paste one line of code.", action: { label: "Get the code", href: "#install" } }]} />);
+mount(<SetupChecklist title="Get started in 3 steps" steps={[{ title: "Add your website", detail: "The assistant reads its pages to learn.", done: true }, { title: "Try the assistant", detail: "Ask what a customer would, and correct it.", action: { label: "Ask", href: "#ask", icon: MessageSquareIcon } }, { title: "Install it", detail: "Paste one line of code.", action: { label: "Get the code", href: "#install", icon: CopyIcon } }]} />);
 //@ ThemeToggle | Blocks | 100
 mount(<div className="flex items-center gap-3"><ThemeToggle /><ThemeToggle binary /></div>);
+//@ ThemeMenu | Blocks | 200
+mount(<DropdownMenu open modal={false}><DropdownMenuTrigger asChild><Button variant="outline">Lan Nguyen</Button></DropdownMenuTrigger><DropdownMenuContent align="start" className="w-60"><ThemeMenu /><DropdownMenuItem>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu>);
 //@ LanguageToggle | Blocks | 80
 mount(<LanguageToggle href="#vi" other="VI" label="Tiếng Việt" hrefLang="vi" lang="vi" />);
 //@ Flow | Blocks | 210 | 1000

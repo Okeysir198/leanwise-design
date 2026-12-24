@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { renderBlock } from "./_render.mjs";
+import { DropdownMenu } from "radix-ui";
+import { renderBlock, renderTree } from "./_render.mjs";
 import { THEME_BOOTSTRAP, THEME_KEY, storedTheme, paintTheme } from "../theme-script.js";
 
 // The page is CDN-cached with no Vary: the toggle's server HTML must not depend on the
@@ -120,4 +121,13 @@ test("describe words the name from the current and next labels", async () => {
   const labels = { theme: "Giao diện", light: "Sáng", dark: "Tối", system: "Hệ thống" };
   assert.match(await render({ binary: true, labels, describe }), /aria-label="Giao diện: Sáng. Chuyển sang Tối"/);
   assert.match(await render({ labels, describe }), /aria-label="Giao diện: Hệ thống. Chuyển sang Sáng"/, "the cycle's next is not light after system");
+});
+
+/* The stock content is a portal, which renders nothing on the server: Radix's own holds the row. */
+test("theme-menu: one row of a menu that names the choice in force, in the app's words", async () => {
+  const labels = { theme: "Giao diện", light: "Sáng", dark: "Tối", system: "Theo thiết bị" };
+  const row = (props) => renderTree("registry/blocks/theme-menu.tsx", (M, h) =>
+    h(DropdownMenu.Root, { open: true }, h(DropdownMenu.Trigger), h(DropdownMenu.Content, null, h(M.ThemeMenu, props))));
+  assert.match(await row({ labels }), /role="menuitem"[^]*lucide-monitor[^]*Giao diện<span[^>]*>Theo thiết bị<\/span>/);
+  assert.match(await row({ defaultTheme: "dark" }), /lucide-moon[^]*Theme<span[^>]*>Dark<\/span>/);
 });

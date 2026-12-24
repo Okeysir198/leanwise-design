@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-menu",
+  "type": "registry:block",
+  "title": "Theme menu",
+  "description": "The theme as one row of a user-menu or any DropdownMenu: it names the choice in force and opens to light, dark and system, on useTheme from @leanwise/design/hooks.",
+  "dependencies": [
+    "@leanwise/design@github:Okeysir198/leanwise-design#v8.2.0"
+  ],
+  "registryDependencies": [
+    "dropdown-menu",
+    "@leanwise/theme-toggle"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/theme-menu.tsx",
+      "type": "registry:component",
+      "target": "components/theme-menu.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { useTheme, type ThemeMode } from \"@leanwise/design/hooks\"\n\nimport { themeIcons, themeLabels, type ThemeToggleLabels } from \"./theme-toggle\"\nimport {\n  DropdownMenuPortal,\n  DropdownMenuRadioGroup,\n  DropdownMenuRadioItem,\n  DropdownMenuSub,\n  DropdownMenuSubContent,\n  DropdownMenuSubTrigger,\n} from \"@/components/ui/dropdown-menu\"\n\nconst MODES: ThemeMode[] = [\"light\", \"dark\", \"system\"]\n\n/* The theme as one row of a DropdownMenu, the UserMenu's above all: it names the choice in force and\n   opens to light, dark and system (what the device says). In the AppHeader's menu, which is no\n   DropdownMenu, an AppHeaderRow holds a ThemeToggle. `labels` are the ThemeToggle's.\n   It is there only while the menu is open: to follow the device and other tabs with the menu closed, the\n   app keeps one useTheme() mounted, in its frame or in a ThemeToggle. */\nfunction ThemeMenu({ labels = themeLabels, defaultTheme }: { labels?: ThemeToggleLabels; defaultTheme?: ThemeMode }) {\n  const { mode, setMode } = useTheme(defaultTheme)\n  const Current = themeIcons[mode]\n  return (\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger className=\"min-h-9\">\n        <Current aria-hidden=\"true\" />\n        {labels.theme}\n        <span className=\"text-muted-foreground flex-1 pl-4 text-right\">{labels[mode]}</span>\n      </DropdownMenuSubTrigger>\n      <DropdownMenuPortal>\n        <DropdownMenuSubContent>\n          <DropdownMenuRadioGroup value={mode} onValueChange={(value) => setMode(value as ThemeMode)}>\n            {MODES.map((value) => {\n              const Icon = themeIcons[value]\n              return <DropdownMenuRadioItem key={value} value={value} className=\"min-h-9\"><Icon aria-hidden=\"true\" />{labels[value]}</DropdownMenuRadioItem>\n            })}\n          </DropdownMenuRadioGroup>\n        </DropdownMenuSubContent>\n      </DropdownMenuPortal>\n    </DropdownMenuSub>\n  )\n}\n\nexport { ThemeMenu }\n"
+    }
+  ]
+}

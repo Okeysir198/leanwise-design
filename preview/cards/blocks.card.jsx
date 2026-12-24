@@ -13,7 +13,7 @@ lwCard("State, upload", "Blocks compose stock primitives; they add layout, never
     <div className="grid grid-cols-3 gap-4">
       <StateView className="border border-dashed" state="loading" description="Fetching the latest answers." />
       <StateView className="border border-dashed" state="empty" title="No answers yet" description="Ask a question to see it here." action={<Button>Ask a question</Button>} />
-      <StateView className="border border-dashed" state="error" description="The search index is unreachable." action={<Button variant="outline">Retry</Button>} />
+      <StateView className="border border-dashed" state="error" description="The search index is unreachable." onRetry={() => {}} />
     </div>
     <FileUpload value={FILES} onValueChange={() => {}} multiple progress={[64]} hint="PDF or DOCX, up to 25 MB" />
   </>

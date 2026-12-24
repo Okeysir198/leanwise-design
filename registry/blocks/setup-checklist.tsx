@@ -9,8 +9,8 @@ type SetupStep = {
   title: string
   detail: string
   done?: boolean
-  /** A link (`href`) or a button (`onClick`); a done step shows none. */
-  action?: { label: string; href?: string; onClick?: () => void }
+  /** A link (`href`) or a button (`onClick`), its `icon` before the label; a done step shows none. */
+  action?: { label: string; href?: string; onClick?: () => void; icon?: React.ComponentType<{ "aria-hidden"?: "true"; "data-icon"?: string }> }
 }
 
 /* Getting started in three or four steps. The first step not done is the next one: it is
@@ -41,6 +41,7 @@ function SetupChecklist({
         <ol className={cn("grid gap-3", steps.length === 4 ? "@lg:grid-cols-2 @4xl:grid-cols-4" : "@2xl:grid-cols-3")}>
           {steps.map(({ title, detail, done, action }, i) => {
             const isNext = i === next
+            const label = action && <>{action.icon && <action.icon data-icon="inline-start" aria-hidden="true" />}{action.label}</>
             return (
               <li
                 key={title}
@@ -63,7 +64,7 @@ function SetupChecklist({
                 <p className={cn("text-sm", !isNext && "text-muted-foreground")}>{detail}</p>
                 {!done && action && (
                   <Button asChild={action.href != null} type={action.href == null ? "button" : undefined} variant={isNext ? "default" : "outline"} size="lg" className="mt-auto self-start" onClick={action.onClick}>
-                    {action.href != null ? <Link href={action.href}>{action.label}</Link> : action.label}
+                    {action.href != null ? <Link href={action.href}>{label}</Link> : label}
                   </Button>
                 )}
               </li>

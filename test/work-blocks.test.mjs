@@ -48,6 +48,20 @@ test("state-view: a page that holds nothing else is marked for the honeycomb, a 
   assert.ok(!(await at({})).includes("data-page"));
 });
 
+test("state-view: an error can be tried again, and every word can be the app's", async () => {
+  const at = (props) => renderBlock("registry/blocks/state-view.tsx", "StateView", { onRetry() {}, ...props });
+  assert.match(await at({ state: "error" }), /<button[^>]*type="button"[^>]*><svg[^>]*data-icon="inline-start"[^]*<\/svg>Try again<\/button>/);
+  const texts = { empty: "Chưa có gì", loading: "Đang tải", error: "Có lỗi", retry: "Thử lại" };
+  const html = await at({ state: "error", texts, action: "OWN-ACTION" });
+  assert.match(html, /Có lỗi[^]*Thử lại<\/button>[^]*OWN-ACTION/);
+  for (const state of ["empty", "loading"]) {
+    const other = await at({ state, texts });
+    assert.ok(other.includes(texts[state]) && !other.includes("<button"), `${state}: its title, and nothing to try again`);
+  }
+  assert.match(await at({ state: "error", texts, title: "No network" }), /No network/);
+  assert.ok(!(await at({ state: "error", onRetry: undefined })).includes("<button"));
+});
+
 test("hex-mark: its hexagon keeps its size inside a stock control that sizes every svg", async () => {
   const html = await renderBlock("registry/blocks/hex-board.tsx", "HexMark", { children: "MH" });
   assert.match(html, /data-hex=""[^>]*class="[^"]*size-full!/);
