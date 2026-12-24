@@ -13,6 +13,24 @@ const SETTINGS = { id: "settings", title: ["Settings", "Cài đặt"], icon: Set
 const REPORTS = { id: "reports", title: ["Reports", "Báo cáo"], icon: ChartColumnIcon }
 const PEOPLE = { id: "people", title: ["People", "Người dùng"], icon: UsersIcon }
 
+/* Who works in the company, and the roles: id, name, what it may do. */
+export const MEMBERS = [
+  { ...USER, role: "admin" },
+  { name: "Trần Quốc Bảo", initials: "QB", email: "bao.tran@example.com", role: "admin" },
+  { name: "Lê Minh Châu", initials: "MC", email: "chau.le@example.com", role: "work" },
+  { email: "dung.pham@example.com", role: "work", waiting: true },
+]
+export const ROLES = {
+  chat: [
+    ["admin", ["Admin", "Quản trị"], ["People, plan and payment, deleting a website, closing the company.", "Người dùng, gói và thanh toán, xóa website, đóng công ty."]],
+    ["work", ["Editor", "Biên tập"], ["Websites, answers and contact requests.", "Website, câu trả lời và khách cần liên hệ."]],
+  ],
+  other: [
+    ["admin", ["Admin", "Quản trị"], ["People and settings of the company.", "Người dùng và cài đặt của công ty."]],
+    ["work", ["Member", "Thành viên"], ["The daily work in the app.", "Công việc hằng ngày trong ứng dụng."]],
+  ],
+}
+
 export const APPS = {
   chat: {
     name: "LeanWise Chat", action: { label: ["Add website", "Thêm website"], icon: PlusIcon },
@@ -214,6 +232,8 @@ export const SCREENS = [
   ["In the app", [
     ["home", "Start page", "Move over the cells. Open a row in the list or the user picture."],
     ["reports", "Reports", "Statistic cards and a table: one filled card, four white ones."],
+    ["people", "People", "Invite someone, change a role, remove a person. Chat has admins and editors."],
+    ["settings", "Company", "Name, tax code and the customer number, which only LeanWise sets. Closing the company asks first."],
     ["buttons", "Buttons", "The five kinds side by side. Move over them, or go through them with the Tab key."],
     ["menu", "Menu open", "Phone: the full-screen menu. Computer: the user menu."],
   ]],
@@ -231,6 +251,7 @@ export const SCREENS = [
     ["err-code", "Wrong code", "Typing again clears the message."],
     ["err-many", "Too many tries", "The code boxes are locked."],
     ["err-password", "Wrong password", "It never says which of the two was wrong."],
+    ["err-member", "Already in a company", "One person, one company. In Chat they close their own first, then accept."],
     ["err-invite", "Invitation expired", "The way out is to ask for a new one."],
   ]],
 ]

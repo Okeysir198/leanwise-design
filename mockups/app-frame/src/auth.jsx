@@ -186,7 +186,7 @@ function NewCompany() {
     description: s.email || USER.email,
     body: (
       <>
-        <Form submit={t("Start", "Bắt đầu")} onDone={(d) => go("home", { ...HOME, company: d.company.trim() })}
+        <Form submit={t("Start", "Bắt đầu")} onDone={(d) => go("home", { ...HOME, company: d.company.trim(), name: null })}
           fields={[{ id: "company", label: t("Company name or your name", "Tên công ty hoặc tên của bạn"), auto: "organization", alone: true }]}>
           <p className="text-muted-foreground text-center text-sm text-balance">{t("By starting you accept the terms and privacy notice.", "Khi bắt đầu, bạn đồng ý với điều khoản và quyền riêng tư.")}</p>
         </Form>
@@ -197,8 +197,8 @@ function NewCompany() {
   }
 }
 
-function Invite({ expired }) {
-  const { t } = useMock()
+function Invite({ expired, member }) {
+  const { s, t } = useMock()
   const go = useGo()
   const who = "Trần Quốc Bảo"
   if (expired) {
@@ -208,12 +208,28 @@ function Invite({ expired }) {
       body: <Button variant="outline" className={BIG} onClick={() => go("signin")}>{t("Go to sign-in", "Đến trang đăng nhập")}</Button>,
     }
   }
+  if (member) {
+    const chat = s.app === "chat"
+    return {
+      title: t("You are already in a company", "Bạn đã thuộc một công ty"),
+      description: <span className="wrap-anywhere">{USER.email}</span>,
+      body: (
+        <>
+          <CompanyLabel company={{ name: "Xưởng Mẫu", short: "XM" }} className="bg-muted rounded-lg p-3" />
+          <p className="text-center text-balance">{chat
+            ? t(`Close it first. Then you can join ${COMPANY.name}.`, `Hãy đóng công ty này trước. Sau đó bạn có thể tham gia ${COMPANY.name}.`)
+            : t(`To join ${COMPANY.name}, ask ${who} to invite another address.`, `Để tham gia ${COMPANY.name}, hãy nhờ ${who} mời địa chỉ khác.`)}</p>
+          <Button variant="outline" className={BIG} onClick={() => go("settings", { company: "Xưởng Mẫu", name: null, page: null, invited: s.app === "chat" })}>{t("Go to my company", "Đến công ty của tôi")}</Button>
+        </>
+      ),
+    }
+  }
   return {
     title: t("Join your company", "Tham gia công ty"),
     description: t(`${who} has invited you.`, `${who} đã mời bạn.`),
     body: (
       <>
-        <CompanyLabel company={{ ...COMPANY, detail: t("As a member, at Factory 2", "Là thành viên, tại Nhà máy 2") }} className="bg-muted rounded-lg p-3" />
+        <CompanyLabel company={{ ...COMPANY, detail: s.app === "chat" ? t("As an editor", "Vai trò biên tập") : t("As a member, at Factory 2", "Là thành viên, tại Nhà máy 2") }} className="bg-muted rounded-lg p-3" />
         <Providers next={HOME} />
         <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
         <Form submit={t("Send me a code", "Gửi mã cho tôi")} onDone={() => go("code", { email: USER.email })}
@@ -229,7 +245,7 @@ const PAGES = {
   code: [Code], "err-code": [Code, { error: true }], "err-many": [Code, { locked: true }],
   password: [Password], "err-password": [Password, { error: true }],
   newco: [NewCompany],
-  invite: [Invite], "err-invite": [Invite, { expired: true }],
+  invite: [Invite], "err-invite": [Invite, { expired: true }], "err-member": [Invite, { member: true }],
 }
 export const isAuth = (screen) => screen in PAGES
 

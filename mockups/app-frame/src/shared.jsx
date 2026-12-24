@@ -12,7 +12,8 @@ export const Ctx = React.createContext(null)
 export const useMock = () => React.useContext(Ctx)
 
 /* The sample company, or the one just started: its letters are the first of its last two words. */
-export const companyOf = (s) => s.company ? { name: s.company, short: s.company.split(/\s+/).slice(-2).map((w) => w[0]).join("").toUpperCase() } : COMPANY
+/* company: the one just started (an empty app); name: a new name saved in the settings. */
+export const companyOf = (s) => s.name || s.company ? { name: s.name || s.company, short: (s.name || s.company).split(/\s+/).slice(-2).map((w) => w[0]).join("").toUpperCase() } : COMPANY
 
 export function Brand({ name, className = "" }) {
   return (

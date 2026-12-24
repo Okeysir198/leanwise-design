@@ -20,6 +20,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { useIsMobile } from "@/hooks/use-mobile"
 
 import { APPS, cellsOf, USER } from "./data.js"
+import { CompanyPage, People } from "./company.jsx"
 import { Brand, companyOf, Language, Theme, useMock } from "./shared.jsx"
 
 const TONE = {
@@ -83,7 +84,7 @@ function PhoneHeader({ app, page }) {
       account={<a href="#account" className="hover:bg-sidebar-accent/45 flex min-h-13 items-center gap-3 rounded-lg px-3"><UserLabel user={USER} detail={companyOf(s).name} /><ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-4" /></a>}
       items={app.pages.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, badge: s.company ? undefined : p.badge, current: p.id === page }))}
       navLabel={t("Main", "Chính")} closeKey={`${s.app}/${page}`} open={s.screen === "menu"}
-      onOpenChange={(open) => { if (!open) send({ screen: "home", from: s.screen }) }}
+      onOpenChange={(open) => { if (!open) send({ screen: "home", from: "menu" }) }}
       footer={
         <AppHeaderRow className="gap-1">
           <Button variant="ghost" className="-ml-3 min-h-11 px-3 text-base font-normal" onClick={() => send({ screen: "signin" })}><LogOutIcon className="size-4" />{t("Sign out", "Đăng xuất")}</Button>
@@ -290,6 +291,8 @@ function Content({ app, page }) {
   const row = rowOf(app, page)
   if (row) return <Detail app={app} row={row} />
   if (page === app.pages[0].id) return s.company ? <First app={app} /> : <><Now app={app} /><Rows app={app} /></>
+  if (page === "people") return <People key={`${s.company}/${s.n}`} app={app} />
+  if (page === "settings") return <CompanyPage key={`${s.company}/${s.n}`} />
   if (page === "buttons") return <Buttons app={app} />
   if (page === "reports" && !s.company) return <Report app={app} />
   return (
@@ -308,7 +311,7 @@ export function Frame() {
   const { s, send, t, x } = useMock()
   const phone = useIsMobile()
   const app = { ...APPS[s.app], id: s.app }
-  const asked = s.page ?? (["reports", "buttons"].includes(s.screen) ? s.screen : null)
+  const asked = s.page ?? (["reports", "people", "settings", "buttons"].includes(s.screen) ? s.screen : null)
   const page = asked && (rowOf(app, asked) || asked === "action" || asked === "buttons" || asked === "account" || app.pages.some((p) => p.id === asked)) ? asked : app.pages[0].id
   const tabs = s.tabs ? app.pages.filter((p) => p.tab) : []
   if (phone) {
