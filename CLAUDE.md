@@ -69,7 +69,7 @@ theme-script.js        THEME_BOOTSTRAP (a literal) + the storedTheme/paintTheme/
 bin/lw-token-lint.mjs  the consumer lint
 bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP, Node 22+)
 skills/leanwise-ui/    the agent skill consumers copy
-registry/blocks/       OUR blocks (app-shell, state-view, file-upload, section-nav, bottom-nav, save-bar, setup-checklist,
+registry/blocks/       OUR blocks (app-shell (+ app-shell-nav), state-view, file-upload, section-nav, bottom-nav, save-bar, setup-checklist,
                        login-card, sign-in-form, password-input, code-input, app-header, user-menu, company-label, work-panel, hex-board,
                        stat-card, info-card, timeline, flow, story, story-player, film-player, site-header, chat (+ chat-frame), theme-toggle,
                        language-toggle, illustrations):

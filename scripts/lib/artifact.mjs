@@ -301,7 +301,9 @@ export function buildArtifact(dir, own, release) {
   const components = previews.filter((c) => !c.pattern);
   for (const c of components) if (!exported.has(c.name)) throw new Error(`${c.name}: a preview of something the bundle does not export`);
   const names = new Set(components.map((c) => c.name)), shown = new Set(listed.filter((c) => names.has(c.name)).map((c) => c.sourcePath));
-  const bare = [UI, BLOCKS].flatMap((d) => list(d).map((f) => `${d}/${f}`)).filter((f) => !shown.has(f));
+  /* A further file of a block is shown with the block. */
+  const items = JSON.parse(read("registry.json")).items, parts = new Set(items.flatMap((r) => (r.files ?? []).slice(1).map((f) => f.path)));
+  const bare = [UI, BLOCKS].flatMap((d) => list(d).map((f) => `${d}/${f}`)).filter((f) => !shown.has(f) && !parts.has(f));
   if (bare.length) throw new Error(`no preview in preview/artifact/ for: ${bare.join(", ")}`);
   const classes = new Set([...css.matchAll(/\.((?:\\.|[\w-])+)/g)].map((m) => m[1].replace(/\\/g, "")));
   for (const c of previews) if (!c.card) for (const [, value] of c.code.matchAll(/className="([^"]+)"/g))
@@ -309,7 +311,7 @@ export function buildArtifact(dir, own, release) {
 
   out["components/bundle.js"] = artifactBundle(read("_ds_bundle.js"), components.map((c) => ({ name: c.name, sourcePath: source[c.name] })));
   out["components/index.d.ts"] = propsText([UI, BLOCKS].flatMap((d) => list(d).map((f) => [f, read(`${d}/${f}`)])), exported);
-  const texts = JSON.parse(mine("components.json")), items = JSON.parse(read("registry.json")).items;
+  const texts = JSON.parse(mine("components.json"));
   for (const c of previews) {
     out[`components/${c.name}/preview.html`] = previewPage(c, exported);
     out[`components/${c.name}/README.md`] = componentReadme(c, texts[c.name], source, items);
