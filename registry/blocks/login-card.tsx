@@ -39,7 +39,7 @@ function LoginCard({ logo, title, description, notice, children, aside, corner, 
         </div>
         <div className="bg-background relative flex flex-col">
           {corner != null ? <div className="flex items-center justify-end gap-1 px-8 pt-7.5 pb-4 max-lg:hidden">{corner}</div> : null}
-          <div className="flex flex-1 justify-center px-5 py-7 lg:items-center lg:px-6 lg:py-4">
+          <div className="flex flex-1 items-center justify-center px-5 py-7 lg:px-6 lg:py-4">
             <div className="flex w-full max-w-sm flex-col gap-6">
               {logo ? <div className="flex justify-center">{logo}</div> : null}
               <div className="flex flex-col gap-1.5 text-center">
