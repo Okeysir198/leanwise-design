@@ -3,7 +3,7 @@
 import { cr } from "./oklch.mjs";
 import { toRgb, toOk, toHex, obj } from "./parse.mjs";
 import { deltaE76, deltaE76Cvd } from "./color.mjs";
-import { HOVER_FILL } from "./theme.mjs";
+import { HOVER_FILL, SECONDARY_FILL } from "./theme.mjs";
 
 const SURFACES = ["background", "card", "popover", "muted", "secondary", "sidebar"];
 /* Non-text UI (WCAG 1.4.11): control boundaries and the focus ring. */
@@ -84,6 +84,7 @@ export function pairsFor(t) {
     pairs.push(["destructive", `destructive/${HOVER_FILL.destructive}@${s}`, FLOORS.text, 1, "light"]);
     pairs.push(["destructive", `destructive/${HOVER_FILL.destructiveDark}@${s}`, FLOORS.text, 1, "dark"]);
   }
+  pairs.push(["secondary-foreground", `primary-border/${SECONDARY_FILL.hover}@background`, FLOORS.text, 1, "light"]);
   return pairs;
 }
 

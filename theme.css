@@ -499,6 +499,21 @@
   color: var(--sidebar-foreground);
 }
 
+/* On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge; focus and an invalid state keep theirs. */
+[data-slot="button"][data-variant="outline"].border-border:not(:focus-visible, [aria-invalid="true"], .dark *) {
+  border-color: var(--primary-border);
+}
+
+/* The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable in light; it takes a clearer cyan. */
+[data-slot="button"][data-variant="secondary"].bg-secondary:not(.dark *) {
+  background-color: color-mix(in oklab, var(--primary-border) 60%, var(--background));
+}
+
+/* The same button under the pointer. */
+[data-slot="button"][data-variant="secondary"].bg-secondary:not(.dark *):hover {
+  background-color: color-mix(in oklab, var(--primary-border) 85%, var(--background));
+}
+
 /* Stock sidebar items touch, so the hovered one and the current page beside it read as one box. */
 [data-slot="sidebar-menu"].gap-0 {
   gap: 0.25rem;

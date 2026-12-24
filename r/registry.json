@@ -663,6 +663,15 @@
           "background-color": "color-mix(in oklab, var(--sidebar-accent) 45%, transparent)",
           "color": "var(--sidebar-foreground)"
         },
+        "[data-slot=\"button\"][data-variant=\"outline\"].border-border:not(:focus-visible, [aria-invalid=\"true\"], .dark *)": {
+          "border-color": "var(--primary-border)"
+        },
+        "[data-slot=\"button\"][data-variant=\"secondary\"].bg-secondary:not(.dark *)": {
+          "background-color": "color-mix(in oklab, var(--primary-border) 60%, var(--background))"
+        },
+        "[data-slot=\"button\"][data-variant=\"secondary\"].bg-secondary:not(.dark *):hover": {
+          "background-color": "color-mix(in oklab, var(--primary-border) 85%, var(--background))"
+        },
         "[data-slot=\"sidebar-menu\"].gap-0": {
           "gap": "0.25rem"
         },

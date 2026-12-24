@@ -155,6 +155,9 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   `Save`. Use the stock `DialogFooter`/`AlertDialogFooter`/`SheetFooter`; elsewhere
   `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`, which stacks full width with the
   primary on top on phones.
+- **Button order.** One amber CTA per view; `default` (solid cyan) for the first choice; `outline`
+  for the second choice beside it; `secondary` (light cyan) for small tools in a toolbar or table;
+  `ghost` for the least important.
 - **Selected states.** App sidebar: stock `isActive`: the `sidebar-accent` tint, a semibold name and a
   primary icon; a solid primary square when the sidebar is collapsed. A selected table
   row or list item: `data-[state=selected]:bg-selected`, distinct from the `hover:bg-row-hover`
