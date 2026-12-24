@@ -282,8 +282,8 @@ Geist for text, Geist Mono for code and figures. App body is 14px (`text-sm`); 1
 | `text-display-sm` | fluid 28–48, marketing |
 | `text-display` | fluid 38–72, marketing |
 
-Radius follows size: a control is `rounded-lg` (`--radius`, 0.625rem), a card or panel `rounded-xl` (1rem),
-a chip or a small inner tile `rounded-md`. `rounded-sm/md/lg/xl` scale from `--radius`.
+Radius follows size: a control is `rounded-lg` (`--radius`, 0.5rem), a card or panel `rounded-xl` (0.75rem),
+a chip or a small inner tile `rounded-md`. People (Avatar) and switches stay round. `rounded-sm/md/lg/xl` scale from `--radius`.
 
 ## Blocks
 

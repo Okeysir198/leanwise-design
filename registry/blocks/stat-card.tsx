@@ -67,7 +67,7 @@ function StatCard({ label, value, unit, icon, change, trend, className, ...props
         <span className="order-1 basis-full text-4xl leading-none font-semibold tracking-tight tabular-nums @min-[16rem]/stat:text-5xl">
           {value}{unit != null ? <span className="text-muted-foreground ml-1 text-lg font-medium tracking-normal">{unit}</span> : null}
         </span>
-        {change ? <StatChange {...change} className={cn("order-2 max-w-full rounded-full px-2 py-0.5 @min-[16rem]/stat:order-none", SOFT[change.tone ?? "even"])} /> : null}
+        {change ? <StatChange {...change} className={cn("order-2 max-w-full rounded-md px-2 py-0.5 @min-[16rem]/stat:order-none", SOFT[change.tone ?? "even"])} /> : null}
       </div>
       {drawn ? <Trend values={trend} tone={change?.tone} className="mx-(--card-spacing)" /> : null}
     </Card>
