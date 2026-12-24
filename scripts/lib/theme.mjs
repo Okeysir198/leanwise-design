@@ -17,6 +17,8 @@ export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH
 /* The fill, in percent, a stock Button (and a link Badge) keeps under the pointer. Stock fades to
    primary/80 (white on it is 3.8:1 in light) and deepens to destructive/20, dark /30 (4.2:1, 4.1:1 on
    a card). `check contrast` measures the label on these same numbers. */
+/* The secondary button's fill in light, a share of --primary-border on the page: at rest and under the pointer. */
+export const SECONDARY_FILL = { rest: 60, hover: 85 };
 export const HOVER_FILL = { primary: 90, destructive: 12, destructiveDark: 22 };
 /* Added to the stock utility of the same name, so Tailwind sorts it with that class: --tw-sort puts
    it right after the stock fill, and every other variant background (dark:, active:, aria-*:) after
@@ -96,6 +98,15 @@ export const STOCK_OVERRIDES = [
     sel: ['[data-slot="sidebar-menu-button"].hover\\:bg-sidebar-accent:not([data-active="true"]):hover'],
     decl: { "background-color": "color-mix(in oklab, var(--sidebar-accent) 45%, transparent)", color: "var(--sidebar-foreground)" },
     keys: [["sidebar", "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"]] },
+  { why: "On a white page the stock outline button is a grey hairline, a box more than a button; a cyan edge says it can be pressed. Dark has its own stronger edge; focus and an invalid state keep theirs.",
+    sel: ['[data-slot="button"][data-variant="outline"].border-border:not(:focus-visible, [aria-invalid="true"], .dark *)'], decl: { "border-color": "var(--primary-border)" },
+    keys: [["button", "border-border bg-background hover:bg-muted"]] },
+  { why: "The stock secondary fill is the pale tint of badges and avatars, so the button does not look pressable in light; it takes a clearer cyan.",
+    sel: ['[data-slot="button"][data-variant="secondary"].bg-secondary:not(.dark *)'], decl: { "background-color": `color-mix(in oklab, var(--primary-border) ${SECONDARY_FILL.rest}%, var(--background))` },
+    keys: [["button", "bg-secondary text-secondary-foreground"]] },
+  { why: "The same button under the pointer.",
+    sel: ['[data-slot="button"][data-variant="secondary"].bg-secondary:not(.dark *):hover'], decl: { "background-color": `color-mix(in oklab, var(--primary-border) ${SECONDARY_FILL.hover}%, var(--background))` },
+    keys: [["button", "bg-secondary text-secondary-foreground"]] },
   { why: "Stock sidebar items touch, so the hovered one and the current page beside it read as one box.",
     sel: ['[data-slot="sidebar-menu"].gap-0'], decl: { gap: "0.25rem" },
     keys: [["sidebar", "flex w-full min-w-0 flex-col gap-0"]] },
