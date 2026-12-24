@@ -61,7 +61,7 @@ function StatCard({ label, value, unit, icon, change, trend, className, ...props
     <Card className={cn("@container/stat justify-between gap-3", className)} {...props}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2 px-(--card-spacing) @min-[16rem]/stat:gap-y-3">
         <div className="flex min-w-0 grow items-center gap-2.5">
-          {icon != null ? <HexMark aria-hidden="true" tone="done" className="h-9 @max-[11rem]/stat:hidden">{icon}</HexMark> : null}
+          {icon != null ? <HexMark aria-hidden="true" className="h-9 @max-[11rem]/stat:hidden">{icon}</HexMark> : null}
           <span className="text-muted-foreground min-w-0 text-sm leading-snug font-medium">{label}</span>
         </div>
         <span className="order-1 basis-full text-4xl leading-none font-semibold tracking-tight tabular-nums @min-[16rem]/stat:text-5xl">
