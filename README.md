@@ -155,9 +155,9 @@ data-theme-default="dark">`) and passes `defaultTheme="dark"` to `ThemeToggle` (
   `Save`. Use the stock `DialogFooter`/`AlertDialogFooter`/`SheetFooter`; elsewhere
   `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`, which stacks full width with the
   primary on top on phones.
-- **A destructive button stands apart.** Beside a first choice, `Delete` or `Reject` goes to the far left
+- **A destructive button stands apart.** In a form or a page's button row, `Delete` or `Reject` goes to the far left
   (`className="mr-auto"`), never next to the primary. In a dialog that asks "Delete this?" it is the answer, so it
-  takes the primary's place at the right, after `Cancel`. In a row it comes last.
+  takes the primary's place at the right, after `Cancel`. In a table row it comes last; on an `info-card`, see below.
 - **An action carries its icon**, the same one in every app (lucide, `data-icon="inline-start"`, before the label): new
   `PlusIcon`, save `SaveIcon`, approve `CheckIcon`, reject `XIcon`, delete and remove `Trash2Icon`, edit `SquarePenIcon`,
   open `EyeIcon`, invite `UserPlusIcon`, send `SendIcon`, filter `FunnelIcon`, search `SearchIcon`, copy `CopyIcon`, download

@@ -93,8 +93,8 @@ function HexLegend({ items, className, ...props }: Omit<React.ComponentProps<"ul
   )
 }
 
-/* A company, app or row in the logo's shape: two or three letters on `brand`, `wait` or `empty`, or an
-   icon on any tone (`done` and `alert` are too bright under small letters). People stay round
+/* A company, app or row in the logo's shape: two or three letters on any tone but `alert`, which
+   is too bright under small letters, or an icon on any. People stay round
    (stock Avatar), so the two never look alike. Size it by height. `size-full!` holds the drawing's
    size inside a stock menu button or item, which sets every svg in it to 16px. */
 function HexMark({ tone = "brand", className, children, ...props }: React.ComponentProps<"span"> & { tone?: HexTone | "brand" }) {
