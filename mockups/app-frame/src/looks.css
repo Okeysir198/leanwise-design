@@ -1,23 +1,45 @@
-/* Colour proposals of the mock-up, chosen with its Colours switch; "now" is the design system as released. */
-:root[data-look="bright"]:not(.dark) {
-  --primary: oklch(0.53 0.094 213); --ring: var(--primary); --sidebar-primary: var(--primary);
-  --primary-deep: oklch(0.53 0.094 213); --primary-bright: oklch(0.655 0.112 205);
-  --selected: oklch(0.93 0.055 205); --sidebar-accent: oklch(0.93 0.055 205); --muted: oklch(0.965 0.022 205);
+/* Colour proposals of the mock-up, chosen with its Colours switch; "now" is the design system as released.
+   All keep the brand teal as the only brand colour and draw every fill flat: no gradient, no shine. */
+:root:is([data-look="solid"], [data-look="calm"]) {
+  --primary-deep: var(--primary); --primary-bright: var(--primary);
+  [data-slot="hex-board"] path[fill^="url("] { display: none; }
+  [data-slot="hex-mark"] > span, [data-slot="meter"] span { background-image: none; }
+  [data-slot="meter"] span > span { background-color: var(--primary); }
+  [data-slot="stat-trend"] path { &[fill^="url("] { fill: currentColor; opacity: 0.14; } &[stroke^="url("] { stroke: currentColor; } }
+  [data-slot="hex-gauge"] path[stroke^="url("] { stroke: currentColor; }
+  [data-slot="feature-card"] { background: var(--teal); color: white; --gauge-to: white !important; }
+  --teal: #0C727B;
 }
-:root[data-look="bright"].dark, :root[data-look="sea"].dark {
-  --background: oklch(0.2 0.045 252); --card: oklch(0.255 0.055 252); --popover: oklch(0.275 0.058 252); --sidebar: oklch(0.175 0.042 252);
-  --muted: oklch(0.31 0.058 250); --field: oklch(0.29 0.055 250); --secondary: oklch(0.36 0.065 240); --border: oklch(0.36 0.06 240);
-  --primary: oklch(0.8 0.13 208); --ring: var(--primary); --sidebar-primary: var(--primary);
-  --selected: oklch(0.36 0.075 225); --sidebar-accent: oklch(0.34 0.07 225); --row-hover: oklch(0.31 0.06 240);
-  --primary-deep: oklch(0.6 0.115 220); --primary-bright: oklch(0.87 0.13 200);
+/* Dark: a deeper ground, so that the teal glows without a shine. */
+:root:is([data-look="solid"], [data-look="calm"]).dark {
+  --background: oklch(0.2 0.032 225); --card: oklch(0.255 0.038 222); --popover: oklch(0.275 0.04 222); --sidebar: oklch(0.175 0.03 225);
+  --muted: oklch(0.31 0.042 220); --field: oklch(0.29 0.04 222); --secondary: oklch(0.36 0.055 212); --border: oklch(0.37 0.045 215);
+  --primary: oklch(0.78 0.125 200); --ring: var(--primary); --sidebar-primary: var(--primary);
+  --selected: oklch(0.38 0.062 208); --sidebar-accent: oklch(0.36 0.06 208); --row-hover: oklch(0.31 0.045 215);
 }
-:root[data-look="sea"]:not(.dark) {
-  --primary-deep: oklch(0.52 0.155 253); --primary-bright: oklch(0.655 0.112 205);
-  --selected: oklch(0.935 0.045 215); --sidebar-accent: oklch(0.935 0.045 215);
+/* Solid: the panel itself is the brand colour, in both themes; white, pale teal, yellow and coral stand on it. */
+:root:is([data-look="solid"], [data-look="calm"]) :is([data-slot="work-panel"], [data-slot="login-aside"]) {
+  background: var(--teal); box-shadow: none; color: white;
+  --foreground: white; --muted-foreground: oklch(0.94 0.03 200); --background: oklch(0.25 0.05 215);
+  --primary: oklch(0.87 0.075 198); --primary-foreground: oklch(0.3 0.06 210);
+  --primary-deep: var(--primary); --primary-bright: var(--primary);
+  --warning: #FCB603; --destructive-bright: oklch(0.72 0.16 28); --ring: white;
+  .lw-site-brand { filter: brightness(0) invert(1); }
+  [data-slot="button"] { background: white; color: var(--teal); }
 }
-:root[data-look="sea"].dark { --primary-deep: oklch(0.6 0.16 255); }
-/* The two filled surfaces: a pale wash behind the picture, blue to cyan on the one filled card. */
-:root[data-look="sea"]:not(.dark) :is([data-slot="work-panel"], [data-slot="login-aside"]) { background: linear-gradient(135deg, oklch(0.985 0.012 205), oklch(0.93 0.05 220)); }
-:root[data-look="sea"].dark :is([data-slot="work-panel"], [data-slot="login-aside"]) { background: linear-gradient(135deg, oklch(0.36 0.12 257), oklch(0.24 0.055 252)); }
-:root[data-look="sea"].dark [data-slot="feature-card"] { background: linear-gradient(30deg, oklch(0.42 0.15 257), oklch(0.55 0.11 215)); }
-:root[data-look="sea"]:not(.dark) [data-slot="feature-card"] { background: linear-gradient(30deg in oklch, oklch(0.5 0.16 255), oklch(0.655 0.112 205)); }
+/* Calm: warm paper, soft ink and one large teal surface. Around it only what can be pressed is teal. */
+:root[data-look="calm"]:not(.dark) {
+  --background: oklch(0.979 0.007 92); --sidebar: oklch(0.965 0.009 92); --card: oklch(0.995 0.003 92); --popover: oklch(0.995 0.003 92);
+  --foreground: oklch(0.3 0.012 80); --sidebar-foreground: var(--foreground); --card-foreground: var(--foreground); --popover-foreground: var(--foreground);
+  --muted: oklch(0.95 0.01 92); --muted-foreground: oklch(0.49 0.014 80); --border: oklch(0.895 0.012 90); --sidebar-border: oklch(0.895 0.012 90);
+  --row-hover: oklch(0.95 0.01 92); --selected: oklch(0.915 0.015 90); --selected-foreground: var(--foreground); --sidebar-accent: oklch(0.915 0.015 90); --sidebar-accent-foreground: var(--foreground);
+  --secondary: oklch(0.935 0.02 195); --field: oklch(0.995 0.003 92); --scrollbar: oklch(0.78 0.012 90); --scrollbar-subtle: oklch(0.87 0.012 90);
+}
+:root[data-look="calm"].dark {
+  --background: oklch(0.225 0.006 85); --sidebar: oklch(0.2 0.006 85); --card: oklch(0.268 0.007 85); --popover: oklch(0.285 0.007 85);
+  --foreground: oklch(0.93 0.01 90); --sidebar-foreground: var(--foreground); --card-foreground: var(--foreground); --popover-foreground: var(--foreground); --muted-foreground: oklch(0.76 0.012 88);
+  --muted: oklch(0.31 0.008 85); --border: oklch(0.37 0.01 85); --sidebar-border: oklch(0.31 0.008 85); --row-hover: oklch(0.31 0.008 85);
+  --selected: oklch(0.36 0.012 85); --sidebar-accent: oklch(0.34 0.012 85); --sidebar-accent-foreground: var(--foreground); --secondary: oklch(0.36 0.03 200); --field: oklch(0.29 0.007 85); --scrollbar: oklch(0.5 0.012 85); --scrollbar-subtle: oklch(0.42 0.01 85);
+}
+:root[data-look="calm"] [data-slot="stat-trend"] path[fill^="url("] { opacity: 0.08; }
+:root[data-look="calm"] [data-slot="card"] { box-shadow: none; }
