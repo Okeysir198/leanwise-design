@@ -64,6 +64,6 @@ ${extra}<meta name="viewport" content="width=device-width, initial-scale=1">
 </html>
 `;
 fs.writeFileSync(path.join(DIST, "index.html"), page("stage", "App frame and sign-in",
-  `<meta name="claude:search" content="Clickable mock-up of one shared app frame and sign-in for LeanWise Chat, Time, Inspect, Vision and Quality. Switch the app, the screen, phone or computer, light or dark, Vietnamese or English. Shows the phone header and full-screen menu, the sidebar, the company switcher, sign-in, sign-up and errors. Sample data only.">\n`));
+  `<meta name="claude:search" content="Clickable mock-up of one shared app frame and sign-in for LeanWise Chat, Time, Inspect, Vision and Quality. Switch the app, the screen, phone or computer, light or dark, Vietnamese or English. Shows the phone header and full-screen menu, the sidebar, the account menu, reports, sign-in, sign-up and errors. Sample data only.">\n`));
 fs.writeFileSync(path.join(DIST, "app.html"), page("app", "LeanWise app"));
 for (const f of fs.readdirSync(DIST)) console.log(f, fs.statSync(path.join(DIST, f)).size);
