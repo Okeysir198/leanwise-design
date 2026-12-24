@@ -295,6 +295,18 @@ test("stat-card: the change stands at the top right of a wide card and under the
   for (const c of ["order-2", "@min-[16rem]/stat:order-none", "bg-success-soft"]) assert.ok(tag.includes(c), c);
 });
 
+test("app-shell: every nav item goes through the app's own link, with its address, state and the menu button's look", async () => {
+  const nav = [{ items: [{ title: "Studies", url: "/studies", isActive: true }] }, { label: "More", items: [{ title: "Users", url: "/users" }] }];
+  const html = await renderTree("registry/blocks/app-shell.tsx", (M, h) => h(M.AppShell, { nav, linkAs: ({ href, ...rest }) => h("a", { "data-router": "", href, ...rest }) }));
+  const links = html.match(/<a data-router=""[^>]*>/g);
+  assert.equal(links.length, 2);
+  assert.match(links[0], /href="\/studies"/);
+  assert.match(links[0], /aria-current="page"/);
+  for (const link of links) assert.match(link, /data-slot="sidebar-menu-button"/);
+  assert.equal((html.match(/<a /g)).length, 2, "no plain link beside them");
+  assert.match(html, /data-slot="sidebar-inset"[^>]*class="[^"]*min-w-0/);
+});
+
 test("app-shell: the fold button and the sidebar's edge take the app's own words", async () => {
   const html = await renderBlock("registry/blocks/app-shell.tsx", "AppShell", { nav: [], toggleLabel: "Thu gọn menu" });
   for (const slot of ["sidebar-trigger", "sidebar-rail"]) {

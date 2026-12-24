@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.0.0
+npm i github:Okeysir198/leanwise-design#v8.1.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.0.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.1.0/r/{name}.json"
   }
 }
 ```
@@ -297,7 +297,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 
 | Block | What it is |
 |---|---|
-| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language |
+| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language |
 | `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md` |
 | `company-label` | Which company the person works in, at the top of the `user-menu` or on an invitation |
 | `user-menu` | The person signed in, their company and their menu: a sidebar row; `UserLabel` heads the phone's menu |
@@ -377,7 +377,7 @@ import google from "@leanwise/design/assets/providers/google.svg"
   on `html`, in `@layer base`). A scroll area of your own takes
   `scroll-pb-(--bottom-clear)`.
 - **Every word is a prop**: `note`, `undoLabel`, `saveLabel`; `progress(done, total)` and `doneLabel`.
-  `BottomNav` and `SetupChecklist` take `linkAs`.
+  `AppShell`, `BottomNav` and `SetupChecklist` take `linkAs`.
 
 ### Toasts, loading and tables on a phone
 

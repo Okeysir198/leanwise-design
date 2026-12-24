@@ -33,7 +33,8 @@ const has = (part: React.ReactNode) => part != null && part !== false
 /* One thing with its state, on one calm surface, every part in the same place in every app: icon, title
    and description at the top left, the badge at the top right, `children` in the middle, more information
    at the bottom left. With `href` the whole card is the link, and an arrow at the bottom right says so
-   where no button stands. */
+   where no button stands; only `actions` can then hold something else to press. It takes its width from its
+   place: a grid, or a width of its own in a flex row. */
 function InfoCard({ icon, tone = "brand", title, as: Title = "div", href, linkAs: Link = "a", description, badge, info, actions, children, className, ...props }: InfoCardProps) {
   const foot = has(info) || has(actions) || href != null
   return (

@@ -34,6 +34,8 @@ type AppShellProps = React.ComponentProps<typeof SidebarProvider> & {
   /** Sidebar header: logo, team switcher. */
   brand?: React.ReactNode
   nav: AppShellNavGroup[]
+  /** The router's Link for the nav, so a page change does not reload the app; it gets `href`, `children` and what the stock menu button passes. */
+  linkAs?: React.ElementType
   /** Sidebar footer: the user menu. */
   footer?: React.ReactNode
   /** Header, after the trigger: a stock Breadcrumb. */
@@ -50,7 +52,7 @@ type AppShellProps = React.ComponentProps<typeof SidebarProvider> & {
 const COLLAPSED_BRAND = "group-data-[collapsible=icon]:[&_.lw-site-brand]:justify-center group-data-[collapsible=icon]:[&_.lw-site-brand]:px-0 group-data-[collapsible=icon]:[&_.lw-site-brand-name]:sr-only!"
 
 /* The shape of the stock sidebar-07 block, with the nav passed in as data. */
-function AppShell({ brand, nav, footer, breadcrumb, actions, phoneHeader, toggleLabel = "Toggle sidebar", children, ...props }: AppShellProps) {
+function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions, phoneHeader, toggleLabel = "Toggle sidebar", children, ...props }: AppShellProps) {
   /* `signedIn && <AppHeader />` may be false: then the shell keeps its own header. */
   const phone = Boolean(phoneHeader)
   return (
@@ -66,10 +68,10 @@ function AppShell({ brand, nav, footer, breadcrumb, actions, phoneHeader, toggle
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={item.isActive} tooltip={typeof item.badge === "string" || typeof item.badge === "number" ? `${item.title} (${item.badge})` : item.title}>
-                      <a href={item.url} aria-current={item.isActive ? "page" : undefined}>
+                      <Link href={item.url} aria-current={item.isActive ? "page" : undefined}>
                         {item.icon && <item.icon />}
                         <span>{item.title}</span>
-                      </a>
+                      </Link>
                     </SidebarMenuButton>
                     {item.badge != null && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
                   </SidebarMenuItem>
@@ -81,7 +83,8 @@ function AppShell({ brand, nav, footer, breadcrumb, actions, phoneHeader, toggle
         {footer != null && <SidebarFooter>{footer}</SidebarFooter>}
         <SidebarRail aria-label={toggleLabel} title={toggleLabel} />
       </Sidebar>
-      <SidebarInset>
+      {/* A wide child scrolls inside the page instead of widening it. */}
+      <SidebarInset className="min-w-0">
         {phone && <div className="contents md:hidden">{phoneHeader}</div>}
         <header className={cn("flex h-16 shrink-0 items-center gap-2 px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12", phone && "max-md:hidden")}>
           <SidebarTrigger aria-label={toggleLabel} className="-ml-1.5" />
