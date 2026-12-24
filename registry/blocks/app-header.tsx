@@ -16,7 +16,7 @@ type AppHeaderItem = {
 }
 
 /* An app's header on a phone, the site-header's bar and full-screen menu: brand, one main action,
-   the person's picture, and a menu with `top` (CompanySwitcher inline), the pages, and `footer`
+   the person's picture, and a menu with `top` (CompanyLabel), the pages, and `footer`
    (AppHeaderRow: language, dark mode, sign-out). From md up use AppShell instead. The menu is a native
    <details>, so it opens before any script; `closeKey` (the path) closes it after a client-side
    navigation. Styled by marketing.css. */

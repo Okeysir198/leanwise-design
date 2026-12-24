@@ -264,7 +264,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 |---|---|
 | `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive` |
 | `app-header` | An app's header on a phone: brand, one action, the person, and a full-screen menu; `app-shell` takes over from `md` |
-| `company-switcher` | Which company the app shows: a dropdown in the sidebar, or `inline` in a phone's menu |
+| `company-label` | Which company the person works in, at the top of the sidebar or of a phone's menu |
 | `user-menu` | The person signed in and their menu: a sidebar row, or `compact` for the phone's header |
 | `work-panel` | The top of a start page: what needs the person, one button, and all the work as a `hex-board` |
 | `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
