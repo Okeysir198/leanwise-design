@@ -28,8 +28,8 @@ function WorkPanel({ title, action, cells, states, label, rows = 4, className, .
         {action}
         <HexLegend items={legend} className="max-lg:hidden" />
       </div>
-      <HexBoard cells={cells} rows={rows} label={`${label}: ${legend.map((l) => `${l.label} ${l.value}`).join(", ")}`} caption={label} className="max-md:items-center max-md:gap-1 max-md:text-center max-md:[&>svg]:max-h-[17svh]" />
-      <HexLegend items={legend} className="max-md:justify-center max-md:gap-x-5 lg:hidden" />
+      <HexBoard cells={cells} rows={rows} label={`${label}: ${legend.map((l) => `${l.label} ${l.value}`).join(", ")}`} caption={label} className="max-md:items-center max-md:gap-1 max-md:text-center max-md:[&>svg]:max-h-[16svh]" />
+      <HexLegend items={legend} className="lg:hidden" />
     </section>
   )
 }

@@ -74,19 +74,19 @@ function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...pr
   )
 }
 
-/* The counts of a board, each with the cell it stands for. */
+/* The counts of a board, each with the cell it stands for, in equal columns so that a long label moves
+   no other count: the cell and its number, the label below, centred on a phone. A done cell has a tick
+   here only: on the board, where most cells are done, the plain ones let the dot and the cross stand out. */
 function HexLegend({ items, className, ...props }: Omit<React.ComponentProps<"ul">, "children"> & {
   items: { tone: HexTone; label: React.ReactNode; value: React.ReactNode }[]
 }) {
   return (
-    <ul data-slot="hex-legend" className={cn("flex flex-wrap gap-x-6 gap-y-3", className)} {...props}>
+    <ul data-slot="hex-legend" className={cn("grid w-fit max-w-full auto-cols-fr grid-flow-col gap-x-6 max-md:w-full max-md:gap-x-2", className)} {...props}>
       {items.map((it, i) => (
-        <li key={i} className="flex items-center gap-2.5">
-          <svg viewBox="-31 -27 62 54" aria-hidden="true" className="h-6 w-7 shrink-0"><path d={HEX} strokeWidth="2" className={FILL[it.tone]} /><Mark tone={it.tone} /></svg>
-          <span className="flex flex-col">
-            <span className="text-xl leading-6 font-semibold tabular-nums">{it.value}</span>
-            <span className="text-muted-foreground text-xs">{it.label}</span>
-          </span>
+        <li key={i} className="flex min-w-0 flex-wrap content-start items-center gap-x-2 gap-y-0.5 max-md:justify-center">
+          <svg viewBox="-31 -27 62 54" aria-hidden="true" className="h-6 w-7 shrink-0"><path d={HEX} strokeWidth="2" className={FILL[it.tone]} />{it.tone === "done" ? <path d="M-9 0-3 6 9-6" className="fill-none stroke-(--hex-alert-ink,var(--background))" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /> : <Mark tone={it.tone} />}</svg>
+          <span className="text-xl leading-6 font-semibold tabular-nums">{it.value}</span>
+          <span className="text-muted-foreground basis-full text-xs max-md:text-center">{it.label}</span>
         </li>
       ))}
     </ul>

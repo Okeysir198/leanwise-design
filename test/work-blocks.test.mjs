@@ -94,8 +94,15 @@ test("work-panel: the counts are those of its cells, in the legend and in the bo
   const html = await renderBlock("registry/blocks/work-panel.tsx", "WorkPanel", { title: "1 waits", cells, states: { done: "Passed", wait: "Waiting" }, label: "Lots" });
   assert.match(html, /aria-label="Lots: Passed 2, Waiting 1"/);
   assert.match(html, /data-slot="work-panel" class="bg-panel text-panel-foreground/);
-  for (const [part, cls] of [[/<div class="([^"]*items-start[^"]*)"/, "max-md:items-center"], [/data-slot="hex-board" class="([^"]*)"/, "max-md:items-center"], [/data-slot="hex-legend" class="([^"]*lg:hidden)"/, "max-md:justify-center"]])
+  for (const [part, cls] of [[/<div class="([^"]*items-start[^"]*)"/, "max-md:items-center"], [/data-slot="hex-board" class="([^"]*)"/, "max-md:items-center"], [/data-slot="hex-legend" class="([^"]*lg:hidden)"/, "auto-cols-fr"]])
     assert.ok([...html.matchAll(new RegExp(part, "g"))].some((m) => m[1].includes(cls)), `${cls}: a part is not centred on a phone`);
+});
+
+test("hex-legend: every state has its own mark, a done one too", async () => {
+  const html = await renderBlock("registry/blocks/hex-board.tsx", "HexLegend", { items: ["done", "wait", "alert"].map((tone) => ({ tone, label: tone, value: 1 })) });
+  const marks = html.match(/<svg.*?<\/svg>/g).map((svg) => svg.replace(/<svg[^>]*><path[^>]*>(<\/path>)?/, "").replace("</svg>", ""));
+  assert.equal(marks.length, 3);
+  assert.ok(marks.every(Boolean) && new Set(marks).size === 3, marks.join("\n"));
 });
 
 test("code-input: as many sides are drawn as digits typed; a wrong code says so to the field", async () => {
