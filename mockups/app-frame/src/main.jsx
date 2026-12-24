@@ -48,7 +48,7 @@ function Shown({ s, send }) {
   const down = React.useRef(false)
   React.useEffect(() => { down.current = true; setMode(s.theme); down.current = false }, [s.theme, setMode])
   React.useEffect(() => { root.lang = s.lang }, [s.lang])
-  React.useEffect(() => { root.dataset.look = s.look }, [s.look])
+  React.useEffect(() => { root.dataset.look = s.look === "now" ? "now" : "new"; root.toggleAttribute("data-pattern", s.look === "pattern") }, [s.look])
   React.useEffect(() => { window.scrollTo(0, 0) }, [s.app, s.screen, s.page])
   React.useEffect(() => {
     const on = (e) => { if (!down.current) send({ theme: e.detail.resolved }) }
@@ -136,7 +136,7 @@ function Stage() {
           {group(device, setDevice, "Device", [["phone", "Phone"], ["desk", "Computer"], ...(wide >= 860 ? [["both", "Both"]] : [])])}
           {group(s.lang, (lang) => setS((o) => ({ ...o, lang })), "Language", [["vi", "VI"], ["en", "EN"]])}
           {group(s.theme, (theme) => setS((o) => ({ ...o, theme })), "Theme", [["light", "Light"], ["dark", "Dark"]])}
-          {group(s.look, (look) => setS((o) => ({ ...o, look })), "Colours", [["now", "Colours now"], ["new", "New colours"]])}
+          {group(s.look, (look) => setS((o) => ({ ...o, look })), "Colours", [["now", "Colours now"], ["new", "New colours"], ["pattern", "With pattern"]])}
         </div>
       </header>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

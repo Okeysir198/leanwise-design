@@ -10,7 +10,7 @@
 }
 /* Light: a very light teal white under white cards, and one solid teal surface on a page. */
 :root[data-look="new"]:not(.dark) {
-  --background: oklch(0.991 0.005 200); --sidebar: oklch(0.991 0.005 200); --field: white;
+  --background: oklch(0.995 0.003 200); --sidebar: oklch(0.995 0.003 200); --field: white;
   --foreground: oklch(0.26 0.035 225); --card-foreground: var(--foreground); --popover-foreground: var(--foreground); --sidebar-foreground: var(--foreground);
   --muted: oklch(0.968 0.013 200); --border: oklch(0.9 0.019 203); --sidebar-border: var(--border);
   --selected: oklch(0.92 0.038 202); --sidebar-accent: oklch(0.92 0.038 202); --row-hover: oklch(0.968 0.013 200);
@@ -27,10 +27,26 @@
 }
 /* Dark: the navy stays. Clearer steps from ground to card, a livelier teal, and flat navy surfaces. */
 :root[data-look="new"].dark {
-  --background: oklch(0.268 0.058 251); --sidebar: oklch(0.238 0.053 251); --card: oklch(0.328 0.064 250); --popover: oklch(0.345 0.066 250);
-  --muted: oklch(0.375 0.066 248); --field: oklch(0.365 0.064 249); --secondary: oklch(0.43 0.075 236); --border: oklch(0.45 0.068 242); --sidebar-border: oklch(0.36 0.062 246);
+  --muted-foreground: oklch(0.83 0.03 211); --background: oklch(0.29 0.061 251); --sidebar: oklch(0.26 0.056 251); --card: oklch(0.348 0.067 250); --popover: oklch(0.365 0.069 250);
+  --muted: oklch(0.392 0.068 248); --field: oklch(0.382 0.066 249); --secondary: oklch(0.44 0.077 236); --border: oklch(0.465 0.07 242); --sidebar-border: oklch(0.375 0.064 246);
   --primary: oklch(0.81 0.115 203); --ring: var(--primary); --sidebar-primary: var(--primary); --input: oklch(0.7 0.09 208);
-  --selected: oklch(0.43 0.078 226); --sidebar-accent: oklch(0.4 0.076 229); --row-hover: oklch(0.375 0.066 246);
+  --selected: oklch(0.43 0.078 226); --sidebar-accent: oklch(0.415 0.077 229); --row-hover: oklch(0.392 0.068 246);
   --warning: #FCB603;
-  :is([data-slot="work-panel"], [data-slot="login-aside"], [data-slot="feature-card"]) { background: oklch(0.41 0.105 251); --gauge-to: var(--primary) !important; }
+  :is([data-slot="work-panel"], [data-slot="login-aside"], [data-slot="feature-card"]) { background: oklch(0.43 0.11 251); --muted-foreground: oklch(0.88 0.03 211); --gauge-to: var(--primary) !important; }
+}
+/* The logo's honeycomb, very light: behind the page, and on the solid surfaces. Cards, menu and header stay plain. */
+:root[data-look="new"][data-pattern][data-pattern] {
+  --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96'%3E%3Cpath d='M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98' fill='none' stroke='%230C727B' stroke-opacity='0.07' stroke-width='1.2'/%3E%3C/svg%3E"); --comb-solid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96'%3E%3Cpath d='M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98' fill='none' stroke='%23ffffff' stroke-opacity='0.08' stroke-width='1.2'/%3E%3C/svg%3E");
+  :is([data-slot="sidebar-inset"], [data-slot="login-aside"] + div) { background-image: var(--comb); }
+  :is([data-slot="work-panel"], [data-slot="login-aside"]) { background-image: var(--comb-solid); }
+  &.dark { --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96'%3E%3Cpath d='M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98' fill='none' stroke='%23ffffff' stroke-opacity='0.035' stroke-width='1.2'/%3E%3C/svg%3E"); --comb-solid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='51.96'%3E%3Cpath d='M0 25.98H15L30 0H60L75 25.98H90M15 25.98L30 51.96H60L75 25.98' fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='1.2'/%3E%3C/svg%3E"); }
+}
+/* Tables: the header is a flat band in the brand hue with strong labels; the lines between rows are finer than the card's edge. */
+:root[data-look="new"] {
+  --band: oklch(0.945 0.028 202); --band-ink: oklch(0.38 0.06 212); --row-line: oklch(0.935 0.013 203);
+  &.dark { --band: oklch(0.425 0.078 238); --band-ink: oklch(0.93 0.035 205); --row-line: oklch(0.415 0.06 245); }
+  [data-slot="table-header"] { background-color: var(--band); }
+  [data-slot="table-header"] [data-slot="table-row"] { border-color: transparent; background-color: transparent; }
+  [data-slot="table-header"] [data-slot="table-head"].text-foreground { color: var(--band-ink); font-weight: 600; }
+  [data-slot="table-body"] [data-slot="table-row"] { border-color: var(--row-line); }
 }
