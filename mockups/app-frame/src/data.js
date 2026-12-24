@@ -214,6 +214,7 @@ export const SCREENS = [
   ["In the app", [
     ["home", "Start page", "Move over the cells. Open a row in the list or the user picture."],
     ["reports", "Reports", "Statistic cards and a table: one filled card, four white ones."],
+    ["buttons", "Buttons", "The five kinds side by side. Move over them, or go through them with the Tab key."],
     ["menu", "Menu open", "Phone: the full-screen menu. Computer: the user menu."],
   ]],
   ["Sign in", [

@@ -203,6 +203,26 @@ function First({ app }) {
   )
 }
 
+/* Every kind of button with what it is for, in the order of its weight. */
+function Buttons({ app }) {
+  const { t, x } = useMock()
+  const kinds = [
+    [t("Main action of the page, once", "Việc chính của trang, chỉ một nút"), <Button className={`${CTA} h-10 px-4`}><app.action.icon />{x(app.action.label)}</Button>],
+    [t("First choice", "Lựa chọn thứ nhất"), <Button className="h-10 px-4">{t("Save", "Lưu")}</Button>],
+    [t("Second choice, beside the first", "Lựa chọn thứ hai, cạnh nút thứ nhất"), <Button variant="outline" className="h-10 px-4">{t("Invite colleagues", "Mời đồng nghiệp")}</Button>],
+    [t("Small tool in a list or table", "Công cụ nhỏ trong danh sách hoặc bảng"), <Button variant="secondary" className="h-10 px-4">{t("Filter", "Lọc")}</Button>],
+    [t("Least important", "Ít quan trọng nhất"), <Button variant="ghost" className="h-10 px-4">{t("Cancel", "Hủy")}</Button>],
+  ]
+  return (
+    <>
+      <h1 className="headline text-3xl">{t("Buttons", "Nút bấm")}</h1>
+      <Card><CardContent><ItemGroup className="item-rows">
+        {kinds.map(([name, button]) => <Item key={name} role="listitem" className="px-0"><ItemContent><ItemTitle className="text-base">{name}</ItemTitle></ItemContent><ItemActions>{button}</ItemActions></Item>)}
+      </ItemGroup></CardContent></Card>
+    </>
+  )
+}
+
 /* The report: the number that matters most on the one filled card, four more, and where they come from. */
 function Report({ app }) {
   const { t, x } = useMock()
@@ -255,6 +275,7 @@ function Content({ app, page }) {
   const row = rowOf(app, page)
   if (row) return <Detail app={app} row={row} />
   if (page === app.pages[0].id) return s.company ? <First app={app} /> : <><Now app={app} /><Rows app={app} /></>
+  if (page === "buttons") return <Buttons app={app} />
   if (page === "reports" && !s.company) return <Report app={app} />
   const title = page === "action" ? app.action.label : page === "account" ? ["My account", "Tài khoản của tôi"] : app.pages.find((p) => p.id === page).title
   return (
@@ -262,9 +283,8 @@ function Content({ app, page }) {
       <h1 className="headline text-3xl">{x(title)}</h1>
       <StateView
         state="empty" className="bg-card border"
-        title={t("Not part of this mock-up", "Không có trong bản mẫu này")}
-        description={t("Look at the start page, or open a row in its list.", "Hãy xem trang đầu, hoặc mở một dòng trong danh sách.")}
-        action={<Button variant="outline" onClick={() => send({ page: null })}>{t("Back to the start page", "Về trang đầu")}</Button>}
+        title={t("Not in this mock-up", "Chưa có trong bản mẫu")}
+        action={<Button variant="outline" onClick={() => send({ page: null })}>{t("Go to start", "Về trang đầu")}</Button>}
       />
     </>
   )
@@ -274,8 +294,8 @@ export function Frame() {
   const { s, send, t, x } = useMock()
   const phone = useIsMobile()
   const app = { ...APPS[s.app], id: s.app }
-  const asked = s.page ?? (s.screen === "reports" ? "reports" : null)
-  const page = asked && (rowOf(app, asked) || asked === "action" || asked === "account" || app.pages.some((p) => p.id === asked)) ? asked : app.pages[0].id
+  const asked = s.page ?? (["reports", "buttons"].includes(s.screen) ? s.screen : null)
+  const page = asked && (rowOf(app, asked) || asked === "action" || asked === "buttons" || asked === "account" || app.pages.some((p) => p.id === asked)) ? asked : app.pages[0].id
   const tabs = s.tabs ? app.pages.filter((p) => p.tab) : []
   if (phone) {
     return (
@@ -294,7 +314,7 @@ export function Frame() {
       brand={<Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem]" />}
       nav={[{ items: app.pages.map((p) => ({ title: x(p.title), url: `#${p.id}`, icon: p.icon, isActive: p.id === page, badge: s.company ? undefined : p.badge })) }]}
       footer={<Person />}
-      breadcrumb={rowOf(app, page) ? <Trail app={app} page={page} /> : <span className="text-sm font-semibold">{current ? x(current.title) : null}</span>}
+      breadcrumb={rowOf(app, page) ? <Trail app={app} page={page} /> : <span className="text-sm font-semibold">{current ? x(current.title) : page === "buttons" ? t("Buttons", "Nút bấm") : null}</span>}
       actions={<Button className={CTA} onClick={() => send({ page: "action", screen: "home" })}><app.action.icon />{x(app.action.label)}</Button>}
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 md:gap-6"><Content app={app} page={page} /></div>
