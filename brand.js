@@ -5,7 +5,7 @@
  *   <div style={brandVars(org?.accent, resolvedTheme)}>…</div>
  *
  * One hex in, the shadcn brand vars out: --primary, --primary-foreground,
- * --ring, their sidebar twins, --primary-deep and --primary-bright, --selected-link and the --brand-50..900 ramp. Scope the result to
+ * --ring, their sidebar twins, --panel and what reads on it, --selected-link and the --brand-50..900 ramp. Scope the result to
  * the workspace element, not <html>. Returns {} when there is no usable colour,
  * so the LeanWise theme applies unchanged.
  *
@@ -15,7 +15,9 @@
  */
 
 const L_MIN = 0.38, L_MAX = 0.52, C_MIN = 0.04, C_ACHROMATIC = 0.02;
-const DARK_L = 0.725;
+const DARK_L = 0.795;
+/* White on the solid surface: room for the lighter fill of a hovered button. */
+const PANEL_MIN = { light: 5.62, dark: 7.4 };
 const WHITE = "#FFFFFF", NAVY = "#152B45", DARK_BG = "#0E1E33";
 
 /* Lightness of every ramp tier; 600 is the anchor. Chroma is a share of the anchor's. */
@@ -134,10 +136,15 @@ export function brandVars(hex, scheme = "light") {
   out["--primary"] = primary;
   out["--primary-foreground"] = ink;
   out["--ring"] = primary;
-  /* The two ends of the light on the hexagons, around the primary. */
-  const [L, C, H] = rgbToOklch(parseHex(primary));
-  out["--primary-deep"] = paint([scheme === "dark" ? L - 0.15 : L - 0.045, C, H]);
-  out["--primary-bright"] = paint([scheme === "dark" ? 0.89 : 0.64, C * 1.35, H]);
+  /* The solid surface, its quiet ink and a done hexagon on it. */
+  const [, C, H] = anchor;
+  /* Darkened until white on it, on a hovered button too, and the amber and red hexagons read. */
+  let l = scheme === "dark" ? 0.41 : anchor[0];
+  const panel = () => paint([l, scheme === "dark" ? C * 1.3 : C, H]);
+  while (contrast(panel(), WHITE) < PANEL_MIN[scheme === "dark" ? "dark" : "light"]) l -= 0.005;
+  out["--panel"] = panel();
+  out["--panel-muted-foreground"] = paint([scheme === "dark" ? 0.88 : 0.95, 0.03, H]);
+  out["--panel-tile"] = scheme === "dark" ? primary : paint([0.87, C, H]);
   out["--sidebar-primary"] = primary;
   out["--sidebar-primary-foreground"] = ink;
   out["--sidebar-ring"] = primary;

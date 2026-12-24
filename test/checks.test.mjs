@@ -41,12 +41,17 @@ test("contrast: sabotage goes red", () => {
   fails(p, /light: --chart-3-foreground on --background/);
   p = clone(); p.themes.dark["accent-border"] = p.themes.dark.accent;
   fails(p, /dark: --accent-border vs --accent/);
-  p = clone(); p.themes.dark["selected-muted-foreground"] = p.themes.dark["muted-foreground"];
-  fails(p, /dark: --selected-muted-foreground on --selected is 3\.7/);
+  p = clone(); p.themes.dark["selected-muted-foreground"] = "oklch(0.75 0.03 211)";
+  fails(p, /dark: --selected-muted-foreground on --selected is 3\./);
   for (const t of ["light", "dark"]) {
-    p = clone(); p.themes[t]["selected-link"] = p.themes[t].primary;
+    p = clone(); p.themes[t]["selected-link"] = t === "light" ? "oklch(0.55 0.08 205)" : "oklch(0.7 0.09 205)";
     fails(p, new RegExp(`${t}: --selected-link on --selected `));
   }
+  p = clone(); p.themes.light.panel = "oklch(0.62 0.1 205)";
+  fails(p, /light: --panel-foreground on --panel /);
+  fails(p, /light: --panel on --panel-foreground\/90@panel/);
+  p = clone(); p.themes.dark["panel-tile"] = p.themes.dark.panel;
+  fails(p, /dark: --panel-tile vs --panel/);
   p = clone(); delete p.themes.dark.info;
   fails(p, /dark: role --info is missing/);
 });
@@ -54,13 +59,24 @@ test("contrast: sabotage goes red", () => {
 /* Stock's own hover fills must stay red, or the override that replaces them proves nothing. */
 test("contrast: the label of a hovered button is measured on its hover fill", () => {
   for (const [k, stock, re] of [
-    ["primary", 80, /light: --primary-foreground on --primary\/80@background is 3\.8/],
     ["destructive", 20, /light: --destructive on --destructive\/20@card/],
-    ["destructiveDark", 30, /dark: --destructive on --destructive\/30@card/],
   ]) {
     const shipped = HOVER_FILL[k];
     try { HOVER_FILL[k] = stock; fails(clone(), re); } finally { HOVER_FILL[k] = shipped; }
   }
+});
+
+test("contrast: a hovered primary, amber, secondary and panel button is measured", () => {
+  let p = clone(); p.themes.light.foreground = "oklch(1 0 0)";
+  fails(p, /light: --primary-foreground on --primary\/84@foreground/);
+  p = clone(); p.themes.light["cta-foreground"] = "#0C727B";
+  fails(p, /light: --cta-foreground on --black\/6@cta/);
+  p = clone(); p.themes.light["panel-tile"] = "oklch(0.7 0.09 198)";
+  fails(p, /light: --secondary-foreground on --primary\/8@panel-tile/);
+  p = clone(); p.themes.dark["destructive-soft"] = "oklch(0.6 0.12 25)";
+  fails(p, /dark: --destructive on --destructive-soft /);
+  p = clone(); p.themes.dark.accent = "oklch(0.6 0.066 225)";
+  fails(p, /dark: --secondary-foreground on --foreground\/5@primary\/18@accent/);
 });
 
 test("contrast: the extended chart ramp and the syntax roles are required", () => {

@@ -33,6 +33,8 @@ test("save-bar: absent until something changed, its status line always there", a
   assert.deepEqual([...html.matchAll(/<button[^>]*type="(\w+)"/g)].map((m) => m[1]), ["button", "submit"]);
   const saving = await render("save-bar", "SaveBar", { changed: true, saving: true, onUndo() {} });
   assert.equal(count(saving, /<button[^>]*aria-disabled="true"/g), 2);
+  assert.ok(html.includes("lucide-save") && html.includes("lucide-undo-2"), "a button lost its icon");
+  assert.ok(!saving.includes("lucide-save"), "the spinner stands beside the save icon");
   assert.ok(!/\sdisabled=""/.test(saving), "a disabled button drops the focus");
 });
 
@@ -92,8 +94,8 @@ test("the shadcn CLI writes the same rules from leanwise-base", () => {
   }
 });
 
-test("the shadcn CLI writes the hover fills as theme.css does", () => {
-  const fills = (css) => [...stripComments(css).matchAll(/@utility bg-[^{]+\{[^{}]*\{[^}]*\}\s*\}/g)].map((m) => m[0].replace(/\s+/g, " "));
-  assert.equal(fills(cli).length, 3);
+test("the shadcn CLI writes the hover fills, the row grounds and the solid surface as theme.css does", () => {
+  const fills = (css) => [...stripComments(css).matchAll(/@utility bg-[^{]+\{[^]*?\n\}/g)].map((m) => m[0].replace(/\s+/g, " "));
+  assert.equal(fills(cli).length, 9);
   assert.deepEqual(fills(cli), fills(read("theme.css")));
 });

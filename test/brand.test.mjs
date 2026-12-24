@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { brandRamp, brandVars, clampedHex, isInBand, parseHex, contrast, rgbToOklch, oklchToRgb, toHex } from "../brand.js";
 import { themes } from "../src/palette.mjs";
+import { HOVER_FILL } from "../scripts/lib/theme.mjs";
 import { toRgb } from "../scripts/lib/parse.mjs";
 
 test("no usable colour returns {} so the theme applies unchanged", () => {
@@ -46,7 +47,7 @@ test("the ramp has ten tiers, light to dark", () => {
 test("a tenant never owns --accent, and emits only known vars", () => {
   const v = brandVars("#8A2BE2", "dark");
   for (const k of Object.keys(v)) {
-    assert.match(k, /^--(brand-\d+|primary|primary-foreground|ring|sidebar-primary|sidebar-primary-foreground|sidebar-ring|chart-1|chart-1-foreground|primary-border|primary-deep|primary-bright|selected-link)$/);
+    assert.match(k, /^--(brand-\d+|primary|primary-foreground|ring|sidebar-primary|sidebar-primary-foreground|sidebar-ring|chart-1|chart-1-foreground|primary-border|panel|panel-muted-foreground|panel-tile|selected-link)$/);
   }
 });
 
@@ -57,12 +58,31 @@ test("a tenant's chart-1 ink stays readable on the page (>= 4.5:1)", () => {
   }
 });
 
-test("a tenant's hexagons run from deep to bright, and the bright end shows on the card", () => {
+test("a tenant's solid surface carries its text, its hovered buttons and its hexagons, in every hue", () => {
+  const mix = (a, pct, b) => a.map((c, i) => (pct / 100) * c + (1 - pct / 100) * b[i]);
+  for (const scheme of ["light", "dark"]) for (const l of [0.4, 0.5, 0.6, 0.7]) for (const c of [0.03, 0.1, 0.18]) for (let h = 0; h < 360; h += 15) {
+    const v = brandVars(toHex(oklchToRgb([l, c, h])), scheme), t = themes[scheme], at = `${scheme} ${l} ${c} ${h}`;
+    const ink = toRgb(t["panel-foreground"]), panel = parseHex(v["--panel"]);
+    if (scheme === "light") assert.ok(contrast(ink, mix(ink, HOVER_FILL.destructive, panel)) >= 4.5, `hovered button, ${at}`);
+    assert.ok(contrast(v["--panel-muted-foreground"], panel) >= 4.5, `quiet ink, ${at}`);
+    for (const [fill, floor] of [[v["--panel-tile"], 3], [toRgb(t.cta), 3], [toRgb(t["panel-alert"]), 1.5]]) assert.ok(contrast(fill, panel) >= floor, `a hexagon, ${at}`);
+  }
+});
+
+test("a tenant's link and chart ink stay readable on every dark ground (>= 4.5:1)", () => {
   for (const hex of ["#8A2BE2", "#E4572E", "#2E8B57", "#1E90FF", "#FFD700"]) {
-    for (const scheme of ["light", "dark"]) {
-      const v = brandVars(hex, scheme);
-      assert.ok(contrast(v["--primary-bright"], toRgb(themes[scheme].card)) >= 3, `${hex} ${scheme}`);
-      assert.ok(rgbToOklch(parseHex(v["--primary-deep"]))[0] < rgbToOklch(parseHex(v["--primary-bright"]))[0], `${hex} ${scheme}`);
+    const v = brandVars(hex, "dark");
+    for (const s of ["background", "card", "popover"]) for (const ink of ["--primary", "--chart-1-foreground"])
+      assert.ok(contrast(v[ink], toRgb(themes.dark[s])) >= 4.5, `${hex} ${ink} on ${s}: ${contrast(v[ink], toRgb(themes.dark[s])).toFixed(2)}`);
+  }
+});
+
+test("the label of a tenant's outline button reads on every surface, in every hue (>= 4.5:1)", () => {
+  for (const scheme of ["light", "dark"]) for (const l of [0.4, 0.55, 0.7]) for (const c of [0.05, 0.12, 0.2]) for (let h = 0; h < 360; h += 10) {
+    const hex = toHex(oklchToRgb([l, c, h])), ink = brandVars(hex, scheme)["--primary"];
+    for (const s of ["background", "card", "popover", "muted"]) {
+      const r = contrast(ink, toRgb(themes[scheme][s]));
+      assert.ok(r >= 4.5, `${hex} ${scheme} on ${s}: ${r.toFixed(2)}`);
     }
   }
 });

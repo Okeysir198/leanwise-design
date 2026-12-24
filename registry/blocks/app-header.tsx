@@ -50,7 +50,7 @@ function useStepAside(ref: React.RefObject<HTMLElement | null>, menu: React.RefO
    `back` arrow with `title` on a page below one of those; so a page needs no second line for either. The menu holds
    `account` (UserLabel), the pages and `footer` (AppHeaderRow: language, dark mode, sign-out).
    `title` is hidden from a screen reader: keep the page's own <h1>, `max-md:sr-only`.
-   From md up use AppShell instead. The menu is a native
+   From md up AppShell takes over: pass this as its `phoneHeader`. The menu is a native
    <details>, so it opens before any script; `closeKey` (the path) closes it after a client-side
    navigation. Styled by marketing.css. */
 function AppHeader({
@@ -81,6 +81,13 @@ function AppHeader({
   React.useEffect(() => {
     if (menu.current && open !== undefined) menu.current.open = open
   }, [open])
+  /* A phone turned with its menu open: from md up the bar is hidden, and an open menu would still hold the page's scroll. */
+  React.useEffect(() => {
+    const wide = window.matchMedia("(width >= 48rem)")
+    const onChange = () => { if (wide.matches && menu.current) menu.current.open = false }
+    wide.addEventListener("change", onChange)
+    return () => wide.removeEventListener("change", onChange)
+  }, [])
   return (
     <header ref={ref} data-slot="app-header" className={cn("lw-site-header transition-transform duration-200 [--header-h:3.5rem] has-[details[open]]:transition-none not-has-[:focus-visible,details[open]]:data-away:-translate-y-full motion-reduce:transition-none", className)} {...props}>
       <div className="lw-container [--lw-gutter:1rem]!">
