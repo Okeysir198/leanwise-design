@@ -154,7 +154,7 @@ export const themes = {
     "review-border": "#C8C1EF",
     /* Unchecked Switch track: neutral, so off never reads as a dim "on". */
     "switch-track": "oklch(0.64 0.015 230)",
-    /* Field ground: a faint fill under inputs, selects and text areas (muted at half strength over card). */
+    /* Field ground: the fill of inputs, selects and text areas, white in light and a step above the card in dark. */
     "field": "oklch(1 0 0)",
   },
   dark: {
@@ -190,7 +190,7 @@ export const themes = {
     "info": "oklch(0.72 0.1 235)",
     "info-foreground": "oklch(0.22 0.045 248)",
     "panel": "oklch(0.41 0.11 251)",
-    "panel-foreground": "oklch(0.95 0.01 211)",
+    "panel-foreground": "oklch(0.98 0.008 211)",
     "panel-muted-foreground": "oklch(0.88 0.03 211)",
     "panel-tile": "oklch(0.81 0.115 203)",
     "panel-alert": "oklch(0.68 0.18 22)",

@@ -24,8 +24,8 @@ const Mark = ({ tone }: { tone: HexTone }) =>
   : null
 
 /* Work as a honeycomb: one cell per lot, person, conversation or station, filled column by
-   column, so the newest are at the end. The cells arrive once, in that order. `caption` stands under the board and gives way to the label of the cell under the pointer. The board is one
-   image to a screen reader: put the counts in `label`, and beside it as a HexLegend. */
+   column, so the newest are at the end. The cells arrive once, in that order. `caption` stands under the
+   board and gives way to the label of the cell under the pointer. The board is one image to a screen reader: put the counts in `label`, and beside it as a HexLegend. */
 function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...props }: Omit<React.ComponentProps<"figure">, "children"> & {
   cells: HexCell[]
   rows?: number
@@ -60,7 +60,7 @@ function HexBoard({ cells, rows = 4, scale = 1, label, caption, className, ...pr
             <g key={i} data-cell={i} transform={`translate(${30 + col * STEP_X} ${STEP_Y / 2 + (i % rows) * STEP_Y + (col % 2 ? STEP_Y / 2 : 0)}) scale(.92)`}>
               <g
                 className="animate-in fade-in zoom-in-50 fill-mode-backwards origin-center duration-300 [transform-box:fill-box] motion-reduce:animate-none"
-                style={{ animationDelay: `${Math.round(col * wait) + (i % rows) * 20}ms`, }}
+                style={{ animationDelay: `${Math.round(col * wait) + (i % rows) * 20}ms` }}
               >
                 <path d={HEX} className={cn(FILL[c.tone], over === i && "stroke-foreground")} strokeWidth={over === i ? 3 : 1.5} />
                 <Mark tone={c.tone} />

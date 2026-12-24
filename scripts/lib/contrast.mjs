@@ -86,8 +86,12 @@ export function pairsFor(t) {
   }
   /* What bg-panel re-points: the quiet ink, and in light the brand label on a white button, hovered too. */
   pairs.push(["panel-muted-foreground", "panel", FLOORS.text], ["panel", "panel-foreground", FLOORS.text, 1, "light"], ["panel", `panel-foreground/${HOVER_FILL.primary}@panel`, FLOORS.text, 1, "light"]);
-  /* A ghost or outline button under the pointer, and a destructive one, whose label is white there. */
-  pairs.push(["panel-foreground", `panel-foreground/${Math.max(PANEL_HOVER, HOVER_FILL.destructive)}@panel`, FLOORS.text]);
+  /* A hovered destructive button, whose label is white there, and what stands on the muted fill. */
+  pairs.push(["panel-foreground", `panel-foreground/${HOVER_FILL.destructive}@panel`, FLOORS.text]);
+  for (const ink of ["panel-foreground", "panel-muted-foreground"]) pairs.push([ink, `black/${PANEL_HOVER}@panel`, FLOORS.text]);
+  /* A hovered outline Button, Select or NativeSelect in dark. */
+  for (const s of ["background", "card", "popover"]) pairs.push(["foreground", `input/${HOVER_FILL.inputDark}@${s}`, FLOORS.text, 1, "dark"]);
+  pairs.push(["panel-foreground", `input/${HOVER_FILL.inputDark}@panel`, FLOORS.text, 1, "dark"]);
   pairs.push(["panel-foreground", `panel-foreground/${HOVER_FILL.destructiveDark}@panel`, FLOORS.text, 1, "dark"]);
   pairs.push(["primary-foreground", "primary", FLOORS.text], ["primary-foreground", `primary/${HOVER_FILL.primary}@panel`, FLOORS.text, 1, "dark"]);
   pairs.push(["secondary-foreground", `primary-border/${SECONDARY_FILL.hover}@card`, FLOORS.text, 1, "light"]);
@@ -109,7 +113,7 @@ export function checkContrast({ ANCHORS, ramp, themes, themeCss }) {
     /* `tint/pct@ground`, nested to any depth: a fill at that alpha over the ground. */
     const paint = (spec) => {
       const [, tint, pct, base] = spec.match(/^([a-z-]+)\/(\d+)@(.+)$/) ?? [];
-      if (!tint) return spec in t ? toRgb(t[spec]) : null;
+      if (!tint) return spec === "black" ? [0, 0, 0] : spec in t ? toRgb(t[spec]) : null;
       const ground = paint(base), top = paint(tint);
       return ground && top && over(top, pct / 100, ground);
     };

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { brandRamp, brandVars, clampedHex, isInBand, parseHex, contrast, rgbToOklch, oklchToRgb, toHex } from "../brand.js";
 import { themes } from "../src/palette.mjs";
+import { HOVER_FILL } from "../scripts/lib/theme.mjs";
 import { toRgb } from "../scripts/lib/parse.mjs";
 
 test("no usable colour returns {} so the theme applies unchanged", () => {
@@ -57,13 +58,14 @@ test("a tenant's chart-1 ink stays readable on the page (>= 4.5:1)", () => {
   }
 });
 
-test("a tenant's solid surface carries its text and its hexagons", () => {
-  for (const hex of ["#8A2BE2", "#E4572E", "#2E8B57", "#1E90FF", "#FFD700"]) {
-    for (const scheme of ["light", "dark"]) {
-      const v = brandVars(hex, scheme);
-      for (const ink of [toRgb(themes[scheme]["panel-foreground"]), v["--panel-muted-foreground"]]) assert.ok(contrast(ink, v["--panel"]) >= 4.5, `${hex} ${scheme}`);
-      assert.ok(contrast(v["--panel-tile"], v["--panel"]) >= 3, `${hex} ${scheme}`);
-    }
+test("a tenant's solid surface carries its text, its hovered buttons and its hexagons, in every hue", () => {
+  const mix = (a, pct, b) => a.map((c, i) => (pct / 100) * c + (1 - pct / 100) * b[i]);
+  for (const scheme of ["light", "dark"]) for (const l of [0.4, 0.5, 0.6, 0.7]) for (const c of [0.03, 0.1, 0.18]) for (let h = 0; h < 360; h += 15) {
+    const v = brandVars(toHex(oklchToRgb([l, c, h])), scheme), t = themes[scheme], at = `${scheme} ${l} ${c} ${h}`;
+    const ink = toRgb(t["panel-foreground"]), panel = parseHex(v["--panel"]);
+    assert.ok(contrast(ink, mix(ink, scheme === "dark" ? HOVER_FILL.destructiveDark : HOVER_FILL.destructive, panel)) >= 4.5, `hovered button, ${at}`);
+    assert.ok(contrast(v["--panel-muted-foreground"], panel) >= 4.5, `quiet ink, ${at}`);
+    for (const [fill, floor] of [[v["--panel-tile"], 3], [toRgb(t.cta), 3], [toRgb(t["panel-alert"]), 1.5]]) assert.ok(contrast(fill, panel) >= floor, `a hexagon, ${at}`);
   }
 });
 

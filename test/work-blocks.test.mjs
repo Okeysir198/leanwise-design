@@ -20,11 +20,19 @@ test("hex-board: one image with a name, a cell per item, and a mark on each stat
 
 test("honeycomb: its mask is one a browser takes: no percentage inside the size of a gradient", () => {
   const masks = [...fs.readFileSync(path.join(ROOT, "theme.css"), "utf8").matchAll(/mask-image: ([^\n]*);/g)].map((m) => m[1]);
-  assert.equal(masks.length, 2);
+  assert.equal(masks.length, 1);
   for (const m of masks) {
     assert.equal(count(m, /radial-gradient\(/g), 2);
     assert.ok(!/min\([^)]*%/.test(m), "CSS drops the whole mask, and the page is tinted instead");
   }
+});
+
+test("the solid surface in forced colours: its hexagons and logo take the system's colours", () => {
+  const at = (file, re) => fs.readFileSync(path.join(ROOT, file), "utf8").match(re)?.[0] ?? "";
+  const panel = at("theme.css", /@utility bg-panel \{[^]*?\n\}/);
+  assert.match(panel, /forced-colors: active[^]*--primary: CanvasText[^]*--hex-done: CanvasText[^]*--hex-alert-ink: Canvas/);
+  const rule = ".bg-panel .lw-site-brand:not(.dark *)";
+  assert.ok(at("marketing.css", /@media \(forced-colors: active\) \{ \.bg-panel[^\n]*/).includes(`${rule} { filter: none; }`), "the reset needs the same weight as the rule it undoes");
 });
 
 test("hex-mark: a failed one keeps a dark icon on the solid surface, like the board's cross", async () => {
