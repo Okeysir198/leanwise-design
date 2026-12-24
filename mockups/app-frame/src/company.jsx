@@ -127,7 +127,7 @@ export function CompanyPage() {
     send({ name })
     setSaved(true)
   }
-  /* Who came from an invitation goes back to it once their own company is closed. */
+  /* Who came from an invitation goes back to it once their own account is closed. */
   const close = () => send({ screen: s.invited ? "invite" : "signin", page: null, company: null, name: null, invited: false })
   const number = s.company ? null : "LW-00184"
   return (
@@ -148,19 +148,19 @@ export function CompanyPage() {
         </CardContent>
       </Card>
       <Card className="max-w-2xl">
-        <CardHeader><CardTitle>{t("Close the company", "Đóng công ty")}</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("Close the account", "Đóng tài khoản")}</CardTitle></CardHeader>
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <p className="text-muted-foreground text-sm">{t("Deletes all its data, for everyone in it.", "Xóa toàn bộ dữ liệu, với mọi người trong công ty.")}</p>
           <AlertDialog>
-            <AlertDialogTrigger asChild><Button variant="destructive" className="h-10 px-4"><Trash2Icon data-icon="inline-start" />{t("Close company", "Đóng công ty")}</Button></AlertDialogTrigger>
+            <AlertDialogTrigger asChild><Button variant="destructive" className="h-10 px-4"><Trash2Icon data-icon="inline-start" />{t("Close account", "Đóng tài khoản")}</Button></AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>{t(`Close ${company.name}?`, `Đóng ${company.name}?`)}</AlertDialogTitle>
-                <AlertDialogDescription>{t("This can't be undone.", "Không thể hoàn tác.")}</AlertDialogDescription>
+                <AlertDialogTitle>{t(`Close the account of ${company.name}?`, `Đóng tài khoản của ${company.name}?`)}</AlertDialogTitle>
+                <AlertDialogDescription>{t("Deletes all its data, for everyone in the company. This can't be undone.", "Xóa toàn bộ dữ liệu, với mọi người trong công ty. Không thể hoàn tác.")}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>{t("Keep it", "Giữ lại")}</AlertDialogCancel>
-                <AlertDialogAction variant="destructive" onClick={close}><Trash2Icon data-icon="inline-start" />{t("Close company", "Đóng công ty")}</AlertDialogAction>
+                <AlertDialogAction variant="destructive" onClick={close}><Trash2Icon data-icon="inline-start" />{t("Close account", "Đóng tài khoản")}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>

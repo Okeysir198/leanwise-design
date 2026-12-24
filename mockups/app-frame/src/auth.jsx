@@ -217,7 +217,7 @@ function Invite({ expired, member }) {
         <>
           <CompanyLabel company={{ name: "Xưởng Mẫu", short: "XM" }} className="bg-muted rounded-lg p-3" />
           <p className="text-center text-balance">{chat
-            ? t(`Close it first. Then you can join ${COMPANY.name}.`, `Hãy đóng công ty này trước. Sau đó bạn có thể tham gia ${COMPANY.name}.`)
+            ? t(`Close that account first. Then you can join ${COMPANY.name}.`, `Hãy đóng tài khoản đó trước. Sau đó bạn có thể tham gia ${COMPANY.name}.`)
             : t(`To join ${COMPANY.name}, ask ${who} to invite another address.`, `Để tham gia ${COMPANY.name}, hãy nhờ ${who} mời địa chỉ khác.`)}</p>
           <Button variant="outline" className={BIG} onClick={() => go("settings", { company: "Xưởng Mẫu", name: null, page: null, invited: s.app === "chat" })}>{t("Go to my company", "Đến công ty của tôi")}</Button>
         </>

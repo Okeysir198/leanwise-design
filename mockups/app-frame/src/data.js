@@ -22,7 +22,7 @@ export const MEMBERS = [
 ]
 export const ROLES = {
   chat: [
-    ["admin", ["Admin", "Quản trị"], ["People, plan and payment, deleting a website, closing the company.", "Người dùng, gói và thanh toán, xóa website, đóng công ty."]],
+    ["admin", ["Admin", "Quản trị"], ["People, plan and payment, deleting a website, closing the account.", "Người dùng, gói và thanh toán, xóa website, đóng tài khoản."]],
     ["work", ["Editor", "Biên tập"], ["Websites, answers and contact requests.", "Website, câu trả lời và khách cần liên hệ."]],
   ],
   other: [
@@ -233,7 +233,7 @@ export const SCREENS = [
     ["home", "Start page", "Move over the cells. Open a row in the list or the user picture."],
     ["reports", "Reports", "Statistic cards and a table: one filled card, four white ones."],
     ["people", "People", "Invite someone, change a role, remove a person. Chat has admins and editors."],
-    ["settings", "Company", "Name, tax code and the customer number, which only LeanWise sets. Closing the company asks first."],
+    ["settings", "Company", "Name, tax code and the customer number, which only LeanWise sets. Closing the account asks first."],
     ["buttons", "Buttons", "The kinds side by side, and where they stand. Move over them, or go through them with the Tab key."],
     ["cards", "Cards", "Every part has one place: badge top right, more information bottom left, buttons bottom right."],
     ["menu", "Menu open", "Phone: the full-screen menu. Computer: the user menu."],
@@ -252,7 +252,7 @@ export const SCREENS = [
     ["err-code", "Wrong code", "Typing again clears the message."],
     ["err-many", "Too many tries", "The code boxes are locked."],
     ["err-password", "Wrong password", "It never says which of the two was wrong."],
-    ["err-member", "Already in a company", "One person, one company. In Chat they close their own first, then accept."],
+    ["err-member", "Already in a company", "One person, one company. In Chat they close their own account first, then accept."],
     ["err-invite", "Invitation expired", "The way out is to ask for a new one."],
   ]],
 ]
