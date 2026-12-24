@@ -168,7 +168,7 @@ function Detail({ app, row }) {
         <Badge className={TONE[tone]}>{x(status)}</Badge>
       </div>
       <Card><CardContent><Timeline milestones items={steps} stateLabels={states} aria-label={t("Milestones", "Các mốc")} /></CardContent></Card>
-      <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-4 md:gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card>
           <CardHeader><CardTitle className="text-lg">{t("Measured", "Kết quả đo")}</CardTitle></CardHeader>
           <CardContent>
