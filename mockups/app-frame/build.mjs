@@ -46,7 +46,8 @@ const entry = `@import "tailwindcss" source(none);
 @source "${at("registry/blocks")}";
 @source "${at("preview/src/ui")}";
 `;
-const css = (await postcss([tailwind()]).process(entry, { from: path.join(HERE, "entry.css") })).css;
+const css = (await postcss([tailwind()]).process(entry, { from: path.join(HERE, "entry.css") })).css
+  + fs.readFileSync(path.join(HERE, "src/looks.css"), "utf8");
 fs.writeFileSync(path.join(DIST, "app.css"), faces.join("\n") + "\n" + css);
 
 const page = (role, title, extra = "") => `<!DOCTYPE html>

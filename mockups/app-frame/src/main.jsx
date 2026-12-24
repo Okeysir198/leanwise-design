@@ -14,7 +14,7 @@ import { Ctx } from "./shared.jsx"
 
 const root = document.documentElement
 const dark = () => root.dataset.theme === "dark" || (root.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
-const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: false, page: null, company: null, name: null, invited: false, email: USER.email, n: 0 }
+const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", look: "now", tabs: false, page: null, company: null, name: null, invited: false, email: USER.email, n: 0 }
 
 /* A patch with `from` counts only while that screen is still shown: a menu that closes because
    another screen was picked must not undo the pick. */
@@ -48,6 +48,7 @@ function Shown({ s, send }) {
   const down = React.useRef(false)
   React.useEffect(() => { down.current = true; setMode(s.theme); down.current = false }, [s.theme, setMode])
   React.useEffect(() => { root.lang = s.lang }, [s.lang])
+  React.useEffect(() => { root.dataset.look = s.look }, [s.look])
   React.useEffect(() => { window.scrollTo(0, 0) }, [s.app, s.screen, s.page])
   React.useEffect(() => {
     const on = (e) => { if (!down.current) send({ theme: e.detail.resolved }) }
@@ -135,6 +136,7 @@ function Stage() {
           {group(device, setDevice, "Device", [["phone", "Phone"], ["desk", "Computer"], ...(wide >= 860 ? [["both", "Both"]] : [])])}
           {group(s.lang, (lang) => setS((o) => ({ ...o, lang })), "Language", [["vi", "VI"], ["en", "EN"]])}
           {group(s.theme, (theme) => setS((o) => ({ ...o, theme })), "Theme", [["light", "Light"], ["dark", "Dark"]])}
+          {group(s.look, (look) => setS((o) => ({ ...o, look })), "Colours", [["now", "Colours now"], ["bright", "Bright teal"], ["sea", "Blue to cyan"]])}
         </div>
       </header>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

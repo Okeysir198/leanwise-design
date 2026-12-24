@@ -251,7 +251,7 @@ function Report({ app }) {
         <p className="text-muted-foreground text-sm">{t("This week, compared with last week", "Tuần này, so với tuần trước")}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-[1.15fr_1fr_1fr]">
-        <FeatureCard className="col-span-2 gap-3 py-7 xl:col-span-1 xl:row-span-2">
+        <FeatureCard data-slot="feature-card" className="col-span-2 gap-3 py-7 xl:col-span-1 xl:row-span-2">
           <HexGauge key={app.id} value={part} label={`${x(name)}: ${part}%`} className="xl:w-64"><span className="text-5xl font-semibold tracking-tight tabular-nums xl:text-6xl">{part}%</span></HexGauge>
           <div><p className="text-xl font-semibold">{x(name)}</p><p className="text-base">{x(of)}</p></div>
         </FeatureCard>
