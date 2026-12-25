@@ -3628,6 +3628,13 @@
   .has-\[select\:disabled\]\:opacity-50:has(:is(select:disabled)) {
     opacity: 50%;
   }
+  .has-\[\>\:is\(img\,svg\)\]\:justify-between:has( > :is(img, svg)) {
+    justify-content: space-between;
+  }
+  .has-\[\>\:is\(img\,svg\)\]\:after\:w-5:has( > :is(img, svg))::after {
+    content: var(--tw-content);
+    width: calc(var(--spacing) * 5);
+  }
   .has-\[\>\[data-align\=block-end\]\]\:h-auto:has( > [data-align=block-end]) {
     height: auto;
   }
@@ -5678,15 +5685,12 @@
   .\[\&\>\.sr-only\]\:w-auto > .sr-only {
     width: auto;
   }
-  .\[\&\>\:is\(img\,svg\)\]\:absolute > :is(img, svg) {
-    position: absolute;
-  }
-  .\[\&\>\:is\(img\,svg\)\]\:left-3 > :is(img, svg) {
-    left: calc(var(--spacing) * 3);
-  }
   .\[\&\>\:is\(img\,svg\)\]\:size-5 > :is(img, svg) {
     width: calc(var(--spacing) * 5);
     height: calc(var(--spacing) * 5);
+  }
+  .\[\&\>\:is\(img\,svg\)\]\:shrink-0 > :is(img, svg) {
+    flex-shrink: 0;
   }
   .has-\[select\[aria-hidden\=true\]\:last-child\]\:\[\&\>\[data-slot\=select-trigger\]\:last-of-type\]\:rounded-r-lg:has(:is(select[aria-hidden=true]:last-child)) > [data-slot=select-trigger]:last-of-type {
     border-top-right-radius: var(--radius);

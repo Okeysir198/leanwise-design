@@ -78,8 +78,10 @@ test("every action button carries its icon, in the blocks and on what apps copy 
   const bare = files.flatMap(({ f, src }) => plainButtons(src).filter((l) => !PLAIN.has(l) && !(f === "setup-checklist.tsx" && /label/.test(l))).map((l) => `${f}: ${l}`));
   assert.deepEqual(bare, []);
   /* The templates name their parts in x-import tags. */
-  const pages = fs.globSync("templates/*/*.dc.html", { cwd: ROOT });
-  const labels = pages.flatMap((f) => [...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/_f2d907\.(?:Button|AlertDialogTrigger|AlertDialogAction)"[^>]*>([^<]*)<\/x-import>/g)].map((m) => m[1].trim()).filter((l) => !PLAIN.has(l)).map((l) => `${f}: ${l}`));
-  assert.ok(pages.length > 3);
+  const pages = fs.readdirSync(path.join(ROOT, "templates")).flatMap((dir) => fs.readdirSync(path.join(ROOT, "templates", dir)).filter((f) => f.endsWith(".dc.html")).map((f) => `templates/${dir}/${f}`));
+  const button = /_f2d907\.(?:Button|AlertDialogTrigger|AlertDialogAction)"[^>]*>([^<]*)(<\/?x-import)/g;
+  const found = pages.flatMap((f) => [...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(button)].map(([, label, next]) => ({ f, label: label.trim(), bare: next === "</x-import" })));
+  assert.ok(found.length > 15, "the pattern still finds the buttons");
+  const labels = found.filter(({ label, bare }) => bare && !PLAIN.has(label)).map(({ f, label }) => `${f}: ${label}`);
   assert.deepEqual(labels, []);
 });

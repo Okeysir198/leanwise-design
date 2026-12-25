@@ -16,7 +16,7 @@ import { Brand, Handed, Language, Theme, useMock } from "./shared.jsx"
 
 const BIG = "h-11 w-full text-base md:text-sm"
 /* The label is centred in the button; the two icons stand in one column at the left. */
-const PROVIDER = `${BIG} relative [&>svg]:absolute [&>svg]:left-3 [&>svg]:size-5`
+const PROVIDER = `${BIG} justify-between px-3 after:w-5 [&>svg]:size-5`
 
 const Google = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">

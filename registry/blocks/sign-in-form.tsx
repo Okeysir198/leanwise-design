@@ -34,8 +34,9 @@ const TEXT = {
 }
 
 const BIG = "h-11 w-full text-base md:text-sm"
-/* The label is centred in the button; the marks stand in one column at the left. */
-const PROVIDER = cn(BIG, "relative [&>:is(img,svg)]:absolute [&>:is(img,svg)]:left-3 [&>:is(img,svg)]:size-5")
+/* The label is centred in the button; the marks stand in one column at the left. An empty part as wide as the mark
+   balances it at the right, and gives way in a narrow button, so the label never runs under the mark. */
+const PROVIDER = cn(BIG, "px-3 [&>:is(img,svg)]:size-5 [&>:is(img,svg)]:shrink-0 has-[>:is(img,svg)]:justify-between has-[>:is(img,svg)]:after:w-5")
 
 /* A busy link keeps its address and stops the press instead: `busy` may be set in the very press that
    follows it, and the browser reads the address after that. */
