@@ -9,12 +9,17 @@
 - **Changed here:** before a release that changes the frame or sign-in, one real app tries the commit first (its own branch, not deployed). A finished package ends the session that built it.
 - **For all repos:** a shared package tells its consumers after one of them has tried it, not before.
 
+## 2026-12-25: v8.4.1 (icons on every action button, a shorter release check)
+
+- **Helped:** five minutes with a real iPhone. Safari showed a provider's mark on top of its label in the sign-in form, which no check had found: it is contrast and focus they measure, not overlap. The fresh reviewer found that the first fix of the invitation row missed the case with four buttons.
+- **Cost more than it gave:** the release check was started twice before the phone and the reviewer had spoken. Order from now on: check, reviewer and phone first, then the full check once.
+- **Shorter:** the visual self-test shot every card and judged one. It now shoots one: 2 s, not 484 s; the whole L2 took 383 s.
+- **Next:** answer what the apps report. For a major version: the size of `marketing.css`, a clearer name for the exported `Action` of the sign-in form. Not tested: a screen reader.
+
 ## 2026-12-25: v8.4.0 (room for app content in the people list)
 
 - **Helped:** the reviewer's question "does an app that changes nothing keep its page?" found three faults that all tests passed. The trial in a real app found the one button that had to go.
 - **Cost more than it gave:** the visual self-test took 484 s of the 777 s release check, over the budget of 600 s, while the machine was busy.
-- **Open:** measure `visual` alone on a quiet machine; shorten it only if it is still that slow. At 375 px an invitation with two buttons of the app puts "Withdraw" on a second line. The design system page and the mock-up page still show v8.1.0. Not tested: Safari, a real phone, a screen reader.
-- **Next:** bring both pages to v8.4.0 after 27 December, 19:00 (`CLAUDE.md`, "Claude Design sync"); answer what the apps report.
 
 ## 2026-12-25: v8.3.0 (people-list, company-settings)
 
