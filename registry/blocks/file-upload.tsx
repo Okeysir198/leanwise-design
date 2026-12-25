@@ -27,12 +27,14 @@ import { Progress } from "@/components/ui/progress"
 type FileUploadProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   value: File[]
   onValueChange: (files: File[]) => void
+  /** As on a file input: ".xlsx,application/pdf". A dropped file has to match it; name the endings, as some systems give a file no type. */
   accept?: string
   multiple?: boolean
   disabled?: boolean
-  /** Bytes. Larger files are dropped and reported through onReject. */
+  /** Bytes. Larger files are left out and reported through onReject. */
   maxSize?: number
-  onReject?: (files: File[]) => void
+  /** Files left out, once per reason: too large, or dropped and not in `accept`. */
+  onReject?: (files: File[], reason: "size" | "type") => void
   /** Upload percentage per file, by index into value. */
   progress?: (number | undefined)[]
   label?: React.ReactNode
@@ -45,6 +47,13 @@ type FileUploadProps = Omit<React.ComponentProps<"div">, "onChange"> & {
 
 const formatSize = (n: number) =>
   n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`
+
+/* What the browser's own file dialog goes by. */
+const matches = (file: File, accept = "") => {
+  const kinds = accept.toLowerCase().split(",").map((k) => k.trim()).filter(Boolean)
+  const [name, type] = [file.name.toLowerCase(), file.type.toLowerCase()]
+  return !kinds.length || kinds.some((k) => k === "*/*" || (k.startsWith(".") ? name.endsWith(k) : k.endsWith("/*") ? type.startsWith(k.slice(0, -1)) : type === k))
+}
 
 function FileUpload({
   value,
@@ -66,13 +75,12 @@ function FileUpload({
   const inputRef = React.useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = React.useState(false)
 
-  const add = (list: FileList | null) => {
-    if (!list) return
-    const files = Array.from(list)
-    const ok = maxSize ? files.filter((f) => f.size <= maxSize) : files
-    const rejected = files.filter((f) => !ok.includes(f))
-    if (rejected.length) onReject?.(rejected)
-    onValueChange(multiple ? [...value, ...ok] : ok.slice(0, 1))
+  /* Text or a link dropped here brings no file; what was chosen stays, also when no new file is good. */
+  const add = (files: File[]) => {
+    const large = files.filter((f) => maxSize && f.size > maxSize)
+    if (large.length) onReject?.(large, "size")
+    const ok = files.filter((f) => !large.includes(f))
+    if (ok.length) onValueChange(multiple ? [...value, ...ok] : ok.slice(0, 1))
   }
 
   return (
@@ -89,7 +97,11 @@ function FileUpload({
         onDrop={(e) => {
           e.preventDefault()
           setDragging(false)
-          if (!disabled) add(e.dataTransfer.files)
+          if (disabled) return
+          const files = Array.from(e.dataTransfer.files)
+          const other = files.filter((f) => !matches(f, accept))
+          if (other.length) onReject?.(other, "type")
+          add(files.filter((f) => !other.includes(f)))
         }}
         className="border md:p-6 data-[dragging]:border-primary data-[dragging]:bg-accent data-[disabled]:opacity-50"
       >
@@ -114,7 +126,7 @@ function FileUpload({
             multiple={multiple}
             disabled={disabled}
             onChange={(e) => {
-              add(e.target.files)
+              add(Array.from(e.target.files ?? []))
               e.target.value = ""
             }}
           />

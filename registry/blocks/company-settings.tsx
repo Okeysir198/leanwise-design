@@ -16,6 +16,7 @@ const TEXT = {
   title: "Company",
   name: "Name",
   taxCode: "Tax code (optional)",
+  taxCodeFixed: "Tax code",
   customerNo: "LeanWise customer number",
   save: "Save",
   saved: "Saved",
@@ -23,11 +24,18 @@ const TEXT = {
   failed: "That did not work. Please try again.",
 }
 
+const Fact = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <dl className="flex items-baseline justify-between gap-4 text-sm not-first:border-t not-first:pt-5"><dt className="shrink-0 font-medium">{label}</dt><dd className="min-w-0 text-right tabular-nums wrap-anywhere">{children}</dd></dl>
+)
+
 /* What the company is called: its name, its tax code and, once LeanWise has set it, the customer number, which
    nobody can change here. `onSave` does the request; an answer in words is a no, shown above the button. */
-function CompanySettings({ company, onSave, unsaved = false, hint, texts, className, ...props }: Omit<React.ComponentProps<typeof Card>, "children"> & {
+function CompanySettings({ company, onSave, readOnly = [], unsaved = false, hint, texts, className, ...props }: Omit<React.ComponentProps<typeof Card>, "children"> & {
   company: { name: string; taxCode?: string; customerNo?: string }
-  onSave: (values: { name: string; taxCode: string }) => Answer | Promise<Answer>
+  /** Gets both values, a read-only one as it was given. Not needed when nothing can be changed. */
+  onSave?: (values: { name: string; taxCode: string }) => Answer | Promise<Answer>
+  /** What can't be changed here: it stands as text, and an empty one is left out. With both there is no "Save". */
+  readOnly?: ("name" | "taxCode")[]
   /** The form starts as changed: `company` is the app's proposal, such as the last bill's, and one press saves it. */
   unsaved?: boolean
   /** A line of the app above the button. */
@@ -46,41 +54,54 @@ function CompanySettings({ company, onSave, unsaved = false, hint, texts, classN
     e.preventDefault()
     if (state !== "changed" || busy) return
     const data = new FormData(e.currentTarget)
-    const [name, taxCode] = ["name", "taxCode"].map((k) => String(data.get(k) ?? "").trim())
-    setEmpty(!name)
-    if (!name) return form.current?.querySelector("input")?.focus()
+    const [name, taxCode] = (["name", "taxCode"] as const).map((k) => (readOnly.includes(k) ? (company[k] ?? "") : String(data.get(k) ?? "").trim()))
+    const missing = !name && !readOnly.includes("name")
+    setEmpty(missing)
+    if (missing) return form.current?.querySelector("input")?.focus()
     const sent = edits.current
-    void ask(() => onSave({ name, taxCode }), () => { if (edits.current === sent) setState("saved") })
+    void ask(() => onSave?.({ name, taxCode }), () => { if (edits.current === sent) setState("saved") })
   }
   const off = state !== "changed" || busy
+  const fixed = (key: "name" | "taxCode") => (company[key] ? <Fact label={key === "name" ? t.name : t.taxCodeFixed}>{company[key]}</Fact> : null)
+  const nameField = readOnly.includes("name") ? fixed("name") : (
+    <Field data-invalid={empty || undefined}>
+      <FieldLabel htmlFor={`${id}-name`}>{t.name}</FieldLabel>
+      <Input id={`${id}-name`} name="name" autoComplete="organization" className="h-11 md:h-10" defaultValue={company.name} aria-invalid={empty || undefined} aria-describedby={empty ? `${id}-error` : undefined} />
+      {empty ? <FieldError id={`${id}-error`}>{t.missing}</FieldError> : null}
+    </Field>
+  )
+  const taxField = readOnly.includes("taxCode") ? fixed("taxCode") : (
+    <Field>
+      <FieldLabel htmlFor={`${id}-tax`}>{t.taxCode}</FieldLabel>
+      <Input id={`${id}-tax`} name="taxCode" autoComplete="off" className="h-11 md:h-10" defaultValue={company.taxCode} />
+    </Field>
+  )
+  const body = (
+    <>
+      {nameField}
+      {taxField}
+      {company.customerNo ? <Fact label={t.customerNo}>{company.customerNo}</Fact> : null}
+      {hint != null ? <div className="text-muted-foreground text-sm">{hint}</div> : null}
+    </>
+  )
   return (
     <Card className={cn("max-w-2xl", className)} {...props}>
       <CardHeader><CardTitle>{t.title}</CardTitle></CardHeader>
       <CardContent>
-        <form ref={form} method="post" noValidate onSubmit={send} onInput={() => { edits.current++; setState("changed"); setEmpty(false); setRefused(null) }}>
-          <FieldGroup className="gap-5">
-            <Field data-invalid={empty || undefined}>
-              <FieldLabel htmlFor={`${id}-name`}>{t.name}</FieldLabel>
-              <Input id={`${id}-name`} name="name" autoComplete="organization" className="h-11 md:h-10" defaultValue={company.name} aria-invalid={empty || undefined} aria-describedby={empty ? `${id}-error` : undefined} />
-              {empty ? <FieldError id={`${id}-error`}>{t.missing}</FieldError> : null}
-            </Field>
-            <Field>
-              <FieldLabel htmlFor={`${id}-tax`}>{t.taxCode}</FieldLabel>
-              <Input id={`${id}-tax`} name="taxCode" autoComplete="off" className="h-11 md:h-10" defaultValue={company.taxCode} />
-            </Field>
-            {company.customerNo ? (
-              <dl className="flex items-center justify-between gap-4 border-t pt-5 text-sm"><dt className="font-medium">{t.customerNo}</dt><dd className="tabular-nums">{company.customerNo}</dd></dl>
-            ) : null}
-            {hint != null ? <div className="text-muted-foreground text-sm">{hint}</div> : null}
-            {refused ? <p role="alert" className="text-destructive text-sm">{refused.text}</p> : null}
-            <div className="flex items-center justify-end gap-3">
-              <span role="status" className="text-success text-sm font-medium">{state === "saved" ? t.saved : null}</span>
-              <Button type="submit" aria-disabled={off || undefined} className="h-10 px-4 aria-disabled:opacity-50">
-                {busy ? <Spinner data-icon="inline-start" aria-hidden="true" /> : <SaveIcon data-icon="inline-start" aria-hidden="true" />}{t.save}
-              </Button>
-            </div>
-          </FieldGroup>
-        </form>
+        {readOnly.includes("name") && readOnly.includes("taxCode") ? <FieldGroup className="gap-5">{body}</FieldGroup> : (
+          <form ref={form} method="post" noValidate onSubmit={send} onInput={() => { edits.current++; setState("changed"); setEmpty(false); setRefused(null) }}>
+            <FieldGroup className="gap-5">
+              {body}
+              {refused ? <p role="alert" className="text-destructive text-sm">{refused.text}</p> : null}
+              <div className="flex items-center justify-end gap-3">
+                <span role="status" className="text-success text-sm font-medium">{state === "saved" ? t.saved : null}</span>
+                <Button type="submit" aria-disabled={off || undefined} className="h-10 px-4 aria-disabled:opacity-50">
+                  {busy ? <Spinner data-icon="inline-start" aria-hidden="true" /> : <SaveIcon data-icon="inline-start" aria-hidden="true" />}{t.save}
+                </Button>
+              </div>
+            </FieldGroup>
+          </form>
+        )}
       </CardContent>
     </Card>
   )

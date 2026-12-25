@@ -1665,7 +1665,7 @@
       "path": "preview/cards/blocks.card.html",
       "group": "Blocks",
       "viewport": "1100x900",
-      "subtitle": "StateView (loading / empty / error) and FileUpload",
+      "subtitle": "StateView (loading / empty / error, and compact inside a card) and FileUpload",
       "name": "State, upload"
     },
     {
@@ -1699,8 +1699,8 @@
     {
       "path": "preview/cards/company-settings.card.html",
       "group": "Blocks",
-      "viewport": "1200x700",
-      "subtitle": "Name, tax code and customer number; closing the account asks first; someone invited who is already in a company",
+      "viewport": "1200x900",
+      "subtitle": "Name, tax code and customer number; the name only LeanWise can change; closing the account asks first; someone invited who is already in a company",
       "name": "Company settings"
     },
     {
@@ -1772,6 +1772,20 @@
       "viewport": "375x860",
       "subtitle": "On a phone the actions stand under the name; an invitation that ran out, with who sent it; the question before a removal",
       "name": "People list, 375px"
+    },
+    {
+      "path": "preview/cards/people-list-own-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x1000",
+      "subtitle": "A status, the app's own buttons in a row and beside Invite, no Remove; below, a search that finds nobody",
+      "name": "People list, own parts, 375px"
+    },
+    {
+      "path": "preview/cards/people-list-own.card.html",
+      "group": "Blocks",
+      "viewport": "1100x700",
+      "subtitle": "A status, the app's own buttons in a row and beside Invite, no Remove; below, a search that finds nobody",
+      "name": "People list, own parts"
     },
     {
       "path": "preview/cards/people-list.card.html",
