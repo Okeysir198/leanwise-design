@@ -3,6 +3,7 @@ const NAME = "Chat, 390px";
 const {
   ChatFrame, ChatHeader, ChatTitle, ChatLog, ChatEmpty, ChatChips, ChatMessage, ChatSources, ChatActions, ChatAction,
   ChatComposer, ChatTextarea, ChatSubmit, Button, Card, CopyIcon, ThumbsUpIcon, ThumbsDownIcon, SquarePenIcon, XIcon,
+  CalendarIcon,
 } = window.LeanWiseDesign_f2d907;
 
 const STARTERS = ["What does LeanWise do for test planning?", "How does cross-checking work on a 400-page requirements pack?", "Can I try it on my own documents?"];
@@ -69,7 +70,7 @@ lwCard(NAME, "The chat block on a phone: an inset card. Empty (compact, starters
             ]} />
             <Card className="gap-2 p-3">
               <p>See it on your own documents in a 30-minute demo.</p>
-              <Button size="sm" className="self-end bg-cta text-cta-foreground hover:bg-cta/90">Book a demo</Button>
+              <Button size="sm" className="self-end bg-cta text-cta-foreground hover:bg-cta/90"><CalendarIcon data-icon="inline-start" aria-hidden="true" />Book a demo</Button>
             </Card>
             <ChatActions aria-label="Answer actions">
               <ChatAction label="Copy"><CopyIcon aria-hidden="true" /></ChatAction>

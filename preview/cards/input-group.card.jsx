@@ -5,6 +5,7 @@ const {
   ButtonGroup, ButtonGroupSeparator,
   Item, ItemGroup, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions,
   SearchIcon, CopyIcon, ArrowUpIcon, ChevronsUpDownIcon, PlusIcon, MoreHorizontalIcon, FileTextIcon, BadgeCheckIcon, ChevronRightIcon,
+  ArchiveIcon, ClockIcon, FlagIcon, PlugIcon, RotateCwIcon, SendIcon,
 } = window.LeanWiseDesign_f2d907;
 
 const Section = ({ title, children }) => (
@@ -23,7 +24,7 @@ const Row = ({ title, meta }) => (
     </ItemContent>
     <ItemActions>
       <Button variant="ghost" size="icon" aria-label={`More actions for ${title}`}><MoreHorizontalIcon /></Button>
-      <Button variant="outline" size="sm">Re-index</Button>
+      <Button variant="outline" size="sm"><RotateCwIcon data-icon="inline-start" aria-hidden="true" />Re-index</Button>
     </ItemActions>
   </Item>
 );
@@ -55,12 +56,12 @@ lwCard("Input group, Button group, Kbd, Item", "Four stock primitives for compos
       <Section title="Button group">
         <div className="flex flex-wrap gap-4">
           <ButtonGroup>
-            <Button variant="outline">Archive</Button>
-            <Button variant="outline">Report</Button>
-            <Button variant="outline">Snooze</Button>
+            <Button variant="outline"><ArchiveIcon data-icon="inline-start" aria-hidden="true" />Archive</Button>
+            <Button variant="outline"><FlagIcon data-icon="inline-start" aria-hidden="true" />Report</Button>
+            <Button variant="outline"><ClockIcon data-icon="inline-start" aria-hidden="true" />Snooze</Button>
           </ButtonGroup>
           <ButtonGroup>
-            <Button>Publish</Button>
+            <Button><SendIcon data-icon="inline-start" aria-hidden="true" />Publish</Button>
             <ButtonGroupSeparator />
             <Button size="icon" aria-label="More publish options"><ChevronsUpDownIcon /></Button>
           </ButtonGroup>
@@ -82,7 +83,7 @@ lwCard("Input group, Button group, Kbd, Item", "Four stock primitives for compos
             <ItemTitle>Add a source</ItemTitle>
             <ItemDescription>SharePoint, Drive, Confluence or upload.</ItemDescription>
           </ItemContent>
-          <ItemActions><Button size="sm">Connect</Button></ItemActions>
+          <ItemActions><Button size="sm"><PlugIcon data-icon="inline-start" aria-hidden="true" />Connect</Button></ItemActions>
         </Item>
       </ItemGroup>
       <Item variant="outline" size="sm" asChild>

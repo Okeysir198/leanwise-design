@@ -1,6 +1,7 @@
 // @dsCard group="Blocks" name="State, upload" subtitle="StateView (loading / empty / error, and compact inside a card) and FileUpload" viewport="1100x900"
 const {
   Button, StateView, FileUpload, Card, CardContent, CardHeader, CardTitle,
+  MessageSquareIcon,
 } = window.LeanWiseDesign_f2d907;
 
 const FILES = [
@@ -12,7 +13,7 @@ lwCard("State, upload", "Blocks compose stock primitives; they add layout, never
   <>
     <div className="grid grid-cols-3 gap-4">
       <StateView className="border border-dashed" state="loading" description="Fetching the latest answers." />
-      <StateView className="border border-dashed" state="empty" title="No answers yet" description="Ask a question to see it here." action={<Button>Ask a question</Button>} />
+      <StateView className="border border-dashed" state="empty" title="No answers yet" description="Ask a question to see it here." action={<Button><MessageSquareIcon data-icon="inline-start" aria-hidden="true" />Ask a question</Button>} />
       <StateView className="border border-dashed" state="error" description="The search index is unreachable." onRetry={() => {}} />
     </div>
     <div className="grid grid-cols-3 items-start gap-4">

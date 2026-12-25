@@ -8,6 +8,7 @@ const {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
   HoverCard, HoverCardTrigger, HoverCardContent,
   ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut,
+  MoreHorizontalIcon, SendIcon, Share2Icon,
 } = window.LeanWiseDesign_f2d907;
 
 /* Non-modal so every surface stays open at once; pinned instead of centred. */
@@ -28,7 +29,7 @@ lwCard("Overlays", "Every surface paints on --popover; the dialogs are shown non
   <div className="flex flex-col gap-40">
     <div className="flex gap-56">
       <DropdownMenu open modal={false}>
-        <DropdownMenuTrigger asChild><Button variant="outline">Actions</Button></DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild><Button variant="outline"><MoreHorizontalIcon data-icon="inline-start" aria-hidden="true" />Actions</Button></DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-48">
           <DropdownMenuLabel>Source</DropdownMenuLabel>
           <DropdownMenuItem>Re-index<DropdownMenuShortcut>⌘R</DropdownMenuShortcut></DropdownMenuItem>
@@ -38,7 +39,7 @@ lwCard("Overlays", "Every surface paints on --popover; the dialogs are shown non
         </DropdownMenuContent>
       </DropdownMenu>
       <Popover open>
-        <PopoverTrigger asChild><Button variant="outline">Share</Button></PopoverTrigger>
+        <PopoverTrigger asChild><Button variant="outline"><Share2Icon data-icon="inline-start" aria-hidden="true" />Share</Button></PopoverTrigger>
         <PopoverContent align="start" aria-label="Share link" onOpenAutoFocus={(e) => e.preventDefault()}>
           <div className="flex flex-col gap-2">
             <Label htmlFor="p-link">Link</Label>
@@ -82,7 +83,7 @@ lwCard("Overlays", "Every surface paints on --popover; the dialogs are shown non
           <DialogDescription>They join as viewers; change roles later.</DialogDescription>
         </DialogHeader>
         <Input placeholder="name@company.com" aria-label="Email" />
-        <DialogFooter><Button variant="outline">Cancel</Button><Button>Send invite</Button></DialogFooter>
+        <DialogFooter><Button variant="outline">Cancel</Button><Button><SendIcon data-icon="inline-start" aria-hidden="true" />Send invite</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   </div>

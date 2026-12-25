@@ -3,6 +3,7 @@ const {
   AppShell, SectionNav, Button, Input, Avatar, AvatarFallback, StatCard,
   HomeIcon, MessageSquareIcon, DatabaseIcon, FlaskConicalIcon, UsersIcon, SettingsIcon, GalleryVerticalEndIcon,
   Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
+  PlusIcon,
 } = window.LeanWiseDesign_f2d907;
 
 const NAV = [
@@ -37,7 +38,7 @@ lwCard("App shell", "One rail for the whole product; only the current item chang
           </BreadcrumbList>
         </Breadcrumb>
       }
-      actions={<><Input className="w-56" placeholder="Search" aria-label="Search" /><Button>New question</Button></>}
+      actions={<><Input className="w-56" placeholder="Search" aria-label="Search" /><Button><PlusIcon data-icon="inline-start" aria-hidden="true" />New question</Button></>}
     >
       <div className="grid grid-cols-3 gap-4">
         {METRICS.map((m) => <StatCard key={m.label} {...m} />)}

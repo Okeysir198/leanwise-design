@@ -1,5 +1,5 @@
 // @dsCard group="Blocks" name="Marketing chrome, 320px" subtitle="SiteHeader at the narrowest width: menu disclosure, a binary ThemeToggle, actions and CTA in one row, chips wrapping" viewport="320x900"
-const { SiteHeader, ThemeToggle, SectionNav, Button, Badge, Card, CardHeader, CardTitle, CardDescription, CardContent } = window.LeanWiseDesign_f2d907;
+const { SiteHeader, ThemeToggle, SectionNav, Button, Badge, Card, CardHeader, CardTitle, CardDescription, CardContent, CalendarIcon } = window.LeanWiseDesign_f2d907;
 
 const ITEMS = [
   { title: "Product", items: [
@@ -21,7 +21,7 @@ lwCard("Marketing chrome, 320px", "The header works with JavaScript off; a chip 
         brand={<a className="lw-site-brand" href="#top"><picture><source media="(max-width: 479.98px)" srcSet="../../assets/logo-mark.svg" /><img src="../../assets/logo-lockup.svg" alt="LeanWise" /></picture></a>}
         items={ITEMS}
         actions={<><ThemeToggle binary /><Button variant="ghost" size="sm" asChild><a href="#vi" hrefLang="vi" lang="vi">VI</a></Button></>}
-        cta={<Button className="bg-cta text-cta-foreground hover:bg-cta/90" asChild><a href="#demo">Book a demo</a></Button>}
+        cta={<Button className="bg-cta text-cta-foreground hover:bg-cta/90" asChild><a href="#demo"><CalendarIcon data-icon="inline-start" aria-hidden="true" />Book a demo</a></Button>}
       />
     </div>
     <div className="flex flex-col gap-6">

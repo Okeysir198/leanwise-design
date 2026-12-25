@@ -48,3 +48,33 @@ test("every stock component is on a card, itself or in a block or stock part tha
   const missing = ui.filter(({ f, src }) => !exportsOf(src).some((n) => draws(cards, n) || around.some((o) => o.f !== f && draws(o.src, n)))).map((u) => u.f);
   assert.deepEqual(missing, []);
 });
+
+/* The text buttons of a source without an icon: their labels. */
+function plainButtons(src) {
+  const out = [];
+  for (const m of src.matchAll(/<(Button|AlertDialogAction)\b/g)) {
+    let i = m.index + m[0].length, depth = 0, quote = null;
+    for (; i < src.length; i++) {
+      const c = src[i];
+      if (quote) { if (c === quote) quote = null; }
+      else if (c === '"') quote = c;
+      else if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === ">" && !depth) break;
+    }
+    if (src[i - 1] === "/" || /size="icon/.test(src.slice(m.index, i))) continue;
+    const body = src.slice(i + 1, src.indexOf(`</${m[1]}>`, i));
+    if (!/<\w*Icon\b|<img\b|<Spinner\b|\{icon\}|submitIcon|<Icon\b/.test(body)) out.push(body.replace(/<\/?a\b[^>]*>/g, "").trim());
+  }
+  return out;
+}
+/* No action (README, Brand), or a specimen of the button itself. `label`: the checklist's, with the app's icon in it. */
+const PLAIN = new Set(["Cancel", "{t.cancel}", "Skip", "Read more", "Sign in", "VI", "{v}", "Small", "Default", "Large", "Disabled", "Outline", "Focused button", "Hover target", "Show a toast", "Lan Nguyen"]);
+
+test("every action button carries its icon, in the blocks and on what apps copy from", () => {
+  assert.deepEqual(plainButtons('<Button onClick={() => go("x")}>Send</Button><Button><SendIcon />Send</Button><Button asChild><a href="#x">Open</a></Button>'), ["Send", "Open"]);
+  const files = [["registry/blocks", ".tsx"], ["preview/cards", ".card.jsx"], ["preview/artifact", ".jsx"]].flatMap(([dir, ext]) => read(dir, ext));
+  assert.ok(files.length > 60);
+  const bare = files.flatMap(({ f, src }) => plainButtons(src).filter((l) => !PLAIN.has(l) && !(f === "setup-checklist.tsx" && /label/.test(l))).map((l) => `${f}: ${l}`));
+  assert.deepEqual(bare, []);
+});

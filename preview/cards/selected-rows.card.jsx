@@ -1,5 +1,5 @@
 // @dsCard group="Components" name="Selected rows" subtitle="bg-selected on a table row and a list item: muted text and links inside take the inks that read on it" viewport="720x560"
-const { Button, Checkbox, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } = window.LeanWiseDesign_f2d907;
+const { Button, Checkbox, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, EyeIcon, UserPlusIcon } = window.LeanWiseDesign_f2d907;
 
 const ROWS = [
   { name: "Pressure test", clause: "Clause 4.2", note: "Two samples" },
@@ -31,8 +31,8 @@ lwCard("Selected rows", "The selected ground brings its own muted and link inks;
             <span className="text-sm font-medium">{r.name}</span>
             <span className="text-xs text-muted-foreground">{r.note}</span>
           </span>
-          <Button variant="link" size="sm">Open</Button>
-          <Button size="sm">Assign</Button>
+          <Button variant="link" size="sm"><EyeIcon data-icon="inline-start" aria-hidden="true" />Open</Button>
+          <Button size="sm"><UserPlusIcon data-icon="inline-start" aria-hidden="true" />Assign</Button>
         </li>
       ))}
     </ul>

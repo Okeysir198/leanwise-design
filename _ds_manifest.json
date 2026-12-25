@@ -14,6 +14,10 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "ArchiveIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "ArrowUpDownIcon",
       "sourcePath": "node_modules/lucide-react"
     },
@@ -23,6 +27,10 @@
     },
     {
       "name": "BadgeCheckIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "Building2Icon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
@@ -38,11 +46,19 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "ChevronLeftIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "ChevronRightIcon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
       "name": "ChevronsUpDownIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "ClockIcon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
@@ -58,11 +74,19 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "DownloadIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "EyeIcon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
       "name": "FileTextIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "FlagIcon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
@@ -86,6 +110,10 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "LogInIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "LogOutIcon",
       "sourcePath": "node_modules/lucide-react"
     },
@@ -98,7 +126,19 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "PlugIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "PlusIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "ReplyIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "RotateCwIcon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
@@ -110,7 +150,15 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "SendIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "SettingsIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "Share2Icon",
       "sourcePath": "node_modules/lucide-react"
     },
     {
@@ -135,6 +183,10 @@
     },
     {
       "name": "TrendingUpIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
+      "name": "Undo2Icon",
       "sourcePath": "node_modules/lucide-react"
     },
     {

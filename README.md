@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.4.0
+npm i github:Okeysir198/leanwise-design#v8.4.1
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.4.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.4.1/r/{name}.json"
   }
 }
 ```
@@ -173,7 +173,7 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
 - **An action carries its icon**, the same one in every app (lucide, `data-icon="inline-start"`, before the label): new
   `PlusIcon`, save `SaveIcon`, approve `CheckIcon`, reject `XIcon`, delete and remove `Trash2Icon`, edit `SquarePenIcon`,
   open `EyeIcon`, invite `UserPlusIcon`, send `SendIcon`, filter `FunnelIcon`, search `SearchIcon`, copy `CopyIcon`, download
-  `DownloadIcon`, upload `UploadIcon`, undo and withdraw `Undo2Icon`, try again `RotateCwIcon`; a button that goes to a page takes that page's icon from
+  `DownloadIcon`, upload `UploadIcon`, choose a file `FolderOpenIcon`, undo and withdraw `Undo2Icon`, try again `RotateCwIcon`, book a demo `CalendarIcon`, share `Share2Icon`; a button that goes to a page takes that page's icon from
   the navigation. No icon on `Cancel` and `Back`, nor on the one full-width button of a sign-in form, unless the app gives it a `submitIcon`.
 - **One layout for a card or a row:** icon (`HexMark`) with title and description at the top left, the state as one
   `Badge` at the top right; the content; more information (who, when) at the bottom left, buttons at the bottom right.

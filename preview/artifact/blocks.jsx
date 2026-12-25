@@ -18,11 +18,11 @@ mount(<PeopleList title={<h2 className="text-2xl font-semibold tracking-tight">P
 mount(<div className="flex flex-col gap-4"><CompanySettings company={{ name: "Minh Hoa Furniture", taxCode: "0312345678", customerNo: "LW-00184" }} onSave={() => {}} /><CloseAccount name="Minh Hoa Furniture" onClose={() => {}} /></div>);
 //@ WorkPanel | Blocks | 380 | 1200
 const CELLS = Array.from({ length: 40 }, (_, i) => ({ tone: i === 9 || i === 21 ? "alert" : i > 35 ? "wait" : "done", label: `Lot ${2380 + i}` }));
-mount(<WorkPanel title={<h2>4 inspections wait for your approval</h2>} action={<Button>Open approvals</Button>} cells={CELLS} states={{ done: "Passed", wait: "Waiting", alert: "Failed" }} label="Lots this week" />);
+mount(<WorkPanel title={<h2>4 inspections wait for your approval</h2>} action={<Button><BadgeCheckIcon data-icon="inline-start" aria-hidden="true" />Open approvals</Button>} cells={CELLS} states={{ done: "Passed", wait: "Waiting", alert: "Failed" }} label="Lots this week" />);
 //@ SectionNav | Blocks | 190
 mount(<div className="w-56"><SectionNav aria-label="Settings sections" items={[{ title: "General", href: "#general", current: true }, { title: "Members", href: "#members" }, { title: "Billing", href: "#billing" }, { title: "Security", href: "#security" }]} /></div>);
 //@ StateView | Blocks | 260 | 1000
-mount(<div className="grid grid-cols-3 gap-4"><StateView className="border border-dashed" state="loading" description="Fetching the latest answers." /><StateView className="border border-dashed" state="empty" title="No answers yet" description="Ask a question to see it here." action={<Button>Ask a question</Button>} /><StateView className="border border-dashed" state="error" description="The search index is unreachable." onRetry={() => {}} /></div>);
+mount(<div className="grid grid-cols-3 gap-4"><StateView className="border border-dashed" state="loading" description="Fetching the latest answers." /><StateView className="border border-dashed" state="empty" title="No answers yet" description="Ask a question to see it here." action={<Button><MessageSquareIcon data-icon="inline-start" aria-hidden="true" />Ask a question</Button>} /><StateView className="border border-dashed" state="error" description="The search index is unreachable." onRetry={() => {}} /></div>);
 //@ FileUpload | Blocks | 420
 const FILES = [new File([new Uint8Array(2516582)], "master-services-agreement.pdf"), new File([new Uint8Array(880640)], "handbook.docx")];
 mount(<FileUpload value={FILES} onValueChange={() => {}} multiple progress={[64]} hint="PDF or DOCX, up to 25 MB" />);

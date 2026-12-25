@@ -29,7 +29,7 @@
 <h1 class="text-2xl font-semibold tracking-tight">Sources</h1>
 <p class="text-muted-foreground text-sm">{{ summary }}</p>
 </div>
-<x-import component-from-global-scope="LeanWiseDesign_f2d907.Button" hint-size="120px,36px">Add source</x-import>
+<x-import component-from-global-scope="LeanWiseDesign_f2d907.Button" hint-size="120px,36px"><x-import component-from-global-scope="LeanWiseDesign_f2d907.PlusIcon" hint-size="16px,16px" data-icon="inline-start" aria-hidden="true"></x-import>Add source</x-import>
 </div>
 <div class="flex flex-wrap items-center gap-3">
 <x-import component-from-global-scope="LeanWiseDesign_f2d907.Input" hint-size="280px,36px" className="w-full sm:max-w-xs" placeholder="Filter sources…" aria-label="Filter sources" value="{{ query }}" onChange="{{ setQuery }}"></x-import>
@@ -100,8 +100,8 @@
 </div>
 <div class="flex items-center justify-end gap-2">
 <p class="text-muted-foreground flex-1 text-sm">{{ selectedText }}</p>
-<x-import component-from-global-scope="LeanWiseDesign_f2d907.Button" hint-size="80px,32px" size="sm" variant="outline" disabled="{{ noPrev }}" onClick="{{ prev }}">Previous</x-import>
-<x-import component-from-global-scope="LeanWiseDesign_f2d907.Button" hint-size="64px,32px" size="sm" variant="outline" disabled="{{ noNext }}" onClick="{{ next }}">Next</x-import>
+<x-import component-from-global-scope="LeanWiseDesign_f2d907.Button" hint-size="80px,32px" size="sm" variant="outline" disabled="{{ noPrev }}" onClick="{{ prev }}"><x-import component-from-global-scope="LeanWiseDesign_f2d907.ChevronLeftIcon" hint-size="16px,16px" data-icon="inline-start" aria-hidden="true"></x-import>Previous</x-import>
+<x-import component-from-global-scope="LeanWiseDesign_f2d907.Button" hint-size="64px,32px" size="sm" variant="outline" disabled="{{ noNext }}" onClick="{{ next }}">Next<x-import component-from-global-scope="LeanWiseDesign_f2d907.ChevronRightIcon" hint-size="16px,16px" data-icon="inline-end" aria-hidden="true"></x-import></x-import>
 </div>
 </main>
 </div>

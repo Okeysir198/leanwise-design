@@ -9,6 +9,7 @@ const {
   columnFilteringFeature, columnVisibilityFeature, rowPaginationFeature, rowSelectionFeature, rowSortingFeature,
   createFilteredRowModel, createPaginatedRowModel, createSortedRowModel,
   ArrowUpDownIcon, MoreHorizontalIcon,
+  ChevronLeftIcon, ChevronRightIcon,
 } = window.LeanWiseDesign_f2d907;
 
 const DATA = [
@@ -186,8 +187,8 @@ function DataTable() {
         <div className="text-muted-foreground flex-1 text-sm">
           {table.getFilteredSelectedRowModel().rows.length} of {table.getFilteredRowModel().rows.length} row(s) selected.
         </div>
-        <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>Previous</Button>
-        <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>Next</Button>
+        <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}><ChevronLeftIcon data-icon="inline-start" aria-hidden="true" />Previous</Button>
+        <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>Next<ChevronRightIcon data-icon="inline-end" aria-hidden="true" /></Button>
       </div>
     </div>
   );

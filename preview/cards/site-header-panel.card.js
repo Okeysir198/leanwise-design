@@ -10,7 +10,8 @@
     TestPlanIcon,
     CrossCheckIcon,
     SearchIcon,
-    CheckCircle2Icon
+    CheckCircle2Icon,
+    CalendarIcon
   } = window.LeanWiseDesign_f2d907;
   const ITEMS = [
     {
@@ -44,7 +45,7 @@
       brand: /* @__PURE__ */ React.createElement("a", { className: "lw-site-brand", href: "#top" }, /* @__PURE__ */ React.createElement("img", { src: "../../assets/logo-lockup.svg", alt: "LeanWise" })),
       items: ITEMS,
       actions: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#en", other: "EN", label: "English", hrefLang: "en", lang: "en" }), /* @__PURE__ */ React.createElement(ThemeToggle, { binary: true })),
-      cta: /* @__PURE__ */ React.createElement(Button, { className: "bg-cta text-cta-foreground hover:bg-cta/90", asChild: true }, /* @__PURE__ */ React.createElement("a", { href: "#demo" }, "\u0110\u1EB7t l\u1ECBch demo")),
+      cta: /* @__PURE__ */ React.createElement(Button, { className: "bg-cta text-cta-foreground hover:bg-cta/90", asChild: true }, /* @__PURE__ */ React.createElement("a", { href: "#demo" }, /* @__PURE__ */ React.createElement(CalendarIcon, { "data-icon": "inline-start", "aria-hidden": "true" }), "\u0110\u1EB7t l\u1ECBch demo")),
       menuFooter: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#en", other: "EN", label: "English", hrefLang: "en", lang: "en" }), /* @__PURE__ */ React.createElement(ThemeToggle, { binary: true }))
     }
   )));

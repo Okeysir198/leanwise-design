@@ -253,7 +253,8 @@ async function visual() {
   const { compareShots, decodePng, encodePng } = await import("./lib/png.mjs");
   const dir = path.resolve(opt("--dir", path.join(ROOT, ".visual")));
   const { collectCards, openCard, setTheme } = await import("./lib/cards.mjs");
-  const cards = collectCards(ROOT);
+  /* The self-test judges the comparator, and one card is enough for that. */
+  const cards = collectCards(ROOT).slice(0, flag("--self-test") ? 1 : undefined);
   const browser = await openBrowser();
   const shots = new Map();
   try {

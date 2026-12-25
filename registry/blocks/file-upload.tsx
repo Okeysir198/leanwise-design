@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { FileIcon, UploadIcon, XIcon } from "lucide-react"
+import { FileIcon, FolderOpenIcon, UploadIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -114,7 +114,7 @@ function FileUpload({
         </EmptyHeader>
         <EmptyContent>
           <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => inputRef.current?.click()}>
-            {browseLabel}
+            <FolderOpenIcon data-icon="inline-start" aria-hidden="true" />{browseLabel}
           </Button>
           <input
             ref={inputRef}

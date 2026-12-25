@@ -1,5 +1,5 @@
 import * as React from "react"
-import { AlertCircleIcon, CheckIcon } from "lucide-react"
+import { AlertCircleIcon, Building2Icon, CheckIcon, LogInIcon } from "lucide-react"
 
 import { CodeInput } from "@/blocks/code-input"
 import { CompanyLabel } from "@/blocks/company-label"
@@ -200,7 +200,7 @@ function Invite({ expired, member }) {
     return {
       title: t("This invitation has expired", "Lời mời đã hết hạn"),
       description: t(`Ask ${who} for a new one.`, `Hãy nhờ ${who} gửi lời mời mới.`),
-      body: <Button variant="outline" className={BIG} onClick={() => go("signin")}>{t("Go to sign-in", "Đến trang đăng nhập")}</Button>,
+      body: <Button variant="outline" className={BIG} onClick={() => go("signin")}><LogInIcon data-icon="inline-start" aria-hidden="true" />{t("Go to sign-in", "Đến trang đăng nhập")}</Button>,
     }
   }
   if (member) {
@@ -214,7 +214,7 @@ function Invite({ expired, member }) {
           <p className="text-center text-balance">{chat
             ? t(`Close that account first. Then you can join ${COMPANY.name}.`, `Hãy đóng tài khoản đó trước. Sau đó bạn có thể tham gia ${COMPANY.name}.`)
             : t(`To join ${COMPANY.name}, ask ${who} to invite another address.`, `Để tham gia ${COMPANY.name}, hãy nhờ ${who} mời địa chỉ khác.`)}</p>
-          <Button variant="outline" className={BIG} onClick={() => go("settings", { company: "Xưởng Mẫu", name: null, page: null, invited: s.app === "chat" })}>{t("Go to my company", "Đến công ty của tôi")}</Button>
+          <Button variant="outline" className={BIG} onClick={() => go("settings", { company: "Xưởng Mẫu", name: null, page: null, invited: s.app === "chat" })}><Building2Icon data-icon="inline-start" aria-hidden="true" />{t("Go to my company", "Đến công ty của tôi")}</Button>
         </>
       ),
     }
