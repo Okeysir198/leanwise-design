@@ -509,3 +509,11 @@ test("people-list: without onInvite there is no Invite, and the app's own button
   assert.match(await people(PEOPLE), /Invite<\/button>/);
   assert.doesNotMatch(await people(PEOPLE, { actions: "OWN", onInvite: undefined }), /Invite<\/button>/);
 });
+
+test("people-list: on an invitation the block's two buttons wrap as one group, after the app's own", async () => {
+  const html = await renderBlock("registry/blocks/people-list.tsx", "PeopleList", { title: "People", people: [PEOPLE[2]], roles: ROLES, onResend() {}, rowActions: () => "OWN" });
+  const group = /OWN<div class="([^"]*)">(.*?)<\/div>/s.exec(html);
+  assert.ok(group, "the app's part, then the group");
+  assert.match(group[1], /flex-wrap/);
+  assert.match(group[2], /Send again.*Withdraw/s);
+});

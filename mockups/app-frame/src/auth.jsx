@@ -1,5 +1,5 @@
 import * as React from "react"
-import { AlertCircleIcon, Building2Icon, CheckIcon, LogInIcon } from "lucide-react"
+import { AlertCircleIcon, Building2Icon, CheckIcon, LogInIcon, SendIcon } from "lucide-react"
 
 import { CodeInput } from "@/blocks/code-input"
 import { CompanyLabel } from "@/blocks/company-label"
@@ -153,7 +153,7 @@ function Code({ error, locked }) {
         {locked ? null : <p className="text-muted-foreground text-center text-sm text-balance">{t("Works for 10 minutes.", "Có hiệu lực trong 10 phút.")}</p>}
         <div className="flex flex-col gap-2">
           <Button variant="outline" className={BIG} disabled={locked || sent} onClick={() => { clearTimeout(timer.current); setSent(true); setCode(""); setWrong(false) }}>
-            {sent ? <><CheckIcon />{t("New code sent", "Đã gửi mã mới")}</> : t("Send a new code", "Gửi mã mới")}
+            {sent ? <><CheckIcon />{t("New code sent", "Đã gửi mã mới")}</> : <><SendIcon />{t("Send a new code", "Gửi mã mới")}</>}
           </Button>
           <Button variant="ghost" className={BIG} onClick={() => go("signin")}>{t("Use another way", "Dùng cách khác")}</Button>
         </div>

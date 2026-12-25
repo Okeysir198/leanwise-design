@@ -180,10 +180,11 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActio
         <ItemActions className={cn("flex-wrap max-md:basis-full", p.waiting ? "max-md:justify-end" : "max-md:pl-12.5")}>
           {rowActions?.(p)}
           {p.waiting ? (
-            <>
+            /* One group: on a narrow phone the two go to the next line together, "Withdraw" never alone. */
+            <div className="flex flex-wrap items-center justify-end gap-2">
               {onResend ? <Button {...press} className={button} onClick={() => void ask(() => onResend(p))}><SendIcon data-icon="inline-start" aria-hidden="true" />{t.resend}</Button> : null}
               <Button {...press} className={button} onClick={() => void ask(() => onWithdraw(p))}><Undo2Icon data-icon="inline-start" aria-hidden="true" />{t.withdraw}</Button>
-            </>
+            </div>
           ) : p.you ? <span className="text-muted-foreground text-sm">{role}, {t.you}</span> : (
             <>
               <RoleSelect roles={roles} size="sm" value={p.role} aria-label={t.roleOf(p.name ?? p.email)} onChange={(e) => { const to = roles.find((r) => r.id === e.target.value); if (to) onAsk({ person: p, role: to, from: e.currentTarget }) }} />

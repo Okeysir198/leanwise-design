@@ -18,6 +18,10 @@
       "sourcePath": "node_modules/lucide-react"
     },
     {
+      "name": "ArrowRightIcon",
+      "sourcePath": "node_modules/lucide-react"
+    },
+    {
       "name": "ArrowUpDownIcon",
       "sourcePath": "node_modules/lucide-react"
     },
