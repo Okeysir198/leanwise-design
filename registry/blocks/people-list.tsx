@@ -87,7 +87,7 @@ function RoleSelect({ roles, value, ...props }: Omit<React.ComponentProps<typeof
   )
 }
 
-function Invite({ people, roles, defaultRole, onInvite, t }: Pick<PeopleListProps, "people" | "roles" | "defaultRole" | "onInvite"> & { t: PeopleTexts }) {
+function Invite({ people, roles, defaultRole, onInvite, t }: Pick<PeopleListProps, "people" | "roles" | "defaultRole"> & Required<Pick<PeopleListProps, "onInvite">> & { t: PeopleTexts }) {
   const id = React.useId()
   const form = React.useRef<HTMLFormElement>(null)
   /* Where the focus goes back to: under React 18 the stock Button takes no ref, so Radix does not know its trigger. */
@@ -171,7 +171,7 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActio
     <div ref={row} role="listitem">
       <Item className="px-0">
         <ItemMedia><Avatar className="size-10"><AvatarFallback className="bg-secondary text-secondary-foreground text-xs font-semibold">{p.initials ?? p.name?.charAt(0) ?? "@"}</AvatarFallback></Avatar></ItemMedia>
-        <ItemContent className="min-w-0">
+        <ItemContent className={cn("min-w-0", rowActions && "md:min-w-40")}>
           <ItemTitle className="max-w-full text-base"><span className="truncate">{p.name ?? p.email}</span></ItemTitle>
           {under ? <ItemDescription className="truncate">{under}</ItemDescription> : null}
           {p.detail != null ? <div className="text-muted-foreground text-sm wrap-anywhere">{p.detail}</div> : null}
@@ -241,7 +241,8 @@ type PeopleListProps = Omit<React.ComponentProps<"div">, "title" | "children"> &
   roles: PersonRole[]
   /** The role an invitation starts with; the last of `roles` without it. */
   defaultRole?: string
-  onInvite: (invitation: { email: string; role: string }) => Answer | Promise<Answer>
+  /** No "Invite" without it, for an app with a dialog of its own (in `actions`) or none. */
+  onInvite?: (invitation: { email: string; role: string }) => Answer | Promise<Answer>
   onRoleChange: (person: Person, role: string) => Answer | Promise<Answer>
   /** Asks first; no button without it, for an app that deactivates people instead. */
   onRemove?: (person: Person) => Answer | Promise<Answer>
@@ -264,15 +265,13 @@ function PeopleList({ title, people, roles, defaultRole, onInvite, onRoleChange,
   const t = { ...TEXT, ...texts }
   const list = React.useRef<HTMLDivElement>(null)
   const [question, setQuestion] = React.useState<Question | null>(null)
+  const invite = onInvite ? <Invite people={people} roles={roles} defaultRole={defaultRole} onInvite={onInvite} t={t} /> : null
   return (
     <div data-slot="people-list" className={cn("flex flex-col gap-4 md:gap-6", className)} {...props}>
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className={cn("flex items-center justify-between gap-4", actions != null && "flex-wrap")}>
         {title}
         <p className="text-muted-foreground md:hidden">{t.count(people.length)}</p>
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          {actions}
-          <Invite people={people} roles={roles} defaultRole={defaultRole} onInvite={onInvite} t={t} />
-        </div>
+        {actions != null ? <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}{invite}</div> : invite}
       </div>
       <Card>
         <CardContent>

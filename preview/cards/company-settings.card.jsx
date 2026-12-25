@@ -4,7 +4,7 @@ const { CompanySettings, CloseAccount, CompanyLabel, LoginCard, Button } = windo
 lwCard("Company settings", "The company's own page, and what an invited person sees who already has one.", (
   <div className="grid grid-cols-2 items-start gap-8">
     <CompanySettings company={{ name: "Sample Workshop", taxCode: "0398765432" }} readOnly={["name"]} onSave={() => {}} />
-    <CompanySettings company={{ name: "Sample Workshop", taxCode: "0398765432", customerNo: "LW-00185" }} readOnly={["name", "taxCode"]} />
+    <CompanySettings company={{ name: "Sample Workshop", taxCode: "0398765432", customerNo: "LW-00185" }} readOnly />
     <div className="flex flex-col gap-4">
       <CompanySettings company={{ name: "Minh Hoa Furniture", taxCode: "0312345678", customerNo: "LW-00184" }} onSave={() => {}} />
       <CloseAccount name="Minh Hoa Furniture" onClose={() => {}} />

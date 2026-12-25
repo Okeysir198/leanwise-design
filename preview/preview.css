@@ -4533,6 +4533,9 @@
     .md\:max-w-4xl {
       max-width: var(--container-4xl);
     }
+    .md\:min-w-40 {
+      min-width: calc(var(--spacing) * 40);
+    }
     .md\:flex-none {
       flex: none;
     }

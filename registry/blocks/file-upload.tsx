@@ -48,9 +48,9 @@ type FileUploadProps = Omit<React.ComponentProps<"div">, "onChange"> & {
 const formatSize = (n: number) =>
   n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`
 
-/* What the browser's own file dialog goes by. */
+/* What the browser's own file dialog goes by: endings and types, and nothing else. */
 const matches = (file: File, accept = "") => {
-  const kinds = accept.toLowerCase().split(",").map((k) => k.trim()).filter(Boolean)
+  const kinds = accept.toLowerCase().split(",").map((k) => k.trim()).filter((k) => k.startsWith(".") || k.includes("/"))
   const [name, type] = [file.name.toLowerCase(), file.type.toLowerCase()]
   return !kinds.length || kinds.some((k) => k === "*/*" || (k.startsWith(".") ? name.endsWith(k) : k.endsWith("/*") ? type.startsWith(k.slice(0, -1)) : type === k))
 }

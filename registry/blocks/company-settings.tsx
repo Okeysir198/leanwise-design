@@ -30,19 +30,27 @@ const Fact = ({ label, children }: { label: string; children: React.ReactNode })
 
 /* What the company is called: its name, its tax code and, once LeanWise has set it, the customer number, which
    nobody can change here. `onSave` does the request; an answer in words is a no, shown above the button. */
-function CompanySettings({ company, onSave, readOnly = [], unsaved = false, hint, texts, className, ...props }: Omit<React.ComponentProps<typeof Card>, "children"> & {
+type CompanySettingsProps = Omit<React.ComponentProps<typeof Card>, "children"> & {
   company: { name: string; taxCode?: string; customerNo?: string }
-  /** Gets both values, a read-only one as it was given. Not needed when nothing can be changed. */
-  onSave?: (values: { name: string; taxCode: string }) => Answer | Promise<Answer>
-  /** What can't be changed here: it stands as text, and an empty one is left out. With both there is no "Save". */
-  readOnly?: ("name" | "taxCode")[]
   /** The form starts as changed: `company` is the app's proposal, such as the last bill's, and one press saves it. */
   unsaved?: boolean
   /** A line of the app above the button. */
   hint?: React.ReactNode
   texts?: Partial<typeof TEXT>
-}) {
+} & ({
+  /** Gets both values, a read-only one as it was given. */
+  onSave: (values: { name: string; taxCode: string }) => Answer | Promise<Answer>
+  /** What can't be changed here: it stands as text, and an empty one is left out. */
+  readOnly?: ("name" | "taxCode")[] | false
+} | {
+  /** Nothing can be changed here: no form and no "Save". */
+  readOnly: true
+  onSave?: undefined
+})
+
+function CompanySettings({ company, onSave, readOnly = false, unsaved = false, hint, texts, className, ...props }: CompanySettingsProps) {
   const t = { ...TEXT, ...texts }
+  const fixed = (key: "name" | "taxCode") => readOnly && (readOnly === true || readOnly.includes(key))
   const id = React.useId()
   const form = React.useRef<HTMLFormElement>(null)
   /* `saved` stays until the next letter: typed on while the request ran, the form is unsaved again. */
@@ -54,23 +62,23 @@ function CompanySettings({ company, onSave, readOnly = [], unsaved = false, hint
     e.preventDefault()
     if (state !== "changed" || busy) return
     const data = new FormData(e.currentTarget)
-    const [name, taxCode] = (["name", "taxCode"] as const).map((k) => (readOnly.includes(k) ? (company[k] ?? "") : String(data.get(k) ?? "").trim()))
-    const missing = !name && !readOnly.includes("name")
+    const [name, taxCode] = (["name", "taxCode"] as const).map((k) => (fixed(k) ? (company[k] ?? "") : String(data.get(k) ?? "").trim()))
+    const missing = !name && !fixed("name")
     setEmpty(missing)
     if (missing) return form.current?.querySelector("input")?.focus()
     const sent = edits.current
     void ask(() => onSave?.({ name, taxCode }), () => { if (edits.current === sent) setState("saved") })
   }
   const off = state !== "changed" || busy
-  const fixed = (key: "name" | "taxCode") => (company[key] ? <Fact label={key === "name" ? t.name : t.taxCodeFixed}>{company[key]}</Fact> : null)
-  const nameField = readOnly.includes("name") ? fixed("name") : (
+  const fact = (key: "name" | "taxCode") => (company[key] ? <Fact label={key === "name" ? t.name : t.taxCodeFixed}>{company[key]}</Fact> : null)
+  const nameField = fixed("name") ? fact("name") : (
     <Field data-invalid={empty || undefined}>
       <FieldLabel htmlFor={`${id}-name`}>{t.name}</FieldLabel>
       <Input id={`${id}-name`} name="name" autoComplete="organization" className="h-11 md:h-10" defaultValue={company.name} aria-invalid={empty || undefined} aria-describedby={empty ? `${id}-error` : undefined} />
       {empty ? <FieldError id={`${id}-error`}>{t.missing}</FieldError> : null}
     </Field>
   )
-  const taxField = readOnly.includes("taxCode") ? fixed("taxCode") : (
+  const taxField = fixed("taxCode") ? fact("taxCode") : (
     <Field>
       <FieldLabel htmlFor={`${id}-tax`}>{t.taxCode}</FieldLabel>
       <Input id={`${id}-tax`} name="taxCode" autoComplete="off" className="h-11 md:h-10" defaultValue={company.taxCode} />
@@ -88,7 +96,7 @@ function CompanySettings({ company, onSave, readOnly = [], unsaved = false, hint
     <Card className={cn("max-w-2xl", className)} {...props}>
       <CardHeader><CardTitle>{t.title}</CardTitle></CardHeader>
       <CardContent>
-        {readOnly.includes("name") && readOnly.includes("taxCode") ? <FieldGroup className="gap-5">{body}</FieldGroup> : (
+        {fixed("name") && fixed("taxCode") ? <FieldGroup className="gap-5">{body}</FieldGroup> : (
           <form ref={form} method="post" noValidate onSubmit={send} onInput={() => { edits.current++; setState("changed"); setEmpty(false); setRefused(null) }}>
             <FieldGroup className="gap-5">
               {body}
