@@ -1,5 +1,5 @@
 import * as React from "react"
-import { AlertCircleIcon, CheckIcon } from "lucide-react"
+import { AlertCircleIcon, Building2Icon, CheckIcon, LogInIcon, SendIcon } from "lucide-react"
 
 import { CodeInput } from "@/blocks/code-input"
 import { CompanyLabel } from "@/blocks/company-label"
@@ -16,7 +16,7 @@ import { Brand, Handed, Language, Theme, useMock } from "./shared.jsx"
 
 const BIG = "h-11 w-full text-base md:text-sm"
 /* The label is centred in the button; the two icons stand in one column at the left. */
-const PROVIDER = `${BIG} relative [&>svg]:absolute [&>svg]:left-3 [&>svg]:size-5`
+const PROVIDER = `${BIG} justify-between px-3 after:w-5 [&>svg]:size-5`
 
 const Google = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
@@ -153,7 +153,7 @@ function Code({ error, locked }) {
         {locked ? null : <p className="text-muted-foreground text-center text-sm text-balance">{t("Works for 10 minutes.", "Có hiệu lực trong 10 phút.")}</p>}
         <div className="flex flex-col gap-2">
           <Button variant="outline" className={BIG} disabled={locked || sent} onClick={() => { clearTimeout(timer.current); setSent(true); setCode(""); setWrong(false) }}>
-            {sent ? <><CheckIcon />{t("New code sent", "Đã gửi mã mới")}</> : t("Send a new code", "Gửi mã mới")}
+            {sent ? <><CheckIcon />{t("New code sent", "Đã gửi mã mới")}</> : <><SendIcon />{t("Send a new code", "Gửi mã mới")}</>}
           </Button>
           <Button variant="ghost" className={BIG} onClick={() => go("signin")}>{t("Use another way", "Dùng cách khác")}</Button>
         </div>
@@ -200,7 +200,7 @@ function Invite({ expired, member }) {
     return {
       title: t("This invitation has expired", "Lời mời đã hết hạn"),
       description: t(`Ask ${who} for a new one.`, `Hãy nhờ ${who} gửi lời mời mới.`),
-      body: <Button variant="outline" className={BIG} onClick={() => go("signin")}>{t("Go to sign-in", "Đến trang đăng nhập")}</Button>,
+      body: <Button variant="outline" className={BIG} onClick={() => go("signin")}><LogInIcon data-icon="inline-start" aria-hidden="true" />{t("Go to sign-in", "Đến trang đăng nhập")}</Button>,
     }
   }
   if (member) {
@@ -214,7 +214,7 @@ function Invite({ expired, member }) {
           <p className="text-center text-balance">{chat
             ? t(`Close that account first. Then you can join ${COMPANY.name}.`, `Hãy đóng tài khoản đó trước. Sau đó bạn có thể tham gia ${COMPANY.name}.`)
             : t(`To join ${COMPANY.name}, ask ${who} to invite another address.`, `Để tham gia ${COMPANY.name}, hãy nhờ ${who} mời địa chỉ khác.`)}</p>
-          <Button variant="outline" className={BIG} onClick={() => go("settings", { company: "Xưởng Mẫu", name: null, page: null, invited: s.app === "chat" })}>{t("Go to my company", "Đến công ty của tôi")}</Button>
+          <Button variant="outline" className={BIG} onClick={() => go("settings", { company: "Xưởng Mẫu", name: null, page: null, invited: s.app === "chat" })}><Building2Icon data-icon="inline-start" aria-hidden="true" />{t("Go to my company", "Đến công ty của tôi")}</Button>
         </>
       ),
     }

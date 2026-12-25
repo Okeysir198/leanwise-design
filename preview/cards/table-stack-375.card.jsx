@@ -1,5 +1,5 @@
 // @dsCard group="Components" name="Stacked table, 375px" subtitle="table-stack on the stock Table: below 40rem each row is a card and each cell shows its data-label" viewport="375x1060"
-const { Badge, Button, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableFooter, TableCaption } = window.LeanWiseDesign_f2d907;
+const { Badge, Button, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableFooter, TableCaption, ReplyIcon } = window.LeanWiseDesign_f2d907;
 
 const ROWS = [
   { name: "Jamie Tran", contact: "jamie@acme.com", status: "New" },
@@ -19,7 +19,7 @@ lwCard("Stacked table", "One table at both widths: cards on a phone, columns fro
           <TableHead scope="row" data-label="Name">{r.name}</TableHead>
           <TableCell data-label="Contact">{r.contact}</TableCell>
           <TableCell data-label="Status"><Badge variant="secondary">{r.status}</Badge></TableCell>
-          <TableCell className="text-right"><Button variant="outline" size="sm">Reply</Button></TableCell>
+          <TableCell className="text-right"><Button variant="outline" size="sm"><ReplyIcon data-icon="inline-start" aria-hidden="true" />Reply</Button></TableCell>
         </TableRow>
       ))}
       <TableRow><TableCell colSpan={4} className="h-16 text-center">No older requests.</TableCell></TableRow>

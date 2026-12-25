@@ -6,7 +6,7 @@ const PEOPLE = [
   { id: "3", name: "Chau Le", initials: "CL", email: "chau@example.com", role: "member", invitable: true, status: { label: "Not invited" } },
   { id: "4", name: "Dung Pham", initials: "DP", email: "dung@example.com", role: "member", status: { label: "Deactivated", tone: "destructive" } },
   { id: "5", email: "ha@example.com", role: "member", waiting: true, status: { label: "Letter not sent", tone: "warning" } },
-  { id: "6", email: "minh@example.com", role: "member", status: { label: "New today", tone: "success" } },
+  { id: "6", email: "quyen@example.com", role: "member", status: { label: "New today", tone: "success" } },
 ];
 const ON = { roles: [{ id: "admin", label: "Admin" }, { id: "member", label: "Member" }], onInvite: () => {}, onRoleChange: () => {}, onWithdraw: () => {} };
 const edit = (p) => (p.waiting ? null : <Button type="button" variant="ghost" size="sm" className="max-md:min-h-11"><SquarePenIcon data-icon="inline-start" aria-hidden="true" />Edit</Button>);

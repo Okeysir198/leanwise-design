@@ -5,6 +5,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import esbuild from "esbuild";
 import { ROOT } from "./_root.mjs";
+import { createElement } from "react";
 import { renderBlock, renderTree } from "./_render.mjs";
 
 const count = (html, re) => (html.match(re) ?? []).length;
@@ -508,4 +509,19 @@ test("company-settings: a read-only name goes along as it was given", async () =
 test("people-list: without onInvite there is no Invite, and the app's own button stands alone", async () => {
   assert.match(await people(PEOPLE), /Invite<\/button>/);
   assert.doesNotMatch(await people(PEOPLE, { actions: "OWN", onInvite: undefined }), /Invite<\/button>/);
+});
+
+test("people-list: on an invitation the block's two buttons wrap as one group, after the app's own", async () => {
+  const html = await renderBlock("registry/blocks/people-list.tsx", "PeopleList", { title: "People", people: [PEOPLE[2]], roles: ROLES, onResend() {}, rowActions: () => "OWN" });
+  const group = /OWN<div class="([^"]*)">(.*?)<\/div>/s.exec(html);
+  assert.ok(group, "the app's part, then the group");
+  assert.match(group[1], /flex-wrap/);
+  assert.match(group[2], /Send again.*Withdraw/s);
+});
+
+test("sign-in-form: a provider's mark takes its own room, so a narrow button's label never runs under it", async () => {
+  const html = await signIn({ providers: [{ label: "Continue with Microsoft", icon: createElement("svg"), href: "#" }] });
+  const cls = /<a data-slot="button"[^>]*class="([^"]*)"/.exec(html)[1];
+  assert.doesNotMatch(cls, /absolute/);
+  assert.match(cls, /after:w-5/);
 });

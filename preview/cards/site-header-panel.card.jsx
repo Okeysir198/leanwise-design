@@ -2,6 +2,7 @@
 const {
   SiteHeader, ThemeToggle, LanguageToggle, Button, TestPlanIllustration, CrossCheckIllustration, TestPlanIcon, CrossCheckIcon,
   SearchIcon, CheckCircle2Icon,
+  CalendarIcon,
 } = window.LeanWiseDesign_f2d907;
 
 const ITEMS = [
@@ -36,7 +37,7 @@ lwCard("Site header panel, 1280px", "A group opens a panel of link cards under i
       brand={<a className="lw-site-brand" href="#top"><img src="../../assets/logo-lockup.svg" alt="LeanWise" /></a>}
       items={ITEMS}
       actions={<><LanguageToggle href="#en" other="EN" label="English" hrefLang="en" lang="en" /><ThemeToggle binary /></>}
-      cta={<Button className="bg-cta text-cta-foreground hover:bg-cta/90" asChild><a href="#demo">Đặt lịch demo</a></Button>}
+      cta={<Button className="bg-cta text-cta-foreground hover:bg-cta/90" asChild><a href="#demo"><CalendarIcon data-icon="inline-start" aria-hidden="true" />Đặt lịch demo</a></Button>}
       menuFooter={<><LanguageToggle href="#en" other="EN" label="English" hrefLang="en" lang="en" /><ThemeToggle binary /></>}
     />
   </OpenFirstGroup>

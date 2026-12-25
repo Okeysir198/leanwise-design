@@ -20,7 +20,8 @@
     BreadcrumbItem,
     BreadcrumbLink,
     BreadcrumbPage,
-    BreadcrumbSeparator
+    BreadcrumbSeparator,
+    PlusIcon
   } = window.LeanWiseDesign_f2d907;
   const NAV = [
     { label: "Workspace", items: [
@@ -44,7 +45,7 @@
       nav: NAV,
       footer: /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 p-2 text-sm" }, /* @__PURE__ */ React.createElement(Avatar, { className: "size-7" }, /* @__PURE__ */ React.createElement(AvatarFallback, { className: "text-xs" }, "JT")), "Jamie Tran"),
       breadcrumb: /* @__PURE__ */ React.createElement(Breadcrumb, null, /* @__PURE__ */ React.createElement(BreadcrumbList, null, /* @__PURE__ */ React.createElement(BreadcrumbItem, null, /* @__PURE__ */ React.createElement(BreadcrumbLink, { href: "#workspace" }, "Workspace")), /* @__PURE__ */ React.createElement(BreadcrumbSeparator, null), /* @__PURE__ */ React.createElement(BreadcrumbItem, null, /* @__PURE__ */ React.createElement(BreadcrumbPage, null, "Overview")))),
-      actions: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Input, { className: "w-56", placeholder: "Search", "aria-label": "Search" }), /* @__PURE__ */ React.createElement(Button, null, "New question"))
+      actions: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Input, { className: "w-56", placeholder: "Search", "aria-label": "Search" }), /* @__PURE__ */ React.createElement(Button, null, /* @__PURE__ */ React.createElement(PlusIcon, { "data-icon": "inline-start", "aria-hidden": "true" }), "New question"))
     },
     /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-4" }, METRICS.map((m) => /* @__PURE__ */ React.createElement(StatCard, { key: m.label, ...m }))),
     /* @__PURE__ */ React.createElement("div", { className: "mt-2 grid grid-cols-[180px_1fr] gap-7" }, /* @__PURE__ */ React.createElement(SectionNav, { "aria-label": "Overview sections", items: [

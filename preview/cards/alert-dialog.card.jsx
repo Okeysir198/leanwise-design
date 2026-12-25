@@ -2,11 +2,12 @@
 const {
   AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
   AlertDialogFooter, AlertDialogCancel, AlertDialogAction, Button,
+  Trash2Icon,
 } = window.LeanWiseDesign_f2d907;
 
 lwCard("Alert dialog", "Reserved for destructive or irreversible steps; the safe choice is the default focus.", (
   <>
-    <Button variant="destructive" className="self-start">Delete source</Button>
+    <Button variant="destructive" className="self-start"><Trash2Icon data-icon="inline-start" aria-hidden="true" />Delete source</Button>
     <AlertDialog open>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -15,7 +16,7 @@ lwCard("Alert dialog", "Reserved for destructive or irreversible steps; the safe
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Keep source</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
+          <AlertDialogAction variant="destructive"><Trash2Icon data-icon="inline-start" aria-hidden="true" />Delete</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

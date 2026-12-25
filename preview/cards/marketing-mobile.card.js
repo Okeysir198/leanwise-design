@@ -1,6 +1,6 @@
 /* GENERATED from marketing-mobile.card.jsx by scripts/lib/card-build.mjs — do not edit. */
 (() => {
-  const { SiteHeader, ThemeToggle, SectionNav, Button, Badge, Card, CardHeader, CardTitle, CardDescription, CardContent } = window.LeanWiseDesign_f2d907;
+  const { SiteHeader, ThemeToggle, SectionNav, Button, Badge, Card, CardHeader, CardTitle, CardDescription, CardContent, CalendarIcon } = window.LeanWiseDesign_f2d907;
   const ITEMS = [
     { title: "Product", items: [
       { title: "Overview", href: "#overview" },
@@ -18,7 +18,7 @@
       brand: /* @__PURE__ */ React.createElement("a", { className: "lw-site-brand", href: "#top" }, /* @__PURE__ */ React.createElement("picture", null, /* @__PURE__ */ React.createElement("source", { media: "(max-width: 479.98px)", srcSet: "../../assets/logo-mark.svg" }), /* @__PURE__ */ React.createElement("img", { src: "../../assets/logo-lockup.svg", alt: "LeanWise" }))),
       items: ITEMS,
       actions: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(ThemeToggle, { binary: true }), /* @__PURE__ */ React.createElement(Button, { variant: "ghost", size: "sm", asChild: true }, /* @__PURE__ */ React.createElement("a", { href: "#vi", hrefLang: "vi", lang: "vi" }, "VI"))),
-      cta: /* @__PURE__ */ React.createElement(Button, { className: "bg-cta text-cta-foreground hover:bg-cta/90", asChild: true }, /* @__PURE__ */ React.createElement("a", { href: "#demo" }, "Book a demo"))
+      cta: /* @__PURE__ */ React.createElement(Button, { className: "bg-cta text-cta-foreground hover:bg-cta/90", asChild: true }, /* @__PURE__ */ React.createElement("a", { href: "#demo" }, /* @__PURE__ */ React.createElement(CalendarIcon, { "data-icon": "inline-start", "aria-hidden": "true" }), "Book a demo"))
     }
   )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-6" }, /* @__PURE__ */ React.createElement(SectionNav, { sticky: true, "aria-label": "On this page", items: [
     { title: "Status chips", href: "#chips", current: true },

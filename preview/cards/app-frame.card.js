@@ -15,15 +15,17 @@
     HomeIcon,
     FileTextIcon,
     UsersIcon,
-    LogOutIcon
+    LogOutIcon,
+    BadgeCheckIcon,
+    PlusIcon
   } = window.LeanWiseDesign_f2d907;
   const COMPANY = { name: "Minh Hoa Furniture", short: "MH" };
   const USER = { name: "Lan Nguyen", initials: "LN", email: "lan@example.com" };
   const PAGES = [{ title: "Home", icon: HomeIcon, id: "home", now: true }, { title: "Inspections", icon: FileTextIcon, id: "inspections", badge: 4 }, { title: "People", icon: UsersIcon, id: "people" }];
   const CELLS = Array.from({ length: 40 }, (_, i) => ({ tone: i === 9 || i === 21 ? "alert" : i > 35 ? "wait" : "done", label: `Lot ${2380 + i}` }));
   const signOut = /* @__PURE__ */ React.createElement(DropdownMenuItem, null, /* @__PURE__ */ React.createElement(LogOutIcon, null), "Sign out");
-  const cta = /* @__PURE__ */ React.createElement(Button, { size: "sm", className: "bg-cta text-cta-foreground hover:bg-cta/90" }, "New inspection");
-  const panel = /* @__PURE__ */ React.createElement(WorkPanel, { title: /* @__PURE__ */ React.createElement("h2", null, "4 inspections wait for your approval"), action: /* @__PURE__ */ React.createElement(Button, null, "Open approvals"), cells: CELLS, states: { done: "Passed", wait: "Waiting", alert: "Failed" }, label: "Lots this week" });
+  const cta = /* @__PURE__ */ React.createElement(Button, { size: "sm", className: "bg-cta text-cta-foreground hover:bg-cta/90" }, /* @__PURE__ */ React.createElement(PlusIcon, { "data-icon": "inline-start", "aria-hidden": "true" }), "New inspection");
+  const panel = /* @__PURE__ */ React.createElement(WorkPanel, { title: /* @__PURE__ */ React.createElement("h2", null, "4 inspections wait for your approval"), action: /* @__PURE__ */ React.createElement(Button, null, /* @__PURE__ */ React.createElement(BadgeCheckIcon, { "data-icon": "inline-start", "aria-hidden": "true" }), "Open approvals"), cells: CELLS, states: { done: "Passed", wait: "Waiting", alert: "Failed" }, label: "Lots this week" });
   function Frame() {
     const [code, setCode] = React.useState("481");
     return /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-8" }, /* @__PURE__ */ React.createElement("div", { className: "h-[34rem] overflow-hidden rounded-xl border [transform:translateZ(0)] [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-full" }, /* @__PURE__ */ React.createElement(

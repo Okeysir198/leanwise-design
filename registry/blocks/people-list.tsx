@@ -177,13 +177,14 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActio
           {p.detail != null ? <div className="text-muted-foreground text-sm wrap-anywhere">{p.detail}</div> : null}
         </ItemContent>
         {status ? <Badge variant={status.tone ? "default" : "outline"} className={cn("self-start md:self-center", status.tone && TONES[status.tone])}>{status.label}</Badge> : null}
-        <ItemActions className={cn("flex-wrap max-md:basis-full max-md:pl-12.5", p.waiting && "max-md:justify-end")}>
+        <ItemActions className={cn("flex-wrap max-md:basis-full", p.waiting ? "max-md:justify-end" : "max-md:pl-12.5")}>
           {rowActions?.(p)}
           {p.waiting ? (
-            <>
+            /* One group: on a narrow phone the two go to the next line together, "Withdraw" never alone. */
+            <div className="flex flex-wrap items-center justify-end gap-2">
               {onResend ? <Button {...press} className={button} onClick={() => void ask(() => onResend(p))}><SendIcon data-icon="inline-start" aria-hidden="true" />{t.resend}</Button> : null}
               <Button {...press} className={button} onClick={() => void ask(() => onWithdraw(p))}><Undo2Icon data-icon="inline-start" aria-hidden="true" />{t.withdraw}</Button>
-            </>
+            </div>
           ) : p.you ? <span className="text-muted-foreground text-sm">{role}, {t.you}</span> : (
             <>
               <RoleSelect roles={roles} size="sm" value={p.role} aria-label={t.roleOf(p.name ?? p.email)} onChange={(e) => { const to = roles.find((r) => r.id === e.target.value); if (to) onAsk({ person: p, role: to, from: e.currentTarget }) }} />

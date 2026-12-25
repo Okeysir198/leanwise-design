@@ -48,3 +48,40 @@ test("every stock component is on a card, itself or in a block or stock part tha
   const missing = ui.filter(({ f, src }) => !exportsOf(src).some((n) => draws(cards, n) || around.some((o) => o.f !== f && draws(o.src, n)))).map((u) => u.f);
   assert.deepEqual(missing, []);
 });
+
+/* The text buttons of a source without an icon: their labels. */
+function plainButtons(src) {
+  const out = [];
+  for (const m of src.matchAll(/<(Button|AlertDialogAction)\b/g)) {
+    let i = m.index + m[0].length, depth = 0, quote = null;
+    for (; i < src.length; i++) {
+      const c = src[i];
+      if (quote) { if (c === quote) quote = null; }
+      else if (c === '"') quote = c;
+      else if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === ">" && !depth) break;
+    }
+    if (src[i - 1] === "/" || /size="icon/.test(src.slice(m.index, i))) continue;
+    const body = src.slice(i + 1, src.indexOf(`</${m[1]}>`, i));
+    if (!/data-icon="inline|<(?:Google|Microsoft) \/>|<\w*Icon\b|<img\b|<Spinner\b|\{icon\}|submitIcon|<Icon\b/.test(body)) out.push(body.replace(/<\/?a\b[^>]*>/g, "").replace(/^\{t\("([^"]*)".*\)\}$/s, "$1").trim());
+  }
+  return out;
+}
+/* No icon by the README, Brand (cancel, back, the sign-in form's one button), the theme switch of a template, or a specimen of the button itself. `label`: the checklist's, with the app's icon in it. */
+const PLAIN = new Set(["Cancel", "Use another way", "Use another address", "{submit}", "{{ themeLabel }}", "{t.cancel}", "Skip", "Read more", "Sign in", "VI", "{v}", "Small", "Default", "Large", "Disabled", "Outline", "Focused button", "Hover target", "Show a toast", "Lan Nguyen"]);
+
+test("every action button carries its icon, in the blocks and on what apps copy from", () => {
+  assert.deepEqual(plainButtons('<Button onClick={() => go("x")}>Send</Button><Button><SendIcon />Send</Button><Button asChild><a href="#x">Open</a></Button>'), ["Send", "Open"]);
+  const files = [["registry/blocks", ".tsx"], ["preview/cards", ".card.jsx"], ["preview/artifact", ".jsx"], ["mockups/app-frame/src", ".jsx"]].flatMap(([dir, ext]) => read(dir, ext));
+  assert.ok(files.length > 60);
+  const bare = files.flatMap(({ f, src }) => plainButtons(src).filter((l) => !PLAIN.has(l) && !(f === "setup-checklist.tsx" && /label/.test(l))).map((l) => `${f}: ${l}`));
+  assert.deepEqual(bare, []);
+  /* The templates name their parts in x-import tags. */
+  const pages = fs.readdirSync(path.join(ROOT, "templates")).flatMap((dir) => fs.readdirSync(path.join(ROOT, "templates", dir)).filter((f) => f.endsWith(".dc.html")).map((f) => `templates/${dir}/${f}`));
+  const button = /_f2d907\.(?:Button|AlertDialogTrigger|AlertDialogAction)"[^>]*>([^<]*)(<\/?x-import)/g;
+  const found = pages.flatMap((f) => [...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(button)].map(([, label, next]) => ({ f, label: label.trim(), bare: next === "</x-import" })));
+  assert.ok(found.length > 15, "the pattern still finds the buttons");
+  const labels = found.filter(({ label, bare }) => bare && !PLAIN.has(label)).map(({ f, label }) => `${f}: ${label}`);
+  assert.deepEqual(labels, []);
+});

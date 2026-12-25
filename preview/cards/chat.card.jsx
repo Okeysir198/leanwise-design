@@ -2,16 +2,17 @@
 const {
   ChatFrame, ChatHeader, ChatTitle, ChatLog, ChatMessage, ChatActions, ChatAction, ChatThinking, ChatNotice,
   ChatComposer, ChatTextarea, ChatSubmit, Button, CopyIcon, ThumbsUpIcon, ThumbsDownIcon, SquarePenIcon, XIcon,
+  PlusIcon, RotateCwIcon,
 } = window.LeanWiseDesign_f2d907;
 
 lwCard("Chat", "From 640px the frame is a 24rem card at the bottom end corner; the page beside it stays usable. Error and limit share one notice.", (
   <div className="flex gap-8">
     <div className="flex w-80 shrink-0 flex-col gap-4">
       <h2 className="text-sm font-medium">Notices</h2>
-      <ChatNotice tone="error" role="alert" action={<Button variant="outline" size="sm">Try again</Button>}>
+      <ChatNotice tone="error" role="alert" action={<Button variant="outline" size="sm"><RotateCwIcon data-icon="inline-start" aria-hidden="true" />Try again</Button>}>
         Something went wrong. <a href="#contact">Contact us</a> if it keeps happening.
       </ChatNotice>
-      <ChatNotice action={<Button variant="outline" size="sm">Start a new chat</Button>}>
+      <ChatNotice action={<Button variant="outline" size="sm"><PlusIcon data-icon="inline-start" aria-hidden="true" />Start a new chat</Button>}>
         This chat has reached its limit. <a href="#contact">Talk to our team</a>
       </ChatNotice>
     </div>

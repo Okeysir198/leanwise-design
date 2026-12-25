@@ -2,11 +2,12 @@
 const {
   Button, Input, Label,
   Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose,
+  SaveIcon, SquarePenIcon,
 } = window.LeanWiseDesign_f2d907;
 
 lwCard("Sheet", "The stock Sheet from the right, rendered open.", (
   <Sheet open modal={false}>
-    <SheetTrigger asChild><Button variant="outline" className="self-start">Edit source</Button></SheetTrigger>
+    <SheetTrigger asChild><Button variant="outline" className="self-start"><SquarePenIcon data-icon="inline-start" aria-hidden="true" />Edit source</Button></SheetTrigger>
     <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
       <SheetHeader>
         <SheetTitle>Edit source</SheetTitle>
@@ -24,7 +25,7 @@ lwCard("Sheet", "The stock Sheet from the right, rendered open.", (
       </div>
       <SheetFooter className="flex-row justify-end">
         <SheetClose asChild><Button variant="outline">Cancel</Button></SheetClose>
-        <Button type="submit">Save changes</Button>
+        <Button type="submit"><SaveIcon data-icon="inline-start" aria-hidden="true" />Save changes</Button>
       </SheetFooter>
     </SheetContent>
   </Sheet>

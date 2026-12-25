@@ -3,6 +3,7 @@ const {
   Alert, AlertTitle, AlertDescription, Badge, Spinner, Toaster, toast,
   Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent, Button,
   InfoIcon, AlertCircleIcon, CheckCircle2Icon,
+  PlusIcon,
 } = window.LeanWiseDesign_f2d907;
 
 function Toasts() {
@@ -56,7 +57,7 @@ lwCard("Feedback", "Inline alerts sit in the flow; toasts confirm what already h
         <EmptyTitle>No sources yet</EmptyTitle>
         <EmptyDescription>Connect a drive or upload files to start answering questions.</EmptyDescription>
       </EmptyHeader>
-      <EmptyContent><Button>Add a source</Button></EmptyContent>
+      <EmptyContent><Button><PlusIcon data-icon="inline-start" aria-hidden="true" />Add a source</Button></EmptyContent>
     </Empty>
     <div className="relative col-span-2 h-72 overflow-hidden rounded-xl border border-dashed [transform:translateZ(0)]">
       <p className="text-muted-foreground p-4 text-sm">Toasts appear in the corner of the page.</p>

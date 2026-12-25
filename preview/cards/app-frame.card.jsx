@@ -2,14 +2,15 @@
 const {
   AppShell, AppHeader, AppHeaderRow, UserMenu, UserLabel, WorkPanel, ThemeMenu, ThemeToggle, CodeInput, Button, DropdownMenuItem,
   HomeIcon, FileTextIcon, UsersIcon, LogOutIcon,
+  BadgeCheckIcon, PlusIcon,
 } = window.LeanWiseDesign_f2d907;
 const COMPANY = { name: "Minh Hoa Furniture", short: "MH" };
 const USER = { name: "Lan Nguyen", initials: "LN", email: "lan@example.com" };
 const PAGES = [{ title: "Home", icon: HomeIcon, id: "home", now: true }, { title: "Inspections", icon: FileTextIcon, id: "inspections", badge: 4 }, { title: "People", icon: UsersIcon, id: "people" }];
 const CELLS = Array.from({ length: 40 }, (_, i) => ({ tone: i === 9 || i === 21 ? "alert" : i > 35 ? "wait" : "done", label: `Lot ${2380 + i}` }));
 const signOut = <DropdownMenuItem><LogOutIcon />Sign out</DropdownMenuItem>;
-const cta = <Button size="sm" className="bg-cta text-cta-foreground hover:bg-cta/90">New inspection</Button>;
-const panel = <WorkPanel title={<h2>4 inspections wait for your approval</h2>} action={<Button>Open approvals</Button>} cells={CELLS} states={{ done: "Passed", wait: "Waiting", alert: "Failed" }} label="Lots this week" />;
+const cta = <Button size="sm" className="bg-cta text-cta-foreground hover:bg-cta/90"><PlusIcon data-icon="inline-start" aria-hidden="true" />New inspection</Button>;
+const panel = <WorkPanel title={<h2>4 inspections wait for your approval</h2>} action={<Button><BadgeCheckIcon data-icon="inline-start" aria-hidden="true" />Open approvals</Button>} cells={CELLS} states={{ done: "Passed", wait: "Waiting", alert: "Failed" }} label="Lots this week" />;
 function Frame() {
   const [code, setCode] = React.useState("481");
   return (

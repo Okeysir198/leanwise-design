@@ -5,6 +5,7 @@ const {
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem, NativeSelect, NativeSelectOption, Button,
   Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter,
   useForm, Controller, zodResolver, z,
+  SaveIcon, SendIcon, Undo2Icon,
 } = window.LeanWiseDesign_f2d907;
 
 const inviteSchema = z.object({
@@ -59,8 +60,8 @@ function InviteForm() {
         </form>
       </CardContent>
       <CardFooter className="justify-end gap-2">
-        <Button type="button" variant="outline" onClick={() => form.reset()}>Reset</Button>
-        <Button type="submit" form="invite-form">Send invite</Button>
+        <Button type="button" variant="outline" onClick={() => form.reset()}><Undo2Icon data-icon="inline-start" aria-hidden="true" />Reset</Button>
+        <Button type="submit" form="invite-form"><SendIcon data-icon="inline-start" aria-hidden="true" />Send invite</Button>
       </CardFooter>
     </Card>
   );
@@ -153,7 +154,7 @@ lwCard("Forms", "Field owns the label, description and error; horizontal Field f
         </Field>
         <Field orientation="horizontal" className="justify-end">
           <Button variant="outline" type="button">Cancel</Button>
-          <Button type="submit">Save changes</Button>
+          <Button type="submit"><SaveIcon data-icon="inline-start" aria-hidden="true" />Save changes</Button>
         </Field>
       </FieldGroup>
       <InviteForm />
