@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.3.0
+npm i github:Okeysir198/leanwise-design#v8.4.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.3.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.4.0/r/{name}.json"
   }
 }
 ```
@@ -320,8 +320,8 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `info-card` | One thing with its state on one calm surface; with `href` the whole card is the link |
 | `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
 | `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
-| `state-view` | Empty, loading and error states on stock `Empty`; `page` for one that is the whole page; `onRetry` gives an error its button; `texts` words the titles and that button |
-| `file-upload` | Drop zone, browse button and removable file list, with optional progress |
+| `state-view` | Empty, loading and error states on stock `Empty`; `page` for one that is the whole page; `compact` for one row inside a card; `onRetry` gives an error its button; `texts` words the titles and that button |
+| `file-upload` | Drop zone, browse button and removable file list, with optional progress; `onReject(files, reason)` says what was too large or, when dropped, not in `accept`: name the endings there (`.csv`), as some systems give a file another type or none |
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
 | `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |
 | `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it |
@@ -390,8 +390,14 @@ import google from "@leanwise/design/assets/providers/google.svg"
 - **An invitation** says "Invited", or your `state` ("Expired"; with `ended` in a calm look). `onResend` gives it a button
   to send it again. `detail` is a second line for any person, such as until when an invitation is good.
 - **`unsaved`** starts `CompanySettings` as changed, so one press saves what your app filled in; `hint` is a line above the button.
+- **Your own parts in the list:** `status={{ label, tone }}` on any person ("Not invited", "Deactivated"), `invitable` on one who
+  is listed but was never invited, `rowActions={(person) => …}` for your buttons in a row (`ghost`, size `sm`), `actions` for
+  a search or "Invite several" beside "Invite", and `empty` for a list with nobody in it. Leave `onRemove` out where people
+  are deactivated instead, and `onInvite` where the app has its own dialog or invites nobody. An invited person whose name
+  is known shows no role: put it in `detail`. With a search, `people` holds only those found, so your server says when an address is already there. `rowActions` is also called for the person's own row; return nothing there for what they must not do.
 - **The person's own row has nothing to press** (`you`), so the last admin can't step down by mistake.
-- **`customerNo` is read-only** and shown only when it is set.
+- **`customerNo` is read-only** and shown only when it is set. `readOnly={["name"]}` does the same for the name, `"taxCode"` for
+  the tax code; plain `readOnly` leaves no form and no "Save".
 - **Someone invited who already has a company** gets a `LoginCard` with the title "You are already in a company", a
   `CompanyLabel` of the company they are in, one sentence on what to do, and one `outline` button to that company.
 - **Every word is in `texts`**, English by default; those that name a person or a number are functions.

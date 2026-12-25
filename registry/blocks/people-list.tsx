@@ -17,6 +17,13 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
+const TONES = {
+  success: "bg-success-soft text-success-soft-foreground",
+  info: "bg-info-soft text-info-soft-foreground",
+  warning: "bg-warning-soft text-warning-soft-foreground",
+  destructive: "bg-destructive-soft text-destructive-soft-foreground",
+}
+
 type Person = {
   id: string
   email: string
@@ -30,9 +37,13 @@ type Person = {
   /** How the invitation stands, in place of "Invited": "Expired". With `ended` it no longer works, and looks calm. */
   state?: string
   ended?: boolean
+  /** How this person stands, in the app's words, in place of `state`: "Not invited", "Deactivated". Calm without a tone. */
+  status?: { label: string; tone?: keyof typeof TONES }
+  /** On the list and never invited: an invitation to this address is let through. */
+  invitable?: boolean
   /** A second line under the address: until when the invitation is good, or that this person gets the bills. */
   detail?: React.ReactNode
-  /** The person who looks at the page: their own row has nothing to press. */
+  /** The person who looks at the page: their own row has nothing to press but what `rowActions` gives it. */
   you?: boolean
 }
 /* `may`: what the role is for, in one sentence, under the choice in the invitation. */
@@ -76,7 +87,7 @@ function RoleSelect({ roles, value, ...props }: Omit<React.ComponentProps<typeof
   )
 }
 
-function Invite({ people, roles, defaultRole, onInvite, t }: Pick<PeopleListProps, "people" | "roles" | "defaultRole" | "onInvite"> & { t: PeopleTexts }) {
+function Invite({ people, roles, defaultRole, onInvite, t }: Pick<PeopleListProps, "people" | "roles" | "defaultRole"> & Required<Pick<PeopleListProps, "onInvite">> & { t: PeopleTexts }) {
   const id = React.useId()
   const form = React.useRef<HTMLFormElement>(null)
   /* Where the focus goes back to: under React 18 the stock Button takes no ref, so Radix does not know its trigger. */
@@ -102,7 +113,7 @@ function Invite({ people, roles, defaultRole, onInvite, t }: Pick<PeopleListProp
     const email = String(new FormData(e.currentTarget).get("email") ?? "").trim().toLowerCase()
     setRefused(null)
     if (!/^\S+@\S+\.\S+$/.test(email)) return setWrong({ text: t.incomplete })
-    if (people.some((p) => !p.waiting && p.email.toLowerCase() === email)) return setWrong({ text: t.here })
+    if (people.some((p) => !p.waiting && !p.invitable && p.email.toLowerCase() === email)) return setWrong({ text: t.here })
     setWrong(null)
     void ask(() => onInvite({ email, role: role.id }), () => setOpen(false))
   }
@@ -141,7 +152,7 @@ function Invite({ people, roles, defaultRole, onInvite, t }: Pick<PeopleListProp
 
 type Question = { person: Person; /** The new role, itself and not its id: it may leave `roles` while the question stands. Without it the question is the removal. */ role?: PersonRole; /** What was pressed: the focus goes back to it. */ from: HTMLElement }
 
-function PersonRow({ person: p, roles, onResend, onWithdraw, onAsk, list, t }: Pick<PeopleListProps, "roles" | "onResend" | "onWithdraw"> & { person: Person; onAsk: (question: Question) => void; list: React.RefObject<HTMLDivElement | null>; t: PeopleTexts }) {
+function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActions, onAsk, list, t }: Pick<PeopleListProps, "roles" | "onResend" | "onWithdraw" | "rowActions"> & { person: Person; removable: boolean; onAsk: (question: Question) => void; list: React.RefObject<HTMLDivElement | null>; t: PeopleTexts }) {
   const { busy, refused, ask } = useAnswer(t.failed)
   const row = React.useRef<HTMLDivElement>(null)
   /* A row that leaves with the focus hands it to the list, so the next Tab goes on from here. */
@@ -151,19 +162,23 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, onAsk, list, t }: P
     return () => { if (el?.contains(document.activeElement)) list.current?.focus({ preventScroll: true }) }
   }, [list])
   const role = roles.find((r) => r.id === p.role)?.label ?? p.role
+  /* The role stands at the right already, except on an invitation. */
+  const under = p.name ? p.email : p.waiting ? role : null
+  const status = p.status ?? (p.waiting ? { label: p.state ?? t.invited, tone: p.ended ? undefined : ("warning" as const) } : null)
   const press = { type: "button", variant: "ghost", size: "sm", "aria-disabled": busy || undefined } as const
   const button = "aria-disabled:opacity-50 max-md:min-h-11"
   return (
     <div ref={row} role="listitem">
       <Item className="px-0">
         <ItemMedia><Avatar className="size-10"><AvatarFallback className="bg-secondary text-secondary-foreground text-xs font-semibold">{p.initials ?? p.name?.charAt(0) ?? "@"}</AvatarFallback></Avatar></ItemMedia>
-        <ItemContent className="min-w-0">
+        <ItemContent className={cn("min-w-0", rowActions && "md:min-w-40")}>
           <ItemTitle className="max-w-full text-base"><span className="truncate">{p.name ?? p.email}</span></ItemTitle>
-          <ItemDescription className="truncate">{p.name ? p.email : role}</ItemDescription>
+          {under ? <ItemDescription className="truncate">{under}</ItemDescription> : null}
           {p.detail != null ? <div className="text-muted-foreground text-sm wrap-anywhere">{p.detail}</div> : null}
         </ItemContent>
-        {p.waiting ? <Badge variant={p.ended ? "outline" : "default"} className={cn("self-start md:self-center", !p.ended && "bg-warning-soft text-warning-soft-foreground")}>{p.state ?? t.invited}</Badge> : null}
-        <ItemActions className={cn("max-md:basis-full max-md:pl-12.5", p.waiting && "max-md:justify-end")}>
+        {status ? <Badge variant={status.tone ? "default" : "outline"} className={cn("self-start md:self-center", status.tone && TONES[status.tone])}>{status.label}</Badge> : null}
+        <ItemActions className={cn("flex-wrap max-md:basis-full max-md:pl-12.5", p.waiting && "max-md:justify-end")}>
+          {rowActions?.(p)}
           {p.waiting ? (
             <>
               {onResend ? <Button {...press} className={button} onClick={() => void ask(() => onResend(p))}><SendIcon data-icon="inline-start" aria-hidden="true" />{t.resend}</Button> : null}
@@ -172,7 +187,7 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, onAsk, list, t }: P
           ) : p.you ? <span className="text-muted-foreground text-sm">{role}, {t.you}</span> : (
             <>
               <RoleSelect roles={roles} size="sm" value={p.role} aria-label={t.roleOf(p.name ?? p.email)} onChange={(e) => { const to = roles.find((r) => r.id === e.target.value); if (to) onAsk({ person: p, role: to, from: e.currentTarget }) }} />
-              <Button {...press} className={cn(button, "text-destructive max-md:ml-auto")} onClick={(e) => onAsk({ person: p, from: e.currentTarget })}><Trash2Icon data-icon="inline-start" aria-hidden="true" />{t.remove}</Button>
+              {removable ? <Button {...press} className={cn(button, "text-destructive max-md:ml-auto")} onClick={(e) => onAsk({ person: p, from: e.currentTarget })}><Trash2Icon data-icon="inline-start" aria-hidden="true" />{t.remove}</Button> : null}
             </>
           )}
         </ItemActions>
@@ -208,7 +223,7 @@ function Ask({ question, onQuestion, onClosed, roles, onRoleChange, onRemove, li
           <AlertDialogCancel aria-disabled={busy || undefined} className="aria-disabled:opacity-50">{t.cancel}</AlertDialogCancel>
           <AlertDialogAction
             variant={next ? "default" : "destructive"} aria-disabled={busy || undefined} className="aria-disabled:opacity-50"
-            onClick={(e) => { e.preventDefault(); void ask(() => (next ? onRoleChange(person, next.id) : onRemove(person)), () => setOpen(false)) }}
+            onClick={(e) => { e.preventDefault(); void ask(() => (next ? onRoleChange(person, next.id) : onRemove?.(person)), () => setOpen(false)) }}
           >
             {busy ? <Spinner data-icon="inline-start" aria-hidden="true" /> : <Icon data-icon="inline-start" aria-hidden="true" />}{next ? t.changeRole : t.remove}
           </AlertDialogAction>
@@ -226,35 +241,46 @@ type PeopleListProps = Omit<React.ComponentProps<"div">, "title" | "children"> &
   roles: PersonRole[]
   /** The role an invitation starts with; the last of `roles` without it. */
   defaultRole?: string
-  onInvite: (invitation: { email: string; role: string }) => Answer | Promise<Answer>
+  /** No "Invite" without it, for an app with a dialog of its own (in `actions`) or none. */
+  onInvite?: (invitation: { email: string; role: string }) => Answer | Promise<Answer>
   onRoleChange: (person: Person, role: string) => Answer | Promise<Answer>
-  onRemove: (person: Person) => Answer | Promise<Answer>
+  /** Asks first; no button without it, for an app that deactivates people instead. */
+  onRemove?: (person: Person) => Answer | Promise<Answer>
   onWithdraw: (person: Person) => Answer | Promise<Answer>
   /** Sends an invitation again; no button without it. */
   onResend?: (person: Person) => Answer | Promise<Answer>
+  /** The app's own buttons in a row, before the block's: "Edit", "Deactivate". Called for every person, also `you`. */
+  rowActions?: (person: Person) => React.ReactNode
+  /** Beside "Invite", before it: a search, "Invite several". */
+  actions?: React.ReactNode
+  /** In the card when `people` is empty, such as after a search: a compact `StateView`. */
+  empty?: React.ReactNode
   texts?: Partial<PeopleTexts>
 }
 
 /* The page of who works in the company: invite someone, change a role or remove a person after a question,
    send an invitation again or withdraw it. The app does each request and has the new `people` in place before it answers; an answer in words is a no, shown where
    it was asked. The app also checks every request on its server: a missing button protects nothing. */
-function PeopleList({ title, people, roles, defaultRole, onInvite, onRoleChange, onRemove, onWithdraw, onResend, texts, className, ...props }: PeopleListProps) {
+function PeopleList({ title, people, roles, defaultRole, onInvite, onRoleChange, onRemove, onWithdraw, onResend, rowActions, actions, empty, texts, className, ...props }: PeopleListProps) {
   const t = { ...TEXT, ...texts }
   const list = React.useRef<HTMLDivElement>(null)
   const [question, setQuestion] = React.useState<Question | null>(null)
+  const invite = onInvite ? <Invite people={people} roles={roles} defaultRole={defaultRole} onInvite={onInvite} t={t} /> : null
   return (
     <div data-slot="people-list" className={cn("flex flex-col gap-4 md:gap-6", className)} {...props}>
-      <div className="flex items-center justify-between gap-4">
+      <div className={cn("flex items-center justify-between gap-4", actions != null && "flex-wrap")}>
         {title}
         <p className="text-muted-foreground md:hidden">{t.count(people.length)}</p>
-        <Invite people={people} roles={roles} defaultRole={defaultRole} onInvite={onInvite} t={t} />
+        {actions != null ? <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}{invite}</div> : invite}
       </div>
       <Card>
         <CardContent>
           <div ref={list} tabIndex={-1} className="outline-none">
-            <ItemGroup className="item-rows">
-              {people.map((p) => <PersonRow key={p.id} person={p} roles={roles} onResend={onResend} onWithdraw={onWithdraw} onAsk={setQuestion} list={list} t={t} />)}
-            </ItemGroup>
+            {people.length ? (
+              <ItemGroup className="item-rows">
+                {people.map((p) => <PersonRow key={p.id} person={p} roles={roles} onResend={onResend} onWithdraw={onWithdraw} removable={onRemove != null} rowActions={rowActions} onAsk={setQuestion} list={list} t={t} />)}
+              </ItemGroup>
+            ) : empty}
           </div>
         </CardContent>
       </Card>

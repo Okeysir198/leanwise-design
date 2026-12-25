@@ -362,7 +362,7 @@ const PEOPLE = [{ id: "1", name: "Lan", email: "lan@example.com", role: "admin",
 const ROLES = [{ id: "admin", label: "Admin" }, { id: "member", label: "Member" }];
 
 test("people-list: your own row has nothing to press, an invited one only its withdrawal", async () => {
-  const html = await renderBlock("registry/blocks/people-list.tsx", "PeopleList", { title: "People", people: PEOPLE, roles: ROLES, texts: { withdraw: "Thu hồi", roleOf: (n) => `Vai trò của ${n}` } });
+  const html = await renderBlock("registry/blocks/people-list.tsx", "PeopleList", { title: "People", people: PEOPLE, roles: ROLES, onRemove() {}, texts: { withdraw: "Thu hồi", roleOf: (n) => `Vai trò của ${n}` } });
   const [you, other, invited] = html.split('role="listitem"').slice(1);
   assert.ok(!/<button|<select/.test(you), "the last admin could step down");
   assert.match(other, /<select[^>]*aria-label="Vai trò của Bao"/);
@@ -383,4 +383,129 @@ test("company-settings: the customer number is shown when set, and is never a fi
   assert.match(html, /<dd[^>]*>LW-00184<\/dd>/);
   assert.equal(count(html, /<input/g), 2);
   assert.doesNotMatch(await at({}), /customer number/);
+});
+
+const people = (list, props) => renderBlock("registry/blocks/people-list.tsx", "PeopleList", { title: "People", people: list, roles: ROLES, onRemove() {}, onInvite() {}, ...props });
+
+test("people-list: a person without a name shows the role once, an invited one under the address", async () => {
+  const bare = { id: "7", email: "ha@example.com", role: "member" };
+  assert.doesNotMatch(await people([bare]), /data-slot="item-description"/);
+  assert.doesNotMatch(await people([{ ...bare, you: true }]), /data-slot="item-description"/);
+  assert.match(await people([{ ...bare, waiting: true }]), /data-slot="item-description"[^>]*>Member</);
+});
+
+test("people-list: any person can carry a status, in its own colour", async () => {
+  const at = (status) => people([{ ...PEOPLE[1], status }]);
+  assert.match(await at({ label: "Not invited" }), /data-slot="badge" data-variant="outline"[^>]*>Not invited</);
+  assert.match(await at({ label: "Expires today", tone: "warning" }), /data-slot="badge"[^>]*bg-warning-soft[^>]*>Expires today</);
+  assert.equal(count(await people([{ ...PEOPLE[2], status: { label: "Letter failed", tone: "destructive" } }]), /data-slot="badge"/g), 1, "one badge, also on an invitation");
+});
+
+test("people-list: the app adds to a row, beside Invite and to an empty list, and leaves Remove out", async () => {
+  const rowActions = (p) => (p.you ? null : `EDIT-${p.id}`);
+  const html = await people(PEOPLE, { rowActions, actions: "OWN-ACTION", onRemove: undefined, empty: "NOBODY" });
+  assert.doesNotMatch(html, /Remove<\/button>/);
+  assert.doesNotMatch(html, /EDIT-1|NOBODY/);
+  assert.match(html, /EDIT-2[^]*EDIT-3/);
+  assert.match(html, /OWN-ACTION[^]*Invite<\/button>/, "the first choice stays last");
+  assert.match(await people([], { empty: "NOBODY" }), /NOBODY/);
+});
+
+test("company-settings: what can't be changed here is text, and with nothing to change there is no Save", async () => {
+  const at = (props) => renderBlock("registry/blocks/company-settings.tsx", "CompanySettings", { company: { name: "Minh Hoa", taxCode: "0312345678" }, ...props });
+  const name = await at({ readOnly: ["name"], onSave() {} });
+  assert.match(name, /<dd[^>]*>Minh Hoa<\/dd>/);
+  assert.equal(count(name, /<input/g), 1);
+  assert.match(name, /Save<\/button>/);
+  const all = await at({ readOnly: true });
+  assert.match(all, /<dt[^>]*>Tax code<\/dt><dd[^>]*>0312345678<\/dd>/);
+  assert.doesNotMatch(all, /<input|<button|<form/);
+  assert.doesNotMatch(await at({ company: { name: "Minh Hoa" }, readOnly: true }), /Tax code/, "an empty one is left out");
+});
+
+test("state-view: the compact one is a row inside a card, with the same words and button", async () => {
+  const at = (props) => renderBlock("registry/blocks/state-view.tsx", "StateView", { state: "error", compact: true, onRetry() {}, ...props });
+  const html = await at({ description: "WHY" });
+  assert.match(html, /^<div data-slot="state-view"[^>]*data-state="error"[^>]*role="alert"[^>]*data-compact="true"/);
+  assert.match(html, /Something went wrong[^]*WHY[^]*Try again<\/button>/);
+  assert.doesNotMatch(html, /data-slot="empty/);
+  assert.ok(!(await at({ state: "empty" })).includes("<button"));
+});
+
+/* Drops `files` on the real zone and says what the app hears. */
+async function drop(files, props) {
+  const heard = [];
+  let zone;
+  await renderTree("registry/blocks/file-upload.tsx", (M, h) => h(function Probe() {
+    const el = M.FileUpload({ value: [OLD], onValueChange: (f) => heard.push(["value", ...f.map((x) => x.name)]), onReject: (f, why) => heard.push([why, ...f.map((x) => x.name)]), ...props });
+    zone = [el.props.children].flat()[0];
+    return el;
+  }));
+  zone.props.onDrop({ preventDefault() {}, dataTransfer: { files } });
+  return heard;
+}
+const file = (name, type = "", size = 1) => ({ name, type, size });
+const OLD = file("old.pdf");
+
+test("file-upload: a drop that brings nothing usable keeps the chosen file", async () => {
+  assert.deepEqual(await drop([]), []);
+  assert.deepEqual(await drop([file("big.pdf", "", 9)], { maxSize: 5 }), [["size", "big.pdf"]]);
+  assert.deepEqual(await drop([file("new.pdf")]), [["value", "new.pdf"]]);
+  assert.deepEqual(await drop([file("new.pdf")], { multiple: true }), [["value", "old.pdf", "new.pdf"]]);
+});
+
+test("file-upload: a dropped file has to match `accept`, by its ending or its type", async () => {
+  const accept = ".XLSX, image/*,application/pdf";
+  const files = [file("a.xlsx"), file("b.png", "image/png"), file("c", "application/pdf"), file("d.txt", "text/plain"), file("xlsx")];
+  assert.deepEqual(await drop(files, { accept, multiple: true, value: [] }), [["type", "d.txt", "xlsx"], ["value", "a.xlsx", "b.png", "c"]]);
+  assert.deepEqual(await drop([file("d.txt")], { accept: "*/*" }), [["value", "d.txt"]]);
+  assert.deepEqual(await drop([file("d.txt")], { accept: "" }), [["value", "d.txt"]]);
+});
+
+test("file-upload: a kind the browser ignores refuses nothing", async () => {
+  for (const accept of ["*", "xlsx"]) assert.deepEqual(await drop([file("a.pdf")], { accept }), [["value", "a.pdf"]], accept);
+});
+
+/* The first element in a tree that `is` says yes to; a component in it is not opened. */
+const find = (el, is) => (Array.isArray(el) ? el.reduce((hit, e) => hit ?? find(e, is), undefined) : !el?.props ? undefined : is(el) ? el : find(el.props.children, is));
+/* Sends the form of the component that `open` makes, filled with `values`. */
+async function submit(file, open, values) {
+  let form;
+  await renderTree(file, (M, h) => h(function Outer() {
+    const { type, props } = open(M, h);
+    return h(function Inner() {
+      const el = type(props);
+      form = find(el, (e) => e.type === "form");
+      return el;
+    });
+  }));
+  const real = globalThis.FormData;
+  globalThis.FormData = class { get(key) { return values[key] ?? null; } };
+  try { form.props.onSubmit({ preventDefault() {} }); } finally { globalThis.FormData = real; }
+}
+
+test("people-list: who is already here can't be invited, who was never invited can", async () => {
+  const heard = [];
+  const props = { title: "People", roles: ROLES, people: [PEOPLE[1], { ...PEOPLE[1], id: "9", email: "chau@example.com", invitable: true }], onInvite: ({ email }) => void heard.push(email) };
+  for (const email of ["BAO@example.com", "Chau@example.com"])
+    await submit("registry/blocks/people-list.tsx", (M) => find(M.PeopleList(props), (e) => e.type.name === "Invite"), { email });
+  assert.deepEqual(heard, ["chau@example.com"]);
+});
+
+test("people-list: without parts of the app the heading keeps its one line beside Invite", async () => {
+  const head = (html) => html.match(/<div class="([^"]*)">People/)[1];
+  assert.doesNotMatch(head(await people(PEOPLE)), /flex-wrap/);
+  assert.match(head(await people(PEOPLE, { actions: "OWN" })), /flex-wrap/);
+});
+
+test("company-settings: a read-only name goes along as it was given", async () => {
+  const heard = [];
+  const props = { company: { name: "Minh Hoa", taxCode: "1" }, readOnly: ["name"], unsaved: true, onSave: (v) => void heard.push(v) };
+  await submit("registry/blocks/company-settings.tsx", (M, h) => h(M.CompanySettings, props), { taxCode: " 22 " });
+  assert.deepEqual(heard, [{ name: "Minh Hoa", taxCode: "22" }]);
+});
+
+test("people-list: without onInvite there is no Invite, and the app's own button stands alone", async () => {
+  assert.match(await people(PEOPLE), /Invite<\/button>/);
+  assert.doesNotMatch(await people(PEOPLE, { actions: "OWN", onInvite: undefined }), /Invite<\/button>/);
 });
