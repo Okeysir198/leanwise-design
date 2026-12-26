@@ -1,13 +1,14 @@
 /* Sabotage proofs: each check goes red on the fault it exists to catch. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as palette from "../src/palette.mjs";
 import { checkContrast } from "../scripts/lib/contrast.mjs";
 import { HOVER_FILL } from "../scripts/lib/theme.mjs";
 import { ctaConfig, ctaLines, lint } from "../scripts/lib/lint.mjs";
+import { runWordLint, textsIn, wordLint } from "../scripts/lib/word-lint.mjs";
 import { buildTokensJson } from "../scripts/lib/tokens-json.mjs";
 import { read } from "./_root.mjs";
 
@@ -199,4 +200,56 @@ test("variants: current matches every aria-current token but false", () => {
     const css = read(file);
     assert.match(css, /@custom-variant current \(&\[aria-current\]:not\(\[aria-current="false"\]\)\);/, file);
   }
+});
+
+test("word lint: finds the texts a screen should not hold, and only those", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lw-words-"));
+  const N = (n, first = "Bạn") => [first, ...Array(n - 1).fill("nhập")].join(" ") + ".";
+  const said = (src) => textsIn(src).map((t) => t.text);
+  try {
+    writeFileSync(join(dir, "vi.ts"), [
+      `export const vi = { ok: "${N(12)}", long: "${N(13)}", count: "{count} ${N(11)}",`,
+      `  // "${N(20)}"`,
+      "  /* lw-words: ok, the law asks for it */",
+      `  legal: '${N(30)}',`,
+      `  far: \`${N(15)}\` }`,
+    ].join("\n"));
+    writeFileSync(join(dir, "page.tsx"), `throw new Error("${N(20)}")\nexport const P = () => <p className="flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted dark:bg-card md:px-6 lg:px-8">\n  ${N(14)}\n</p>;\n`);
+    writeFileSync(join(dir, "page.test.tsx"), `const t = "${N(40)}";`);
+    const { long, texts } = wordLint([dir], { cwd: dir });
+    assert.deepEqual(long.map((l) => `${l.file}:${l.line} ${l.n}`), ["vi.ts:5 15", "page.tsx:3 14", "vi.ts:1 13"]);
+    assert.ok(texts >= 5);
+    assert.deepEqual(said('const a = "https://example.com/a", b = "Open it."; // "No one reads this."'), ["Open it."]);
+    assert.deepEqual(said('<path d="M10 20 L30 40 C1 2 3 4 5 6 7 8 9 10 11 12 13 14 Z" />; const f = (a) => a > 1 && b < 2'), []);
+    /* One long text each, however it is written. */
+    const rest = Array(13).fill("nhập").join(" ");
+    for (const src of [
+      `<p>Chào {name}, ${rest}.</p>`, `<p>Bạn ${rest} {user.name} nhé.</p>`, `<p>Don&apos;t ${rest}.</p>`, `<p>Press "Save" ${rest}.</p>`, `<p>Bạn ${rest}; hết.</p>`,
+      `<p>\n  Bạn ${rest}{" "}\n  <a href="#x">Mở</a></p>`, `<p>Don't ${rest} the user's own.</p>`, `setError("Bạn ${rest}.")`,
+      `s.replace(/'/g, x); const a = 'Bạn ${rest}.'`, "const r = /[`]/;\n" + `const a = \`Bạn ${rest}.\`, b = \`x\``, `<p>{ok ? "Bạn ${rest}." : null}</p>`,
+      `<p><Icon size={4} /> Bạn ${rest}.</p>`, `<p>{a} / {b} Bạn ${rest}.</p>`, `<Icon\n  name={x}\n/> Bạn ${rest}.</p>`,
+    ]) assert.equal(textsIn(src).filter((t) => t.text.split(" ").length > 12).length, 1, src);
+    assert.equal(textsIn(`const m = new Map<string, number>()\nconst a = "Bạn ${rest}."\nconst b = x < 3`).find((t) => t.text.length > 40).text, `Bạn ${rest}.`);
+    for (const src of [
+      `throw new TypeError("Bạn ${rest}.")`, `console.warn("Bạn ${rest}.")`, 'const d = `M${ax} ${my}A${rx} ${ry} 0 0 1 ${bx} ${by} L${cx} ${cy} A${rx} ${ry} 0 0 1 ${dx} ${dy} Z`', `db.run("SELECT id, name, a, b, c, d, e, f, g FROM people WHERE id = ? ORDER BY name, id, a, b")`,
+    ]) assert.deepEqual(textsIn(src).filter((t) => t.text.split(" ").length > 12), [], src);
+    /* A big file of messages, and a word that is one long run of dots, take no time. */
+    const at = performance.now();
+    assert.equal(textsIn(JSON.stringify(Object.fromEntries(Array.from({ length: 20000 }, (_, i) => [`k${i}`, `Bạn nhập ${i}.`])), null, 1), false).length, 20000);
+    textsIn(`const a = "${".".repeat(20000)}a-b", b = \`${"\\\\\`".repeat(50000)}\``);
+    assert.ok(performance.now() - at < 2000, `${Math.round(performance.now() - at)}ms`);
+    writeFileSync(join(dir, "law.jsx"), `<div>\n  {/* lw-words: ok */}\n  <p>\n    ${N(30)}\n  </p>\n</div>`);
+    symlinkSync(join(dir, "gone"), join(dir, "broken.ts"));
+    assert.equal(wordLint([dir], { cwd: dir }).long.length, 3, "an allowed text and a broken link change nothing");
+    const log = console.log, error = console.error;
+    const run = (...argv) => { console.log = console.error = () => {}; try { return runWordLint(argv); } finally { console.log = log; console.error = error; } };
+    assert.equal(run(dir), 1);
+    assert.equal(run(dir, "--allow", "2"), 1);
+    assert.equal(run(dir, "--allow", "3"), 0);
+    assert.equal(run(dir, "--max", "15"), 0);
+    assert.equal(run(dir, "--alow", "3"), 2);
+    assert.equal(run(join(dir, "none")), 2);
+    mkdirSync(join(dir, "empty"));
+    assert.equal(run(join(dir, "empty")), 1, "a wrong folder cannot pass");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -338,26 +338,26 @@ test("app-shell: every nav item goes through the app's own link, with its addres
   assert.match(html, /data-slot="sidebar-inset"[^>]*class="[^"]*min-w-0/);
 });
 
-test("app-shell: a press on a nav item closes the phone's sheet and the tablet's menu, and the shell itself needs no client", async () => {
+test("app-shell: a press on any link of the sidebar closes the phone's sheet and the tablet's menu, and the shell itself needs no client", async () => {
   const built = await esbuild.build({
     entryPoints: [path.join(ROOT, "registry/blocks/app-shell-nav.tsx")], bundle: true, write: false, format: "cjs", platform: "node", jsx: "automatic", external: ["react", "react/jsx-runtime"],
     alias: { "@/lib/utils": path.join(ROOT, "preview/src/lib/utils.ts") },
     plugins: [{ name: "sidebar", setup(b) {
       b.onResolve({ filter: /ui\/sidebar$/ }, () => ({ path: "sidebar", namespace: "stub" }));
-      b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const calls = globalThis.__sheet = []; export const SidebarMenuButton = 'button', SidebarProvider = 'div'; export const useSidebar = () => ({ setOpenMobile: (open) => calls.push(open) })" }));
+      b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const calls = globalThis.__sheet = []; export const SidebarProvider = 'div'; export const useSidebar = () => ({ setOpenMobile: (open) => calls.push(open) })" }));
     } }],
   });
   const module = { exports: {} };
   new Function("module", "exports", "require", built.outputFiles[0].text)(module, module.exports, createRequire(import.meta.url));
-  const internals = __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-  internals.H = { useContext: () => () => globalThis.__sheet.push("tablet") };
-  let props;
-  try { ({ props } = module.exports.AppShellNavButton({ isActive: true })); } finally { internals.H = null; }
-  props.onClick();
-  assert.deepEqual(globalThis.__sheet, [false, "tablet"]);
-  assert.ok(props.asChild && props.isActive);
+  const { props } = module.exports.AppShellLinks({ onGo: () => globalThis.__sheet.push("tablet"), children: null });
+  /* An element inside a link of the sidebar, one inside a link of the page, one inside no link. */
+  const press = (link) => { globalThis.__sheet.length = 0; props.onClick({ target: { closest: () => link } }); return [...globalThis.__sheet]; };
+  assert.deepEqual(press({ closest: () => null }), [false, "tablet"]);
+  assert.deepEqual(press({ closest: (s) => (s === '[data-slot="sidebar-inset"]' ? {} : null) }), []);
+  assert.deepEqual(press(null), []);
   const shell = fs.readFileSync(path.join(ROOT, "registry/blocks/app-shell.tsx"), "utf8");
   assert.ok(!/use client|useSidebar|onClick/.test(shell), "a server component cannot hold these");
+  assert.match(shell, /at=\{at \?\? /, "an app whose pages share one nav item names the address itself");
 });
 
 test("app-shell: the fold button and the sidebar's edge take the app's own words", async () => {

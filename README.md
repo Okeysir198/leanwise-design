@@ -31,7 +31,7 @@ blocks, so every LeanWise app looks like one product without anyone forking a co
 | `hooks` | `useTheme`, `useReducedMotion`, `useSpotlight`, `useCountUp`, `usePlayerClock`, `THEME_KEY` |
 | `theme-script` | `THEME_BOOTSTRAP`, the inline script that paints the stored theme before first paint |
 | `tokens.json` | The palette as DTCG, resolved to hex, for tools that cannot read CSS |
-| `lw-token-lint`, `lw-focus-clip` | The [consumer checks](#checks-for-your-app) (bins) |
+| `lw-token-lint`, `lw-word-lint`, `lw-focus-clip` | The [consumer checks](#checks-for-your-app) (bins) |
 | `skills/leanwise-ui/` | The agent skill for apps built on this package |
 
 Everything is generated from one file, `src/palette.mjs`.
@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.6.0
+npm i github:Okeysir198/leanwise-design#v8.7.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.6.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.7.0/r/{name}.json"
   }
 }
 ```
@@ -162,6 +162,15 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
 - **Amber is rationed.** It is the one high-energy action: once per file by default, or, where an
   app gives it one meaning (say, "Book a demo"), only in the files that render that action.
   Everything else is the default (cyan) button or quieter. `lw-token-lint` enforces either form.
+- **Few words, one strong thing.** People come to a screen to do something, not to read it.
+  - One thing leads: a number, a chart or the work that waits, large (`work-panel`, `hex-board`, `stat-card`). The rest is quieter.
+  - At rest a screen explains nothing. No sentence under a title that repeats the title; how something works stands
+    behind a `?` (a `ghost` icon Button with an `aria-label`, opening a stock `Popover`) or comes when it is needed.
+  - Title 1 to 4 words, button 1 to 3. An empty page: one line of up to 8 words and one button. An error, or the question
+    before an action: up to 12 words, what happened, and the button that solves it. `lw-word-lint` finds longer ones.
+  - A state is a badge, an icon or a number, not a sentence, and a thing is said once per screen.
+  - About 70 words on a phone's first screen and 90 on a computer's, the people's own data included; tables and documents apart.
+  - What protects people stays, in one short sentence: money, deleting, privacy, safety. Never cut a legal text for length.
 - **Ink follows the fill.** White on cyan and on navy; navy on warning; the darkest teal on the amber button.
 - **Action order follows shadcn.** Button groups sit on the right, primary last: `Cancel` then
   `Save`. Use the stock `DialogFooter`/`AlertDialogFooter`/`SheetFooter`; elsewhere
@@ -309,7 +318,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 
 | Block | What it is |
 |---|---|
-| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; between `md` and `lg` the sidebar starts folded and opens over the page (`open` and `onOpenChange` are about `lg` and up); `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language |
+| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; between `md` and `lg` the sidebar starts folded and opens over the page (`open` and `onOpenChange` are about `lg` and up); `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language; `at`, the page's address, for pages that share one nav item |
 | `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md` |
 | `company-label` | Which company the person works in, at the top of the `user-menu` or on an invitation |
 | `people-list` | The page of who works in the company: invite, change a role, remove, withdraw an invitation ([People and company](#people-and-company)) |
@@ -682,6 +691,18 @@ other file using it fails, and so does an entry that is not a file:
 ```json
 "lw-token-lint": { "ctaFiles": ["src/components/demo-button.tsx"] }
 ```
+
+Find the texts that are too long for a screen, in the source or in the file that holds the app's words:
+
+```bash
+npx lw-word-lint [--max 12] [--allow 0] src
+```
+
+It lists every text over 12 words, the longest first, and fails when there are more than `--allow`. An app that has
+long texts today puts their number there and lowers it with each package. A text that has to be long (legal, a
+sentence that protects someone) stays with the comment `lw-words: ok` on its line, or on the line above it or its
+tag; JSON has no comments, so there only `--allow` helps. Tests, `new …Error(…)` and `console.…(…)` are not read. Name the
+folder of the screens, not the server's.
 
 Sweep running pages with scroll strips for focus rings a container cuts:
 
