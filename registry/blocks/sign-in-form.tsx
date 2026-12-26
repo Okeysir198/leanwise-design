@@ -33,7 +33,8 @@ const TEXT = {
   incomplete: "This address is not complete.",
 }
 
-const BIG = "h-11 w-full text-base md:text-sm"
+/* A long label breaks into lines; a button that can only grow wider would push the form off a phone. */
+const BIG = "h-auto min-h-11 w-full py-1.5 text-base whitespace-normal md:text-sm"
 /* The label is centred in the button; the marks stand in one column at the left. An empty part as wide as the mark
    balances it at the right, and gives way in a narrow button, so the label never runs under the mark. */
 const PROVIDER = cn(BIG, "px-3 [&>:is(img,svg)]:size-5 [&>:is(img,svg)]:shrink-0 has-[>:is(img,svg)]:justify-between has-[>:is(img,svg)]:after:w-5")
@@ -142,7 +143,7 @@ function SignInForm({
           <Button type="submit" className={BIG} disabled={busy}>{busy ? <Spinner aria-label={t.busy} /> : submitIcon}{password ? t.signIn : t.sendCode}</Button>
         </FieldGroup>
       </form>
-      {link ? <p className="text-center text-sm"><Action action={link} variant="link" className="h-auto p-0 underline underline-offset-4" disabled={busy} /></p> : null}
+      {link ? <p className="text-center text-sm"><Action action={link} variant="link" className="h-auto p-0 whitespace-normal underline underline-offset-4" disabled={busy} /></p> : null}
     </div>
   )
 }

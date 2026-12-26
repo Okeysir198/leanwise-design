@@ -1809,6 +1809,13 @@
       "name": "Sign-in page"
     },
     {
+      "path": "preview/cards/long-texts-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x2600",
+      "subtitle": "The shared pages with long Vietnamese names, addresses and labels, each in a grid as an app would place them: nothing makes the page scroll sideways",
+      "name": "Long texts, 375px"
+    },
+    {
       "path": "preview/cards/marketing-mobile.card.html",
       "group": "Blocks",
       "viewport": "320x900",

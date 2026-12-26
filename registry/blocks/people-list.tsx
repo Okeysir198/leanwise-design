@@ -17,6 +17,8 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
+/* From md up the status stands in the middle of the lines beside it. */
+const SPAN = ["", "", "md:row-end-3", "md:row-end-4"]
 const TONES = {
   success: "bg-success-soft text-success-soft-foreground",
   info: "bg-info-soft text-info-soft-foreground",
@@ -80,7 +82,7 @@ type PeopleTexts = typeof TEXT
 /* A role that is not in `roles`, an old one or the owner's, is shown as it is and can't be chosen. */
 function RoleSelect({ roles, value, ...props }: Omit<React.ComponentProps<typeof NativeSelect>, "value"> & { roles: PersonRole[]; value: string }) {
   return (
-    <NativeSelect value={value} {...props}>
+    <NativeSelect value={value} className="max-w-full [&>select]:text-ellipsis" {...props}>
       {roles.some((r) => r.id === value) ? null : <NativeSelectOption value={value} disabled>{value}</NativeSelectOption>}
       {roles.map(({ id, label }) => <NativeSelectOption key={id} value={id}>{label}</NativeSelectOption>)}
     </NativeSelect>
@@ -166,17 +168,19 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActio
   const under = p.name ? p.email : p.waiting ? role : null
   const status = p.status ?? (p.waiting ? { label: p.state ?? t.invited, tone: p.ended ? undefined : ("warning" as const) } : null)
   const press = { type: "button", variant: "ghost", size: "sm", "aria-disabled": busy || undefined } as const
+  const lines = 1 + Number(Boolean(under)) + Number(p.detail != null)
   const button = "aria-disabled:opacity-50 max-md:min-h-11"
   return (
     <div ref={row} role="listitem">
       <Item className="px-0">
         <ItemMedia><Avatar className="size-10"><AvatarFallback className="bg-secondary text-secondary-foreground text-xs font-semibold">{p.initials ?? p.name?.charAt(0) ?? "@"}</AvatarFallback></Avatar></ItemMedia>
-        <ItemContent className={cn("min-w-0", rowActions && "md:min-w-40")}>
-          <ItemTitle className="max-w-full text-base"><span className="truncate">{p.name ?? p.email}</span></ItemTitle>
-          {under ? <ItemDescription className="truncate">{under}</ItemDescription> : null}
-          {p.detail != null ? <div className="text-muted-foreground text-sm wrap-anywhere">{p.detail}</div> : null}
+        {/* The status stands beside the name; on a phone the lines under it have the whole width. */}
+        <ItemContent className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)_auto]", rowActions && (status ? "md:min-w-64" : "md:min-w-40"))}>
+          <ItemTitle className="max-w-full text-base max-md:line-clamp-none"><span className="wrap-anywhere max-md:line-clamp-3 md:truncate">{p.name ?? p.email}</span></ItemTitle>
+          {under ? <ItemDescription className="col-start-1 wrap-anywhere max-md:col-end-3 md:truncate">{under}</ItemDescription> : null}
+          {p.detail != null ? <div className="text-muted-foreground col-start-1 text-sm wrap-anywhere max-md:col-end-3">{p.detail}</div> : null}
+          {status ? <Badge variant={status.tone ? "default" : "outline"} className={cn("col-start-2 row-start-1 ml-3 self-center", SPAN[lines], status.tone && TONES[status.tone])}>{status.label}</Badge> : null}
         </ItemContent>
-        {status ? <Badge variant={status.tone ? "default" : "outline"} className={cn("self-start md:self-center", status.tone && TONES[status.tone])}>{status.label}</Badge> : null}
         <ItemActions className={cn("flex-wrap max-md:basis-full", p.waiting ? "max-md:justify-end" : "max-md:pl-12.5")}>
           {rowActions?.(p)}
           {p.waiting ? (
@@ -268,11 +272,11 @@ function PeopleList({ title, people, roles, defaultRole, onInvite, onRoleChange,
   const [question, setQuestion] = React.useState<Question | null>(null)
   const invite = onInvite ? <Invite people={people} roles={roles} defaultRole={defaultRole} onInvite={onInvite} t={t} /> : null
   return (
-    <div data-slot="people-list" className={cn("flex flex-col gap-4 md:gap-6", className)} {...props}>
-      <div className={cn("flex items-center justify-between gap-4", actions != null && "flex-wrap")}>
+    <div data-slot="people-list" className={cn("flex min-w-0 flex-col gap-4 md:gap-6", className)} {...props}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {title}
         <p className="text-muted-foreground md:hidden">{t.count(people.length)}</p>
-        {actions != null ? <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}{invite}</div> : invite}
+        {actions != null ? <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}{invite}</div> : invite ? <div className="ml-auto">{invite}</div> : null}
       </div>
       <Card>
         <CardContent>

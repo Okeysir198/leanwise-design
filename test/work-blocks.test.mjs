@@ -187,6 +187,13 @@ test("stat-card: the trend is hidden from a screen reader, and one value draws n
   assert.ok(!(await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { ...props, trend: [5] })).includes("stat-trend"));
 });
 
+test("stat-card: a long number gets smaller until it fits, and another node keeps the full size", async () => {
+  const at = (value) => renderBlock("registry/blocks/stat-card.tsx", "StatCard", { label: "Returned", value, unit: "đ" });
+  assert.match(await at("98.765.432.100"), /--fit:calc\(\(100cqi - 2 \* var\(--card-spacing\)\) \/ 8\.4\)/);
+  assert.match(await at(36), /--fit:calc\([^"]*\/ 1\.2\)/);
+  assert.ok(!(await at(createElement("b", null, "36"))).includes("--fit:"));
+});
+
 test("hex-gauge: one named image; the outline is drawn as far as the share, never past it", async () => {
   const at = async (value) => (await renderBlock("registry/blocks/stat-card.tsx", "HexGauge", { value, label: "Passed" })).match(/stroke-dashoffset="([^"]+)"/)?.[1];
   assert.equal(await at(75), "0.25");

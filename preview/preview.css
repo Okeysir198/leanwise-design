@@ -411,6 +411,9 @@
   .col-span-2 {
     grid-column: span 2 / span 2;
   }
+  .col-start-1 {
+    grid-column-start: 1;
+  }
   .col-start-2 {
     grid-column-start: 2;
   }
@@ -531,6 +534,9 @@
   .ml-1 {
     margin-left: var(--spacing);
   }
+  .ml-3 {
+    margin-left: calc(var(--spacing) * 3);
+  }
   .ml-4 {
     margin-left: calc(var(--spacing) * 4);
   }
@@ -608,6 +614,9 @@
   }
   .hidden {
     display: none;
+  }
+  .inline-block {
+    display: inline-block;
   }
   .inline-flex {
     display: inline-flex;
@@ -1201,6 +1210,9 @@
   }
   .grid-cols-\[180px_1fr\] {
     grid-template-columns: 180px 1fr;
+  }
+  .grid-cols-\[minmax\(0\,1fr\)_auto\] {
+    grid-template-columns: minmax(0,1fr) auto;
   }
   .grid-rows-\[auto_1fr\] {
     grid-template-rows: auto 1fr;
@@ -2127,6 +2139,9 @@
   }
   .text-\[0\.8rem\] {
     font-size: 0.8rem;
+  }
+  .text-\[length\:clamp\(1rem\,var\(--fit\,2\.25rem\)\,2\.25rem\)\] {
+    font-size: clamp(1rem, var(--fit,2.25rem), 2.25rem);
   }
   .leading-6 {
     --tw-leading: calc(var(--spacing) * 6);
@@ -4338,8 +4353,23 @@
     .max-md\:z-20 {
       z-index: 20;
     }
+    .max-md\:col-end-3 {
+      grid-column-end: 3;
+    }
     .max-md\:ml-auto {
       margin-left: auto;
+    }
+    .max-md\:line-clamp-3 {
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+    .max-md\:line-clamp-none {
+      overflow: visible;
+      display: block;
+      -webkit-box-orient: horizontal;
+      -webkit-line-clamp: unset;
     }
     .max-md\:grid {
       display: grid;
@@ -4491,6 +4521,12 @@
     .md\:left-\[calc\(50\%\+1\.6rem\)\] {
       left: calc(50% + 1.6rem);
     }
+    .md\:row-end-3 {
+      grid-row-end: 3;
+    }
+    .md\:row-end-4 {
+      grid-row-end: 4;
+    }
     .md\:-mb-px {
       margin-bottom: -1px;
     }
@@ -4543,6 +4579,9 @@
     .md\:min-w-40 {
       min-width: calc(var(--spacing) * 40);
     }
+    .md\:min-w-64 {
+      min-width: calc(var(--spacing) * 64);
+    }
     .md\:flex-none {
       flex: none;
     }
@@ -4582,8 +4621,10 @@
     .md\:gap-6 {
       gap: calc(var(--spacing) * 6);
     }
-    .md\:self-center {
-      align-self: center;
+    .md\:truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .md\:border-t-2 {
       border-top-style: var(--tw-border-style);
@@ -4744,9 +4785,8 @@
     .\@min-\[16rem\]\/stat\:gap-y-3 {
       row-gap: calc(var(--spacing) * 3);
     }
-    .\@min-\[16rem\]\/stat\:text-5xl {
-      font-size: var(--text-5xl);
-      line-height: var(--tw-leading, var(--text-5xl--line-height));
+    .\@min-\[16rem\]\/stat\:text-\[length\:clamp\(1rem\,var\(--fit\,3rem\)\,3rem\)\] {
+      font-size: clamp(1rem, var(--fit,3rem), 3rem);
     }
   }
   @container field-group (width >= 28rem) {
@@ -5757,6 +5797,9 @@
   .\[\&\>li\]\:border-0\! > li {
     border-style: var(--tw-border-style) !important;
     border-width: 0px !important;
+  }
+  .\[\&\>select\]\:text-ellipsis > select {
+    text-overflow: ellipsis;
   }
   .\[\&\>span\]\:text-xs > span {
     font-size: var(--text-xs);
