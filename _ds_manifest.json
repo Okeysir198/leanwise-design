@@ -1721,7 +1721,7 @@
       "path": "preview/cards/blocks.card.html",
       "group": "Blocks",
       "viewport": "1100x900",
-      "subtitle": "StateView (loading / empty / error, and compact inside a card) and FileUpload",
+      "subtitle": "StateView (loading / empty / error, and compact inside a card) and FileUpload, with its drop zone and without",
       "name": "State, upload"
     },
     {

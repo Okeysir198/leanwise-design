@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.4.1
+npm i github:Okeysir198/leanwise-design#v8.5.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.4.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.5.0/r/{name}.json"
   }
 }
 ```
@@ -321,7 +321,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
 | `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
 | `state-view` | Empty, loading and error states on stock `Empty`; `page` for one that is the whole page; `compact` for one row inside a card; `onRetry` gives an error its button; `texts` words the titles and that button |
-| `file-upload` | Drop zone, browse button and removable file list, with optional progress; `onReject(files, reason)` says what was too large or, when dropped, not in `accept`: name the endings there (`.csv`), as some systems give a file another type or none |
+| `file-upload` | Drop zone, browse button and removable file list, with optional progress; `onReject(files, reason)` says what was too large or, when dropped, not in `accept`: name the endings there (`.csv`), as some systems give a file another type or none. `dropzone={false}` leaves the browse button, the hint and the list, for a phone or a narrow place; `browseVariant` and `browseSize` style the button |
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
 | `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |
 | `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it |

@@ -5,7 +5,7 @@
   "title": "Theme menu",
   "description": "The theme as one row of a user-menu or any DropdownMenu: it names the choice in force and opens to light, dark and system, on useTheme from @leanwise/design/hooks.",
   "dependencies": [
-    "@leanwise/design@github:Okeysir198/leanwise-design#v8.4.1"
+    "@leanwise/design@github:Okeysir198/leanwise-design#v8.5.0"
   ],
   "registryDependencies": [
     "dropdown-menu",

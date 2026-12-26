@@ -96,17 +96,23 @@ function useDisclosureDismiss(ref: React.RefObject<HTMLElement | null>, closeKey
     const onOutside = (e: Event) => {
       for (const d of openDetails(root)) if (e.target === d || !d.contains(e.target as Node)) d.open = false
     }
+    /* iPhone Safari gives a tapped link's focus to the nearest focusable ancestor, such as a
+       <main tabindex="-1"> around the header: that is not leaving, and closing here loses the tap. */
+    const onFocus = (e: FocusEvent) => {
+      const to = e.target as Node
+      for (const d of openDetails(root)) if (!d.contains(to) && !to.contains(d)) d.open = false
+    }
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element).closest?.("a")) for (const d of openDetails(root)) d.open = false
     }
     document.addEventListener("keydown", onKey)
     document.addEventListener("pointerdown", onOutside)
-    document.addEventListener("focusin", onOutside)
+    document.addEventListener("focusin", onFocus)
     root.addEventListener("click", onClick)
     return () => {
       document.removeEventListener("keydown", onKey)
       document.removeEventListener("pointerdown", onOutside)
-      document.removeEventListener("focusin", onOutside)
+      document.removeEventListener("focusin", onFocus)
       root.removeEventListener("click", onClick)
     }
   }, [ref])

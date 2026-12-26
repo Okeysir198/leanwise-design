@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderBlock } from "./_render.mjs";
+import * as React from "react";
+import { renderBlock, renderTree } from "./_render.mjs";
 import { marketingRules, splitSelectorList, decls, rule, exactRule } from "./_css.mjs";
 
 // The header has to work with JavaScript off (native <details>), keep the CTA at every
@@ -199,4 +200,31 @@ test("a group whose own page is current marks its summary and its menu label", a
   assert.match(html, /<p class="lw-site-menu-group" data-current="true">Product<\/p>/);
   const plain = await render({ items: [{ ...items[0], current: undefined }] });
   assert.ok(!plain.includes('data-current'), "a group that is not current is marked");
+});
+
+/* iPhone Safari gives a tapped link's focus to the nearest focusable ancestor, a <main tabindex="-1"> around the header. */
+test("an open menu closes when focus or a press leaves it, not when focus goes to what holds it", async () => {
+  const on = {};
+  const listen = { addEventListener: (type, fn) => { on[type] = fn; }, removeEventListener() {} };
+  const node = (...inside) => { const self = { contains: (n) => n === self || inside.includes(n) }; return self; };
+  const link = node(), beside = node(), menu = Object.assign(node(link), { open: true });
+  const main = node(menu, link, beside);
+  const internals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+  const page = globalThis.document;
+  await renderTree("registry/blocks/site-header.tsx", (M, h) => {
+    const rendering = internals.H;
+    internals.H = { useEffect: (fn) => { fn(); }, useRef: (current) => ({ current }) };
+    globalThis.document = listen;
+    try { M.useDisclosureDismiss({ current: { ...listen, querySelectorAll: () => (menu.open ? [menu] : []) } }); }
+    finally { internals.H = rendering; }
+    return h("i");
+  });
+  try {
+    const stays = (type, target) => { menu.open = true; on[type]({ target }); return menu.open; };
+    assert.equal(stays("focusin", main), true, "focus on the page around the menu closed it");
+    assert.equal(stays("focusin", link), true);
+    assert.equal(stays("focusin", beside), false);
+    assert.equal(stays("pointerdown", main), false, "a press on the page beside the menu must close it");
+    assert.equal(stays("pointerdown", menu), false, "a press on the backdrop must close it");
+  } finally { globalThis.document = page; }
 });

@@ -1,4 +1,4 @@
-// @dsCard group="Blocks" name="State, upload" subtitle="StateView (loading / empty / error, and compact inside a card) and FileUpload" viewport="1100x900"
+// @dsCard group="Blocks" name="State, upload" subtitle="StateView (loading / empty / error, and compact inside a card) and FileUpload, with its drop zone and without" viewport="1100x900"
 const {
   Button, StateView, FileUpload, Card, CardContent, CardHeader, CardTitle,
   MessageSquareIcon,
@@ -22,5 +22,6 @@ lwCard("State, upload", "Blocks compose stock primitives; they add layout, never
       <Card><CardHeader><CardTitle>Approvers</CardTitle></CardHeader><CardContent><StateView compact state="error" description="The list could not be read." onRetry={() => {}} /></CardContent></Card>
     </div>
     <FileUpload value={FILES} onValueChange={() => {}} multiple progress={[64]} hint="PDF or DOCX, up to 25 MB" />
+    <FileUpload value={FILES.slice(1)} onValueChange={() => {}} dropzone={false} browseLabel="Attach a file" browseVariant="secondary" browseSize="default" hint="PDF or DOCX, up to 25 MB" />
   </>
 ));
