@@ -1,5 +1,13 @@
 # Look back
 
+## 2026-12-27: v8.7.0 (few words per screen, lw-word-lint)
+
+- **Why it was needed:** the rules covered colour, icons and layout, never the number of words. Each app explained itself in sentences, and no check could see it.
+- **Helped:** the fresh reviewer fed the new check the ways people really write JSX text. It had missed sentences with a name in them, entities and `setError("…")`: an app would have passed while full of words.
+- **Helped:** one app tried the commit on the smallest phone and found the button 2 px too low.
+- **Cost more than it gave:** an hour of waiting for the browser. Asking for the lane every few seconds loses to those who queue; wait in both lanes at once, and the first one wins.
+- **A rule nearly broken:** the first commit carried the marker for changes that need no review. It was stopped. The review comes before the commit, without a marker, also when it is late.
+
 ## 2026-12-26: v8.6.0 (long texts, tablets, tables in narrow places)
 
 - **Helped:** collecting the apps' reports until a fixed hour. The findings of four apps became one release and one bump.
