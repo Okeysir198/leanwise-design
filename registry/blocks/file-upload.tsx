@@ -91,25 +91,9 @@ function FileUpload({
   }
 
   const browse = (
-    <>
-      <Button type="button" variant={browseVariant} size={browseSize} disabled={disabled} onClick={() => inputRef.current?.click()}>
-        <FolderOpenIcon data-icon="inline-start" aria-hidden="true" />{browseLabel}
-      </Button>
-      <input
-        ref={inputRef}
-        type="file"
-        className="sr-only"
-        tabIndex={-1}
-        aria-hidden
-        accept={accept}
-        multiple={multiple}
-        disabled={disabled}
-        onChange={(e) => {
-          add(Array.from(e.target.files ?? []))
-          e.target.value = ""
-        }}
-      />
-    </>
+    <Button type="button" variant={browseVariant} size={browseSize} disabled={disabled} onClick={() => inputRef.current?.click()}>
+      <FolderOpenIcon data-icon="inline-start" aria-hidden="true" />{browseLabel}
+    </Button>
   )
 
   return (
@@ -142,9 +126,7 @@ function FileUpload({
             <EmptyTitle>{label}</EmptyTitle>
             {hint != null && <EmptyDescription>{hint}</EmptyDescription>}
           </EmptyHeader>
-          <EmptyContent>
-            {browse}
-          </EmptyContent>
+          <EmptyContent>{browse}</EmptyContent>
         </Empty>
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -152,6 +134,21 @@ function FileUpload({
           {hint != null && <p className="text-sm text-muted-foreground">{hint}</p>}
         </div>
       )}
+      {/* Beside both layouts, so a change of `dropzone` keeps an open file dialog's input. */}
+      <input
+        ref={inputRef}
+        type="file"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled}
+        onChange={(e) => {
+          add(Array.from(e.target.files ?? []))
+          e.target.value = ""
+        }}
+      />
       {value.length > 0 && (
         <ItemGroup data-slot="file-upload-list" className="gap-2">
           {value.map((file, i) => {

@@ -471,8 +471,8 @@ test("file-upload: without the drop zone the button, the hint and the file list 
   const at = (props) => renderBlock("registry/blocks/file-upload.tsx", "FileUpload", { value: [OLD], onValueChange() {}, hint: "HINT", accept: ".pdf", ...props });
   const html = await at({ dropzone: false, browseVariant: "secondary", browseSize: "lg" });
   assert.doesNotMatch(html, /file-upload-dropzone|Drop files here/);
-  assert.match(html, /<button[^>]*data-variant="secondary"[^>]*data-size="lg"[^>]*>[^]*Browse<\/button><input[^>]*type="file"[^>]*accept="\.pdf"/);
-  assert.match(html, /HINT[^]*data-slot="file-upload-list"[^]*old\.pdf/);
+  assert.match(html, /<button[^>]*data-variant="secondary"[^>]*data-size="lg"[^>]*>[^]*Browse<\/button>[^]*HINT/);
+  assert.match(html, /HINT<\/p><\/div><input[^>]*type="file"[^>]*accept="\.pdf"[^>]*><div[^>]*data-slot="file-upload-list"[^]*old\.pdf/);
   assert.match(await at({}), /file-upload-dropzone[^]*<button[^>]*data-variant="outline"[^>]*data-size="sm"/);
 });
 

@@ -206,7 +206,7 @@ test("a group whose own page is current marks its summary and its menu label", a
 test("an open menu closes when focus or a press leaves it, not when focus goes to what holds it", async () => {
   const on = {};
   const listen = { addEventListener: (type, fn) => { on[type] = fn; }, removeEventListener() {} };
-  const node = (...inside) => ({ contains: (n) => inside.includes(n) });
+  const node = (...inside) => { const self = { contains: (n) => n === self || inside.includes(n) }; return self; };
   const link = node(), beside = node(), menu = Object.assign(node(link), { open: true });
   const main = node(menu, link, beside);
   const internals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
