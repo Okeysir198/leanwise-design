@@ -1,0 +1,15 @@
+# Roadmap
+**Target:** every LeanWise app has one look and loads its shared components from this package, so a fix or a new look reaches all of them with one version bump.
+
+## Milestones
+| # | Milestone | Delivers | Acceptance test | State | Date | Note |
+|---|---|---|---|---|---|---|
+| 8.0 | The approved look | Flat teal colours, calm cards and buttons, the shared app frame and sign-in | The release check passes on the tagged commit | done | 2026-12-24 | with 8.1 and 8.2 the same day |
+| 8.3 | People and Company pages | `people-list` and `company-settings` for every app | One real app tries the commit before the tag | done | 2026-12-25 | |
+| 8.4 | Room for the app's own content | App parts in the people list, a compact state view, an icon on every action button | The release check passes; the pages look right on a real iPhone | done | 2026-12-25 | 8.4.0 and 8.4.1 |
+| 8.5 | Phone menu and small upload | Taps in the open phone menu count in iPhone Safari; `file-upload` without its drop zone (#46) | Real taps on an iPhone open a page, sign out and open the file choice | done | 2026-12-26 | the select's text size stays: it does not zoom on iOS 26 |
+| A | The apps take the design over | Each app runs on 8.x and loads its shared components from here | The take-over issue in each of the seven apps is closed | building | - | 4 of 7 closed; the other three are worked on in their own repos |
+| B | Pages for the team | The design system page and the mock-up show the latest release | Both pages show 8.5.0 | waiting | - | from 2026-12-27; they show 8.4.1 |
+| 9.0 | Next major version | A smaller `marketing.css`; a clearer name for the exported `Action` of `sign-in-form` | The release check passes; each app builds after its bump | planned | - | no date; only when a breaking change is worth it |
+
+Not tested yet: a screen reader. Small gaps the apps report are collected in issues for the next 8.x release.
