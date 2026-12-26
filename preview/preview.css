@@ -4239,6 +4239,9 @@
   :is(.\*\*\:data-\[slot\=sidebar-gap\]\:w-\(--sidebar-width-icon\)\! *)[data-slot="sidebar-gap"] {
     width: var(--sidebar-width-icon) !important;
   }
+  :is(.\*\*\:data-\[slot\=sidebar-inset\]\:isolate *)[data-slot="sidebar-inset"] {
+    isolation: isolate;
+  }
   .group-data-horizontal\/toggle-group\:data-\[spacing\=0\]\:first\:rounded-l-lg:is(:where(.group\/toggle-group):where([data-orientation="horizontal"]) *)[data-spacing="0"]:first-child {
     border-top-left-radius: var(--radius);
     border-bottom-left-radius: var(--radius);

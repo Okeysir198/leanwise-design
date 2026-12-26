@@ -1,6 +1,6 @@
 /* The specimen cards. Each is authored as preview/cards/<name>.card.jsx, whose first line is
      // @dsCard group="" name="" subtitle="" viewport=""
-   (a card that opens a menu adds press="" shows="" closes="": readMarker in cards.mjs)
+   (a card that opens a menu adds press="" shows="" closes="", and escape="" for the key: readMarker in cards.mjs)
    and generates <name>.card.html (that marker as its first line, the shared page shell)
    and <name>.card.js (classic JSX over the global React). */
 import fs from "node:fs";

@@ -16,6 +16,10 @@ function AppShellNavButton(props: Omit<React.ComponentProps<typeof SidebarMenuBu
 }
 
 const TABLET = "(48rem <= width < 64rem)"
+/* What Escape closes before the menu. A tooltip is not among them, though it takes the key for itself. */
+const FRONT = ["menu", "listbox", "dialog", "alertdialog"].map((role) => `[role=${role}][data-state=open]`).join()
+/* The stock provider notes every toggle in its cookie, right after `onOpenChange`; the wide screen's state goes back into it. */
+const keep = (open: boolean) => queueMicrotask(() => { document.cookie = `sidebar_state=${open}; path=/; max-age=604800` })
 const listen = (onChange: () => void) => {
   const media = window.matchMedia(TABLET)
   media.addEventListener("change", onChange)
@@ -29,7 +33,7 @@ function AppShellFrame({ at, defaultOpen = true, open, onOpenChange, className, 
   const tablet = React.useSyncExternalStore(listen, () => window.matchMedia(TABLET).matches, () => false)
   const [beside, setBeside] = React.useState(defaultOpen)
   const [pulled, setPulled] = React.useState(false)
-  const over = tablet && pulled
+  const over = tablet && pulled, wide = open ?? beside
   const frame = React.useRef<HTMLDivElement>(null)
   const close = React.useCallback(() => setPulled(false), [])
   React.useEffect(close, [at, tablet, close])
@@ -39,10 +43,10 @@ function AppShellFrame({ at, defaultOpen = true, open, onOpenChange, className, 
     if (!over || !page) return
     page.inert = true
     frame.current?.querySelector<HTMLElement>('[data-slot="sidebar-inner"] :is(a, button)')?.focus({ preventScroll: true })
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) close() }
-    document.addEventListener("keydown", onKey)
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(FRONT)) close() }
+    window.addEventListener("keydown", onKey, true)
     return () => {
-      document.removeEventListener("keydown", onKey)
+      window.removeEventListener("keydown", onKey, true)
       page.inert = false
       page.querySelector<HTMLElement>('[data-sidebar="trigger"]')?.focus({ preventScroll: true })
     }
@@ -50,9 +54,9 @@ function AppShellFrame({ at, defaultOpen = true, open, onOpenChange, className, 
   return (
     <SidebarProvider
       {...props}
-      open={tablet ? pulled : (open ?? beside)}
-      onOpenChange={(to) => { if (tablet) setPulled(to); else { setBeside(to); onOpenChange?.(to) } }}
-      className={cn(tablet && "**:data-[slot=sidebar-gap]:w-(--sidebar-width-icon)!", over && "**:data-[slot=sidebar-container]:z-50", className)}
+      open={tablet ? pulled : wide}
+      onOpenChange={(to) => { if (tablet) { setPulled(to); keep(wide) } else { setBeside(to); onOpenChange?.(to) } }}
+      className={cn(tablet && "**:data-[slot=sidebar-gap]:w-(--sidebar-width-icon)!", over && "**:data-[slot=sidebar-container]:z-50 **:data-[slot=sidebar-inset]:isolate", className)}
     >
       <Close.Provider value={close}>
         <div ref={frame} className="contents">

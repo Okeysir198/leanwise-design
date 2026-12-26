@@ -1,4 +1,4 @@
-// @dsCard group="Blocks" name="App shell, 800px" subtitle="On a tablet held upright the sidebar starts folded and opens over the page; a press on a page, beside it or Escape closes it" viewport="800x900" press="[data-slot=sidebar-trigger]" shows="[data-slot=app-shell-shade]" closes="[data-slot=sidebar-inner] a[href='#people']"
+// @dsCard group="Blocks" name="App shell, 800px" subtitle="On a tablet held upright the sidebar starts folded and opens over the page; a press on a page, beside it or Escape closes it" viewport="800x900" press="[data-slot=sidebar-trigger]" shows="[data-slot=app-shell-shade]" closes="[data-slot=sidebar-inner] a[href='#people']" escape="[data-slot=sidebar-inner] a[href='#home'][data-active]"
 const { AppShell, StatCard, Card, CardContent, CardHeader, CardTitle, HomeIcon, FileTextIcon, UsersIcon } = window.LeanWiseDesign_f2d907;
 
 lwCard("App shell, 800px", "The open sidebar lies over the page, which keeps its width.", (

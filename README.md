@@ -314,7 +314,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `company-label` | Which company the person works in, at the top of the `user-menu` or on an invitation |
 | `people-list` | The page of who works in the company: invite, change a role, remove, withdraw an invitation ([People and company](#people-and-company)) |
 | `company-settings` | The company's own page: `CompanySettings` (name, tax code, customer number) and `CloseAccount` |
-| `user-menu` | The person signed in, their company and their menu: a sidebar row; `UserLabel` heads the phone's menu |
+| `user-menu` | The person signed in, their company and their menu: a sidebar row; `UserLabel` heads the phone's menu and shows a long name whole; in a row of a fixed height give the row `[&>span>span]:truncate` |
 | `work-panel` | The top of a start page: what needs the person, one button, and all the work as a `hex-board` |
 | `stat-card` | The numbers of a report page: a number with its change and trend, a share as the logo's hexagon, the one filled card of a page, and a share bar for a table cell |
 | `info-card` | One thing with its state on one calm surface; with `href` the whole card is the link |
@@ -442,6 +442,8 @@ import google from "@leanwise/design/assets/providers/google.svg"
 - **A table that becomes cards where its place is narrower than 40rem** (a phone, beside a sidebar, a narrow
   card): `<Table className="table-stack">`, and `data-label` (the column's heading) on each `TableCell`. A class
   for the cards alone asks the same place, not the window: `@max-[40rem]/table:hidden`. A cell with no `data-label` shows no label.
+  It measures the stock `data-slot="table-container"`, which the app's `table.tsx` keeps, and whose parent has a
+  width of its own (not `w-fit` or an `auto` column).
   The column headings are hidden there; Chromium still exposes the table, its rows and cells, and reads
   each `data-label` as part of its cell.
 
