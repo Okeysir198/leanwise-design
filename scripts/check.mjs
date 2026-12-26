@@ -110,7 +110,7 @@ async function a11y() {
    Contrast as painted (alpha inks, opacity chains, icons and control borders at 3:1) over
    every card x light/dark. --self-test: a fixture with text-muted-foreground/70 and an
    opacity-50 icon must go red, and the same markup without them green. The light pass also looks
-   for what does not fit: a page that scrolls sideways, a line of text cut without an ellipsis. */
+   for what does not fit: a page that scrolls sideways, a line of text cut without an ellipsis, a button past the edge of its table. */
 async function rendered() {
   const { cutText } = await import("./lib/cut-text.mjs");
   const { probe, FLOORS } = await import("./lib/rendered-contrast.mjs");
@@ -152,7 +152,10 @@ async function rendered() {
       need(cut.problems.length === 1 && /is cut by div/.test(cut.problems[0]), `a cut line was not caught: ${JSON.stringify(cut)}`);
       need(sideways.problems.length === 1 && /sideways/.test(sideways.problems[0]), `a page that scrolls sideways was not caught: ${JSON.stringify(sideways)}`);
       need(dots.checked === 1 && !dots.problems.length && strip.checked === 1 && !strip.problems.length, `an ellipsis or a scrolling strip did not pass: ${JSON.stringify([dots, strip])}`);
-      return report("rendered --self-test", { problems, checked, minChecked: 9,
+      const table = (width) => fits(`<div data-slot="table-container" style="width:${width}px;overflow-x:auto"><div style="width:400px;text-align:right"><button>Reply</button></div></div>`);
+      const lost = await table(200), seen = await table(500);
+      need(lost.problems.length === 1 && /past the edge/.test(lost.problems[0]) && !seen.problems.length, `a button past the edge of its table: ${JSON.stringify([lost, seen])}`);
+      return report("rendered --self-test", { problems, checked, minChecked: 11,
         summary: `rendered contrast: fixture red (${r.problems.length}), clean fixture green (${g.checked} checked).` });
     }
     const { collectCards, openCard, setTheme } = await import("./lib/cards.mjs");

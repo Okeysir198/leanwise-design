@@ -1679,8 +1679,15 @@
       "path": "preview/cards/table-stack-375.card.html",
       "group": "Components",
       "viewport": "375x1060",
-      "subtitle": "table-stack on the stock Table: below 40rem each row is a card and each cell shows its data-label",
+      "subtitle": "table-stack on the stock Table: in a place narrower than 40rem each row is a card and each cell shows its data-label",
       "name": "Stacked table, 375px"
+    },
+    {
+      "path": "preview/cards/table-stack-place.card.html",
+      "group": "Components",
+      "viewport": "1200x1000",
+      "subtitle": "The same table-stack twice in one window: columns where there is room, cards where the table has less than 40rem",
+      "name": "Stacked table, by its place"
     },
     {
       "path": "preview/cards/app-bars-375.card.html",

@@ -43,7 +43,7 @@
   "Spinner": "Shows that something runs, where no amount is known. Say in words what it is.",
   "Skeleton": "Holds the place of content that is loading, in the content's shape.",
   "Empty": "What a list or page shows before there is anything in it: say so and offer the first step.",
-  "Table": "Rows and columns of data. A selected row is `bg-selected`, the row under the pointer `bg-row-hover`; `table-stack` turns rows into cards on a phone.",
+  "Table": "Rows and columns of data. A selected row is `bg-selected`, the row under the pointer `bg-row-hover`; `table-stack` turns rows into cards where the table has less than 40rem.",
   "Avatar": "A person's picture or initials.",
   "Kbd": "A key or a shortcut in running text.",
   "ChartContainer": "Charts on recharts in the series colours `chart-1` to `chart-5`. Group anything beyond five series into Other, and label each series.",

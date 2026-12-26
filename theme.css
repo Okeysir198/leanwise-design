@@ -937,9 +937,12 @@
 .dark :is(.honeycomb, main:has([data-slot="state-view"][data-page]))::before {
   background-color: color-mix(in oklab, var(--primary) 7%, transparent);
 }
-/* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */
+/* table-stack on a Table: a list of cards in a place narrower than 40rem, each cell under its data-label. */
 @layer base {
-  @media (width < 40rem) {
+  [data-slot="table-container"]:has(> .table-stack) {
+    container: table / inline-size;
+  }
+  @container table (width < 40rem) {
     .table-stack, .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) {
       display: flex;
       flex-direction: column;
@@ -973,7 +976,7 @@
     }
   }
 }
-@media (width < 40rem) {
+@container table (width < 40rem) {
   .table-stack > [data-slot="table-footer"].border-t {
     border: 0;
   }

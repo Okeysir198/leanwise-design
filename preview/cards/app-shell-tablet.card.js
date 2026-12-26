@@ -1,7 +1,7 @@
 /* GENERATED from app-shell-tablet.card.jsx by scripts/lib/card-build.mjs — do not edit. */
 (() => {
   const { AppShell, StatCard, Card, CardContent, CardHeader, CardTitle, HomeIcon, FileTextIcon, UsersIcon } = window.LeanWiseDesign_f2d907;
-  lwCard("App shell, 800px", "The open sidebar lies over the page, which keeps its width.", /* @__PURE__ */ React.createElement("div", { className: "-mx-8 border-y" }, /* @__PURE__ */ React.createElement(
+  lwCard("App shell, 800px", "The open sidebar lies over the page, which keeps its width.", /* @__PURE__ */ React.createElement("div", { className: "-mx-8 h-[40rem] overflow-hidden border-y [transform:translateZ(0)] [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-full" }, /* @__PURE__ */ React.createElement(
     AppShell,
     {
       brand: /* @__PURE__ */ React.createElement("a", { href: "#home", className: "px-2 py-1 font-semibold" }, "LeanWise Inspect"),

@@ -805,6 +805,9 @@
   .h-\[34rem\] {
     height: 34rem;
   }
+  .h-\[40rem\] {
+    height: 40rem;
+  }
   .h-\[560px\] {
     height: 560px;
   }
@@ -960,6 +963,9 @@
   }
   .w-80 {
     width: calc(var(--spacing) * 80);
+  }
+  .w-\[26rem\] {
+    width: 26rem;
   }
   .w-\[300px\] {
     width: 300px;
@@ -4464,11 +4470,6 @@
       color: var(--primary-ink, var(--primary));
     }
   }
-  @media (width < 40rem) {
-    .max-sm\:hidden {
-      display: none;
-    }
-  }
   @media (width >= 40rem) {
     .sm\:me-8 {
       margin-inline-end: calc(var(--spacing) * 8);
@@ -4787,6 +4788,11 @@
     .lg\:text-4xl {
       font-size: var(--text-4xl);
       line-height: var(--tw-leading, var(--text-4xl--line-height));
+    }
+  }
+  @container table (width < 40rem) {
+    .\@max-\[40rem\]\/table\:hidden {
+      display: none;
     }
   }
   @container info (width < 19rem) {
@@ -6602,7 +6608,10 @@
   }
 }
 @layer base {
-  @media (width < 40rem) {
+  [data-slot="table-container"]:has(> .table-stack) {
+    container: table / inline-size;
+  }
+  @container table (width < 40rem) {
     .table-stack, .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) {
       display: flex;
       flex-direction: column;
@@ -6636,7 +6645,7 @@
     }
   }
 }
-@media (width < 40rem) {
+@container table (width < 40rem) {
   .table-stack > [data-slot="table-footer"].border-t {
     border: 0;
   }

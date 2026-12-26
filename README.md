@@ -439,8 +439,9 @@ import google from "@leanwise/design/assets/providers/google.svg"
   for, inside one `<div role="status" aria-busy="true" aria-label="…">`. With no shape to hold, use
   `state-view`.
 - **A list in a card** is the stock `ItemGroup` with `className="item-rows"`: one hairline between rows, no boxes.
-- **A table that becomes cards below 40rem**: `<Table className="table-stack">`, and `data-label` (the
-  column's heading) on each `TableCell`. A cell with no `data-label` shows no label.
+- **A table that becomes cards where its place is narrower than 40rem** (a phone, beside a sidebar, a narrow
+  card): `<Table className="table-stack">`, and `data-label` (the column's heading) on each `TableCell`. A class
+  for the cards alone asks the same place, not the window: `@max-[40rem]/table:hidden`. A cell with no `data-label` shows no label.
   The column headings are hidden there; Chromium still exposes the table, its rows and cells, and reads
   each `data-label` as part of its cell.
 
