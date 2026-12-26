@@ -20,6 +20,8 @@ lwCard("State, upload", "Blocks compose stock primitives; they add layout, never
       <Card><CardHeader><CardTitle>Exports</CardTitle></CardHeader><CardContent><StateView compact state="loading" /></CardContent></Card>
       <Card><CardHeader><CardTitle>Follow-up</CardTitle></CardHeader><CardContent><StateView compact state="empty" /></CardContent></Card>
       <Card><CardHeader><CardTitle>Approvers</CardTitle></CardHeader><CardContent><StateView compact state="error" description="The list could not be read." onRetry={() => {}} /></CardContent></Card>
+      <Card><CardHeader><CardTitle>Sync</CardTitle></CardHeader><CardContent><StateView compact state="offline" onRetry={() => {}} /></CardContent></Card>
+      <Card><CardHeader><CardTitle>Billing</CardTitle></CardHeader><CardContent><StateView compact state="denied" description="Ask an administrator." /></CardContent></Card>
     </div>
     <FileUpload value={FILES} onValueChange={() => {}} multiple progress={[64]} hint="PDF or DOCX, up to 25 MB" />
     <FileUpload value={FILES.slice(1)} onValueChange={() => {}} dropzone={false} browseLabel="Attach a file" browseVariant="secondary" browseSize="default" hint="PDF or DOCX, up to 25 MB" />

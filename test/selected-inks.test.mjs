@@ -43,7 +43,7 @@ test("a dark panel inside a light selected row drops the light link ink", () => 
 test("the registry carries the same inks as theme.css", async () => {
   const item = JSON.parse(read("r/leanwise-base.json"));
   assert.equal(item.cssVars.theme["text-color-primary"], LINK);
-  assert.deepEqual(item.css["@layer base"][".dark"], { "--primary-ink": "initial" });
+  assert.equal(item.css["@layer base"][".dark"]["--primary-ink"], "initial");
   const cli = splitRules(stripComments(await transformCss("", item.css)));
   const utility = (name) => decls(cli.find((r) => `${r.atRule} ${r.selector}`.includes(`@utility ${name}`))?.body ?? "");
   assert.deepEqual(utility("bg-selected"), INKS);

@@ -26,6 +26,7 @@ const TEXT = {
   password: "Password",
   showPassword: "Show password",
   hidePassword: "Hide password",
+  capsLock: "Caps Lock is on",
   signIn: "Sign in",
   sendCode: "Send me a code",
   busy: "One moment",
@@ -138,7 +139,7 @@ function SignInForm({
             ? row(who, t.email, <Input type="email" autoComplete={password ? "username" : "email"} placeholder={t.placeholder} {...asked} />)
             /* The email keyboard, and nothing a phone would correct. */
             : row(who, t.emailOrUsername, <Input type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" {...asked} />)}
-          {password ? row("password", t.password, <PasswordInput showLabel={t.showPassword} hideLabel={t.hidePassword} {...field("password")} />) : null}
+          {password ? row("password", t.password, <PasswordInput showLabel={t.showPassword} hideLabel={t.hidePassword} capsLabel={t.capsLock} {...field("password")} />) : null}
           {children}
           <Button type="submit" className={BIG} disabled={busy}>{busy ? <Spinner aria-label={t.busy} /> : submitIcon}{password ? t.signIn : t.sendCode}</Button>
         </FieldGroup>

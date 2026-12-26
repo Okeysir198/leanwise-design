@@ -31,3 +31,10 @@ test("compact drops the globe and the side padding below 480px only", async () =
   assert.match(html, /max-\[479\.98px\]:px-2/);
   assert.ok(!(await render()).includes("479.98px"), "the default toggle changed");
 });
+
+test("with onClick in place of href it is a button with the same words", async () => {
+  const html = await render({ href: undefined, hrefLang: undefined, onClick() {} });
+  assert.match(html, /^<button [^>]*type="button"/);
+  assert.ok(!/<a |href/.test(html));
+  assert.match(html, /VI<\/span><span class="sr-only" lang="vi">, Tiếng Việt<\/span>/);
+});
