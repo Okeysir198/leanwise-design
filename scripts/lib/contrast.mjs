@@ -87,6 +87,8 @@ export function pairsFor(t) {
   /* A hovered destructive button, whose label is white there, and what stands on the muted fill. */
   pairs.push(["panel-foreground", `panel-foreground/${HOVER_FILL.destructive}@panel`, FLOORS.text]);
   for (const ink of ["panel-foreground", "panel-muted-foreground"]) pairs.push([ink, `black/${PANEL_HOVER}@panel`, FLOORS.text]);
+  /* The placeholder of a field in dark. */
+  for (const s of ["background", "card", "popover"]) pairs.push(["selected-muted-foreground", `input/30@${s}`, FLOORS.text, 1, "dark"]);
   /* A hovered outline Button, Select or NativeSelect in dark. */
   for (const s of ["background", "card", "popover"]) pairs.push(["foreground", `input/${HOVER_FILL.inputDark}@${s}`, FLOORS.text, 1, "dark"]);
   pairs.push(["panel-foreground", `input/${HOVER_FILL.inputDark}@panel`, FLOORS.text, 1, "dark"]);

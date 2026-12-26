@@ -393,6 +393,9 @@
   .z-20 {
     z-index: 20;
   }
+  .z-40 {
+    z-index: 40;
+  }
   .z-50 {
     z-index: 50;
   }
@@ -410,6 +413,9 @@
   }
   .col-span-2 {
     grid-column: span 2 / span 2;
+  }
+  .col-start-1 {
+    grid-column-start: 1;
   }
   .col-start-2 {
     grid-column-start: 2;
@@ -531,6 +537,9 @@
   .ml-1 {
     margin-left: var(--spacing);
   }
+  .ml-3 {
+    margin-left: calc(var(--spacing) * 3);
+  }
   .ml-4 {
     margin-left: calc(var(--spacing) * 4);
   }
@@ -588,6 +597,12 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
   .line-clamp-none {
     overflow: visible;
     display: block;
@@ -608,6 +623,9 @@
   }
   .hidden {
     display: none;
+  }
+  .inline-block {
+    display: inline-block;
   }
   .inline-flex {
     display: inline-flex;
@@ -787,6 +805,9 @@
   .h-\[34rem\] {
     height: 34rem;
   }
+  .h-\[40rem\] {
+    height: 40rem;
+  }
   .h-\[560px\] {
     height: 560px;
   }
@@ -942,6 +963,9 @@
   }
   .w-80 {
     width: calc(var(--spacing) * 80);
+  }
+  .w-\[26rem\] {
+    width: 26rem;
   }
   .w-\[300px\] {
     width: 300px;
@@ -1201,6 +1225,9 @@
   }
   .grid-cols-\[180px_1fr\] {
     grid-template-columns: 180px 1fr;
+  }
+  .grid-cols-\[minmax\(0\,1fr\)_auto\] {
+    grid-template-columns: minmax(0,1fr) auto;
   }
   .grid-rows-\[auto_1fr\] {
     grid-template-rows: auto 1fr;
@@ -1586,6 +1613,12 @@
       background-color: color-mix(in oklab, var(--color-black) 10%, transparent);
     }
   }
+  .bg-black\/40 {
+    background-color: color-mix(in srgb, #000 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-black) 40%, transparent);
+    }
+  }
   .bg-border {
     background-color: var(--border);
   }
@@ -1697,6 +1730,9 @@
   }
   .bg-input\/30:where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(.group\/button):where(.dark *) {
     background-color: transparent;
+  }
+  .bg-input\/30:where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    --muted-foreground: var(--selected-muted-foreground);
   }
   .from-primary\/15 {
     --tw-gradient-from: var(--primary);
@@ -2127,6 +2163,9 @@
   }
   .text-\[0\.8rem\] {
     font-size: 0.8rem;
+  }
+  .text-\[length\:clamp\(1rem\,var\(--fit\,2\.25rem\)\,2\.25rem\)\] {
+    font-size: clamp(1rem, var(--fit,2.25rem), 2.25rem);
   }
   .leading-6 {
     --tw-leading: calc(var(--spacing) * 6);
@@ -2575,6 +2614,10 @@
     animation-delay: calc(900*1ms);
     --tw-animation-delay: calc(900*1ms);
   }
+  .fade-in-0 {
+    --tw-enter-opacity: calc(0/100);
+    --tw-enter-opacity: 0;
+  }
   .fill-mode-backwards {
     animation-fill-mode: backwards;
     --tw-animation-fill-mode: backwards;
@@ -2748,6 +2791,9 @@
   }
   .group-data-\[collapsible\=icon\]\:p-2\!:is(:where(.group)[data-collapsible="icon"] *) {
     padding: calc(var(--spacing) * 2) !important;
+  }
+  .group-data-\[collapsible\=icon\]\:whitespace-nowrap:is(:where(.group)[data-collapsible="icon"] *) {
+    white-space: nowrap;
   }
   .group-data-\[collapsible\=icon\]\:opacity-0:is(:where(.group)[data-collapsible="icon"] *) {
     opacity: 0%;
@@ -3441,6 +3487,7 @@
     background-color: transparent;
   }
   .disabled\:bg-input\/50:disabled:where(:hover):where([class^="hover:bg-input/50"], [class*=" hover:bg-input/50"], [class*=":hover:bg-input/50"]):where(.dark *) {
+    --muted-foreground: var(--foreground);
     background-color: var(--input);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--input) 40%, transparent);
@@ -3496,6 +3543,7 @@
     }
   }
   .has-disabled\:bg-input\/50:has(:disabled):where(:hover):where([class^="hover:bg-input/50"], [class*=" hover:bg-input/50"], [class*=":hover:bg-input/50"]):where(.dark *) {
+    --muted-foreground: var(--foreground);
     background-color: var(--input);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--input) 40%, transparent);
@@ -4185,6 +4233,15 @@
   :is(.\*\:data-\[slot\=select-value\]\:gap-1\.5 > *)[data-slot="select-value"] {
     gap: calc(var(--spacing) * 1.5);
   }
+  :is(.\*\*\:data-\[slot\=sidebar-container\]\:z-50 *)[data-slot="sidebar-container"] {
+    z-index: 50;
+  }
+  :is(.\*\*\:data-\[slot\=sidebar-gap\]\:w-\(--sidebar-width-icon\)\! *)[data-slot="sidebar-gap"] {
+    width: var(--sidebar-width-icon) !important;
+  }
+  :is(.\*\*\:data-\[slot\=sidebar-inset\]\:isolate *)[data-slot="sidebar-inset"] {
+    isolation: isolate;
+  }
   .group-data-horizontal\/toggle-group\:data-\[spacing\=0\]\:first\:rounded-l-lg:is(:where(.group\/toggle-group):where([data-orientation="horizontal"]) *)[data-spacing="0"]:first-child {
     border-top-left-radius: var(--radius);
     border-bottom-left-radius: var(--radius);
@@ -4338,6 +4395,9 @@
     .max-md\:z-20 {
       z-index: 20;
     }
+    .max-md\:col-end-3 {
+      grid-column-end: 3;
+    }
     .max-md\:ml-auto {
       margin-left: auto;
     }
@@ -4413,11 +4473,6 @@
       color: var(--primary-ink, var(--primary));
     }
   }
-  @media (width < 40rem) {
-    .max-sm\:hidden {
-      display: none;
-    }
-  }
   @media (width >= 40rem) {
     .sm\:me-8 {
       margin-inline-end: calc(var(--spacing) * 8);
@@ -4491,6 +4546,12 @@
     .md\:left-\[calc\(50\%\+1\.6rem\)\] {
       left: calc(50% + 1.6rem);
     }
+    .md\:row-end-3 {
+      grid-row-end: 3;
+    }
+    .md\:row-end-4 {
+      grid-row-end: 4;
+    }
     .md\:-mb-px {
       margin-bottom: -1px;
     }
@@ -4543,6 +4604,9 @@
     .md\:min-w-40 {
       min-width: calc(var(--spacing) * 40);
     }
+    .md\:min-w-64 {
+      min-width: calc(var(--spacing) * 64);
+    }
     .md\:flex-none {
       flex: none;
     }
@@ -4581,9 +4645,6 @@
     }
     .md\:gap-6 {
       gap: calc(var(--spacing) * 6);
-    }
-    .md\:self-center {
-      align-self: center;
     }
     .md\:border-t-2 {
       border-top-style: var(--tw-border-style);
@@ -4687,6 +4748,11 @@
     .md\:aria-\[current\=page\]\:text-foreground[aria-current="page"] {
       color: var(--foreground);
     }
+    @media (width < 64rem) {
+      .md\:max-lg\:h-12 {
+        height: calc(var(--spacing) * 12);
+      }
+    }
   }
   @media (width >= 64rem) {
     .lg\:col-span-1 {
@@ -4727,6 +4793,11 @@
       line-height: var(--tw-leading, var(--text-4xl--line-height));
     }
   }
+  @container table (width < 40rem) {
+    .\@max-\[40rem\]\/table\:hidden {
+      display: none;
+    }
+  }
   @container info (width < 19rem) {
     .\@max-\[19rem\]\/info\:hidden {
       display: none;
@@ -4744,9 +4815,8 @@
     .\@min-\[16rem\]\/stat\:gap-y-3 {
       row-gap: calc(var(--spacing) * 3);
     }
-    .\@min-\[16rem\]\/stat\:text-5xl {
-      font-size: var(--text-5xl);
-      line-height: var(--tw-leading, var(--text-5xl--line-height));
+    .\@min-\[16rem\]\/stat\:text-\[length\:clamp\(1rem\,var\(--fit\,3rem\)\,3rem\)\] {
+      font-size: clamp(1rem, var(--fit,3rem), 3rem);
     }
   }
   @container field-group (width >= 28rem) {
@@ -4830,6 +4900,9 @@
   .dark\:bg-input\/30:is(.dark *):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(.group\/button):where(.dark *) {
     background-color: transparent;
   }
+  .dark\:bg-input\/30:is(.dark *):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    --muted-foreground: var(--selected-muted-foreground);
+  }
   .dark\:text-muted-foreground:is(.dark *) {
     color: var(--muted-foreground);
   }
@@ -4870,16 +4943,17 @@
         background-color: color-mix(in oklab, var(--muted) 50%, transparent);
       }
     }
+    .dark\:hover\:bg-input\/50:is(.dark *):hover:where(:hover):where([class^="hover:bg-input/50"], [class*=" hover:bg-input/50"], [class*=":hover:bg-input/50"]):where(.dark *) {
+      --muted-foreground: var(--foreground);
+      background-color: var(--input);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--input) 40%, transparent);
+      }
+    }
     .dark\:hover\:bg-destructive\/30:is(.dark *):hover:where(:hover):where([class^="hover:bg-destructive/30"], [class*=" hover:bg-destructive/30"], [class*=":hover:bg-destructive/30"]):where(.dark *) {
       background-color: black;
       @supports (color: color-mix(in lab, red, red)) {
         background-color: color-mix(in srgb, black 18%, var(--destructive-soft));
-      }
-    }
-    .dark\:hover\:bg-input\/50:is(.dark *):hover:where(:hover):where([class^="hover:bg-input/50"], [class*=" hover:bg-input/50"], [class*=":hover:bg-input/50"]):where(.dark *) {
-      background-color: var(--input);
-      @supports (color: color-mix(in lab, red, red)) {
-        background-color: color-mix(in oklab, var(--input) 40%, transparent);
       }
     }
     .dark\:hover\:text-foreground:is(.dark *):hover {
@@ -5232,6 +5306,9 @@
   }
   :is(.dark\:data-active\:bg-input\/30:is(.dark *):where([data-state="active"]), .dark\:data-active\:bg-input\/30:is(.dark *):where([data-active]:not([data-active="false"]))):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(.group\/button):where(.dark *) {
     background-color: transparent;
+  }
+  :is(.dark\:data-active\:bg-input\/30:is(.dark *):where([data-state="active"]), .dark\:data-active\:bg-input\/30:is(.dark *):where([data-active]:not([data-active="false"]))):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    --muted-foreground: var(--selected-muted-foreground);
   }
   .dark\:data-active\:text-foreground:is(.dark *):where([data-state="active"]), .dark\:data-active\:text-foreground:is(.dark *):where([data-active]:not([data-active="false"])) {
     color: var(--foreground);
@@ -5758,6 +5835,9 @@
     border-style: var(--tw-border-style) !important;
     border-width: 0px !important;
   }
+  .\[\&\>select\]\:text-ellipsis > select {
+    text-overflow: ellipsis;
+  }
   .\[\&\>span\]\:text-xs > span {
     font-size: var(--text-xs);
     line-height: var(--tw-leading, var(--text-xs--line-height));
@@ -5766,6 +5846,11 @@
     opacity: 70%;
   }
   .\[\&\>span\:last-child\]\:truncate > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .\[\&\>span\>span\]\:truncate > span > span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -6433,8 +6518,11 @@
 [data-slot="badge"].bg-secondary:not(:focus-visible) {
   border-color: var(--accent-border);
 }
-[class*="alert-description"] [data-slot="alert-description"] {
+[class*="alert-description]:text-destructive/90"] > [data-slot="alert-description"] {
   color: var(--destructive);
+}
+[data-slot="command-input"]::placeholder {
+  color: var(--muted-foreground);
 }
 [data-slot="command-input-wrapper"] svg.opacity-50 {
   opacity: 1;
@@ -6523,7 +6611,10 @@
   }
 }
 @layer base {
-  @media (width < 40rem) {
+  [data-slot="table-container"]:has(> .table-stack) {
+    container: table / inline-size;
+  }
+  @container table (width < 40rem) {
     .table-stack, .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) {
       display: flex;
       flex-direction: column;
@@ -6557,7 +6648,7 @@
     }
   }
 }
-@media (width < 40rem) {
+@container table (width < 40rem) {
   .table-stack > [data-slot="table-footer"].border-t {
     border: 0;
   }

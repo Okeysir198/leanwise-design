@@ -36,25 +36,28 @@ const hoverFill = (utility, fill, scope = "") => {
   return {
     [`@utility ${utility}`]: {
       "--tw-sort": "background-image",
-      [`&:where(:hover):where(${own})${scope}`]: { "background-color": fill },
+      [`&:where(:hover):where(${own})${scope}`]: typeof fill === "string" ? { "background-color": fill } : fill,
     },
   };
 };
 /* The same for the dark fill at rest, under `dark:` itself: a see-through red over navy turns grey, so a
    destructive Button or Badge takes the solid soft red; an outline Button filled with grey looks switched off, so it is open. */
+const atRest = (utility, decl, scope = "") => ({ [`&:where([class^="dark:${utility}"], [class*=" dark:${utility}"])${scope}:where(.dark *)`]: decl });
 const restFill = (utility, fill, rules, scope = "") => ({
-  [`@utility ${utility}`]: {
-    "--tw-sort": "background-image", ...rules[`@utility ${utility}`],
-    [`&:where([class^="dark:${utility}"], [class*=" dark:${utility}"])${scope}:where(.dark *)`]: { "background-color": fill },
-  },
+  [`@utility ${utility}`]: { "--tw-sort": "background-image", ...rules[`@utility ${utility}`], ...atRest(utility, { "background-color": fill }, scope) },
 });
 export const HOVER_UTILITIES = {
   ...hoverFill("bg-primary/80", `var(--primary-hover, color-mix(in oklab, var(--primary) ${HOVER_FILL.primary}%, var(--foreground)))`),
   ...hoverFill("bg-cta/90", `color-mix(in srgb, black ${HOVER_FILL.ctaBlack}%, var(--cta))`),
   ...restFill("bg-destructive/20", "var(--destructive-soft)", hoverFill("bg-destructive/20", faded("destructive", HOVER_FILL.destructive), ":where(:not(.dark *))")),
   ...hoverFill("bg-destructive/30", `color-mix(in srgb, black ${SOFT_HOVER}%, var(--destructive-soft))`, ":where(.dark *)"),
-  ...restFill("bg-input/30", "transparent", {}, ":where(.group\\/button)"),
-  ...hoverFill("bg-input/50", faded("input", HOVER_FILL.inputDark), ":where(.dark *)"),
+  /* A field keeps its fill in dark, where the muted ink of a placeholder or an icon is too weak on it (3.9:1):
+     it takes the one of a selected row, and a Select under the pointer the text colour. */
+  "@utility bg-input/30": {
+    ...restFill("bg-input/30", "transparent", {}, ":where(.group\\/button)")["@utility bg-input/30"],
+    ...atRest("bg-input/30", { "--muted-foreground": "var(--selected-muted-foreground)" }, ":where(:not(.group\\/button))"),
+  },
+  ...hoverFill("bg-input/50", { "--muted-foreground": "var(--foreground)", "background-color": faded("input", HOVER_FILL.inputDark) }, ":where(.dark *)"),
 };
 
 /* The link cyan falls under 4.5:1 on a selected row, and in dark on a hovered one; the muted ink in dark
@@ -251,9 +254,12 @@ export const STOCK_OVERRIDES = [
     sel: ['[data-slot="badge"].bg-secondary:not(:focus-visible)'], decl: { "border-color": "var(--accent-border)" },
     keys: [["badge", "bg-secondary"]] },
   { why: "Stock Alert description is text-destructive/90: an alpha-faded fill ink that fails 4.5 on the deepened destructive-soft tint; full --destructive reads the same and passes.",
-    sel: ['[class*="alert-description"] [data-slot="alert-description"]'],
+    sel: ['[class*="alert-description]:text-destructive/90"] > [data-slot="alert-description"]'],
     decl: { color: "var(--destructive)" },
     keys: [["alert", "text-destructive/90"]] },
+  { why: "The search words of a stock Command name no colour, and Tailwind's own is half the text colour: 3.2:1 on the popover, 2.7:1 in dark.",
+    sel: ['[data-slot="command-input"]::placeholder'], decl: { color: "var(--muted-foreground)" },
+    keys: [["command", 'data-slot="command-input"']] },
   { why: "Stock Command search icon is opacity-50: 2.0:1 on the popover, under the 3:1 an icon needs.",
     sel: ['[data-slot="command-input-wrapper"] svg.opacity-50'], decl: { opacity: "1" },
     keys: [["command", "size-4 shrink-0 opacity-50"]] },
@@ -375,18 +381,19 @@ export const BOTTOM_BARS = {
   'html:has([data-slot="bottom-nav"], [data-slot="save-bar"])': { "scroll-padding-bottom": "var(--bottom-clear, auto)" },
 };
 
-/* A table that reads as a list of cards below 40rem: `table-stack` on the stock Table, `data-label`
-   on each cell. One DOM at both widths; the hidden column heading becomes the cell's label.
+/* A table that reads as a list of cards where its own place is narrower than 40rem, on a phone, beside a
+   sidebar or in a narrow card: `table-stack` on the stock Table, `data-label` on each cell. One DOM at both widths; the hidden column heading becomes the cell's label.
    Plain rules, not an @utility: the shadcn CLI breaks `&` under a media query. The layout is in
    @layer base, so a call-site utility (`hidden`, `p-4`) wins; what must beat a stock utility is
    unlayered and keyed on that class. */
-const STACK_MEDIA = "@media (width < 40rem)";
+const STACK_NARROW = "@container table (width < 40rem)";
 const ROWS = '.table-stack > :is([data-slot="table-body"], [data-slot="table-footer"])';
 const ROW = `${ROWS} > [data-slot="table-row"]`;
 const CELL = `${ROW} > :is([data-slot="table-cell"], [data-slot="table-head"])`;
 export const TABLE_STACK = {
   base: {
-    [STACK_MEDIA]: {
+    '[data-slot="table-container"]:has(> .table-stack)': { container: "table / inline-size" },
+    [STACK_NARROW]: {
       [`.table-stack, ${ROWS}`]: { display: "flex", "flex-direction": "column", gap: "0.75rem" },
       '.table-stack > [data-slot="table-header"]': { display: "none" },
       /* Below the cards, as caption-bottom puts it below the table. */
@@ -400,7 +407,7 @@ export const TABLE_STACK = {
     },
   },
   unlayered: {
-    [STACK_MEDIA]: {
+    [STACK_NARROW]: {
       '.table-stack > [data-slot="table-footer"].border-t': { border: "0" },
       '.table-stack > [data-slot="table-footer"].bg-muted\\/50': { "background-color": "transparent" },
       [`${ROW}.border-b`]: { border: "1px solid var(--border)" },
@@ -585,7 +592,7 @@ ${css(ROW_INKS, "")}
 ${css(PANEL, "")}
 /* honeycomb: the logo's lattice in two corners of an empty page or a sign-in form. */
 ${css(HONEYCOMB, "")}
-/* table-stack on a Table: a list of cards below 40rem, each cell under its data-label. */
+/* table-stack on a Table: a list of cards in a place narrower than 40rem, each cell under its data-label. */
 @layer base {
 ${css(TABLE_STACK.base)}
 }

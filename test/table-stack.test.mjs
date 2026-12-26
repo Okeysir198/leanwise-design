@@ -7,15 +7,18 @@ import { decls } from "./_css.mjs";
 import { renderBlock } from "./_render.mjs";
 import { splitRules, stripComments } from "../scripts/lib/css.mjs";
 
+const PLACE = '[data-slot="table-container"]:has(> .table-stack)';
+
 /** Every rule naming .table-stack, as "at-rule chain | selector" -> declarations. */
 const stackRules = (css) => Object.fromEntries(
   splitRules(stripComments(css)).filter((r) => r.selector.includes(".table-stack"))
     .map((r) => [`${r.atRule} | ${r.selector}`.replace(/\s+/g, " "), decls(r.body)]));
 
-test("table-stack changes a table only below 40rem", () => {
-  const rules = stackRules(read("theme.css"));
+test("table-stack changes a table only where its own place is narrower than 40rem, whatever the window", () => {
+  const { [`@layer base | ${PLACE}`]: place, ...rules } = stackRules(read("theme.css"));
+  assert.deepEqual(place, { container: "table / inline-size" });
   assert.ok(Object.keys(rules).length >= 10, "theme.css has the table-stack rules");
-  for (const k of Object.keys(rules)) assert.match(k, /width < 40rem/, `${k} applies at every width`);
+  for (const k of Object.keys(rules)) assert.match(k, /@container table \(width < 40rem\)/, `${k} applies at every width`);
   const label = Object.entries(rules).find(([k]) => k.endsWith("[data-label]::before"));
   assert.equal(label?.[1].content, "attr(data-label)");
 });

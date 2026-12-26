@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { AppShellNavButton } from "./app-shell-nav"
+import { AppShellFrame, AppShellNavButton } from "./app-shell-nav"
 import { Separator } from "@/components/ui/separator"
 import {
   Sidebar,
@@ -13,7 +13,7 @@ import {
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuItem,
-  SidebarProvider,
+  type SidebarProvider,
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
@@ -49,8 +49,8 @@ type AppShellProps = React.ComponentProps<typeof SidebarProvider> & {
   toggleLabel?: string
 }
 
-/* Collapsed to icons, the site-header brand keeps its mark, centred; its name stays for a screen reader. */
-const COLLAPSED_BRAND = "group-data-[collapsible=icon]:[&_.lw-site-brand]:justify-center group-data-[collapsible=icon]:[&_.lw-site-brand]:px-0 group-data-[collapsible=icon]:[&_.lw-site-brand-name]:sr-only!"
+/* Collapsed to icons, the site-header brand keeps its mark, centred; its name stays for a screen reader. A brand that is only words ends at the sidebar's edge. */
+const COLLAPSED_BRAND = "group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:whitespace-nowrap group-data-[collapsible=icon]:[&_.lw-site-brand]:justify-center group-data-[collapsible=icon]:[&_.lw-site-brand]:px-0 group-data-[collapsible=icon]:[&_.lw-site-brand-name]:sr-only!"
 
 /* The shape of the stock sidebar-07 block, with the nav passed in as data. */
 function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions, phoneHeader, toggleLabel = "Toggle sidebar", children, ...props }: AppShellProps) {
@@ -58,7 +58,7 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
   const phone = Boolean(phoneHeader)
   return (
     <TooltipProvider>
-      <SidebarProvider {...props}>
+      <AppShellFrame at={nav.flatMap((group) => group.items).find((item) => item.isActive)?.url} {...props}>
       <Sidebar collapsible="icon">
         {brand != null && <SidebarHeader className={COLLAPSED_BRAND}>{brand}</SidebarHeader>}
         <SidebarContent>
@@ -87,7 +87,7 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
       {/* A wide child with a scroll area of its own, such as a stock Table, scrolls there instead of widening the page. */}
       <SidebarInset className="min-w-0">
         {phone && <div className="contents md:hidden">{phoneHeader}</div>}
-        <header className={cn("flex h-16 shrink-0 items-center gap-2 px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12", phone && "max-md:hidden")}>
+        <header className={cn("flex h-16 shrink-0 items-center gap-2 px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:max-lg:h-12", phone && "max-md:hidden")}>
           <SidebarTrigger aria-label={toggleLabel} className="-ml-1.5" />
           <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center" />
           {breadcrumb}
@@ -95,7 +95,7 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
         </header>
         <div className={cn("flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6 md:pt-2", !phone && "max-md:pt-0")}>{children}</div>
       </SidebarInset>
-      </SidebarProvider>
+      </AppShellFrame>
     </TooltipProvider>
   )
 }

@@ -109,18 +109,20 @@ async function a11y() {
 /* ------------------------------------------------------------ rendered
    Contrast as painted (alpha inks, opacity chains, icons and control borders at 3:1) over
    every card x light/dark. --self-test: a fixture with text-muted-foreground/70 and an
-   opacity-50 icon must go red, and the same markup without them green. */
+   opacity-50 icon must go red, and the same markup without them green. The light pass also looks
+   for what does not fit: a page that scrolls sideways, a line of text cut without an ellipsis, a button past the edge of its table. */
 async function rendered() {
+  const { cutText } = await import("./lib/cut-text.mjs");
   const { probe, FLOORS } = await import("./lib/rendered-contrast.mjs");
   const browser = await openBrowser();
   const problems = [];
-  let checked = 0;
+  let checked = 0, texts = 0;
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     if (flag("--self-test")) {
       const { compile } = await import("./lib/tw.mjs");
       const icon = (cls) => `<svg class="${cls}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>`;
-      const bad = `<p class="text-muted-foreground/70">Hint text</p><span class="text-muted-foreground">${icon("size-4 opacity-50")}</span>`;
+      const bad = `<p class="text-muted-foreground/70">Hint text</p><span class="text-muted-foreground">${icon("size-4 opacity-50")}</span><input placeholder="Search">`;
       const good = `<p class="text-muted-foreground">Hint text</p><span class="text-muted-foreground">${icon("size-4")}</span>`;
       /* Words placed under a dark line stand on the page; the same words inside a dark box stand on the box. */
       const onDark = (cls, at) => `<div class="bg-foreground relative ${cls}"><span class="text-foreground ${at}">Words</span></div>`;
@@ -134,12 +136,26 @@ async function rendered() {
       const scrolled = await run(onDark("h-16 overflow-y-auto", "absolute top-40"));
       const need = (ok, msg) => { checked++; if (!ok) problems.push(msg); };
       need(r.problems.some((m) => /^text .*muted-foreground\/70/.test(m)), `text-muted-foreground/70 was not caught: ${JSON.stringify(r)}`);
+      need(r.problems.some((m) => /^placeholder /.test(m)), `a half-strength placeholder was not caught: ${JSON.stringify(r)}`);
       need(r.problems.some((m) => /^icon .*opacity-50/.test(m)), `opacity-50 svg was not caught: ${JSON.stringify(r)}`);
       need(g.checked >= 2 && !g.problems.length, `clean fixture did not pass: ${JSON.stringify(g)}`);
       need(outside.checked === 1 && !outside.problems.length, `words under a line were measured against the line: ${JSON.stringify(outside)}`);
       need(inside.problems.length === 1, `words on a box of their own colour were not caught: ${JSON.stringify(inside)}`);
       need(scrolled.problems.length === 1, `words scrolled out of a box of their own colour were not caught: ${JSON.stringify(scrolled)}`);
-      return report("rendered --self-test", { problems, checked, minChecked: 6,
+      const fits = async (body) => {
+        await page.setContent(`<html><head><style>body{margin:0}</style></head><body>${body}</body></html>`);
+        return page.evaluate(cutText);
+      };
+      const line = (style, box = "") => `<div style="width:80px;${box}"><p style="margin:0;white-space:nowrap;${style}">98.765.432.100 and more</p></div>`;
+      const cut = await fits(line("", "overflow:hidden")), sideways = await fits(`<div style="width:3000px">Wide</div>`);
+      const dots = await fits(line("overflow:hidden;text-overflow:ellipsis")), strip = await fits(line("", "overflow-x:auto"));
+      need(cut.problems.length === 1 && /is cut by div/.test(cut.problems[0]), `a cut line was not caught: ${JSON.stringify(cut)}`);
+      need(sideways.problems.length === 1 && /sideways/.test(sideways.problems[0]), `a page that scrolls sideways was not caught: ${JSON.stringify(sideways)}`);
+      need(dots.checked === 1 && !dots.problems.length && strip.checked === 1 && !strip.problems.length, `an ellipsis or a scrolling strip did not pass: ${JSON.stringify([dots, strip])}`);
+      const table = (width) => fits(`<div data-slot="table-container" style="width:${width}px;overflow-x:auto"><div style="width:400px;text-align:right"><button>Reply</button></div></div>`);
+      const lost = await table(200), seen = await table(500);
+      need(lost.problems.length === 1 && /past the edge/.test(lost.problems[0]) && !seen.problems.length, `a button past the edge of its table: ${JSON.stringify([lost, seen])}`);
+      return report("rendered --self-test", { problems, checked, minChecked: 11,
         summary: `rendered contrast: fixture red (${r.problems.length}), clean fixture green (${g.checked} checked).` });
     }
     const { collectCards, openCard, setTheme } = await import("./lib/cards.mjs");
@@ -151,12 +167,17 @@ async function rendered() {
         const r = await page.evaluate(probe, FLOORS);
         checked += r.checked;
         for (const m of r.problems) problems.push(`${rel} [${dark ? "dark" : "light"}] ${m}`);
+        if (dark) continue;
+        const fit = await page.evaluate(cutText);
+        texts += fit.checked;
+        for (const m of fit.problems) problems.push(`${rel} ${m}`);
       }
     }
   } finally {
     await browser.close();
   }
-  return report("rendered", { problems, checked, minChecked: 200, summary: `rendered contrast: ${checked} painted inks hold.` });
+  if (!texts && !problems.length) problems.push("no text was looked at");
+  return report("rendered", { problems, checked, minChecked: 200, summary: `rendered contrast: ${checked} painted inks hold; ${texts} texts fit.` });
 }
 
 /* --------------------------------------------------------------- focus

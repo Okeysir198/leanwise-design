@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.5.0
+npm i github:Okeysir198/leanwise-design#v8.6.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.5.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.6.0/r/{name}.json"
   }
 }
 ```
@@ -258,7 +258,7 @@ Every role is a CSS variable in `:root` and `.dark`, and a Tailwind colour: `bg-
 | `success-soft`, `warning-soft` (+ `-soft-foreground`, `-border`) | Status chips and callouts |
 | `review` (+ `-foreground`, `-soft`, `-soft-foreground`, `-border`) | Fifth status, violet: a second-phase / review state |
 | `selected` (+ `-foreground`) | A selected table row or list item |
-| `selected-muted-foreground`, `selected-link` | Muted text on `selected`, links on `selected` and `row-hover`; `bg-selected` and `bg-row-hover` apply them (`theme.css` and `leanwise-base`) |
+| `selected-muted-foreground`, `selected-link` | Muted text on `selected` and in dark in a field (its placeholder), links on `selected` and `row-hover`; `bg-selected` and `bg-row-hover` apply them (`theme.css` and `leanwise-base`) |
 | `row-hover` | A table row or list item under the pointer, paler than `selected` |
 | `scrollbar`, `scrollbar-subtle` | Scroll thumbs; set by `theme.css` and the `scrollbar-subtle` utility |
 | `diff-add` / `diff-del` / `diff-mod` (+ `-line`) | Opaque diff and heatmap cell grounds: matched, mismatched, not found. Body text sits on them |
@@ -309,12 +309,12 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 
 | Block | What it is |
 |---|---|
-| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language |
+| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; between `md` and `lg` the sidebar starts folded and opens over the page (`open` and `onOpenChange` are about `lg` and up); `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language |
 | `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md` |
 | `company-label` | Which company the person works in, at the top of the `user-menu` or on an invitation |
 | `people-list` | The page of who works in the company: invite, change a role, remove, withdraw an invitation ([People and company](#people-and-company)) |
 | `company-settings` | The company's own page: `CompanySettings` (name, tax code, customer number) and `CloseAccount` |
-| `user-menu` | The person signed in, their company and their menu: a sidebar row; `UserLabel` heads the phone's menu |
+| `user-menu` | The person signed in, their company and their menu: a sidebar row; `UserLabel` heads the phone's menu and shows a long name whole; in a row of a fixed height give the row `[&>span>span]:truncate` |
 | `work-panel` | The top of a start page: what needs the person, one button, and all the work as a `hex-board` |
 | `stat-card` | The numbers of a report page: a number with its change and trend, a share as the logo's hexagon, the one filled card of a page, and a share bar for a table cell |
 | `info-card` | One thing with its state on one calm surface; with `href` the whole card is the link |
@@ -439,8 +439,11 @@ import google from "@leanwise/design/assets/providers/google.svg"
   for, inside one `<div role="status" aria-busy="true" aria-label="…">`. With no shape to hold, use
   `state-view`.
 - **A list in a card** is the stock `ItemGroup` with `className="item-rows"`: one hairline between rows, no boxes.
-- **A table that becomes cards below 40rem**: `<Table className="table-stack">`, and `data-label` (the
-  column's heading) on each `TableCell`. A cell with no `data-label` shows no label.
+- **A table that becomes cards where its place is narrower than 40rem** (a phone, beside a sidebar, a narrow
+  card): `<Table className="table-stack">`, and `data-label` (the column's heading) on each `TableCell`. A class
+  for the cards alone asks the same place, not the window: `@max-[40rem]/table:hidden`. A cell with no `data-label` shows no label.
+  It measures the stock `data-slot="table-container"`, which the app's `table.tsx` keeps, and whose parent has a
+  width of its own (not `w-fit` or an `auto` column).
   The column headings are hidden there; Chromium still exposes the table, its rows and cells, and reads
   each `data-label` as part of its cell.
 

@@ -29,12 +29,13 @@ export const served = (url) =>
     : url;
 
 /* A card's marker: its viewport, and for a card that opens a menu the three lists of selectors, split at ";":
-   `press` are pressed in turn, `shows` is what must then be visible, `closes` is pressed to close it again. */
+   `press` are pressed in turn, `shows` is what must then be visible, `closes` is pressed to close it again.
+   `escape` names what has the focus when, opened once more, one press of Escape has to close it. */
 export function readMarker(card) {
   const a = attrs(readFileSync(card, "utf8").split("\n", 1)[0]);
   const [width, height] = (a.viewport ?? "").split("x").map(Number);
   const list = (s) => (s ?? "").split(";").map((x) => x.trim()).filter(Boolean);
-  return { width, height, press: list(a.press), shows: list(a.shows), closes: list(a.closes) };
+  return { width, height, press: list(a.press), shows: list(a.shows), closes: list(a.closes), escape: a.escape };
 }
 
 const settle = async (page, file, selectors, state) => {
@@ -82,14 +83,20 @@ export async function openCard(page, ROOT, card) {
   });
 }
 
-/* The menu an opened card shows: still open, then closed by the press its marker names. False for a card without one. */
+/* The menu an opened card shows: still open, then closed by the press its marker names, and by Escape where it says so. False for a card without one. */
 export async function closeMenu(page, ROOT, card) {
   const file = relative(ROOT, card);
-  const { shows, closes } = readMarker(card);
+  const { press, shows, closes, escape } = readMarker(card);
   if (!closes.length) return false;
   await unbroken(page, file, "closing its menu", async () => {
     await settle(page, file, shows, "visible");
     await pressAll(page, file, closes);
+    await settle(page, file, shows, "hidden");
+    if (!escape) return;
+    await pressAll(page, file, press);
+    await settle(page, file, shows, "visible");
+    await page.locator(escape).first().focus();
+    await page.keyboard.press("Escape");
     await settle(page, file, shows, "hidden");
   });
   return true;

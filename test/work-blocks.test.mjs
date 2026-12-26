@@ -5,7 +5,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import esbuild from "esbuild";
 import { ROOT } from "./_root.mjs";
-import { createElement } from "react";
+import { createElement, __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE } from "react";
 import { renderBlock, renderTree } from "./_render.mjs";
 
 const count = (html, re) => (html.match(re) ?? []).length;
@@ -175,8 +175,15 @@ test("app-header: back takes the place of the brand, and a title is left to the 
 
 test("company-label: it names the company, and nothing in it can be pressed", async () => {
   const html = await renderBlock("registry/blocks/company-label.tsx", "CompanyLabel", { company: { name: "Alpha", short: "AL" } });
-  assert.match(html, /<span class="truncate font-medium">Alpha<\/span>/);
+  assert.match(html, />Alpha<\/span>/);
   assert.ok(!/<(button|a) /.test(html));
+});
+
+test("user-menu, company-label: a long name or address is cut only in the sidebar row, which opens the whole of it", async () => {
+  const user = { name: "Lan", initials: "L", email: "lan@example.com" };
+  assert.ok(!(await renderBlock("registry/blocks/user-menu.tsx", "UserLabel", { user })).includes("truncate"));
+  assert.ok(!(await renderBlock("registry/blocks/company-label.tsx", "CompanyLabel", { company: { name: "Alpha", short: "AL", detail: "Site 2" } })).includes("truncate"));
+  assert.ok(!/truncate/.test(fs.readFileSync(path.join(ROOT, "registry/blocks/user-menu.tsx"), "utf8").replace("[&>span>span]:truncate", "")), "the open menu cuts something");
 });
 
 test("stat-card: the trend is hidden from a screen reader, and one value draws none", async () => {
@@ -185,6 +192,13 @@ test("stat-card: the trend is hidden from a screen reader, and one value draws n
   assert.match(html, /data-slot="stat-trend" aria-hidden="true" class="[^"]*text-success/, "the line has the colour of the change");
   assert.match(html, /text-success-soft-foreground[^>]*>.*3 fewer/);
   assert.ok(!(await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { ...props, trend: [5] })).includes("stat-trend"));
+});
+
+test("stat-card: a long number gets smaller until it fits, and another node keeps the full size", async () => {
+  const at = (value) => renderBlock("registry/blocks/stat-card.tsx", "StatCard", { label: "Returned", value, unit: "đ" });
+  assert.match(await at("98.765.432.100"), /--fit:calc\(\(100cqi - 2 \* var\(--card-spacing\)\) \/ 8\.4\)/);
+  assert.match(await at(36), /--fit:calc\([^"]*\/ 1\.2\)/);
+  assert.ok(!(await at(createElement("b", null, "36"))).includes("--fit:"));
 });
 
 test("hex-gauge: one named image; the outline is drawn as far as the share, never past it", async () => {
@@ -324,19 +338,23 @@ test("app-shell: every nav item goes through the app's own link, with its addres
   assert.match(html, /data-slot="sidebar-inset"[^>]*class="[^"]*min-w-0/);
 });
 
-test("app-shell: a press on a nav item closes the phone's sheet, and the shell itself needs no client", async () => {
+test("app-shell: a press on a nav item closes the phone's sheet and the tablet's menu, and the shell itself needs no client", async () => {
   const built = await esbuild.build({
     entryPoints: [path.join(ROOT, "registry/blocks/app-shell-nav.tsx")], bundle: true, write: false, format: "cjs", platform: "node", jsx: "automatic", external: ["react", "react/jsx-runtime"],
+    alias: { "@/lib/utils": path.join(ROOT, "preview/src/lib/utils.ts") },
     plugins: [{ name: "sidebar", setup(b) {
       b.onResolve({ filter: /ui\/sidebar$/ }, () => ({ path: "sidebar", namespace: "stub" }));
-      b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const calls = globalThis.__sheet = []; export const SidebarMenuButton = 'button'; export const useSidebar = () => ({ setOpenMobile: (open) => calls.push(open) })" }));
+      b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const calls = globalThis.__sheet = []; export const SidebarMenuButton = 'button', SidebarProvider = 'div'; export const useSidebar = () => ({ setOpenMobile: (open) => calls.push(open) })" }));
     } }],
   });
   const module = { exports: {} };
   new Function("module", "exports", "require", built.outputFiles[0].text)(module, module.exports, createRequire(import.meta.url));
-  const { props } = module.exports.AppShellNavButton({ isActive: true });
+  const internals = __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+  internals.H = { useContext: () => () => globalThis.__sheet.push("tablet") };
+  let props;
+  try { ({ props } = module.exports.AppShellNavButton({ isActive: true })); } finally { internals.H = null; }
   props.onClick();
-  assert.deepEqual(globalThis.__sheet, [false]);
+  assert.deepEqual(globalThis.__sheet, [false, "tablet"]);
   assert.ok(props.asChild && props.isActive);
   const shell = fs.readFileSync(path.join(ROOT, "registry/blocks/app-shell.tsx"), "utf8");
   assert.ok(!/use client|useSidebar|onClick/.test(shell), "a server component cannot hold these");
@@ -506,6 +524,12 @@ test("people-list: without parts of the app the heading keeps its one line besid
   const head = (html) => html.match(/<div class="([^"]*)">People/)[1];
   assert.doesNotMatch(head(await people(PEOPLE)), /flex-wrap/);
   assert.match(head(await people(PEOPLE, { actions: "OWN" })), /flex-wrap/);
+});
+
+test("people-list: a long address is shown whole and breaks after its @", async () => {
+  const html = await people([{ id: "1", name: "Lan", email: "lan.nguyen@example.com", role: "a" }, { id: "2", email: "ha.le@example.com", role: "a", waiting: true }]);
+  for (const part of ["lan.nguyen@<wbr/>example.com", "ha.le@<wbr/>example.com"]) assert.ok(html.includes(part), part);
+  assert.doesNotMatch(html, /class="[^"]*\btruncate\b/);
 });
 
 test("company-settings: a read-only name goes along as it was given", async () => {

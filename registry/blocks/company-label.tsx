@@ -16,14 +16,14 @@ type Company = {
 function CompanyLabel({ company, className, ...props }: { company: Company } & Omit<React.ComponentProps<"div">, "children">) {
   return (
     <div
-      data-slot="company-label" title={company.name}
+      data-slot="company-label"
       className={cn("flex items-center gap-3 text-sm", className)}
       {...props}
     >
       <HexMark aria-hidden="true">{company.short}</HexMark>
       <span className="grid min-w-0 flex-1 leading-tight">
-        <span className="truncate font-medium">{company.name}</span>
-        {company.detail != null ? <span className="text-muted-foreground truncate text-xs">{company.detail}</span> : null}
+        <span className="font-medium wrap-anywhere">{company.name}</span>
+        {company.detail != null ? <span className="text-muted-foreground text-xs wrap-anywhere">{company.detail}</span> : null}
       </span>
     </div>
   )

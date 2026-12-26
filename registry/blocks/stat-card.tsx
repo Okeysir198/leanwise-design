@@ -57,6 +57,9 @@ function StatCard({ label, value, unit, icon, change, trend, className, ...props
   trend?: number[]
 }) {
   const drawn = trend != null && trend.length > 1
+  /* A long number ("98.765.432.100") gets smaller until it fits its card; a digit is 0.6em wide. */
+  const fit = typeof value === "string" || typeof value === "number"
+    ? ({ "--fit": `calc((100cqi - 2 * var(--card-spacing)) / ${(String(value).length * 0.6).toFixed(1)})` } as React.CSSProperties) : undefined
   return (
     <Card className={cn("@container/stat justify-between gap-3", className)} {...props}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2 px-(--card-spacing) @min-[16rem]/stat:gap-y-3">
@@ -64,8 +67,8 @@ function StatCard({ label, value, unit, icon, change, trend, className, ...props
           {icon != null ? <HexMark aria-hidden="true" className="h-9 @max-[11rem]/stat:hidden">{icon}</HexMark> : null}
           <span className="text-muted-foreground min-w-0 text-sm leading-snug font-medium">{label}</span>
         </div>
-        <span className="order-1 basis-full text-4xl leading-none font-semibold tracking-tight tabular-nums @min-[16rem]/stat:text-5xl">
-          {value}{unit != null ? <span className="text-muted-foreground ml-1 text-lg font-medium tracking-normal">{unit}</span> : null}
+        <span style={fit} className="order-1 basis-full text-[length:clamp(1rem,var(--fit,2.25rem),2.25rem)] leading-none font-semibold tracking-tight wrap-anywhere tabular-nums @min-[16rem]/stat:text-[length:clamp(1rem,var(--fit,3rem),3rem)]">
+          {value}{unit != null ? <span className="text-muted-foreground ml-1 inline-block text-lg font-medium tracking-normal">{unit}</span> : null}
         </span>
         {change ? <StatChange {...change} className={cn("order-2 max-w-full rounded-md px-2 py-0.5 @min-[16rem]/stat:order-none", SOFT[change.tone ?? "even"])} /> : null}
       </div>

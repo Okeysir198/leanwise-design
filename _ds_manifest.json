@@ -1679,8 +1679,15 @@
       "path": "preview/cards/table-stack-375.card.html",
       "group": "Components",
       "viewport": "375x1060",
-      "subtitle": "table-stack on the stock Table: below 40rem each row is a card and each cell shows its data-label",
+      "subtitle": "table-stack on the stock Table: in a place narrower than 40rem each row is a card and each cell shows its data-label",
       "name": "Stacked table, 375px"
+    },
+    {
+      "path": "preview/cards/table-stack-place.card.html",
+      "group": "Components",
+      "viewport": "1200x1000",
+      "subtitle": "The same table-stack twice in one window: columns where there is room, cards where the table has less than 40rem",
+      "name": "Stacked table, by its place"
     },
     {
       "path": "preview/cards/app-bars-375.card.html",
@@ -1709,6 +1716,13 @@
       "viewport": "390x844",
       "subtitle": "Without a phoneHeader the sidebar is a sheet on a phone; a press on a page closes it",
       "name": "App shell, 390px"
+    },
+    {
+      "path": "preview/cards/app-shell-tablet.card.html",
+      "group": "Blocks",
+      "viewport": "800x900",
+      "subtitle": "On a tablet held upright the sidebar starts folded and opens over the page; a press on a page, beside it or Escape closes it",
+      "name": "App shell, 800px"
     },
     {
       "path": "preview/cards/app-shell.card.html",
@@ -1807,6 +1821,13 @@
       "viewport": "1200x1240",
       "subtitle": "LoginCard alone, and with aside: the form beside the navy brand panel; PasswordInput shows and hides what is typed",
       "name": "Sign-in page"
+    },
+    {
+      "path": "preview/cards/long-texts-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x2600",
+      "subtitle": "The shared pages with long Vietnamese names, addresses and labels, each in a grid as an app would place them: nothing makes the page scroll sideways",
+      "name": "Long texts, 375px"
     },
     {
       "path": "preview/cards/marketing-mobile.card.html",
