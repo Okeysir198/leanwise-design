@@ -196,8 +196,8 @@ function FlowGraph({
     return n?.text ?? (typeof n?.label === "string" ? n.label : "")
   }
 
-  warnOnce(!label, "Flow: the graph form needs `label` — it names the diagram and captions its successors table.")
-  warnOnce(!tableLabels, "Flow: the graph form needs `tableLabels` — the successors table's headers, in your language.")
+  warnOnce(!label, "Flow: the graph form needs `label`, the diagram's name.")
+  warnOnce(!tableLabels, "Flow: the graph form needs `tableLabels`, its table's headers.")
 
   return (
     <div data-slot="flow" className={cn("lw-flow-wrap", className)} {...props}>

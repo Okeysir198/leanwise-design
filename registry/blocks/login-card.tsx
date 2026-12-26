@@ -39,7 +39,8 @@ function LoginCard({ logo, title, description, notice, children, aside, corner, 
       <div data-slot="login-card" className={cn("grid min-h-svh w-full grid-rows-[auto_1fr] lg:grid-cols-[1.1fr_1fr] lg:grid-rows-1", className)} {...props}>
         <div data-slot="login-aside" className="bg-panel text-panel-foreground relative isolate overflow-hidden">
           {corner != null ? <div className="absolute top-3 right-3 z-10 flex min-h-11 items-center gap-1 lg:hidden">{corner}</div> : null}
-          {aside}
+          {/* On a low window a drawing gives way, so that the form's button and the sentence stay in view. */}
+          <div className="contents [&_[data-slot=hex-board]>svg]:max-h-[max(6rem,calc(100svh-35rem))] lg:[&_[data-slot=hex-board]>svg]:max-h-[calc(100svh-20rem)]">{aside}</div>
         </div>
         <div className="bg-background honeycomb flex flex-col">
           {corner != null ? <div className="flex items-center justify-end gap-1 px-8 pt-7.5 pb-4 max-lg:hidden">{corner}</div> : null}

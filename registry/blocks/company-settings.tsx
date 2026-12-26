@@ -120,7 +120,7 @@ const CLOSE_TEXT = {
   description: "Deletes all its data, for everyone in it.",
   close: "Close account",
   question: (name: string) => `Close the account of ${name}?`,
-  warning: "Deletes all its data, for everyone in the company. This can't be undone.",
+  warning: "Deletes all data, for everyone in the company. This can't be undone.",
   keep: "Keep it",
   failed: TEXT.failed,
 }

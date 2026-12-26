@@ -25,7 +25,9 @@ process.exit(await CHECKS[cmd]());
 async function lint() {
   const { runLint } = await import("./lib/lint.mjs");
   const paths = args.filter((a) => !a.startsWith("-"));
-  return runLint(paths.length ? paths : [path.join(ROOT, "registry")]);
+  if (paths.length) return runLint(paths);
+  const { runWordLint } = await import("./lib/word-lint.mjs");
+  return runLint([path.join(ROOT, "registry")]) || runWordLint([path.join(ROOT, "registry/blocks")]);
 }
 
 /* ------------------------------------------------------------ contrast */
@@ -381,6 +383,9 @@ async function pack() {
     const appPkg = JSON.parse(fs.readFileSync(path.join(app, "package.json"), "utf8"));
     fs.writeFileSync(path.join(app, "package.json"), JSON.stringify({ ...appPkg, "lw-token-lint": { ctaFiles: ["src/a.tsx"] } }));
     need(tokenLint()?.includes("cta-outside"), "lw-token-lint from the tarball passed an amber CTA outside ctaFiles");
+    const wordLint = (...more) => { try { execFileSync(path.join(app, "node_modules/.bin/lw-word-lint"), ["src", ...more], { cwd: app, stdio: "pipe" }); return 0; } catch (e) { return e.status; } };
+    fs.writeFileSync(path.join(app, "src/d.tsx"), 'export const D = () => <p>One two three four five six seven eight nine ten eleven twelve thirteen.</p>;\n');
+    need(wordLint() === 1 && wordLint("--allow", "1") === 0, "lw-word-lint from the tarball passed a text of 13 words, or failed an allowed one");
     /* No browser here: with no arguments it must print usage and exit 2, which proves its
        imports resolve from the tarball. The sweep itself is `check focus`. */
     let usage = -1;

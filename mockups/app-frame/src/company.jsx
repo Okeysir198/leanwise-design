@@ -57,7 +57,7 @@ export function CompanyPage() {
         texts={{
           title: t("Close the account", "Đóng tài khoản"), description: t("Deletes all its data, for everyone in it.", "Xóa toàn bộ dữ liệu, với mọi người trong công ty."),
           close: t("Close account", "Đóng tài khoản"), question: (name) => t(`Close the account of ${name}?`, `Đóng tài khoản của ${name}?`),
-          warning: t("Deletes all its data, for everyone in the company. This can't be undone.", "Xóa toàn bộ dữ liệu, với mọi người trong công ty. Không thể hoàn tác."), keep: t("Keep it", "Giữ lại"),
+          warning: t("Deletes all data, for everyone in the company. This can't be undone.", "Xóa toàn bộ dữ liệu, với mọi người trong công ty. Không thể hoàn tác."), keep: t("Keep it", "Giữ lại"),
         }}
       />
     </Handed>

@@ -66,8 +66,8 @@ test("an interactive logo rail lights a mark under a mouse; it grows only withou
 });
 
 test("the brand name: logo colours, hidden below 360px, one mark per theme", () => {
-  assert.equal(rule(".lw-site-brand-name")["display"], "none");
-  assert.equal(rule(".lw-site-brand-name", "min-width: 360px")["display"], "inline");
+  assert.equal(rule(".lw-site-brand-name")["display"], undefined, "a screen reader finds the name at every width");
+  assert.equal(rule(".lw-site-brand-name", "max-width: 359.98px")["clip-path"], "inset(50%)");
   assert.match(rule(".lw-site-brand-name")["background"], /var\(--navy\), var\(--brand-500\)/);
   assert.equal(rule(".dark .lw-site-brand-name")["color"], "var(--primary)");
   assert.equal(rule(".dark .lw-site-brand img.is-ink")["display"], "none");

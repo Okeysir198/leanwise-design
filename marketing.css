@@ -255,18 +255,18 @@
 /* --site-brand-h re-points the brand's height from 640px; a phone keeps the 1.75rem mark. */
 .lw-site-brand img { height: var(--site-brand-h, 2.25rem); width: auto; max-inline-size: 100%; object-fit: contain; object-position: left; }
 /* A mark with the name set as text beside it: `.is-ink` (light) and `.is-ondark` (dark) mark
-   images, and `.lw-site-brand-name` in the logo's colours, shown from 360px. */
+   images, and `.lw-site-brand-name` in the logo's colours, shown from 360px and always there for a screen reader. */
 .lw-site-brand img.is-ondark, .dark .lw-site-brand img.is-ink { display: none; }
 .dark .lw-site-brand img.is-ondark { display: block; }
 .lw-site-brand-name {
-  display: none; white-space: nowrap; font-size: var(--text-lg, 1.125rem); font-weight: 600; letter-spacing: -0.025em;
+  white-space: nowrap; font-size: var(--text-lg, 1.125rem); font-weight: 600; letter-spacing: -0.025em;
   background: linear-gradient(90deg, var(--navy), var(--brand-500)); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .dark .lw-site-brand-name { background: none; color: var(--primary); }
 /* On the solid brand surface (bg-panel) in light the logo is one colour, the panel's white. */
 .bg-panel .lw-site-brand:not(.dark *) { filter: brightness(0) invert(1); }
 @media (forced-colors: active) { .bg-panel .lw-site-brand:not(.dark *) { filter: none; } }
-@media (min-width: 360px) { .lw-site-brand-name { display: inline; } }
+@media (max-width: 359.98px) { .lw-site-brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 479.98px) { .lw-site-brand:has(.lw-site-brand-name) { gap: 0.25rem; } .lw-site-brand-name { font-size: var(--text-sm, 0.875rem); } }
 /* Smaller on narrow phones, so the name fits beside the theme, language and CTA controls. */
 @media (max-width: 419.98px) { .lw-site-brand-name { font-size: 0.8125rem; } }

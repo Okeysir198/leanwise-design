@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { AppShellFrame, AppShellNavButton } from "./app-shell-nav"
+import { AppShellFrame } from "./app-shell-nav"
 import { Separator } from "@/components/ui/separator"
 import {
   Sidebar,
@@ -12,6 +12,7 @@ import {
   SidebarInset,
   SidebarMenu,
   SidebarMenuBadge,
+  SidebarMenuButton,
   SidebarMenuItem,
   type SidebarProvider,
   SidebarRail,
@@ -47,18 +48,20 @@ type AppShellProps = React.ComponentProps<typeof SidebarProvider> & {
   phoneHeader?: React.ReactNode
   /** The name of the button and the edge that fold the sidebar, in the app's language. */
   toggleLabel?: string
+  /** The page's address, for pages that share one nav item: a change closes the tablet's menu. Without it, the active item's. */
+  at?: string
 }
 
 /* Collapsed to icons, the site-header brand keeps its mark, centred; its name stays for a screen reader. A brand that is only words ends at the sidebar's edge. */
 const COLLAPSED_BRAND = "group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:whitespace-nowrap group-data-[collapsible=icon]:[&_.lw-site-brand]:justify-center group-data-[collapsible=icon]:[&_.lw-site-brand]:px-0 group-data-[collapsible=icon]:[&_.lw-site-brand-name]:sr-only!"
 
 /* The shape of the stock sidebar-07 block, with the nav passed in as data. */
-function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions, phoneHeader, toggleLabel = "Toggle sidebar", children, ...props }: AppShellProps) {
+function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions, phoneHeader, toggleLabel = "Toggle sidebar", at, children, ...props }: AppShellProps) {
   /* `signedIn && <AppHeader />` may be false: then the shell keeps its own header. */
   const phone = Boolean(phoneHeader)
   return (
     <TooltipProvider>
-      <AppShellFrame at={nav.flatMap((group) => group.items).find((item) => item.isActive)?.url} {...props}>
+      <AppShellFrame at={at ?? nav.flatMap((group) => group.items).find((item) => item.isActive)?.url} {...props}>
       <Sidebar collapsible="icon">
         {brand != null && <SidebarHeader className={COLLAPSED_BRAND}>{brand}</SidebarHeader>}
         <SidebarContent>
@@ -68,12 +71,12 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
               <SidebarMenu>
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
-                    <AppShellNavButton isActive={item.isActive} tooltip={typeof item.badge === "string" || typeof item.badge === "number" ? `${item.title} (${item.badge})` : item.title}>
+                    <SidebarMenuButton asChild isActive={item.isActive} tooltip={typeof item.badge === "string" || typeof item.badge === "number" ? `${item.title} (${item.badge})` : item.title}>
                       <Link href={item.url} aria-current={item.isActive ? "page" : undefined}>
                         {item.icon && <item.icon />}
                         <span>{item.title}</span>
                       </Link>
-                    </AppShellNavButton>
+                    </SidebarMenuButton>
                     {item.badge != null && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
                   </SidebarMenuItem>
                 ))}

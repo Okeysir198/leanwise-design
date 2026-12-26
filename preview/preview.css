@@ -5506,6 +5506,14 @@
   .\[\&_\[data-slot\=alert\]\>svg\]\:row-span-1 [data-slot=alert] > svg {
     grid-row: span 1 / span 1;
   }
+  .\[\&_\[data-slot\=hex-board\]\>svg\]\:max-h-\[max\(6rem\,calc\(100svh-35rem\)\)\] [data-slot=hex-board] > svg {
+    max-height: max(6rem, calc(100svh - 35rem));
+  }
+  @media (width >= 64rem) {
+    .lg\:\[\&_\[data-slot\=hex-board\]\>svg\]\:max-h-\[calc\(100svh-20rem\)\] [data-slot=hex-board] > svg {
+      max-height: calc(100svh - 20rem);
+    }
+  }
   .\[\&_\[data-slot\=sidebar-container\]\]\:absolute [data-slot=sidebar-container] {
     position: absolute;
   }
