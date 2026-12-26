@@ -231,7 +231,7 @@ test("word lint: finds the texts a screen should not hold, and only those", () =
     ]) assert.equal(textsIn(src).filter((t) => t.text.split(" ").length > 12).length, 1, src);
     assert.equal(textsIn(`const m = new Map<string, number>()\nconst a = "Bạn ${rest}."\nconst b = x < 3`).find((t) => t.text.length > 40).text, `Bạn ${rest}.`);
     for (const src of [
-      `throw new TypeError("Bạn ${rest}.")`, `console.warn("Bạn ${rest}.")`, `db.run("SELECT id, name, a, b, c, d, e, f, g FROM people WHERE id = ? ORDER BY name, id, a, b")`,
+      `throw new TypeError("Bạn ${rest}.")`, `console.warn("Bạn ${rest}.")`, 'const d = `M${ax} ${my}A${rx} ${ry} 0 0 1 ${bx} ${by} L${cx} ${cy} A${rx} ${ry} 0 0 1 ${dx} ${dy} Z`', `db.run("SELECT id, name, a, b, c, d, e, f, g FROM people WHERE id = ? ORDER BY name, id, a, b")`,
     ]) assert.deepEqual(textsIn(src).filter((t) => t.text.split(" ").length > 12), [], src);
     /* A big file of messages, and a word that is one long run of dots, take no time. */
     const at = performance.now();

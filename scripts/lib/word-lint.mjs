@@ -24,6 +24,7 @@ const words = (text) => text.replace(/\$?\{[^}]*\}/g, "0").split(/\s+/).filter((
 /* A sentence, not a list of classes, a path of an svg, a query or a piece of code. */
 function isProse(text) {
   if (/^(SELECT|INSERT|UPDATE|DELETE|WITH|CREATE|ALTER)\s/.test(text) || /=>|[=!]=|&&|\|\|/.test(text)) return false;
+  if (/^M\s*(?:\$\{|[-\d.])/.test(text)) return false;
   const all = text.split(" ");
   /* Letters and digits, with marks around them only: `gap-2`, `md:flex` and `a[0]` are not words. */
   const plain = all.filter((w) => w.length <= 60 && !/[=<>[\]]|:\/\//.test(w) && !/[\p{L}\p{N}][^\p{L}\p{M}\p{N}'’.,@/]+[\p{L}\p{N}]/u.test(w));

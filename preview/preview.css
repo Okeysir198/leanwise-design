@@ -5506,8 +5506,8 @@
   .\[\&_\[data-slot\=alert\]\>svg\]\:row-span-1 [data-slot=alert] > svg {
     grid-row: span 1 / span 1;
   }
-  .\[\&_\[data-slot\=hex-board\]\>svg\]\:max-h-\[max\(6rem\,calc\(100svh-35rem\)\)\] [data-slot=hex-board] > svg {
-    max-height: max(6rem, calc(100svh - 35rem));
+  .\[\&_\[data-slot\=hex-board\]\>svg\]\:max-h-\[max\(4rem\,calc\(100svh-35\.5rem\)\)\] [data-slot=hex-board] > svg {
+    max-height: max(4rem, calc(100svh - 35.5rem));
   }
   @media (width >= 64rem) {
     .lg\:\[\&_\[data-slot\=hex-board\]\>svg\]\:max-h-\[calc\(100svh-20rem\)\] [data-slot=hex-board] > svg {
