@@ -6465,7 +6465,7 @@
 [data-slot="badge"].bg-secondary:not(:focus-visible) {
   border-color: var(--accent-border);
 }
-[class*="alert-description"] [data-slot="alert-description"] {
+[class*="alert-description]:text-destructive/90"] > [data-slot="alert-description"] {
   color: var(--destructive);
 }
 [data-slot="command-input-wrapper"] svg.opacity-50 {

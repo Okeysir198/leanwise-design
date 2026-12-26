@@ -677,7 +677,7 @@
 }
 
 /* Stock Alert description is text-destructive/90: an alpha-faded fill ink that fails 4.5 on the deepened destructive-soft tint; full --destructive reads the same and passes. */
-[class*="alert-description"] [data-slot="alert-description"] {
+[class*="alert-description]:text-destructive/90"] > [data-slot="alert-description"] {
   color: var(--destructive);
 }
 

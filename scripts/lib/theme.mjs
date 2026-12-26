@@ -251,7 +251,7 @@ export const STOCK_OVERRIDES = [
     sel: ['[data-slot="badge"].bg-secondary:not(:focus-visible)'], decl: { "border-color": "var(--accent-border)" },
     keys: [["badge", "bg-secondary"]] },
   { why: "Stock Alert description is text-destructive/90: an alpha-faded fill ink that fails 4.5 on the deepened destructive-soft tint; full --destructive reads the same and passes.",
-    sel: ['[class*="alert-description"] [data-slot="alert-description"]'],
+    sel: ['[class*="alert-description]:text-destructive/90"] > [data-slot="alert-description"]'],
     decl: { color: "var(--destructive)" },
     keys: [["alert", "text-destructive/90"]] },
   { why: "Stock Command search icon is opacity-50: 2.0:1 on the popover, under the 3:1 an icon needs.",

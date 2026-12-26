@@ -153,3 +153,13 @@ test("one scale of corners: a chip is less round than a control, a control less 
   const html = await renderTree("preview/src/ui/badge.tsx", (M, h) => h(M.Badge, { className: "rounded-full" }));
   assert.ok(!html.includes("rounded-4xl"), "a call-site radius does not win");
 });
+
+test("only a destructive Alert has a red description, also inside a login-card", async () => {
+  const { sel: [sel] } = STOCK_OVERRIDES.find((o) => o.decl.color === "var(--destructive)" && o.sel[0].endsWith('[data-slot="alert-description"]'));
+  const [, key] = sel.match(/^\[class\*="([^"]+)"\] > /) ?? [];
+  assert.ok(key, `${sel} is not keyed on the Alert that holds the description`);
+  const html = await renderTree(["preview/src/ui/alert.tsx", "registry/blocks/login-card.tsx"], (M, h) => h(M.LoginCard, { title: "Sign in", notice: h("div", null,
+    h(M.Alert, { id: "sent" }, h(M.AlertDescription, null, "We sent you a code.")), h(M.Alert, { id: "bad", variant: "destructive" }, h(M.AlertDescription, null, "Wrong code."))) }));
+  const red = [...html.matchAll(/<div[^>]*>/g)].map((m) => m[0]).filter((tag) => tag.match(/class="([^"]*)"/)?.[1].replaceAll("&amp;", "&").includes(key));
+  assert.deepEqual(red.map((tag) => tag.match(/id="(\w+)"/)?.[1]), ["bad"]);
+});
