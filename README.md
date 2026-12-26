@@ -309,7 +309,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 
 | Block | What it is |
 |---|---|
-| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language |
+| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; between `md` and `lg` the sidebar starts folded and opens over the page (`open` and `onOpenChange` are about `lg` and up); `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language |
 | `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md` |
 | `company-label` | Which company the person works in, at the top of the `user-menu` or on an invitation |
 | `people-list` | The page of who works in the company: invite, change a role, remove, withdraw an invitation ([People and company](#people-and-company)) |

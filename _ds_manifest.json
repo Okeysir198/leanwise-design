@@ -1711,6 +1711,13 @@
       "name": "App shell, 390px"
     },
     {
+      "path": "preview/cards/app-shell-tablet.card.html",
+      "group": "Blocks",
+      "viewport": "800x900",
+      "subtitle": "On a tablet held upright the sidebar starts folded and opens over the page; a press on a page, beside it or Escape closes it",
+      "name": "App shell, 800px"
+    },
+    {
       "path": "preview/cards/app-shell.card.html",
       "group": "Blocks",
       "viewport": "1200x760",

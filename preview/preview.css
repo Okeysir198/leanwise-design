@@ -393,6 +393,9 @@
   .z-20 {
     z-index: 20;
   }
+  .z-40 {
+    z-index: 40;
+  }
   .z-50 {
     z-index: 50;
   }
@@ -1604,6 +1607,12 @@
       background-color: color-mix(in oklab, var(--color-black) 10%, transparent);
     }
   }
+  .bg-black\/40 {
+    background-color: color-mix(in srgb, #000 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-black) 40%, transparent);
+    }
+  }
   .bg-border {
     background-color: var(--border);
   }
@@ -2595,6 +2604,10 @@
   .delay-900 {
     animation-delay: calc(900*1ms);
     --tw-animation-delay: calc(900*1ms);
+  }
+  .fade-in-0 {
+    --tw-enter-opacity: calc(0/100);
+    --tw-enter-opacity: 0;
   }
   .fill-mode-backwards {
     animation-fill-mode: backwards;
@@ -4206,6 +4219,12 @@
   :is(.\*\:data-\[slot\=select-value\]\:gap-1\.5 > *)[data-slot="select-value"] {
     gap: calc(var(--spacing) * 1.5);
   }
+  :is(.\*\*\:data-\[slot\=sidebar-container\]\:z-50 *)[data-slot="sidebar-container"] {
+    z-index: 50;
+  }
+  :is(.\*\*\:data-\[slot\=sidebar-gap\]\:w-\(--sidebar-width-icon\)\! *)[data-slot="sidebar-gap"] {
+    width: var(--sidebar-width-icon) !important;
+  }
   .group-data-horizontal\/toggle-group\:data-\[spacing\=0\]\:first\:rounded-l-lg:is(:where(.group\/toggle-group):where([data-orientation="horizontal"]) *)[data-spacing="0"]:first-child {
     border-top-left-radius: var(--radius);
     border-bottom-left-radius: var(--radius);
@@ -4716,6 +4735,11 @@
     }
     .md\:aria-\[current\=page\]\:text-foreground[aria-current="page"] {
       color: var(--foreground);
+    }
+    @media (width < 64rem) {
+      .md\:max-lg\:h-12 {
+        height: calc(var(--spacing) * 12);
+      }
     }
   }
   @media (width >= 64rem) {

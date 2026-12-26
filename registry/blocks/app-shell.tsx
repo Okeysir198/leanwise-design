@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { AppShellNavButton } from "./app-shell-nav"
+import { AppShellFrame, AppShellNavButton } from "./app-shell-nav"
 import { Separator } from "@/components/ui/separator"
 import {
   Sidebar,
@@ -13,7 +13,7 @@ import {
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuItem,
-  SidebarProvider,
+  type SidebarProvider,
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
@@ -58,7 +58,7 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
   const phone = Boolean(phoneHeader)
   return (
     <TooltipProvider>
-      <SidebarProvider {...props}>
+      <AppShellFrame at={nav.flatMap((group) => group.items).find((item) => item.isActive)?.url} {...props}>
       <Sidebar collapsible="icon">
         {brand != null && <SidebarHeader className={COLLAPSED_BRAND}>{brand}</SidebarHeader>}
         <SidebarContent>
@@ -87,7 +87,7 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
       {/* A wide child with a scroll area of its own, such as a stock Table, scrolls there instead of widening the page. */}
       <SidebarInset className="min-w-0">
         {phone && <div className="contents md:hidden">{phoneHeader}</div>}
-        <header className={cn("flex h-16 shrink-0 items-center gap-2 px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12", phone && "max-md:hidden")}>
+        <header className={cn("flex h-16 shrink-0 items-center gap-2 px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:max-lg:h-12", phone && "max-md:hidden")}>
           <SidebarTrigger aria-label={toggleLabel} className="-ml-1.5" />
           <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center" />
           {breadcrumb}
@@ -95,7 +95,7 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
         </header>
         <div className={cn("flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6 md:pt-2", !phone && "max-md:pt-0")}>{children}</div>
       </SidebarInset>
-      </SidebarProvider>
+      </AppShellFrame>
     </TooltipProvider>
   )
 }

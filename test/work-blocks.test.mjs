@@ -5,7 +5,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import esbuild from "esbuild";
 import { ROOT } from "./_root.mjs";
-import { createElement } from "react";
+import { createElement, __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE } from "react";
 import { renderBlock, renderTree } from "./_render.mjs";
 
 const count = (html, re) => (html.match(re) ?? []).length;
@@ -331,19 +331,23 @@ test("app-shell: every nav item goes through the app's own link, with its addres
   assert.match(html, /data-slot="sidebar-inset"[^>]*class="[^"]*min-w-0/);
 });
 
-test("app-shell: a press on a nav item closes the phone's sheet, and the shell itself needs no client", async () => {
+test("app-shell: a press on a nav item closes the phone's sheet and the tablet's menu, and the shell itself needs no client", async () => {
   const built = await esbuild.build({
     entryPoints: [path.join(ROOT, "registry/blocks/app-shell-nav.tsx")], bundle: true, write: false, format: "cjs", platform: "node", jsx: "automatic", external: ["react", "react/jsx-runtime"],
+    alias: { "@/lib/utils": path.join(ROOT, "preview/src/lib/utils.ts") },
     plugins: [{ name: "sidebar", setup(b) {
       b.onResolve({ filter: /ui\/sidebar$/ }, () => ({ path: "sidebar", namespace: "stub" }));
-      b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const calls = globalThis.__sheet = []; export const SidebarMenuButton = 'button'; export const useSidebar = () => ({ setOpenMobile: (open) => calls.push(open) })" }));
+      b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const calls = globalThis.__sheet = []; export const SidebarMenuButton = 'button', SidebarProvider = 'div'; export const useSidebar = () => ({ setOpenMobile: (open) => calls.push(open) })" }));
     } }],
   });
   const module = { exports: {} };
   new Function("module", "exports", "require", built.outputFiles[0].text)(module, module.exports, createRequire(import.meta.url));
-  const { props } = module.exports.AppShellNavButton({ isActive: true });
+  const internals = __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+  internals.H = { useContext: () => () => globalThis.__sheet.push("tablet") };
+  let props;
+  try { ({ props } = module.exports.AppShellNavButton({ isActive: true })); } finally { internals.H = null; }
   props.onClick();
-  assert.deepEqual(globalThis.__sheet, [false]);
+  assert.deepEqual(globalThis.__sheet, [false, "tablet"]);
   assert.ok(props.asChild && props.isActive);
   const shell = fs.readFileSync(path.join(ROOT, "registry/blocks/app-shell.tsx"), "utf8");
   assert.ok(!/use client|useSidebar|onClick/.test(shell), "a server component cannot hold these");
