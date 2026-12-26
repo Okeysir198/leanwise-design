@@ -271,10 +271,18 @@ export const STOCK_OVERRIDES = [
     keys: [["input", "dark:aria-invalid:border-destructive/50"], ["textarea", "dark:aria-invalid:border-destructive/50"],
            ["native-select", "dark:aria-invalid:border-destructive/50"], ["select", "dark:aria-invalid:border-destructive/50"],
            ["checkbox", "dark:aria-invalid:border-destructive/50"], ["radio-group", "dark:aria-invalid:border-destructive/50"]] },
-  { why: "On touch the collapsed sidebar rail widens so its menu buttons clear 44px. Stock SidebarProvider sets --sidebar-width-icon as an inline style, which only !important in a stylesheet can override.",
+  { why: "On touch the collapsed sidebar rail holds 44px buttons, its padding and its 1px edge. Stock SidebarProvider sets --sidebar-width-icon as an inline style, which only !important in a stylesheet can override.",
     media: "(pointer: coarse)",
-    sel: ['[data-slot="sidebar-wrapper"]'], decl: { "--sidebar-width-icon": "3.75rem !important" },
+    sel: ['[data-slot="sidebar-wrapper"]'], decl: { "--sidebar-width-icon": "3.8125rem !important" },
     keys: [["sidebar", '"--sidebar-width-icon": SIDEBAR_WIDTH_ICON']] },
+  { why: "Stock squares a menu button of the collapsed rail to 32px; on touch it is 44px, with its icon, or the person's picture, in the middle. In the base layer, where !important beats stock's own in the utilities layer.",
+    media: "(pointer: coarse)", layer: "base",
+    sel: ['[data-collapsible="icon"] [data-sidebar="menu-button"]'], decl: { "min-width": "2.75rem", "min-height": "2.75rem", padding: "0.875rem !important" },
+    keys: [["sidebar", 'data-sidebar="menu-button"'], ["sidebar", "group-data-[collapsible=icon]:size-8!"], ["sidebar", "group-data-[collapsible=icon]:p-2!"]] },
+  { why: "The same for a large one, such as the person's row: a 32px picture.",
+    media: "(pointer: coarse)", layer: "base",
+    sel: ['[data-collapsible="icon"] [data-sidebar="menu-button"][data-size="lg"]'], decl: { padding: "0.375rem !important" },
+    keys: [["sidebar", "group-data-[collapsible=icon]:p-0!"]] },
   { why: "On touch every stock control reaches a 44px target (WCAG 2.5.5, the platform guidelines) for a thumb or a gloved finger; a mouse keeps Nova's density. min-height, so a taller control is untouched and a call-site height still sets the desk size. A Button used as a menu, popover or dialog trigger (`asChild`) has its slot replaced by the trigger's own, so `button[data-slot$=\"-trigger\"][data-size]` keeps it on the floor.",
     media: "(pointer: coarse)",
     sel: ['[data-slot="button"]', '[data-slot="input"]', '[data-slot="native-select"]', '[data-slot="select-trigger"]',
@@ -338,12 +346,14 @@ export const STOCK_OVERRIDES = [
     keys: [["card", 'data-slot="card"']] },
 ];
 
+/* What a rule stands in, the outermost first. */
+const atRules = (r) => [r.layer && `@layer ${r.layer}`, r.media && `@media ${r.media}`].filter(Boolean);
+
 /** `{selector: declarations}` for the registry's cssVars/css object. */
 export const stockOverridesObject = () => {
   const out = {};
   for (const r of STOCK_OVERRIDES) {
-    const at = r.media ? `@media ${r.media}` : r.layer ? `@layer ${r.layer}` : null;
-    const into = at ? (out[at] ??= {}) : out;
+    const into = atRules(r).reduce((o, at) => (o[at] ??= {}), out);
     into[r.sel.join(", ")] = r.decl;
   }
   return out;
@@ -359,8 +369,8 @@ const ruleCss = (r, pad) =>
   `${r.sel.map((s) => pad + s).join(",\n")} {\n${css(r.decl, pad + "  ")}\n${pad}}\n`;
 
 const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => {
-  const at = r.media ? `@media ${r.media}` : r.layer ? `@layer ${r.layer}` : null;
-  return `${r.why ? `/* ${r.why} */\n` : ""}${at ? `${at} {\n${ruleCss(r, "  ")}}\n` : ruleCss(r, "")}`;
+  const ats = atRules(r), pads = ats.map((_, i) => "  ".repeat(i));
+  return `${r.why ? `/* ${r.why} */\n` : ""}${ats.map((at, i) => `${pads[i]}${at} {\n`).join("")}${ruleCss(r, "  ".repeat(ats.length))}${pads.reverse().map((pad) => `${pad}}\n`).join("")}`;
 }).join("\n");
 
 /* The bars of the bottom-nav and save-bar blocks cover the foot of the page. --bottom-nav-h is
@@ -511,6 +521,7 @@ export function buildThemeCss({ strict = false } = {}) {
 @custom-variant current (&[aria-current]:not([aria-current="false"]));
 
 :root {
+  color-scheme: light;
   --radius: ${RADIUS};
   --font-sans: ${FONTS.sans};
   --font-mono: ${FONTS.mono};

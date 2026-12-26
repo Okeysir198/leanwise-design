@@ -59,7 +59,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.7.0
+npm i github:Okeysir198/leanwise-design#v8.8.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +68,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.7.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.8.0/r/{name}.json"
   }
 }
 ```
@@ -325,15 +325,15 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `company-settings` | The company's own page: `CompanySettings` (name, tax code, customer number) and `CloseAccount` |
 | `user-menu` | The person signed in, their company and their menu: a sidebar row; `UserLabel` heads the phone's menu and shows a long name whole; in a row of a fixed height give the row `[&>span>span]:truncate` |
 | `work-panel` | The top of a start page: what needs the person, one button, and all the work as a `hex-board` |
-| `stat-card` | The numbers of a report page: a number with its change and trend, a share as the logo's hexagon, the one filled card of a page, and a share bar for a table cell |
+| `stat-card` | The numbers of a report page: a number with its base (`note`), change and trend, a share as the logo's hexagon, the one filled card of a page, and a share bar for a table cell |
 | `info-card` | One thing with its state on one calm surface; with `href` the whole card is the link |
 | `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
 | `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
-| `state-view` | Empty, loading and error states on stock `Empty`; `page` for one that is the whole page; `compact` for one row inside a card; `onRetry` gives an error its button; `texts` words the titles and that button |
+| `state-view` | Empty, loading, error, offline and no-access states on stock `Empty`; `page` for one that is the whole page; `compact` for one row inside a card; `onRetry` gives an error or a lost connection its button; `texts` words the titles and that button |
 | `file-upload` | Drop zone, browse button and removable file list, with optional progress; `onReject(files, reason)` says what was too large or, when dropped, not in `accept`: name the endings there (`.csv`), as some systems give a file another type or none. `dropzone={false}` leaves the browse button, the hint and the list, for a phone or a narrow place; `browseVariant` and `browseSize` style the button |
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
 | `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |
-| `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it |
+| `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it; a line under the field while Caps Lock is on (`capsLabel`), so its parent is a `Field` or a `flex flex-col gap-*` |
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes; `error` says why a save was refused |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
 | `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel; `corner` and `footer` slots |
@@ -341,7 +341,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `timeline` | What happened and what comes next, in order: a vertical history, or `milestones`, side by side: up to four on every screen, five or six from `md` up. The current step is the one solid mark |
 | `theme-toggle` | The theme button ([Dark mode](#dark-mode)) |
 | `theme-menu` | The theme as a row of the `user-menu`: light, dark and system |
-| `language-toggle` | One link to the other locale |
+| `language-toggle` | One link to the other locale, or with `onClick` a button |
 | `illustrations` | A matched icon and 16:9 illustration per module |
 | `site-header` **mkt** | Marketing header that works with JavaScript off |
 | `flow` **mkt** | A pipeline or workflow diagram, server-rendered |
@@ -460,7 +460,8 @@ import google from "@leanwise/design/assets/providers/google.svg"
 
 `LanguageToggle` shows a globe and the code of the language it goes to (`other`, "VI" on an English
 page). Its accessible name is that code followed by `label`, the other language's own name, marked
-`lang`; `hrefLang` describes the target and `linkAs` renders it. 44px on a coarse pointer.
+`lang`; `hrefLang` describes the target and `linkAs` renders it. 44px on a coarse pointer. An app whose
+languages share one address passes `onClick` in place of `href` and gets a button.
 
 `illustrations` exports `TestPlanIcon` + `TestPlanIllustration` and `CrossCheckIcon` +
 `CrossCheckIllustration`, coloured by theme roles so they follow `.dark`. The icons are

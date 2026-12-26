@@ -1,5 +1,5 @@
 import * as React from "react"
-import { AlertCircleIcon, InboxIcon, RotateCwIcon } from "lucide-react"
+import { AlertCircleIcon, InboxIcon, LockIcon, RotateCwIcon, WifiOffIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -14,16 +14,18 @@ import {
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { Spinner } from "@/components/ui/spinner"
 
-const TEXT = { empty: "Nothing here yet", loading: "Loading", error: "Something went wrong", retry: "Try again" }
+const TEXT = { empty: "Nothing here yet", loading: "Loading", error: "Something went wrong", offline: "No connection", denied: "No access", retry: "Try again" }
+
+const ICON = { empty: InboxIcon, error: AlertCircleIcon, offline: WifiOffIcon, denied: LockIcon }
 
 type StateViewProps = Omit<React.ComponentProps<typeof Empty>, "title"> & {
-  state: "empty" | "loading" | "error"
+  state: "empty" | "loading" | "error" | "offline" | "denied"
   title?: React.ReactNode
   description?: React.ReactNode
   icon?: React.ReactNode
   /** Buttons or links: "Create one". */
   action?: React.ReactNode
-  /** Shows the retry button of an error; the other states leave it out. */
+  /** Shows the retry button of an error or a lost connection; the other states leave it out. */
   onRetry?: () => void
   /** The words in the app's language: the title of each state when no `title` is given, and the retry button. */
   texts?: Partial<typeof TEXT>
@@ -35,20 +37,13 @@ type StateViewProps = Omit<React.ComponentProps<typeof Empty>, "title"> & {
 
 function StateView({ state, title, description, icon, action, onRetry, texts, page, compact, className, ...props }: StateViewProps) {
   const text = { ...TEXT, ...texts }
-  const retry = state === "error" && onRetry
-  const media =
-    icon ??
-    (state === "loading" ? (
-      <Spinner className={compact ? "size-4" : "size-5"} />
-    ) : state === "error" ? (
-      <AlertCircleIcon />
-    ) : (
-      <InboxIcon />
-    ))
+  const retry = (state === "error" || state === "offline") && onRetry
+  const Icon = state === "loading" ? null : ICON[state]
+  const media = icon ?? (Icon ? <Icon /> : <Spinner className={compact ? "size-4" : "size-5"} />)
   const what = {
     "data-slot": "state-view",
     "data-state": state,
-    role: state === "error" ? "alert" : state === "loading" ? "status" : undefined,
+    role: state === "error" ? "alert" : state === "loading" || state === "offline" ? "status" : undefined,
     "aria-busy": state === "loading" || undefined,
   }
   const again = retry && <Button type="button" variant="outline" size={compact ? "sm" : "default"} onClick={() => retry()}><RotateCwIcon data-icon="inline-start" aria-hidden="true" />{text.retry}</Button>

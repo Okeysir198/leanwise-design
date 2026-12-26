@@ -47,10 +47,12 @@ function Trend({ values, tone = "even", className }: { values: number[]; tone?: 
 /* One number someone acts on: its icon and name, how it changed at the top right, the number, and its
    last values. Four on a page at most, two side by side on a phone, where the change stands under the number;
    one too long for its corner takes the line below the name. */
-function StatCard({ label, value, unit, icon, change, trend, className, ...props }: Omit<React.ComponentProps<"div">, "children"> & {
+function StatCard({ label, value, unit, note, icon, change, trend, className, ...props }: Omit<React.ComponentProps<"div">, "children"> & {
   label: React.ReactNode
   value: React.ReactNode
   unit?: React.ReactNode
+  /** One quiet line under the number: what it is counted from, "3 of 12 lots". */
+  note?: React.ReactNode
   icon?: React.ReactNode
   change?: StatChangeProps
   /** Two values or more, the newest last. */
@@ -70,6 +72,7 @@ function StatCard({ label, value, unit, icon, change, trend, className, ...props
         <span style={fit} className="order-1 basis-full text-[length:clamp(1rem,var(--fit,2.25rem),2.25rem)] leading-none font-semibold tracking-tight wrap-anywhere tabular-nums @min-[16rem]/stat:text-[length:clamp(1rem,var(--fit,3rem),3rem)]">
           {value}{unit != null ? <span className="text-muted-foreground ml-1 inline-block text-lg font-medium tracking-normal">{unit}</span> : null}
         </span>
+        {note != null ? <span data-slot="stat-note" className="text-muted-foreground order-1 basis-full text-sm wrap-anywhere">{note}</span> : null}
         {change ? <StatChange {...change} className={cn("order-2 max-w-full rounded-md px-2 py-0.5 @min-[16rem]/stat:order-none", SOFT[change.tone ?? "even"])} /> : null}
       </div>
       {drawn ? <Trend values={trend} tone={change?.tone} className="mx-(--card-spacing)" /> : null}

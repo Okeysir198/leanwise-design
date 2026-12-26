@@ -25,14 +25,14 @@ test("every STOCK_OVERRIDES key still exists in the stock component source", () 
 test("theme.css gives every stock control a 44px target on a coarse pointer", () => {
   const css = fs.readFileSync(path.join(ROOT, "theme.css"), "utf8");
   const blocks = [...css.matchAll(/@media \(pointer: coarse\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]);
-  const floor = blocks.find((b) => b.includes("min-height: 2.75rem"));
+  const floor = blocks.find((b) => b.includes("min-height: 2.75rem") && b.includes('[data-slot="input"]'));
   assert.ok(floor, "no coarse-pointer min-height block in theme.css");
   for (const slot of ["button", "input", "select-trigger", "tabs-trigger", "dropdown-menu-item", "item"])
     assert.ok(floor.includes(`[data-slot="${slot}"]`), `the coarse floor misses ${slot}`);
   // A Button inside a menu trigger loses `data-slot="button"` to the trigger's own slot.
   assert.ok(floor.includes('button[data-slot$="-trigger"][data-size]'), "a Button used as a trigger misses the floor");
   // Width too, on every Button: a size="sm" one whose label is sr-only on phones is 36px wide.
-  const width = blocks.find((b) => b.includes("min-width: 2.75rem"));
+  const width = blocks.find((b) => b.includes("min-width: 2.75rem") && b.includes('[data-slot="button"]'));
   assert.ok(width, "no coarse-pointer min-width block in theme.css");
   const widthSel = width.split("{")[0].split(",").map((x) => x.trim());
   for (const sel of ['[data-slot="button"]', 'button[data-slot$="-trigger"][data-size]'])
@@ -103,6 +103,14 @@ test("the sidebar's current page is matched as Radix and as Base UI write it", (
   const sels = STOCK_OVERRIDES.flatMap((o) => o.sel).filter((s) => s.includes('"sidebar-menu-button"') && s.includes("data-active"));
   assert.ok(sels.length >= 6);
   for (const s of sels) assert.match(s, /\[data-active\]:not\(\[data-active="false"\]\)/, s);
+});
+
+test("on touch the folded rail's buttons are 44px, in the layer where important beats stock's", () => {
+  const css = fs.readFileSync(path.join(ROOT, "theme.css"), "utf8");
+  assert.match(css, /@layer base \{\s*@media \(pointer: coarse\) \{\s*\[data-collapsible="icon"\] \[data-sidebar="menu-button"\] \{\s*min-width: 2\.75rem;\s*min-height: 2\.75rem;\s*padding: 0\.875rem !important;/);
+  assert.match(css, /:root \{\s*color-scheme: light;/, "a chosen light theme stays light on a dark device");
+  const base = JSON.parse(fs.readFileSync(path.join(ROOT, "r/leanwise-base.json"), "utf8")).css["@layer base"];
+  assert.deepEqual([base[":root"]?.["color-scheme"], base[".dark"]?.["color-scheme"]], ["light", "dark"]);
 });
 
 test("forced colours win over the collapsed sidebar's square", () => {

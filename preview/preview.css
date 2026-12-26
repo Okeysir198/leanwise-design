@@ -6090,6 +6090,7 @@
   }
 }
 :root {
+  color-scheme: light;
   --radius: 0.5rem;
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -6540,8 +6541,22 @@
 }
 @media (pointer: coarse) {
   [data-slot="sidebar-wrapper"] {
-    --sidebar-width-icon: 3.75rem !important;
+    --sidebar-width-icon: 3.8125rem !important;
   }
+}
+@layer base {
+  @media (pointer: coarse) {
+    [data-collapsible="icon"] [data-sidebar="menu-button"] {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      padding: 0.875rem !important;
+    }
+    [data-collapsible="icon"] [data-sidebar="menu-button"][data-size="lg"] {
+      padding: 0.375rem !important;
+    }
+  }
+}
+@media (pointer: coarse) {
   [data-slot="button"], [data-slot="input"], [data-slot="native-select"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="toggle"], [data-slot="toggle-group-item"], [data-slot="tabs-trigger"], [data-slot="pagination-link"], [data-slot="accordion-trigger"], [data-slot="sidebar-menu-button"], [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="select-item"], [data-slot="command-item"], a[data-slot="item"], button[data-slot="item"], button[data-slot$="-trigger"][data-size] {
     min-height: 2.75rem;
   }

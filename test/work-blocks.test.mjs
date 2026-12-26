@@ -61,6 +61,10 @@ test("state-view: an error can be tried again, and every word can be the app's",
   }
   assert.match(await at({ state: "error", texts, title: "No network" }), /No network/);
   assert.ok(!(await at({ state: "error", onRetry: undefined })).includes("<button"));
+  assert.match(await at({ state: "offline" }), /role="status"[^]*lucide-wifi-off[^]*No connection[^]*Try again<\/button>/);
+  const denied = await at({ state: "denied" });
+  assert.match(denied, /lucide-lock[^]*No access/);
+  assert.ok(!denied.includes("<button"), "trying again gives no access");
 });
 
 test("hex-mark: its hexagon keeps its size inside a stock control that sizes every svg", async () => {
@@ -101,6 +105,7 @@ test("password-input: hidden at first, and the button says what a press does", a
   assert.match(html, /<input[^>]*type="password"/);
   assert.match(html, /<button[^>]*type="button"[^>]*aria-label="Hiện mật khẩu"|<button[^>]*aria-label="Hiện mật khẩu"[^>]*type="button"/);
   assert.match(html, /autoComplete="current-password"/i);
+  assert.match(html, /<span role="status" class="sr-only"><\/span>/, "the place of the Caps Lock line is there before it speaks, and takes no room");
 });
 
 test("login-card: alone it is one card; with aside there is no card, and light stays light", async () => {
@@ -192,6 +197,12 @@ test("stat-card: the trend is hidden from a screen reader, and one value draws n
   assert.match(html, /data-slot="stat-trend" aria-hidden="true" class="[^"]*text-success/, "the line has the colour of the change");
   assert.match(html, /text-success-soft-foreground[^>]*>.*3 fewer/);
   assert.ok(!(await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { ...props, trend: [5] })).includes("stat-trend"));
+});
+
+test("stat-card: the base of a number stands under it, and nothing without one", async () => {
+  const at = (note) => renderBlock("registry/blocks/stat-card.tsx", "StatCard", { label: "Claims", value: 25, unit: "%", note });
+  assert.match(await at("3 of 12 lots"), />25<[^]*data-slot="stat-note"[^>]*>3 of 12 lots</);
+  assert.ok(!(await at()).includes("stat-note"));
 });
 
 test("stat-card: a long number gets smaller until it fits, and another node keeps the full size", async () => {
