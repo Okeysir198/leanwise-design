@@ -1,5 +1,11 @@
 # Look back
 
+## 2026-12-27: v8.8.0 (points the apps reported)
+
+- **Helped:** the reviewer asked what happens between pressing and releasing the mouse. A line that vanished on blur moved the button away, and 306 passing tests had not shown it.
+- **Helped:** a test of the registry's own CSS found that a second `.dark` key overwrote the first.
+- **Next:** key events have no unit test here; the Caps Lock line was checked in a browser with a simulated key. Not tested: a screen reader, a real iPad.
+
 ## 2026-12-27: v8.7.0 (few words per screen, lw-word-lint)
 
 - **Why it was needed:** the rules covered colour, icons and layout, never the number of words. Each app explained itself in sentences, and no check could see it.
