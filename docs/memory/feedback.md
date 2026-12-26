@@ -1,5 +1,11 @@
 # Look back
 
+## 2026-12-26: v8.5.0 (taps in the phone menu, file-upload without its drop zone)
+
+- **Helped:** real taps on the iPhone before any code. They showed the menu fault as reported, and that the other report (a small native select zooms the page) does not hold on iOS 26: a 14 px text field zooms, a 14 px select does not. One change less.
+- **Helped:** the fresh reviewer took a rule out of the code and the new test stayed green. A stand-in for a page element has to contain itself, as the real one does.
+- **Next:** a tap test on the phone for each block that opens and closes; Chrome gives a tapped link the focus, Safari does not.
+
 ## 2026-12-24: v8.0.0, v8.1.0, v8.2.0
 
 - **Splitting and briefing:** the look was built in one long session with the owner, which was right for the many small design answers. v8.2.0 went to one fresh worker with one issue (list, what is not in it, checks): 8 items in under 40 minutes, one question-free report, no rework.
