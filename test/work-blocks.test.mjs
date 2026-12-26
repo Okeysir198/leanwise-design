@@ -515,6 +515,12 @@ test("people-list: without parts of the app the heading keeps its one line besid
   assert.match(head(await people(PEOPLE, { actions: "OWN" })), /flex-wrap/);
 });
 
+test("people-list: a long address is shown whole and breaks after its @", async () => {
+  const html = await people([{ id: "1", name: "Lan", email: "lan.nguyen@example.com", role: "a" }, { id: "2", email: "ha.le@example.com", role: "a", waiting: true }]);
+  for (const part of ["lan.nguyen@<wbr/>example.com", "ha.le@<wbr/>example.com"]) assert.ok(html.includes(part), part);
+  assert.doesNotMatch(html, /class="[^"]*\btruncate\b/);
+});
+
 test("company-settings: a read-only name goes along as it was given", async () => {
   const heard = [];
   const props = { company: { name: "Minh Hoa", taxCode: "1" }, readOnly: ["name"], unsaved: true, onSave: (v) => void heard.push(v) };

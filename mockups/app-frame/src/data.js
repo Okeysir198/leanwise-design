@@ -184,7 +184,7 @@ const REPORT = {
     stats: [
       [PackageIcon, ["Lots inspected", "Lô đã kiểm"], "36", null, ["6 more", "thêm 6"], "up", "good", [22, 25, 24, 30, 28, 30, 36]],
       [ClipboardCheckIcon, ["Failed", "Không đạt"], "2", null, ["3 fewer", "bớt 3"], "down", "good", [6, 5, 7, 4, 6, 5, 2]],
-      [TimerIcon, ["Time to approve", "Thời gian duyệt"], "1,8", ["h", "giờ"], ["0,6 longer", "lâu hơn 0,6"], "up", "bad", [1.1, 1.3, 1.2, 1.4, 1.1, 1.2, 1.8]],
+      [TimerIcon, ["Time to approve", "Thời gian duyệt"], "1,8", ["h", "giờ"], ["0.6 longer", "lâu hơn 0,6"], "up", "bad", [1.1, 1.3, 1.2, 1.4, 1.1, 1.2, 1.8]],
       [ListChecksIcon, ["Waiting", "Chờ duyệt"], "4", null, ["No change", "Không đổi"], "same", "even", [3, 5, 4, 2, 5, 4, 4]],
     ],
     head: [["By product", "Theo sản phẩm"], ["Product", "Sản phẩm"], ["Lots", "Số lô"], ["Passed", "Đạt"]],

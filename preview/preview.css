@@ -594,6 +594,12 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
   .line-clamp-none {
     overflow: visible;
     display: block;
@@ -4359,18 +4365,6 @@
     .max-md\:ml-auto {
       margin-left: auto;
     }
-    .max-md\:line-clamp-3 {
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-    }
-    .max-md\:line-clamp-none {
-      overflow: visible;
-      display: block;
-      -webkit-box-orient: horizontal;
-      -webkit-line-clamp: unset;
-    }
     .max-md\:grid {
       display: grid;
     }
@@ -4620,11 +4614,6 @@
     }
     .md\:gap-6 {
       gap: calc(var(--spacing) * 6);
-    }
-    .md\:truncate {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     .md\:border-t-2 {
       border-top-style: var(--tw-border-style);

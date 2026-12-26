@@ -17,6 +17,8 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
+/* An address too long for its line breaks after the "@" first. */
+const address = (email: string) => { const [name, ...host] = email.split("@"); return host.length ? <>{name}@<wbr />{host.join("@")}</> : email }
 /* From md up the status stands in the middle of the lines beside it. */
 const SPAN = ["", "", "md:row-end-3", "md:row-end-4"]
 const TONES = {
@@ -165,7 +167,7 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActio
   }, [list])
   const role = roles.find((r) => r.id === p.role)?.label ?? p.role
   /* The role stands at the right already, except on an invitation. */
-  const under = p.name ? p.email : p.waiting ? role : null
+  const under = p.name ? address(p.email) : p.waiting ? role : null
   const status = p.status ?? (p.waiting ? { label: p.state ?? t.invited, tone: p.ended ? undefined : ("warning" as const) } : null)
   const press = { type: "button", variant: "ghost", size: "sm", "aria-disabled": busy || undefined } as const
   const lines = 1 + Number(Boolean(under)) + Number(p.detail != null)
@@ -176,8 +178,8 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActio
         <ItemMedia><Avatar className="size-10"><AvatarFallback className="bg-secondary text-secondary-foreground text-xs font-semibold">{p.initials ?? p.name?.charAt(0) ?? "@"}</AvatarFallback></Avatar></ItemMedia>
         {/* The status stands beside the name; on a phone the lines under it have the whole width. */}
         <ItemContent className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)_auto]", rowActions && (status ? "md:min-w-64" : "md:min-w-40"))}>
-          <ItemTitle className="max-w-full text-base max-md:line-clamp-none"><span className="wrap-anywhere max-md:line-clamp-3 md:truncate">{p.name ?? p.email}</span></ItemTitle>
-          {under ? <ItemDescription className="col-start-1 wrap-anywhere max-md:col-end-3 md:truncate">{under}</ItemDescription> : null}
+          <ItemTitle className="max-w-full line-clamp-none text-base"><span className="line-clamp-3 wrap-anywhere">{p.name ?? address(p.email)}</span></ItemTitle>
+          {under ? <ItemDescription className="col-start-1 wrap-anywhere max-md:col-end-3">{under}</ItemDescription> : null}
           {p.detail != null ? <div className="text-muted-foreground col-start-1 text-sm wrap-anywhere max-md:col-end-3">{p.detail}</div> : null}
           {status ? <Badge variant={status.tone ? "default" : "outline"} className={cn("col-start-2 row-start-1 ml-3 self-center", SPAN[lines], status.tone && TONES[status.tone])}>{status.label}</Badge> : null}
         </ItemContent>
@@ -273,10 +275,10 @@ function PeopleList({ title, people, roles, defaultRole, onInvite, onRoleChange,
   const invite = onInvite ? <Invite people={people} roles={roles} defaultRole={defaultRole} onInvite={onInvite} t={t} /> : null
   return (
     <div data-slot="people-list" className={cn("flex min-w-0 flex-col gap-4 md:gap-6", className)} {...props}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className={cn("flex items-center justify-between gap-4", actions != null && "flex-wrap")}>
         {title}
-        <p className="text-muted-foreground md:hidden">{t.count(people.length)}</p>
-        {actions != null ? <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}{invite}</div> : invite ? <div className="ml-auto">{invite}</div> : null}
+        <p className="text-muted-foreground whitespace-nowrap md:hidden">{t.count(people.length)}</p>
+        {actions != null ? <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}{invite}</div> : invite}
       </div>
       <Card>
         <CardContent>

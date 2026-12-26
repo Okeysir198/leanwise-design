@@ -1,5 +1,5 @@
 // @dsCard group="Blocks" name="Long texts, 375px" subtitle="The shared pages with long Vietnamese names, addresses and labels, each in a grid as an app would place them: nothing makes the page scroll sideways" viewport="375x2600"
-const { PeopleList, CompanySettings, CloseAccount, SignInForm, InfoCard, StatCard, Timeline, SetupChecklist, CompanyLabel, UserLabel, StateView, FileUpload, WorkPanel, Badge, Button, FileTextIcon } = window.LeanWiseDesign_f2d907;
+const { PeopleList, CompanySettings, CloseAccount, SignInForm, InfoCard, StatCard, Timeline, SetupChecklist, CompanyLabel, UserLabel, StateView, FileUpload, WorkPanel, Badge, Button, FileTextIcon, Undo2Icon, CheckIcon } = window.LeanWiseDesign_f2d907;
 const COMPANY = "Công ty Trách nhiệm hữu hạn Sản xuất và Thương mại Nội thất Xuất khẩu Minh Hoà";
 const NAME = "Nguyễn Hoàng Thị Phương Thảo Quỳnh Trang";
 const MAIL = "phuongthao.quynhtrang.phongkinhdoanh@noithatminhhoa.example.com";
@@ -9,7 +9,7 @@ const PEOPLE = [
   { id: "3", email: MAIL, role: "member", waiting: true },
 ];
 const ROLES = [{ id: "admin", label: "Quản trị viên" }, { id: "member", label: "Người dùng xem và duyệt phiếu kiểm" }];
-const PEOPLE_TEXTS = { invite: "Mời người dùng mới", resend: "Gửi lại lời mời", withdraw: "Thu hồi lời mời", invited: "Đã mời", remove: "Xoá", you: "bạn", count: (n) => `${n} người` };
+const PEOPLE_TEXTS = { invite: "Mời", resend: "Gửi lại lời mời", withdraw: "Thu hồi lời mời", invited: "Đã mời", remove: "Xoá", you: "bạn", count: (n) => `${n} người` };
 
 lwCard("Long texts, 375px", "Each block in a grid, as an app places it.", (
   <div className="-mx-4 grid gap-8">
@@ -17,7 +17,7 @@ lwCard("Long texts, 375px", "Each block in a grid, as an app places it.", (
     <CompanySettings company={{ name: COMPANY, taxCode: "0312345678-001", customerNo: "LW-2026-000417" }} readOnly texts={{ title: "Công ty", name: "Tên công ty", taxCodeFixed: "Mã số thuế", customerNo: "Mã khách hàng LeanWise" }} />
     <CloseAccount name={COMPANY} onClose={() => {}} texts={{ title: "Đóng tài khoản công ty", description: "Xoá toàn bộ dữ liệu của mọi người trong công ty.", close: "Đóng tài khoản và xoá dữ liệu" }} />
     <SignInForm providers={[{ label: "Tiếp tục bằng tài khoản Microsoft của công ty", icon: <FileTextIcon aria-hidden="true" />, onClick: () => {} }]} onSubmit={() => {}} texts={{ or: "hoặc", email: "Email", sendCode: "Gửi mã đăng nhập dùng một lần vào hộp thư của tôi" }} link={{ label: "Đăng nhập bằng tên đăng nhập và mật khẩu của công ty", href: "#password" }} />
-    <InfoCard icon={<FileTextIcon aria-hidden="true" />} title="Biên bản kiểm tra chất lượng lô 2418, ghế ăn gỗ sồi xuất khẩu" description={MAIL} badge={<Badge variant="secondary">Chờ duyệt</Badge>} info="Xưởng số 2, 26/12/2026 09:40" actions={<><Button variant="outline">Trả lại để kiểm tra lại</Button><Button>Duyệt biên bản</Button></>} />
+    <InfoCard icon={<FileTextIcon aria-hidden="true" />} title="Biên bản kiểm tra chất lượng lô 2418, ghế ăn gỗ sồi xuất khẩu" description={MAIL} badge={<Badge variant="secondary">Chờ duyệt</Badge>} info="Xưởng số 2, 26/12/2026 09:40" actions={<><Button variant="outline"><Undo2Icon data-icon="inline-start" aria-hidden="true" />Trả lại để kiểm tra</Button><Button><CheckIcon data-icon="inline-start" aria-hidden="true" />Duyệt</Button></>} />
     <div className="grid grid-cols-2 gap-3">
       <StatCard label="Phiếu kiểm hoàn thành đúng hạn" value="1.234.567" unit="phiếu" change={{ children: "tăng 12,5 % so với tháng trước", direction: "up", tone: "good" }} />
       <StatCard label="Giá trị hàng trả lại" value="98.765.432.100" unit="đ" />
