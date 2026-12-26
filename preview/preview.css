@@ -1725,6 +1725,9 @@
   .bg-input\/30:where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(.group\/button):where(.dark *) {
     background-color: transparent;
   }
+  .bg-input\/30:where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    --muted-foreground: var(--selected-muted-foreground);
+  }
   .from-primary\/15 {
     --tw-gradient-from: var(--primary);
     @supports (color: color-mix(in lab, red, red)) {
@@ -2783,6 +2786,9 @@
   .group-data-\[collapsible\=icon\]\:p-2\!:is(:where(.group)[data-collapsible="icon"] *) {
     padding: calc(var(--spacing) * 2) !important;
   }
+  .group-data-\[collapsible\=icon\]\:whitespace-nowrap:is(:where(.group)[data-collapsible="icon"] *) {
+    white-space: nowrap;
+  }
   .group-data-\[collapsible\=icon\]\:opacity-0:is(:where(.group)[data-collapsible="icon"] *) {
     opacity: 0%;
   }
@@ -3475,6 +3481,7 @@
     background-color: transparent;
   }
   .disabled\:bg-input\/50:disabled:where(:hover):where([class^="hover:bg-input/50"], [class*=" hover:bg-input/50"], [class*=":hover:bg-input/50"]):where(.dark *) {
+    --muted-foreground: var(--foreground);
     background-color: var(--input);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--input) 40%, transparent);
@@ -3530,6 +3537,7 @@
     }
   }
   .has-disabled\:bg-input\/50:has(:disabled):where(:hover):where([class^="hover:bg-input/50"], [class*=" hover:bg-input/50"], [class*=":hover:bg-input/50"]):where(.dark *) {
+    --muted-foreground: var(--foreground);
     background-color: var(--input);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--input) 40%, transparent);
@@ -4883,6 +4891,9 @@
   .dark\:bg-input\/30:is(.dark *):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(.group\/button):where(.dark *) {
     background-color: transparent;
   }
+  .dark\:bg-input\/30:is(.dark *):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    --muted-foreground: var(--selected-muted-foreground);
+  }
   .dark\:text-muted-foreground:is(.dark *) {
     color: var(--muted-foreground);
   }
@@ -4923,16 +4934,17 @@
         background-color: color-mix(in oklab, var(--muted) 50%, transparent);
       }
     }
+    .dark\:hover\:bg-input\/50:is(.dark *):hover:where(:hover):where([class^="hover:bg-input/50"], [class*=" hover:bg-input/50"], [class*=":hover:bg-input/50"]):where(.dark *) {
+      --muted-foreground: var(--foreground);
+      background-color: var(--input);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--input) 40%, transparent);
+      }
+    }
     .dark\:hover\:bg-destructive\/30:is(.dark *):hover:where(:hover):where([class^="hover:bg-destructive/30"], [class*=" hover:bg-destructive/30"], [class*=":hover:bg-destructive/30"]):where(.dark *) {
       background-color: black;
       @supports (color: color-mix(in lab, red, red)) {
         background-color: color-mix(in srgb, black 18%, var(--destructive-soft));
-      }
-    }
-    .dark\:hover\:bg-input\/50:is(.dark *):hover:where(:hover):where([class^="hover:bg-input/50"], [class*=" hover:bg-input/50"], [class*=":hover:bg-input/50"]):where(.dark *) {
-      background-color: var(--input);
-      @supports (color: color-mix(in lab, red, red)) {
-        background-color: color-mix(in oklab, var(--input) 40%, transparent);
       }
     }
     .dark\:hover\:text-foreground:is(.dark *):hover {
@@ -5285,6 +5297,9 @@
   }
   :is(.dark\:data-active\:bg-input\/30:is(.dark *):where([data-state="active"]), .dark\:data-active\:bg-input\/30:is(.dark *):where([data-active]:not([data-active="false"]))):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(.group\/button):where(.dark *) {
     background-color: transparent;
+  }
+  :is(.dark\:data-active\:bg-input\/30:is(.dark *):where([data-state="active"]), .dark\:data-active\:bg-input\/30:is(.dark *):where([data-active]:not([data-active="false"]))):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    --muted-foreground: var(--selected-muted-foreground);
   }
   .dark\:data-active\:text-foreground:is(.dark *):where([data-state="active"]), .dark\:data-active\:text-foreground:is(.dark *):where([data-active]:not([data-active="false"])) {
     color: var(--foreground);
@@ -5822,6 +5837,11 @@
     opacity: 70%;
   }
   .\[\&\>span\:last-child\]\:truncate > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .\[\&\>span\>span\]\:truncate > span > span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -6491,6 +6511,9 @@
 }
 [class*="alert-description]:text-destructive/90"] > [data-slot="alert-description"] {
   color: var(--destructive);
+}
+[data-slot="command-input"]::placeholder {
+  color: var(--muted-foreground);
 }
 [data-slot="command-input-wrapper"] svg.opacity-50 {
   opacity: 1;

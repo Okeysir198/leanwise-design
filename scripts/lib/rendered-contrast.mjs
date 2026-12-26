@@ -5,6 +5,7 @@
    rgba all resolve the way Chromium paints them), alpha and the opacity chain multiply,
    and the ink is composited over the stacked grounds beneath it.
      text        >= 4.5:1 (>= 3:1 when large: 24px, or 18.66px bold)
+     placeholder of an empty field             >= 4.5:1
      icon (svg drawn in currentColor)          >= 3:1
      control border (input, select, checkbox)  >= 3:1
    Disabled content is exempt (WCAG 1.4.3/1.4.11). A node may opt out with
@@ -79,6 +80,10 @@ export function probe(FLOORS) {
       const cs = getComputedStyle(el);
       const px = parseFloat(cs.fontSize), bold = +cs.fontWeight >= 700;
       judge(el, "text", rgba(cs.color), px >= 24 || (bold && px >= 18.66) ? FLOORS.large : FLOORS.text);
+    }
+    if (el.placeholder && !el.value) {
+      const cs = getComputedStyle(el, "::placeholder"), ink = rgba(cs.color);
+      judge(el, "placeholder", [...ink.slice(0, 3), ink[3] * +cs.opacity], FLOORS.text);
     }
     if (/^(input|textarea|select-trigger|checkbox|radio-group-item)$/.test(el.getAttribute("data-slot") || "")) {
       const cs = getComputedStyle(el);

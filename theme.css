@@ -681,6 +681,11 @@
   color: var(--destructive);
 }
 
+/* The search words of a stock Command name no colour, and Tailwind's own is half the text colour: 3.2:1 on the popover, 2.7:1 in dark. */
+[data-slot="command-input"]::placeholder {
+  color: var(--muted-foreground);
+}
+
 /* Stock Command search icon is opacity-50: 2.0:1 on the popover, under the 3:1 an icon needs. */
 [data-slot="command-input-wrapper"] svg.opacity-50 {
   opacity: 1;
@@ -864,10 +869,14 @@
   &:where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(.group\/button):where(.dark *) {
     background-color: transparent;
   }
+  &:where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    --muted-foreground: var(--selected-muted-foreground);
+  }
 }
 @utility bg-input/50 {
   --tw-sort: background-image;
   &:where(:hover):where([class^="hover:bg-input/50"], [class*=" hover:bg-input/50"], [class*=":hover:bg-input/50"]):where(.dark *) {
+    --muted-foreground: var(--foreground);
     background-color: color-mix(in oklab, var(--input) 40%, transparent);
   }
 }

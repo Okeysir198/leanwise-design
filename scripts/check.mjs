@@ -122,7 +122,7 @@ async function rendered() {
     if (flag("--self-test")) {
       const { compile } = await import("./lib/tw.mjs");
       const icon = (cls) => `<svg class="${cls}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>`;
-      const bad = `<p class="text-muted-foreground/70">Hint text</p><span class="text-muted-foreground">${icon("size-4 opacity-50")}</span>`;
+      const bad = `<p class="text-muted-foreground/70">Hint text</p><span class="text-muted-foreground">${icon("size-4 opacity-50")}</span><input placeholder="Search">`;
       const good = `<p class="text-muted-foreground">Hint text</p><span class="text-muted-foreground">${icon("size-4")}</span>`;
       /* Words placed under a dark line stand on the page; the same words inside a dark box stand on the box. */
       const onDark = (cls, at) => `<div class="bg-foreground relative ${cls}"><span class="text-foreground ${at}">Words</span></div>`;
@@ -136,6 +136,7 @@ async function rendered() {
       const scrolled = await run(onDark("h-16 overflow-y-auto", "absolute top-40"));
       const need = (ok, msg) => { checked++; if (!ok) problems.push(msg); };
       need(r.problems.some((m) => /^text .*muted-foreground\/70/.test(m)), `text-muted-foreground/70 was not caught: ${JSON.stringify(r)}`);
+      need(r.problems.some((m) => /^placeholder /.test(m)), `a half-strength placeholder was not caught: ${JSON.stringify(r)}`);
       need(r.problems.some((m) => /^icon .*opacity-50/.test(m)), `opacity-50 svg was not caught: ${JSON.stringify(r)}`);
       need(g.checked >= 2 && !g.problems.length, `clean fixture did not pass: ${JSON.stringify(g)}`);
       need(outside.checked === 1 && !outside.problems.length, `words under a line were measured against the line: ${JSON.stringify(outside)}`);

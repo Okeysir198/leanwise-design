@@ -143,7 +143,7 @@ function SignInForm({
           <Button type="submit" className={BIG} disabled={busy}>{busy ? <Spinner aria-label={t.busy} /> : submitIcon}{password ? t.signIn : t.sendCode}</Button>
         </FieldGroup>
       </form>
-      {link ? <p className="text-center text-sm"><Action action={link} variant="link" className="h-auto p-0 whitespace-normal underline underline-offset-4" disabled={busy} /></p> : null}
+      {link ? <p className="text-center text-sm"><Action action={link} variant="link" className="h-auto min-h-6 p-0 whitespace-normal underline underline-offset-4" disabled={busy} /></p> : null}
     </div>
   )
 }

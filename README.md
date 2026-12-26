@@ -258,7 +258,7 @@ Every role is a CSS variable in `:root` and `.dark`, and a Tailwind colour: `bg-
 | `success-soft`, `warning-soft` (+ `-soft-foreground`, `-border`) | Status chips and callouts |
 | `review` (+ `-foreground`, `-soft`, `-soft-foreground`, `-border`) | Fifth status, violet: a second-phase / review state |
 | `selected` (+ `-foreground`) | A selected table row or list item |
-| `selected-muted-foreground`, `selected-link` | Muted text on `selected`, links on `selected` and `row-hover`; `bg-selected` and `bg-row-hover` apply them (`theme.css` and `leanwise-base`) |
+| `selected-muted-foreground`, `selected-link` | Muted text on `selected` and in dark in a field (its placeholder), links on `selected` and `row-hover`; `bg-selected` and `bg-row-hover` apply them (`theme.css` and `leanwise-base`) |
 | `row-hover` | A table row or list item under the pointer, paler than `selected` |
 | `scrollbar`, `scrollbar-subtle` | Scroll thumbs; set by `theme.css` and the `scrollbar-subtle` utility |
 | `diff-add` / `diff-del` / `diff-mod` (+ `-line`) | Opaque diff and heatmap cell grounds: matched, mismatched, not found. Body text sits on them |

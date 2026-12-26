@@ -175,8 +175,15 @@ test("app-header: back takes the place of the brand, and a title is left to the 
 
 test("company-label: it names the company, and nothing in it can be pressed", async () => {
   const html = await renderBlock("registry/blocks/company-label.tsx", "CompanyLabel", { company: { name: "Alpha", short: "AL" } });
-  assert.match(html, /<span class="truncate font-medium">Alpha<\/span>/);
+  assert.match(html, />Alpha<\/span>/);
   assert.ok(!/<(button|a) /.test(html));
+});
+
+test("user-menu, company-label: a long name or address is cut only in the sidebar row, which opens the whole of it", async () => {
+  const user = { name: "Lan", initials: "L", email: "lan@example.com" };
+  assert.ok(!(await renderBlock("registry/blocks/user-menu.tsx", "UserLabel", { user })).includes("truncate"));
+  assert.ok(!(await renderBlock("registry/blocks/company-label.tsx", "CompanyLabel", { company: { name: "Alpha", short: "AL", detail: "Site 2" } })).includes("truncate"));
+  assert.ok(!/truncate/.test(fs.readFileSync(path.join(ROOT, "registry/blocks/user-menu.tsx"), "utf8").replace("[&>span>span]:truncate", "")), "the open menu cuts something");
 });
 
 test("stat-card: the trend is hidden from a screen reader, and one value draws none", async () => {

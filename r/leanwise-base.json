@@ -474,6 +474,9 @@
     "[class*=\"alert-description]:text-destructive/90\"] > [data-slot=\"alert-description\"]": {
       "color": "var(--destructive)"
     },
+    "[data-slot=\"command-input\"]::placeholder": {
+      "color": "var(--muted-foreground)"
+    },
     "[data-slot=\"command-input-wrapper\"] svg.opacity-50": {
       "opacity": "1"
     },
@@ -556,11 +559,15 @@
       "--tw-sort": "background-image",
       "&:where([class^=\"dark:bg-input/30\"], [class*=\" dark:bg-input/30\"]):where(.group\\/button):where(.dark *)": {
         "background-color": "transparent"
+      },
+      "&:where([class^=\"dark:bg-input/30\"], [class*=\" dark:bg-input/30\"]):where(:not(.group\\/button)):where(.dark *)": {
+        "--muted-foreground": "var(--selected-muted-foreground)"
       }
     },
     "@utility bg-input/50": {
       "--tw-sort": "background-image",
       "&:where(:hover):where([class^=\"hover:bg-input/50\"], [class*=\" hover:bg-input/50\"], [class*=\":hover:bg-input/50\"]):where(.dark *)": {
+        "--muted-foreground": "var(--foreground)",
         "background-color": "color-mix(in oklab, var(--input) 40%, transparent)"
       }
     },

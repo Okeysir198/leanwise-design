@@ -19,14 +19,15 @@ const Picture = ({ user }: { user: User }) => (
 
 type UserMenuProps = React.ComponentProps<typeof DropdownMenu> & { user: User; /** Where they work, at the top of the menu. */ company?: Company }
 
-/* Picture and name, with `detail` (e-mail, company) under it: the sidebar row, and the top of a phone's menu. */
+/* Picture and name, with `detail` (e-mail, company) under it: the sidebar row, and the top of a phone's menu.
+   Both are shown whole; only the sidebar row, one press from the menu, cuts what is too long. */
 function UserLabel({ user, detail = user.email }: { user: User; detail?: React.ReactNode }) {
   return (
     <>
       <Picture user={user} />
       <span className="grid min-w-0 flex-1 text-left leading-tight">
-        <span className="truncate font-medium">{user.name}</span>
-        {detail ? <span className="text-muted-foreground truncate text-xs">{detail}</span> : null}
+        <span className="font-medium wrap-anywhere">{user.name}</span>
+        {detail ? <span className="text-muted-foreground text-xs wrap-anywhere">{detail}</span> : null}
       </span>
     </>
   )
@@ -39,8 +40,8 @@ function Menu({ user, company, side, trigger, children, ...props }: UserMenuProp
       <DropdownMenuContent align="end" side={side} className="w-60 *:data-[slot=dropdown-menu-item]:min-h-9">
         {company ? <><DropdownMenuLabel className="text-foreground py-2 font-normal"><CompanyLabel company={company} /></DropdownMenuLabel><DropdownMenuSeparator /></> : null}
         <DropdownMenuLabel className="font-normal">
-          <span className="text-foreground block truncate text-sm font-medium">{user.name}</span>
-          {user.email ? <span className="block truncate">{user.email}</span> : null}
+          <span className="text-foreground block text-sm font-medium wrap-anywhere">{user.name}</span>
+          {user.email ? <span className="block wrap-anywhere">{user.email}</span> : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {children}
@@ -61,7 +62,7 @@ function UserMenu({ user, ...props }: UserMenuProps) {
         <Menu
           user={user} side={isMobile ? "bottom" : "right"} {...props}
           trigger={
-            <SidebarMenuButton size="lg">
+            <SidebarMenuButton size="lg" className="[&>span>span]:truncate">
               <UserLabel user={user} />
               <ChevronsUpDownIcon className="text-muted-foreground ml-auto size-4" />
             </SidebarMenuButton>

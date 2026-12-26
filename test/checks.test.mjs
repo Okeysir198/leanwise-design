@@ -43,6 +43,7 @@ test("contrast: sabotage goes red", () => {
   fails(p, /dark: --accent-border vs --accent/);
   p = clone(); p.themes.dark["selected-muted-foreground"] = "oklch(0.75 0.03 211)";
   fails(p, /dark: --selected-muted-foreground on --selected is 3\./);
+  fails(p, /dark: --selected-muted-foreground on --input\/30@card is 3\./);
   for (const t of ["light", "dark"]) {
     p = clone(); p.themes[t]["selected-link"] = t === "light" ? "oklch(0.55 0.08 205)" : "oklch(0.7 0.09 205)";
     fails(p, new RegExp(`${t}: --selected-link on --selected `));
