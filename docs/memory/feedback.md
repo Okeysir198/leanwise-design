@@ -1,5 +1,12 @@
 # Look back
 
+## 2026-12-26: v8.6.0 (long texts, tablets, tables in narrow places)
+
+- **Helped:** collecting the apps' reports until a fixed hour. The findings of four apps became one release and one bump.
+- **Helped:** the fresh reviewer read the library under the tooltip and saw that it takes the first Escape: the menu needed two. The walk through the menu had pressed Escape with the focus on the brand, where one was enough. A card's marker can now name the place (`escape=`).
+- **Helped:** one app ran the commit without its own workaround while the release check ran. No time lost, and the frame was seen in a real app before the tag.
+- **Next:** a key test starts from the item a person is most likely on, not from where the focus happens to land. Not tested: a screen reader, a real iPad.
+
 ## 2026-12-26: v8.5.0 (taps in the phone menu, file-upload without its drop zone)
 
 - **Helped:** real taps on the iPhone before any code. They showed the menu fault as reported, and that the other report (a small native select zooms the page) does not hold on iOS 26: a 14 px text field zooms, a 14 px select does not. One change less.
