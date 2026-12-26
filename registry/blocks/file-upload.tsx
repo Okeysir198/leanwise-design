@@ -40,6 +40,10 @@ type FileUploadProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   label?: React.ReactNode
   hint?: React.ReactNode
   browseLabel?: React.ReactNode
+  browseVariant?: React.ComponentProps<typeof Button>["variant"]
+  browseSize?: React.ComponentProps<typeof Button>["size"]
+  /** Off for a phone or a narrow place: the browse button and the hint alone, without `label`. */
+  dropzone?: boolean
   /** Accessible names, from the file's name. */
   removeLabel?: (name: string) => string
   uploadingLabel?: (name: string) => string
@@ -67,6 +71,9 @@ function FileUpload({
   label = "Drop files here or browse",
   hint,
   browseLabel = "Browse",
+  browseVariant = "outline",
+  browseSize = "sm",
+  dropzone = true,
   removeLabel = (name) => `Remove ${name}`,
   uploadingLabel = (name) => `Uploading ${name}`,
   className,
@@ -83,55 +90,68 @@ function FileUpload({
     if (ok.length) onValueChange(multiple ? [...value, ...ok] : ok.slice(0, 1))
   }
 
+  const browse = (
+    <>
+      <Button type="button" variant={browseVariant} size={browseSize} disabled={disabled} onClick={() => inputRef.current?.click()}>
+        <FolderOpenIcon data-icon="inline-start" aria-hidden="true" />{browseLabel}
+      </Button>
+      <input
+        ref={inputRef}
+        type="file"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled}
+        onChange={(e) => {
+          add(Array.from(e.target.files ?? []))
+          e.target.value = ""
+        }}
+      />
+    </>
+  )
+
   return (
     <div data-slot="file-upload" className={cn("grid gap-2", className)} {...props}>
-      <Empty
-        data-slot="file-upload-dropzone"
-        data-dragging={dragging || undefined}
-        data-disabled={disabled || undefined}
-        onDragOver={(e) => {
-          e.preventDefault()
-          if (!disabled) setDragging(true)
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault()
-          setDragging(false)
-          if (disabled) return
-          const files = Array.from(e.dataTransfer.files)
-          const other = files.filter((f) => !matches(f, accept))
-          if (other.length) onReject?.(other, "type")
-          add(files.filter((f) => !other.includes(f)))
-        }}
-        className="border md:p-6 data-[dragging]:border-primary data-[dragging]:bg-accent data-[disabled]:opacity-50"
-      >
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <UploadIcon />
-          </EmptyMedia>
-          <EmptyTitle>{label}</EmptyTitle>
-          {hint != null && <EmptyDescription>{hint}</EmptyDescription>}
-        </EmptyHeader>
-        <EmptyContent>
-          <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => inputRef.current?.click()}>
-            <FolderOpenIcon data-icon="inline-start" aria-hidden="true" />{browseLabel}
-          </Button>
-          <input
-            ref={inputRef}
-            type="file"
-            className="sr-only"
-            tabIndex={-1}
-            aria-hidden
-            accept={accept}
-            multiple={multiple}
-            disabled={disabled}
-            onChange={(e) => {
-              add(Array.from(e.target.files ?? []))
-              e.target.value = ""
-            }}
-          />
-        </EmptyContent>
-      </Empty>
+      {dropzone ? (
+        <Empty
+          data-slot="file-upload-dropzone"
+          data-dragging={dragging || undefined}
+          data-disabled={disabled || undefined}
+          onDragOver={(e) => {
+            e.preventDefault()
+            if (!disabled) setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault()
+            setDragging(false)
+            if (disabled) return
+            const files = Array.from(e.dataTransfer.files)
+            const other = files.filter((f) => !matches(f, accept))
+            if (other.length) onReject?.(other, "type")
+            add(files.filter((f) => !other.includes(f)))
+          }}
+          className="border md:p-6 data-[dragging]:border-primary data-[dragging]:bg-accent data-[disabled]:opacity-50"
+        >
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <UploadIcon />
+            </EmptyMedia>
+            <EmptyTitle>{label}</EmptyTitle>
+            {hint != null && <EmptyDescription>{hint}</EmptyDescription>}
+          </EmptyHeader>
+          <EmptyContent>
+            {browse}
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {browse}
+          {hint != null && <p className="text-sm text-muted-foreground">{hint}</p>}
+        </div>
+      )}
       {value.length > 0 && (
         <ItemGroup data-slot="file-upload-list" className="gap-2">
           {value.map((file, i) => {

@@ -57,7 +57,7 @@
   "WorkPanel": "The top of a start page: what needs the person, one button to it, and all the work as a honeycomb.",
   "SectionNav": "Moves between the sections of one page. For the pages of an app use the sidebar.",
   "StateView": "The loading, empty and error states of a page or a card, in one shape. An error takes `onRetry`; `texts` holds the words in the app's language.",
-  "FileUpload": "A drop zone with a browse button and the list of chosen files.",
+  "FileUpload": "A drop zone with a browse button and the list of chosen files. `dropzone={false}` leaves the button and the list, for narrow places.",
   "BottomNav": "The three to five sections of an app: a bar at the bottom of a phone, and with `row` an underlined row on wider screens. This picture shows the row at desktop width.",
   "SaveBar": "Shown only while a form has unsaved changes, with Undo and Save. It is the last child of its form. `error` says above the buttons why a save was refused.",
   "SetupChecklist": "Getting started in three or four steps. The next step is tinted and has the only primary button.",

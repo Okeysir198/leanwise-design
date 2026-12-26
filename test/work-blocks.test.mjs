@@ -467,6 +467,15 @@ test("file-upload: a kind the browser ignores refuses nothing", async () => {
   for (const accept of ["*", "xlsx"]) assert.deepEqual(await drop([file("a.pdf")], { accept }), [["value", "a.pdf"]], accept);
 });
 
+test("file-upload: without the drop zone the button, the hint and the file list stay", async () => {
+  const at = (props) => renderBlock("registry/blocks/file-upload.tsx", "FileUpload", { value: [OLD], onValueChange() {}, hint: "HINT", accept: ".pdf", ...props });
+  const html = await at({ dropzone: false, browseVariant: "secondary", browseSize: "lg" });
+  assert.doesNotMatch(html, /file-upload-dropzone|Drop files here/);
+  assert.match(html, /<button[^>]*data-variant="secondary"[^>]*data-size="lg"[^>]*>[^]*Browse<\/button><input[^>]*type="file"[^>]*accept="\.pdf"/);
+  assert.match(html, /HINT[^]*data-slot="file-upload-list"[^]*old\.pdf/);
+  assert.match(await at({}), /file-upload-dropzone[^]*<button[^>]*data-variant="outline"[^>]*data-size="sm"/);
+});
+
 /* The first element in a tree that `is` says yes to; a component in it is not opened. */
 const find = (el, is) => (Array.isArray(el) ? el.reduce((hit, e) => hit ?? find(e, is), undefined) : !el?.props ? undefined : is(el) ? el : find(el.props.children, is));
 /* Sends the form of the component that `open` makes, filled with `values`. */

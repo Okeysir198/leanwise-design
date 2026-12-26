@@ -125,7 +125,7 @@ export const ITEMS = [
     docs: "The call to action is amber, one per view, on the stock Button: <Button className=\"bg-cta text-cta-foreground hover:bg-cta/90\">. Status fills: bg-success/warning/info/destructive with their -foreground; soft callouts: bg-info-soft text-info-soft-foreground border-info-border. Metric tiles: the stock dashboard-01 block (npx shadcn add dashboard-01, or copy its section-cards.tsx).",
   },
   block("state-view", "State view", "Empty, loading and error states on shadcn Empty, with a retry button for an error, a compact row for inside a card and every word in `texts`.", ["button", "empty", "item", "spinner"], ["lucide-react"]),
-  block("file-upload", "File upload", "Drop zone on Empty + browse button + removable file list on Item, with optional Progress.", ["button", "empty", "item", "progress"], ["lucide-react"]),
+  block("file-upload", "File upload", "Drop zone on Empty + browse button + removable file list on Item, with optional Progress; `dropzone={false}` leaves the button and the list.", ["button", "empty", "item", "progress"], ["lucide-react"]),
   block("section-nav", "Section nav", "In-page section navigation: a thin rail, the current section marked by a brand segment; `sticky` pins it at --anchor-offset.", []),
   block("bottom-nav", "Bottom nav", "An app's three to five sections as a bar fixed to the bottom of a phone, icon above label, clear of the safe area; hidden from md up, or an underlined row with `row`. Links render through linkAs.", []),
   block("save-bar", "Save bar", "A sticky bar shown only while a form differs from what was saved: a note, Undo and Save, and why a save was refused; sits above a bottom-nav on a phone.", ["button", "spinner"], ["lucide-react"]),
