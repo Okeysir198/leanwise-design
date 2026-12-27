@@ -446,7 +446,7 @@
     html:has([data-slot="app-header"]) {
       --app-header-clear: 4rem;
     }
-    html:has([data-slot="app-header"]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [role="dialog"] *) {
+    html:has([data-slot="app-header"]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"] *, [role="dialog"] *, [role="alertdialog"] *) {
       scroll-margin-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px));
     }
   }
@@ -463,7 +463,7 @@
     --notice-h: 2.5rem;
     scroll-padding-top: auto;
   }
-  html:has([data-slot="notice-bar"] > [data-tone]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [role="dialog"] *) {
+  html:has([data-slot="notice-bar"] > [data-tone]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"] *, [role="dialog"] *, [role="alertdialog"] *) {
     scroll-margin-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px));
   }
   @media (width < 40rem) {
@@ -790,6 +790,13 @@
   button[data-slot$="-close"][data-size],
   [data-slot="pagination-link"][data-size^="icon"] {
     min-width: 2.75rem;
+  }
+}
+
+/* The X in the corner of a dialog or sheet grows evenly to its 44px, so it stays where a mouse sees it and off the title. */
+@media (pointer: coarse) {
+  button[data-slot$="-close"][data-size].absolute {
+    margin: -0.5rem;
   }
 }
 

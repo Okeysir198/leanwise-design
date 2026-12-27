@@ -306,6 +306,10 @@ export const STOCK_OVERRIDES = [
     sel: ['[data-slot="button"]', 'button[data-slot$="-trigger"][data-size]', 'button[data-slot$="-close"][data-size]', '[data-slot="pagination-link"][data-size^="icon"]'],
     decl: { "min-width": "2.75rem" },
     keys: [["button", "data-size={size}"], ["pagination", 'size = "icon"']] },
+  { why: "The X in the corner of a dialog or sheet grows evenly to its 44px, so it stays where a mouse sees it and off the title.",
+    media: "(pointer: coarse)",
+    sel: ['button[data-slot$="-close"][data-size].absolute'], decl: { margin: "-0.5rem" },
+    keys: [["dialog", "absolute top-2 right-2"], ["sheet", "absolute top-3 right-3"]] },
   { why: "The horizontal tabs list is a fixed h-8; on touch it grows with its 44px triggers instead of clipping them.",
     media: "(pointer: coarse)",
     sel: ['[data-slot="tabs-list"]'], decl: { height: "auto" },
@@ -378,8 +382,9 @@ const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => {
    clear of, read by html here and by an inner scroller as scroll-pb-(--bottom-clear). In
    @layer base, so a page's own value wins. The save-bar rule comes second: it counts the nav in. */
 /* At the top the room is a margin of the focused control, never scroll-padding of the page: a control
-   of the bar itself would lie in that padding, and its focus would move the page. */
-const BELOW_BARS = ':focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [role="dialog"] *)';
+   of the bar itself would lie in that padding, and its focus would move the page. For the same reason
+   not on a section-nav, which may be pinned there. */
+const BELOW_BARS = ':focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"] *, [role="dialog"] *, [role="alertdialog"] *)';
 const ROOM_ABOVE = { "scroll-margin-top": "calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px))" };
 export const BOTTOM_BARS = {
   /* The media query is outermost: the shadcn CLI drops one nested inside a selector. */

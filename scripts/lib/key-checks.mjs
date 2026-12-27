@@ -66,10 +66,12 @@ export async function keyChecks(page) {
       const rest = (ms) => new Promise((r) => setTimeout(r, ms));
       scrollTo(0, 900); await rest(80); scrollTo(0, 700); await rest(300);
       const before = scrollY;
-      document.querySelector("[data-slot=app-header] summary").focus(); await rest(120);
-      return scrollY - before;
+      const header = document.querySelector("[data-slot=app-header]"), menu = header.querySelector("summary");
+      const shown = !header.hasAttribute("data-away");
+      menu.focus(); await rest(120);
+      return { shown, focused: menu.matches(":focus-visible"), by: scrollY - before };
     });
-    need(moved === 0, `focus on the header's menu moved the page by ${moved}px`);
+    need(moved.shown && moved.focused && moved.by === 0, `focus on the header's menu moved the page, or was not measured: ${JSON.stringify(moved)}`);
   }
   await page.setViewportSize(size);
   return { problems, checked };
