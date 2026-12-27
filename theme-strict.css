@@ -772,7 +772,8 @@
   [data-slot="command-item"],
   a[data-slot="item"],
   button[data-slot="item"],
-  button[data-slot$="-trigger"][data-size] {
+  button[data-slot$="-trigger"][data-size],
+  button[data-slot$="-close"][data-size] {
     min-height: 2.75rem;
   }
 }
@@ -781,6 +782,7 @@
 @media (pointer: coarse) {
   [data-slot="button"],
   button[data-slot$="-trigger"][data-size],
+  button[data-slot$="-close"][data-size],
   [data-slot="pagination-link"][data-size^="icon"] {
     min-width: 2.75rem;
   }

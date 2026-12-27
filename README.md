@@ -236,8 +236,11 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   its own: wrap it, or keep its padding and add `scroll-p-1`. A border on it moves out with the
   margin: put it on the children. A focusable stock `TableRow` draws its outline inside its edge;
   keep it there (no `focus-visible:ring-*` of your own on a row, or make it `ring-inset`).
+- **The X of a stock dialog or sheet is named "Close" in English.** In another language pass
+  `showCloseButton={false}` and place your own: a `DialogClose asChild` around a ghost `icon-sm` Button with
+  `aria-label`, `className="absolute top-2 right-2"`.
 - **Touch targets are 44px** on a coarse pointer: every stock control, menu item and link row,
-  square icon buttons, and the checkbox, radio and switch hit areas. A mouse keeps Nova's
+  square icon buttons, the X of a dialog or sheet, and the checkbox, radio and switch hit areas. A mouse keeps Nova's
   density. **Pointer cursor** on everything interactive. **Scrollbars** use the `scrollbar` role
   (native and `ScrollArea`); a scroll area that should rest quiet (a chat log, a side panel)
   takes the `scrollbar-subtle` utility: a thin faint thumb in Firefox, a 6px rounded thumb with no

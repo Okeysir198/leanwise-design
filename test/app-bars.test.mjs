@@ -119,3 +119,8 @@ test("the shadcn CLI writes the hover fills, the row grounds and the solid surfa
   assert.equal(fills(cli).length, 9);
   assert.deepEqual(fills(cli), fills(read("theme.css")));
 });
+
+test("app-shell: on touch its header leaves room above and below a 44px control", async () => {
+  const html = await render("app-shell", "AppShell", { nav: [], children: "PAGE" });
+  assert.match(html, /<header class="[^"]*\bh-16\b[^"]*pointer-coarse:min-h-14/);
+});
