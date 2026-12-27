@@ -646,7 +646,7 @@ An app that shows only a header, the brand and its own pages imports `site.css` 
   `.lw-section[id]` and `.lw-prose` headings, so a `#fragment` lands below the sticky header.
   Re-point `--header-h` if your header is taller (e.g. with `.lw-announce`), give any other anchor
   target `scroll-margin-block-start: var(--anchor-offset)`, and do not also set
-  `scroll-padding-top` on `html`: the two add up. A `notice-bar` sets it while it speaks, because it stands below the header.
+  `scroll-padding-top` on `html`: the two add up. theme.css sets it for the bars of an app: a phone's `app-header`, and a `notice-bar` while it speaks.
 - **Fitted titles.** `lw-display-fit` (with `lw-display`) sets each `<br>`-separated line of a
   title to fill its container without wrapping, once the container is at least 40rem wide;
   narrower, it is the plain `lw-display` size and wraps. Set `--fit-em` to the longest line's width

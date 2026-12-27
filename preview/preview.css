@@ -6381,6 +6381,9 @@
       --bottom-nav-h: calc(3.5rem + 1px + env(safe-area-inset-bottom));
       --bottom-clear: calc(var(--bottom-nav-h) + 0.5rem);
     }
+    html:has([data-slot="app-header"]) {
+      --app-header-h: 3.5rem;
+    }
   }
   html:has([data-slot="save-bar"]) {
     --bottom-clear: calc(var(--bottom-nav-h, 1rem) + 4.5rem);
@@ -6393,12 +6396,14 @@
   }
   html:has([data-slot="notice-bar"] > [data-tone]) {
     --notice-h: 2.5rem;
-    scroll-padding-top: var(--notice-h);
   }
   @media (width < 40rem) {
     html:has([data-slot="notice-bar"] > [data-tone]) {
       --notice-h: 3.5rem;
     }
+  }
+  html:has([data-slot="app-header"], [data-slot="notice-bar"]) {
+    scroll-padding-top: calc(var(--app-header-h, 0px) + var(--notice-h, 0px));
   }
   .dark {
     --primary-ink: initial;

@@ -40,6 +40,10 @@
 
 /* Without this a #fragment lands its heading under the sticky header. */
 .lw-section[id], .lw-prose :is(h2, h3, h4) { scroll-margin-block-start: var(--anchor-offset); }
+/* theme.css counts the phone's app-header in scroll-padding-top; the two add up. */
+@media (width < 48rem) {
+  html:has([data-slot="app-header"]) :is(.lw-section[id], .lw-prose :is(h2, h3, h4)) { scroll-margin-block-start: calc(var(--anchor-offset) - var(--header-h)); }
+}
 [data-ambient="off"] { --ambient-play: paused; }
 
 /* ---- Layout + type --------------------------------------------------------- */
