@@ -25,6 +25,18 @@ function PasswordInput({
   const [caps, setCaps] = React.useState(false)
   /* Read from any key, on its way up too: some systems tell of the Caps Lock key itself only then. */
   const look = (e: React.KeyboardEvent) => setCaps(e.getModifierState("CapsLock"))
+  /* While the line shows, it follows the keys of the whole page: Caps Lock can be switched off in another field.
+     A password manager sends key events that know no Caps Lock; they say nothing. */
+  React.useEffect(() => {
+    if (!caps) return
+    const follow = (e: KeyboardEvent) => { if (e.getModifierState) setCaps(e.getModifierState("CapsLock")) }
+    document.addEventListener("keydown", follow, true)
+    document.addEventListener("keyup", follow, true)
+    return () => {
+      document.removeEventListener("keydown", follow, true)
+      document.removeEventListener("keyup", follow, true)
+    }
+  }, [caps])
   /* Taken from the press, not from a ref: React 18 drops a ref on the stock InputGroup. */
   const form = React.useRef<HTMLFormElement | null>(null)
   React.useEffect(() => {
