@@ -437,14 +437,15 @@
   html {
     scrollbar-color: var(--scrollbar) transparent;
   }
-  /* A focused field scrolls clear of the bottom-nav and save-bar blocks. */
+  /* A focused field scrolls clear of the bars at the foot and the top of the page. */
   @media (width < 48rem) {
     html:has([data-slot="bottom-nav"]) {
       --bottom-nav-h: calc(3.5rem + 1px + env(safe-area-inset-bottom));
       --bottom-clear: calc(var(--bottom-nav-h) + 0.5rem);
     }
     html:has([data-slot="app-header"]) {
-      --app-header-h: 3.5rem;
+      --app-header-clear: 4rem;
+      scroll-padding-top: calc(var(--app-header-clear) + var(--notice-h, 0px));
     }
   }
   html:has([data-slot="save-bar"]) {
@@ -458,14 +459,12 @@
   }
   html:has([data-slot="notice-bar"] > [data-tone]) {
     --notice-h: 2.5rem;
+    scroll-padding-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h));
   }
   @media (width < 40rem) {
     html:has([data-slot="notice-bar"] > [data-tone]) {
       --notice-h: 3.5rem;
     }
-  }
-  html:has([data-slot="app-header"], [data-slot="notice-bar"]) {
-    scroll-padding-top: calc(var(--app-header-h, 0px) + var(--notice-h, 0px));
   }
   /* A dark panel inside a light selected row takes its own link ink. */
   .dark {

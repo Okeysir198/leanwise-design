@@ -38,9 +38,8 @@ test("notice-bar: every form of its place under the phone header compiles, and i
 
 test("theme.css keeps a focused field clear of a notice that speaks", () => {
   const css = fs.readFileSync(path.join(ROOT, "theme.css"), "utf8");
-  assert.match(css, /html:has\(\[data-slot="notice-bar"\] > \[data-tone\]\) \{\s*--notice-h: 2\.5rem;/);
-  assert.match(css, /@media \(width < 48rem\) \{[^@]*html:has\(\[data-slot="app-header"\]\) \{\s*--app-header-h: 3\.5rem;/);
-  assert.match(css, /html:has\(\[data-slot="app-header"\], \[data-slot="notice-bar"\]\) \{\s*scroll-padding-top: calc\(var\(--app-header-h, 0px\) \+ var\(--notice-h, 0px\)\);/);
+  assert.match(css, /html:has\(\[data-slot="notice-bar"\] > \[data-tone\]\) \{\s*--notice-h: 2\.5rem;\s*scroll-padding-top: calc\(var\(--app-header-clear, 0\.5rem\) \+ var\(--notice-h\)\);/);
+  assert.match(css, /@media \(width < 48rem\) \{[^@]*html:has\(\[data-slot="app-header"\]\) \{\s*--app-header-clear: 4rem;\s*scroll-padding-top: calc\(var\(--app-header-clear\) \+ var\(--notice-h, 0px\)\);/);
 });
 
 test("app-header: the way back hands the press to the app", async () => {

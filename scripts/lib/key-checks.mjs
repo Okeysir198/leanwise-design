@@ -57,9 +57,18 @@ export async function keyChecks(page) {
         return { id: document.activeElement.id, top: Math.round(document.activeElement.getBoundingClientRect().top), foot: Math.round(foot), away: document.querySelector("[data-slot=app-header]").hasAttribute("data-away") };
       });
       if (!r.away) returned++;
-      need(r.id === "r20" && r.top >= r.foot, `a focused row lies under the bars${notice ? " with a notice" : ""} (cut by ${cut}px): ${JSON.stringify(r)}`);
+      need(r.id === "r20" && r.top >= r.foot + 4, `a focused row or its ring lies under the bars${notice ? " with a notice" : ""} (cut by ${cut}px): ${JSON.stringify(r)}`);
     }
     need(returned > 0, "the header never came back, so nothing was measured");
+    /* A control of the header itself lies in the padding: focusing it must not move the page. */
+    const moved = await page.evaluate(async () => {
+      const rest = (ms) => new Promise((r) => setTimeout(r, ms));
+      scrollTo(0, 900); await rest(80); scrollTo(0, 700); await rest(300);
+      const before = scrollY;
+      document.querySelector("[data-slot=app-header] summary").focus(); await rest(120);
+      return scrollY - before;
+    });
+    need(moved === 0, `focus on the header's menu moved the page by ${moved}px`);
   }
   await page.setViewportSize(size);
   return { problems, checked };

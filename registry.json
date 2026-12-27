@@ -592,7 +592,8 @@
               "--bottom-clear": "calc(var(--bottom-nav-h) + 0.5rem)"
             },
             "html:has([data-slot=\"app-header\"])": {
-              "--app-header-h": "3.5rem"
+              "--app-header-clear": "4rem",
+              "scroll-padding-top": "calc(var(--app-header-clear) + var(--notice-h, 0px))"
             }
           },
           "html:has([data-slot=\"save-bar\"])": {
@@ -605,15 +606,13 @@
             "scroll-padding-bottom": "var(--bottom-clear, auto)"
           },
           "html:has([data-slot=\"notice-bar\"] > [data-tone])": {
-            "--notice-h": "2.5rem"
+            "--notice-h": "2.5rem",
+            "scroll-padding-top": "calc(var(--app-header-clear, 0.5rem) + var(--notice-h))"
           },
           "@media (width < 40rem)": {
             "html:has([data-slot=\"notice-bar\"] > [data-tone])": {
               "--notice-h": "3.5rem"
             }
-          },
-          "html:has([data-slot=\"app-header\"], [data-slot=\"notice-bar\"])": {
-            "scroll-padding-top": "calc(var(--app-header-h, 0px) + var(--notice-h, 0px))"
           },
           ":is(.honeycomb, main:has([data-slot=\"state-view\"][data-page]))": {
             "position": "relative"

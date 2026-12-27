@@ -384,17 +384,16 @@ export const BOTTOM_BARS = {
       "--bottom-nav-h": "calc(3.5rem + 1px + env(safe-area-inset-bottom))",
       "--bottom-clear": "calc(var(--bottom-nav-h) + 0.5rem)",
     },
-    /* Also while the header is away: scrolling up to the focused field brings it back. */
-    'html:has([data-slot="app-header"])': { "--app-header-h": "3.5rem" },
+    /* The header and room for a focus ring. Also while it is away: scrolling up to the focused field brings it back. */
+    'html:has([data-slot="app-header"])': { "--app-header-clear": "4rem", "scroll-padding-top": "calc(var(--app-header-clear) + var(--notice-h, 0px))" },
   },
   'html:has([data-slot="save-bar"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)" },
   /* Room for a refusal of three lines. */
   'html:has([data-slot="save-bar-error"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 9rem)" },
   'html:has([data-slot="bottom-nav"], [data-slot="save-bar"])': { "scroll-padding-bottom": "var(--bottom-clear, auto)" },
   /* The notice-bar stands under a header, so the two heights add up. Two lines on a phone. */
-  'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "2.5rem" },
+  'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "2.5rem", "scroll-padding-top": "calc(var(--app-header-clear, 0.5rem) + var(--notice-h))" },
   "@media (width < 40rem)": { 'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "3.5rem" } },
-  'html:has([data-slot="app-header"], [data-slot="notice-bar"])': { "scroll-padding-top": "calc(var(--app-header-h, 0px) + var(--notice-h, 0px))" },
 };
 
 /* A table that reads as a list of cards where its own place is narrower than 40rem, on a phone, beside a
@@ -570,7 +569,7 @@ ${decl(typeScale)}
   html {
     scrollbar-color: var(--scrollbar) transparent;
   }
-  /* A focused field scrolls clear of the bottom-nav and save-bar blocks. */
+  /* A focused field scrolls clear of the bars at the foot and the top of the page. */
 ${css(BOTTOM_BARS, "  ")}
   /* A dark panel inside a light selected row takes its own link ink. */
 ${css(DARK_INK_RESET, "  ")}
