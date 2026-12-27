@@ -1196,7 +1196,7 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 .lw-film-chapter { gap: 0.125rem; padding: 0.5rem 0.75rem; }
 .lw-film-chapter .lw-story-num { font-size: var(--text-sm, 0.875rem); }
 .lw-film-chapter .lw-story-text { font-size: var(--text-sm, 0.875rem); font-weight: 600; }
-/* Jumps (some groups unlisted): the listed groups are buttons in one row with the bar, as the old /about film drew them; they take their own row on a narrow page. */
+/* Jumps (some groups unlisted): the listed groups are buttons in one row with the bar; they take their own row on a narrow page. */
 .lw-film-controls[data-jumps] { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
 .lw-film-controls[data-jumps] > .lw-film-bar { flex: 1 1 16rem; }
 .lw-film-controls[data-jumps] > .lw-film-chapters { display: flex; flex: 0 1 auto; gap: 0.5rem; max-width: 100%; }
@@ -1251,7 +1251,6 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
   align-self: flex-end; max-width: 90%; margin: 0; padding: 0.5em 0.9em; border-radius: var(--radius);
   background: var(--accent); color: var(--accent-foreground);
 }
-/* A dialog over the window: the panes behind it are dimmed. */
 .lw-app-page {
   flex: 1; margin: 0.77em; padding: 0.92em; border: 1px solid var(--border); border-radius: 4px; background: var(--background); overflow: hidden;
 }
@@ -1259,7 +1258,6 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
 .lw-app-page > i { display: block; height: 0.4em; margin: 0.55em 0; border-radius: 2px; background: var(--muted); }
 .lw-app-page > i:nth-of-type(2n) { width: 82%; }
 .lw-app-page > i:nth-of-type(3n) { width: 64%; }
-/* A page being read: a line sweeps down it while its chapter plays. Decoration only. */
 
 @container (min-width: 880px) {
   .lw-film-world { padding: 0.92em 1.85em 0; font-size: clamp(12px, 100cqw / 73.85, 15px); }

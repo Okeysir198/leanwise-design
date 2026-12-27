@@ -614,7 +614,7 @@ JavaScript. Draw frames with `lw-story-row` (`data-tone="brand"|"danger"`, `data
 ```
 
 An app that shows only a header, the brand and its own pages imports `site.css` in its place. It holds the site chrome with
-`lw-announce` and `lw-footer`, `lw-container`, `lw-section*`, the display type, `lw-eyebrow`, `lw-lead`, `lw-prose`,
+`lw-announce` and `lw-footer`, `lw-container`, `lw-section`, the display type, `lw-eyebrow`, `lw-lead`, `lw-prose`,
 `lw-chip` and the shared variables. Everything else in the table below needs `marketing.css`.
 
 | Classes | For |
@@ -628,7 +628,7 @@ An app that shows only a header, the brand and its own pages imports `site.css` 
 | `lw-features`, `lw-feature`, `lw-steps`, `lw-step` | Feature grids and flows |
 | `lw-card-lit` (+ `is-static`, `lw-lit-icon`, `useSpotlight`) | A card with a lit top edge, a corner glow and a pointer spotlight |
 | `lw-form-calm` | Calm form fields (card in light, page in dark) and 44px controls |
-| `lw-plan`, `lw-plan-featured`, `lw-compare` | Pricing and comparison |
+| `lw-plan`, `lw-plan-featured`, `lw-compare` | Pricing (cards for your own grid) and comparison |
 | `lw-stat-row` (+ `is-centered`), `lw-logo-rail` (+ `is-interactive`), `lw-quote`, `lw-media-plate`, `lw-prose` | Proof and content |
 | `lw-footer` | Footer |
 | `lw-reveal`, `lw-reveal-group`, `lw-settle` (scale only) | Scroll reveal, CSS only |
