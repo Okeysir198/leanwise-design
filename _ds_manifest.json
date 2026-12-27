@@ -1450,6 +1450,18 @@
       "sourcePath": "registry/blocks/login-card.tsx"
     },
     {
+      "name": "NoticeBar",
+      "sourcePath": "registry/blocks/notice-bar.tsx"
+    },
+    {
+      "name": "OfflineBar",
+      "sourcePath": "registry/blocks/notice-bar.tsx"
+    },
+    {
+      "name": "useOnline",
+      "sourcePath": "registry/blocks/notice-bar.tsx"
+    },
+    {
       "name": "PasswordInput",
       "sourcePath": "registry/blocks/password-input.tsx"
     },
@@ -1842,6 +1854,13 @@
       "viewport": "1200x900",
       "subtitle": "SiteHeader (no-JS <details> nav), ThemeToggle, wrapping lw-chip status tones, sticky SectionNav",
       "name": "Marketing chrome"
+    },
+    {
+      "path": "preview/cards/notice-bar-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x760",
+      "subtitle": "NoticeBar as the notice of an AppShell on a phone, under the AppHeader with its way back; the three tones",
+      "name": "Notice bar"
     },
     {
       "path": "preview/cards/people-list-375.card.html",

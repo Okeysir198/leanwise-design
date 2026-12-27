@@ -135,7 +135,7 @@ const Status = ({ status }: { status?: SiteHeaderStatus }) =>
    every width. `linkAs` renders every link, so a router's Link can take over: it receives
    href, className, aria-current and children. A current #hash item is
    aria-current="location", as in SectionNav; a route item is "page".
-   Styled by marketing.css (.lw-site-*). */
+   Styled by site.css (.lw-site-*), or by marketing.css, which holds the same. */
 function SiteHeader({
   brand,
   items,

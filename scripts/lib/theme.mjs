@@ -373,7 +373,7 @@ const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => {
   return `${r.why ? `/* ${r.why} */\n` : ""}${ats.map((at, i) => `${pads[i]}${at} {\n`).join("")}${ruleCss(r, "  ".repeat(ats.length))}${pads.reverse().map((pad) => `${pad}}\n`).join("")}`;
 }).join("\n");
 
-/* The bars of the bottom-nav and save-bar blocks cover the foot of the page. --bottom-nav-h is
+/* The bars of the bottom-nav and save-bar blocks cover the foot of the page, the notice-bar its top. --bottom-nav-h is
    the nav's height (save-bar sits on it); --bottom-clear is what a focused field must scroll
    clear of, read by html here and by an inner scroller as scroll-pb-(--bottom-clear). In
    @layer base, so a page's own value wins. The save-bar rule comes second: it counts the nav in. */
@@ -389,6 +389,9 @@ export const BOTTOM_BARS = {
   /* Room for a refusal of three lines. */
   'html:has([data-slot="save-bar-error"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 9rem)" },
   'html:has([data-slot="bottom-nav"], [data-slot="save-bar"])': { "scroll-padding-bottom": "var(--bottom-clear, auto)" },
+  /* The notice-bar stands under a header, so its height comes on top of --anchor-offset. Two lines on a phone. */
+  'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "2.5rem", "scroll-padding-top": "var(--notice-h)" },
+  "@media (width < 40rem)": { 'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "3.5rem" } },
 };
 
 /* A table that reads as a list of cards where its own place is narrower than 40rem, on a phone, beside a

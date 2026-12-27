@@ -601,6 +601,15 @@
           "html:has([data-slot=\"bottom-nav\"], [data-slot=\"save-bar\"])": {
             "scroll-padding-bottom": "var(--bottom-clear, auto)"
           },
+          "html:has([data-slot=\"notice-bar\"] > [data-tone])": {
+            "--notice-h": "2.5rem",
+            "scroll-padding-top": "var(--notice-h)"
+          },
+          "@media (width < 40rem)": {
+            "html:has([data-slot=\"notice-bar\"] > [data-tone])": {
+              "--notice-h": "3.5rem"
+            }
+          },
           ":is(.honeycomb, main:has([data-slot=\"state-view\"][data-page]))": {
             "position": "relative"
           },
@@ -1064,6 +1073,23 @@
       ]
     },
     {
+      "name": "notice-bar",
+      "type": "registry:block",
+      "title": "Notice bar",
+      "description": "One line across the page for a state the whole app is in, read out when it comes and at the top while the page scrolls; OfflineBar shows it while the connection is gone. The `notice` of an app-shell.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/notice-bar.tsx",
+          "type": "registry:component",
+          "target": "components/notice-bar.tsx"
+        }
+      ]
+    },
+    {
       "name": "save-bar",
       "type": "registry:block",
       "title": "Save bar",
@@ -1138,7 +1164,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.8.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -1156,7 +1182,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.8.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -1190,7 +1216,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.8.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.0"
       ],
       "registryDependencies": [
         "button"
@@ -1209,7 +1235,7 @@
       "title": "Theme menu",
       "description": "The theme as one row of a user-menu or any DropdownMenu: it names the choice in force and opens to light, dark and system, on useTheme from @leanwise/design/hooks.",
       "dependencies": [
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.8.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.0"
       ],
       "registryDependencies": [
         "dropdown-menu",
@@ -1227,7 +1253,7 @@
       "name": "site-header",
       "type": "registry:block",
       "title": "Site header",
-      "description": "Marketing header that works with JavaScript off: nav groups open native <details> panels of link cards (image, icon, status, description, featured column, footer link); below 1024px a <details> menu opens a sheet over a dimmed page with menuFooter at its foot; actions and the CTA stay at every width; links render through linkAs. Styled by marketing.css.",
+      "description": "Marketing header that works with JavaScript off: nav groups open native <details> panels of link cards (image, icon, status, description, featured column, footer link); below 1024px a <details> menu opens a sheet over a dimmed page with menuFooter at its foot; actions and the CTA stay at every width; links render through linkAs. Styled by site.css, or marketing.css.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1490,7 +1516,7 @@
       "name": "app-header",
       "type": "registry:block",
       "title": "App header",
-      "description": "An app's header on a phone: one bar with the brand, the page's title or the way back, one action, and a full-screen native <details> menu with the person, the pages and a footer. It steps aside while the page scrolls down. Styled by marketing.css.",
+      "description": "An app's header on a phone: one bar with the brand, the page's title or the way back, one action, and a full-screen native <details> menu with the person, the pages and a footer. It steps aside while the page scrolls down. Styled by site.css, or marketing.css.",
       "dependencies": [
         "lucide-react"
       ],

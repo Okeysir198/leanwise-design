@@ -23,8 +23,19 @@ function PasswordInput({
 }: Omit<React.ComponentProps<typeof InputGroupInput>, "type"> & { showLabel?: string; hideLabel?: string; capsLabel?: string }) {
   const [shown, setShown] = React.useState(false)
   const [caps, setCaps] = React.useState(false)
-  /* Read from any key, on its way up too: some systems tell of the Caps Lock key itself only then. */
-  const look = (e: React.KeyboardEvent) => setCaps(e.getModifierState("CapsLock"))
+  /* Read from any key, on its way up too: some systems tell of the Caps Lock key itself only then.
+     A password manager sends key events that know no Caps Lock; they say nothing. */
+  const look = (e: { getModifierState?: (key: string) => boolean }) => { if (e.getModifierState) setCaps(e.getModifierState("CapsLock")) }
+  /* While the line shows, it follows the keys of the whole page: Caps Lock can be switched off in another field. */
+  React.useEffect(() => {
+    if (!caps) return
+    document.addEventListener("keydown", look, true)
+    document.addEventListener("keyup", look, true)
+    return () => {
+      document.removeEventListener("keydown", look, true)
+      document.removeEventListener("keyup", look, true)
+    }
+  }, [caps])
   /* Taken from the press, not from a ref: React 18 drops a ref on the stock InputGroup. */
   const form = React.useRef<HTMLFormElement | null>(null)
   React.useEffect(() => {
@@ -38,7 +49,7 @@ function PasswordInput({
   return (
     <>
       <InputGroup data-disabled={disabled || undefined} className={className}>
-        <InputGroupInput type={shown ? "text" : "password"} autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} disabled={disabled} onKeyDown={(e) => { look(e); onKeyDown?.(e) }} onKeyUp={(e) => { look(e); onKeyUp?.(e) }} {...props} />
+        <InputGroupInput type={shown ? "text" : "password"} autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} disabled={disabled} onKeyDown={(e) => { look(e.nativeEvent); onKeyDown?.(e) }} onKeyUp={(e) => { look(e.nativeEvent); onKeyUp?.(e) }} {...props} />
         <InputGroupAddon align="inline-end">
           <InputGroupButton size="icon-xs" aria-label={label} title={label} disabled={disabled} onPointerDown={(e) => e.preventDefault()} onClick={(e) => { form.current = e.currentTarget.form; setShown(!shown) }}>
             {shown ? <EyeOffIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}

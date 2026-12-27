@@ -25,6 +25,7 @@ blocks, so every LeanWise app looks like one product without anyone forking a co
 | `theme-strict.css` | `theme.css` with the stock Tailwind palette cleared, so `bg-emerald-500` compiles to nothing |
 | `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the [blocks](#blocks) |
 | `marketing.css` | Plain-CSS layer for marketing sites and the story/film blocks, over theme variables only |
+| `site.css` | The part of `marketing.css` an app needs: header, brand, chip and page layout, a quarter of the size. Import one of the two, never both |
 | `fonts.css`, `fonts/` | Geist + Geist Mono, self-hosted, Vietnamese subsets included |
 | `assets/` | Logo mark, lockups, favicon, hero artwork, and the Google and Microsoft marks for a sign-in button |
 | `brand` | `brandVars(hex, scheme)`: per-tenant theming |
@@ -59,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.8.0
+npm i github:Okeysir198/leanwise-design#v8.9.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -68,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.8.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.9.0/r/{name}.json"
   }
 }
 ```
@@ -314,12 +315,12 @@ a chip or a small inner tile `rounded-md`. People (Avatar) and switches stay rou
 ## Blocks
 
 Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt** are styled by
-`marketing.css`, so import it too.
+`marketing.css`, so import it too; `site-header` and `app-header` need only the smaller `site.css`.
 
 | Block | What it is |
 |---|---|
-| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; between `md` and `lg` the sidebar starts folded and opens over the page (`open` and `onOpenChange` are about `lg` and up); `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language; `at`, the page's address, for pages that share one nav item |
-| `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md` |
+| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; between `md` and `lg` the sidebar starts folded and opens over the page (`open` and `onOpenChange` are about `lg` and up); `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language; `at`, the page's address, for pages that share one nav item; `notice` takes a `notice-bar` |
+| `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md`; `back.onClick` lets the app go back itself |
 | `company-label` | Which company the person works in, at the top of the `user-menu` or on an invitation |
 | `people-list` | The page of who works in the company: invite, change a role, remove, withdraw an invitation ([People and company](#people-and-company)) |
 | `company-settings` | The company's own page: `CompanySettings` (name, tax code, customer number) and `CloseAccount` |
@@ -334,6 +335,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
 | `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |
 | `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it; a line under the field while Caps Lock is on (`capsLabel`), so its parent is a `Field` or a `flex flex-col gap-*` |
+| `notice-bar` | One line under the header for a state the whole app is in: `NoticeBar` with `tone` and `action`, `OfflineBar` while the connection is gone, `useOnline`; pass it to `app-shell` as `notice` |
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes; `error` says why a save was refused |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
 | `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel; `corner` and `footer` slots |
@@ -612,6 +614,10 @@ JavaScript. Draw frames with `lw-story-row` (`data-tone="brand"|"danger"`, `data
 @import "@leanwise/design/marketing.css";
 ```
 
+An app that shows only a header, the brand and its own pages imports `site.css` in its place. It holds the site chrome with
+`lw-announce`, `lw-footer` and `lw-cookie`, `lw-container`, `lw-section*`, the display type, `lw-eyebrow`, `lw-lead`, `lw-prose`,
+`lw-chip` and the shared variables. Everything else in the table below needs `marketing.css`.
+
 | Classes | For |
 |---|---|
 | `lw-container`, `lw-section`, `lw-section-head`, `lw-section-muted` | Page rhythm |
@@ -640,7 +646,7 @@ JavaScript. Draw frames with `lw-story-row` (`data-tone="brand"|"danger"`, `data
   `.lw-section[id]` and `.lw-prose` headings, so a `#fragment` lands below the sticky header.
   Re-point `--header-h` if your header is taller (e.g. with `.lw-announce`), give any other anchor
   target `scroll-margin-block-start: var(--anchor-offset)`, and do not also set
-  `scroll-padding-top` on `html`: the two add up.
+  `scroll-padding-top` on `html`: the two add up. A `notice-bar` sets it while it speaks, because it stands below the header.
 - **Fitted titles.** `lw-display-fit` (with `lw-display`) sets each `<br>`-separated line of a
   title to fill its container without wrapping, once the container is at least 40rem wide;
   narrower, it is the plain `lw-display` size and wraps. Set `--fit-em` to the longest line's width

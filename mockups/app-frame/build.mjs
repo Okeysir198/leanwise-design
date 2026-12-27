@@ -34,7 +34,7 @@ const entry = `@import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "${at("theme.css")}";
-@import "${at("marketing.css")}";
+@import "${at("site.css")}";
 /* A phone draws no scrollbar beside the page; the 390px frame should not either. */
 @media (width < 30rem) { html { scrollbar-width: none; } }
 @utility headline {

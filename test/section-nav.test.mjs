@@ -30,5 +30,5 @@ test("sticky pins the rail at --anchor-offset, off by default", async () => {
   assert.ok(!cls(await renderNav(items)).includes("sticky"));
   const sticky = cls(await renderBlock("registry/blocks/section-nav.tsx", "SectionNav", { items, sticky: true }));
   assert.ok(sticky.includes("sticky"));
-  assert.ok(sticky.some((c) => /^top-\(--anchor-offset(,.+)?\)$/.test(c)), `no top from --anchor-offset in ${sticky.join(" ")}`);
+  assert.ok(sticky.some((c) => c === "top-[calc(var(--anchor-offset,0px)+var(--notice-h,0px))]"), `no top from --anchor-offset in ${sticky.join(" ")}`);
 });

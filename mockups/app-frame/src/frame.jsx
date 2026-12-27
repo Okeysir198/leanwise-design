@@ -7,6 +7,7 @@ import { BottomNav } from "@/blocks/bottom-nav"
 import { HexMark } from "@/blocks/hex-board"
 import { InfoCard } from "@/blocks/info-card"
 import { FeatureCard, HexGauge, Meter, StatCard, StatChange } from "@/blocks/stat-card"
+import { OfflineBar } from "@/blocks/notice-bar"
 import { StateView } from "@/blocks/state-view"
 import { Timeline } from "@/blocks/timeline"
 import { UserLabel, UserMenu } from "@/blocks/user-menu"
@@ -353,10 +354,12 @@ export function Frame() {
   const asked = s.page ?? (["reports", "people", "settings", "buttons", "cards"].includes(s.screen) ? s.screen : null)
   const page = asked && (rowOf(app, asked) || asked === "action" || ["buttons", "cards"].includes(asked) || asked === "account" || app.pages.some((p) => p.id === asked)) ? asked : app.pages[0].id
   const tabs = s.tabs ? app.pages.filter((p) => p.tab) : []
+  const offline = t("No connection. Your work is kept on this device.", "Mất kết nối. Dữ liệu vẫn lưu trên máy này.")
   if (phone) {
     return (
       <>
         <PhoneHeader app={app} page={page} />
+        <OfflineBar>{offline}</OfflineBar>
         <main className={`flex min-h-[calc(100svh-3.5rem-1px)] flex-col gap-3 px-4 pt-4 ${tabs.length ? "pb-[calc(var(--bottom-nav-h)+0.75rem)]" : "pb-4"}`}><Content app={app} page={page} /></main>
         {tabs.length ? (
           <BottomNav aria-label={t("Daily pages", "Trang dùng hằng ngày")} items={tabs.map((p) => ({ title: x(p.short ?? p.title), href: `#${p.id}`, icon: p.icon, current: p.id === page }))} />
@@ -370,6 +373,7 @@ export function Frame() {
       brand={<Brand name={app.name} className="px-2 py-2 [--site-brand-h:1.75rem]" />}
       nav={[{ items: app.pages.map((p) => ({ title: x(p.title), url: `#${p.id}`, icon: p.icon, isActive: p.id === page, badge: s.company ? undefined : p.badge })) }]}
       footer={<Person />}
+      notice={<OfflineBar>{offline}</OfflineBar>}
       toggleLabel={t("Fold or open the menu", "Thu gọn hoặc mở menu")}
       breadcrumb={rowOf(app, page) ? <Trail app={app} page={page} /> : <span className="text-sm font-semibold">{current ? x(current.title) : ["buttons", "cards"].includes(page) ? titleOf(app, page, t, x) : null}</span>}
       actions={<Button className={CTA} onClick={() => send({ page: "action", screen: "home" })}><app.action.icon data-icon="inline-start" />{x(app.action.label)}</Button>}

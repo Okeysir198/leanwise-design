@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildThemeCss } from "./lib/theme.mjs";
+import { buildSiteCss } from "./lib/site-css.mjs";
 import { buildTokensJson } from "./lib/tokens-json.mjs";
 import { registryOutputs } from "./lib/registry.mjs";
 import { buildPreview } from "./lib/bundle.mjs";
@@ -14,6 +15,7 @@ const check = process.argv.includes("--check");
 const outputs = {
   "theme.css": buildThemeCss,
   "theme-strict.css": () => buildThemeCss({ strict: true }),
+  "site.css": () => buildSiteCss(fs.readFileSync(path.join(ROOT, "marketing.css"), "utf8")),
   "tokens.json": buildTokensJson,
   ...registryOutputs(ROOT),
 };
