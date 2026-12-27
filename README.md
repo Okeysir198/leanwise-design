@@ -25,6 +25,7 @@ blocks, so every LeanWise app looks like one product without anyone forking a co
 | `theme-strict.css` | `theme.css` with the stock Tailwind palette cleared, so `bg-emerald-500` compiles to nothing |
 | `r/*.json`, `registry.json` | The shadcn registry: `leanwise-theme`, `leanwise-font`, `leanwise-font-mono`, `leanwise-base`, and the [blocks](#blocks) |
 | `marketing.css` | Plain-CSS layer for marketing sites and the story/film blocks, over theme variables only |
+| `site.css` | The part of `marketing.css` an app needs: header, brand, chip and page layout, a quarter of the size. Import one of the two, never both |
 | `fonts.css`, `fonts/` | Geist + Geist Mono, self-hosted, Vietnamese subsets included |
 | `assets/` | Logo mark, lockups, favicon, hero artwork, and the Google and Microsoft marks for a sign-in button |
 | `brand` | `brandVars(hex, scheme)`: per-tenant theming |
@@ -314,7 +315,7 @@ a chip or a small inner tile `rounded-md`. People (Avatar) and switches stay rou
 ## Blocks
 
 Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt** are styled by
-`marketing.css`, so import it too.
+`marketing.css`, so import it too; `site-header` and `app-header` need only the smaller `site.css`.
 
 | Block | What it is |
 |---|---|
@@ -611,6 +612,10 @@ JavaScript. Draw frames with `lw-story-row` (`data-tone="brand"|"danger"`, `data
 @import "@leanwise/design/theme.css";
 @import "@leanwise/design/marketing.css";
 ```
+
+An app that shows only a header, the brand and its own pages imports `site.css` in its place. It holds the site chrome with
+`lw-announce`, `lw-footer` and `lw-cookie`, `lw-container`, `lw-section*`, the display type, `lw-eyebrow`, `lw-lead`, `lw-prose`,
+`lw-chip` and the shared variables. Everything else in the table below needs `marketing.css`.
 
 | Classes | For |
 |---|---|

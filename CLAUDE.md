@@ -61,7 +61,7 @@ scripts/lib/           oklch, theme (theme.css), tokens-json, registry (r/), bun
                        focus-clip (the in-page probe shared by `check focus` and the bin)
 theme.css theme-strict.css tokens.json   GENERATED (theme-strict = theme without stock fallbacks; README)
 registry/ registry.json r/   shadcn registry source and its built items
-marketing.css          plain-CSS marketing layer over theme variables
+marketing.css          plain-CSS marketing layer over theme variables; site.css = its header and layout parts, GENERATED (scripts/lib/site-css.mjs)
 fonts.css fonts/ assets/   Geist, logo and artwork
 brand.js hooks.js      brandVars(hex, scheme); useTheme, useReducedMotion, useSpotlight, useCountUp,
                        usePlayerClock, THEME_KEY

@@ -52,7 +52,7 @@ function useStepAside(ref: React.RefObject<HTMLElement | null>, menu: React.RefO
    `title` is hidden from a screen reader: keep the page's own <h1>, `max-md:sr-only`.
    From md up AppShell takes over: pass this as its `phoneHeader`. The menu is a native
    <details>, so it opens before any script; `closeKey` (the path) closes it after a client-side
-   navigation. Styled by marketing.css. */
+   navigation. Styled by site.css, or by marketing.css. */
 function AppHeader({
   brand, title, back, action, account, items, footer, menuLabel = "Menu", navLabel = "Main",
   linkAs: Link = "a", closeKey, open, onOpenChange, className, ...props

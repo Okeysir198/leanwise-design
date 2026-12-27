@@ -8,7 +8,7 @@ type SectionNavItem = { title: string; href: string; current?: boolean }
    the current section marked by a brand segment. Lighter than the app sidebar.
    A #hash item is a place on this page, so it is aria-current="location"; "page"
    would claim it points at the page the reader is on. A route item stays "page".
-   `sticky` pins the rail --anchor-offset below the top (marketing.css sets it under the
+   `sticky` pins the rail --anchor-offset below the top (site.css and marketing.css set it under the
    sticky header; 0 without it), the same line a #fragment lands on. */
 function SectionNav({
   items,

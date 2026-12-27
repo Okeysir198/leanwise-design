@@ -152,7 +152,9 @@ function componentReadme(c, text, source, items) {
     `# ${c.name}`, text, "## Install", `\`\`\`bash\nnpx shadcn add ${block ? "@leanwise/" : ""}${id}\n\`\`\``,
     ...(parts.length ? ["## Parts", `${parts.map((n) => `\`${n}\``).join(", ")}.`] : []),
     ...(item ? ["## What it does", item.description] : []),
-    ...(item && /marketing\.css/.test(item.description) ? ["Import `@leanwise/design/marketing.css` as well."] : []),
+    ...(item && /marketing\.css/.test(item.description) ? [/site\.css/.test(item.description)
+      ? "Import `@leanwise/design/site.css` as well, or `marketing.css` if the app also uses its other sections; never both."
+      : "Import `@leanwise/design/marketing.css` as well."] : []),
     block ? "The app provides the data and every word; the block sends nothing itself."
       : "This is the stock shadcn component, unmodified. The theme gives it the LeanWise look: never edit the component to brand it.",
   ].join("\n\n") + "\n";

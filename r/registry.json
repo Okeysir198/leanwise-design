@@ -1227,7 +1227,7 @@
       "name": "site-header",
       "type": "registry:block",
       "title": "Site header",
-      "description": "Marketing header that works with JavaScript off: nav groups open native <details> panels of link cards (image, icon, status, description, featured column, footer link); below 1024px a <details> menu opens a sheet over a dimmed page with menuFooter at its foot; actions and the CTA stay at every width; links render through linkAs. Styled by marketing.css.",
+      "description": "Marketing header that works with JavaScript off: nav groups open native <details> panels of link cards (image, icon, status, description, featured column, footer link); below 1024px a <details> menu opens a sheet over a dimmed page with menuFooter at its foot; actions and the CTA stay at every width; links render through linkAs. Styled by site.css, or marketing.css.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1490,7 +1490,7 @@
       "name": "app-header",
       "type": "registry:block",
       "title": "App header",
-      "description": "An app's header on a phone: one bar with the brand, the page's title or the way back, one action, and a full-screen native <details> menu with the person, the pages and a footer. It steps aside while the page scrolls down. Styled by marketing.css.",
+      "description": "An app's header on a phone: one bar with the brand, the page's title or the way back, one action, and a full-screen native <details> menu with the person, the pages and a footer. It steps aside while the page scrolls down. Styled by site.css, or marketing.css.",
       "dependencies": [
         "lucide-react"
       ],
