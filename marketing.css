@@ -38,9 +38,9 @@
 }
 [data-ambient="on"] { --ambient-play: running; }
 
-/* Without this a #fragment lands its heading under the sticky header. --app-header-clear is what theme.css
-   already counts in scroll-padding-top under a phone's app-header; the two add up. */
-.lw-section[id], .lw-prose :is(h2, h3, h4) { scroll-margin-block-start: calc(var(--anchor-offset) - var(--app-header-clear, 0px)); }
+/* Without this a #fragment lands its heading under the sticky header. --notice-h is the notice-bar's
+   height while it speaks. */
+.lw-section[id], .lw-prose :is(h2, h3, h4) { scroll-margin-block-start: calc(var(--anchor-offset) + var(--notice-h, 0px)); }
 [data-ambient="off"] { --ambient-play: paused; }
 
 /* ---- Layout + type --------------------------------------------------------- */

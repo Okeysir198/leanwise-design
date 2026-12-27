@@ -38,8 +38,10 @@ test("notice-bar: every form of its place under the phone header compiles, and i
 
 test("theme.css keeps a focused field clear of a notice that speaks", () => {
   const css = fs.readFileSync(path.join(ROOT, "theme.css"), "utf8");
-  assert.match(css, /html:has\(\[data-slot="notice-bar"\] > \[data-tone\]\) \{\s*--notice-h: 2\.5rem;\s*scroll-padding-top: calc\(var\(--app-header-clear, 0\.5rem\) \+ var\(--notice-h\)\);/);
-  assert.match(css, /@media \(width < 48rem\) \{[^@]*html:has\(\[data-slot="app-header"\]\) \{\s*--app-header-clear: 4rem;\s*scroll-padding-top: calc\(var\(--app-header-clear\) \+ var\(--notice-h, 0px\)\);/);
+  const room = /:focus-visible:not\(\[data-slot="app-header"\] \*, \[data-slot="notice-bar"\] \*, \[role="dialog"\] \*\) \{\s*scroll-margin-top: calc\(var\(--app-header-clear, 0\.5rem\) \+ var\(--notice-h, 0px\)\);/.source;
+  assert.match(css, new RegExp(/html:has\(\[data-slot="notice-bar"\] > \[data-tone\]\) /.source + room));
+  assert.match(css, new RegExp(/@media \(width < 48rem\) \{[^@]*html:has\(\[data-slot="app-header"\]\) \{\s*--app-header-clear: 4rem;\s*\}\s*html:has\(\[data-slot="app-header"\]\) /.source + room));
+  assert.doesNotMatch(css, /html[^{}]*\{[^}]*scroll-padding-top: (?!auto)/, "focus on a control of the bar would move the page");
 });
 
 test("app-header: the way back hands the press to the app", async () => {

@@ -377,6 +377,10 @@ const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => {
    the nav's height (save-bar sits on it); --bottom-clear is what a focused field must scroll
    clear of, read by html here and by an inner scroller as scroll-pb-(--bottom-clear). In
    @layer base, so a page's own value wins. The save-bar rule comes second: it counts the nav in. */
+/* At the top the room is a margin of the focused control, never scroll-padding of the page: a control
+   of the bar itself would lie in that padding, and its focus would move the page. */
+const BELOW_BARS = ':focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [role="dialog"] *)';
+const ROOM_ABOVE = { "scroll-margin-top": "calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px))" };
 export const BOTTOM_BARS = {
   /* The media query is outermost: the shadcn CLI drops one nested inside a selector. */
   "@media (width < 48rem)": {
@@ -385,14 +389,17 @@ export const BOTTOM_BARS = {
       "--bottom-clear": "calc(var(--bottom-nav-h) + 0.5rem)",
     },
     /* The header and room for a focus ring. Also while it is away: scrolling up to the focused field brings it back. */
-    'html:has([data-slot="app-header"])': { "--app-header-clear": "4rem", "scroll-padding-top": "calc(var(--app-header-clear) + var(--notice-h, 0px))" },
+    'html:has([data-slot="app-header"])': { "--app-header-clear": "4rem" },
+    [`html:has([data-slot="app-header"]) ${BELOW_BARS}`]: ROOM_ABOVE,
   },
   'html:has([data-slot="save-bar"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)" },
   /* Room for a refusal of three lines. */
   'html:has([data-slot="save-bar-error"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 9rem)" },
   'html:has([data-slot="bottom-nav"], [data-slot="save-bar"])': { "scroll-padding-bottom": "var(--bottom-clear, auto)" },
-  /* The notice-bar stands under a header, so the two heights add up. Two lines on a phone. */
-  'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "2.5rem", "scroll-padding-top": "calc(var(--app-header-clear, 0.5rem) + var(--notice-h))" },
+  /* The notice-bar stands under a header, so the two heights add up. Two lines on a phone.
+     `auto`: see ROOM_ABOVE; stated, so a theme installed as a copy holds no padding either. */
+  'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "2.5rem", "scroll-padding-top": "auto" },
+  [`html:has([data-slot="notice-bar"] > [data-tone]) ${BELOW_BARS}`]: ROOM_ABOVE,
   "@media (width < 40rem)": { 'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "3.5rem" } },
 };
 

@@ -437,7 +437,9 @@
     }
     html:has([data-slot="app-header"]) {
       --app-header-clear: 4rem;
-      scroll-padding-top: calc(var(--app-header-clear) + var(--notice-h, 0px));
+    }
+    html:has([data-slot="app-header"]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [role="dialog"] *) {
+      scroll-margin-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px));
     }
   }
   html:has([data-slot="save-bar"]) {
@@ -451,7 +453,10 @@
   }
   html:has([data-slot="notice-bar"] > [data-tone]) {
     --notice-h: 2.5rem;
-    scroll-padding-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h));
+    scroll-padding-top: auto;
+  }
+  html:has([data-slot="notice-bar"] > [data-tone]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [role="dialog"] *) {
+    scroll-margin-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px));
   }
   @media (width < 40rem) {
     html:has([data-slot="notice-bar"] > [data-tone]) {

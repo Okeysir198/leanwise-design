@@ -23,9 +23,10 @@ export async function keyChecks(page) {
   }, [id, caps]);
   for (const [id, caps, lines, what] of [
     ["a", true, "true,false", "Caps Lock on shows the line of that field"],
-    ["a", null, "true,false", "a key event that knows no Caps Lock leaves the line"],
     ["b", true, "true,true", "the second field shows its own line too"],
     ["b", false, "false,false", "Caps Lock off in one field clears the line of both"],
+    ["a", true, "true,false", "Caps Lock on again shows the line again"],
+    ["a", null, "true,false", "a key event that knows no Caps Lock leaves the line"],
   ]) {
     const seen = await press(id, caps);
     need(seen === lines, `${what}: expected ${lines}, saw ${seen}`);
@@ -60,7 +61,7 @@ export async function keyChecks(page) {
       need(r.id === "r20" && r.top >= r.foot + 4, `a focused row or its ring lies under the bars${notice ? " with a notice" : ""} (cut by ${cut}px): ${JSON.stringify(r)}`);
     }
     need(returned > 0, "the header never came back, so nothing was measured");
-    /* A control of the header itself lies in the padding: focusing it must not move the page. */
+    /* A control of the header itself keeps its place: focusing it must not move the page. */
     const moved = await page.evaluate(async () => {
       const rest = (ms) => new Promise((r) => setTimeout(r, ms));
       scrollTo(0, 900); await rest(80); scrollTo(0, 700); await rest(300);
