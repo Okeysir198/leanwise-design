@@ -1,5 +1,13 @@
 # Look back
 
+## 2026-12-27: v8.9.0 (one line for the whole app, `site.css`)
+
+- **Helped:** the fresh reviewer read what else on a page is sticky or lifted. Card buttons slid over the notice and a keyboard stop could hide under it; 313 passing tests and a first browser test on a short page had shown neither. The second test used a low window, so that the page really scrolled.
+- **Helped:** two apps had each built the same offline line. Reading the apps' own components finds a missing part before anyone asks for it.
+- **Helped:** the release check ran on a fast machine in 43 seconds in place of 7 minutes. A result that quick was read log by log before it was believed.
+- **Nearly wrong:** a script that removes unused CSS also took two rules that share a selector with a used class. Comparing the old and the new sheet rule by rule found them.
+- **Next:** a test for key events (#64). Not tested: a screen reader, a real iPhone or iPad.
+
 ## 2026-12-27: v8.8.0 (points the apps reported)
 
 - **Helped:** the reviewer asked what happens between pressing and releasing the mouse. A line that vanished on blur moved the button away, and 306 passing tests had not shown it.
