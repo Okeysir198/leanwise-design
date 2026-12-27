@@ -284,7 +284,7 @@ test("sign-in-form: while the request runs, no link leads away from it", async (
 
 test("sign-in-form: a press on a link is stopped only while the form is busy, and the app gets the event", async () => {
   let Action;
-  await renderTree("registry/blocks/sign-in-form.tsx", (M) => { Action = M.Action; return null; });
+  await renderTree("registry/blocks/sign-in-form.tsx", (M) => { Action = M.SignInAction; return null; });
   const press = (disabled) => {
     const seen = [], event = { prevented: false, preventDefault() { this.prevented = true; } };
     Action({ action: { label: "A", href: "/auth/a", onClick: (e) => seen.push(e) }, variant: "outline", className: "", disabled }).props.onClick(event);

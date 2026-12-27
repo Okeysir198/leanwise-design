@@ -600,8 +600,7 @@ JavaScript. Draw frames with `lw-story-row` (`data-tone="brand"|"danger"`, `data
   landscape from 880px of stage, below that a portrait stage shows the pane marked `data-narrow`.
   Heights are minimums, so a longer translation grows the window instead of clipping. App pieces:
   `lw-app-pane`, `-pane-head`, `-pad`, `-item` (`data-active`), `-card` (`data-tone`), `-note`,
-  `-quote`, `-bubble`, `-file`, `-drop`, `-row` (`data-cols="link"|"3"`, `data-head`, `data-tone`,
-  `data-muted`), `-page`, `-btn` (`data-tone="brand"`).
+  `-quote`, `-bubble`, `-page`.
 
 ## Marketing sites
 
@@ -615,23 +614,23 @@ JavaScript. Draw frames with `lw-story-row` (`data-tone="brand"|"danger"`, `data
 ```
 
 An app that shows only a header, the brand and its own pages imports `site.css` in its place. It holds the site chrome with
-`lw-announce`, `lw-footer` and `lw-cookie`, `lw-container`, `lw-section*`, the display type, `lw-eyebrow`, `lw-lead`, `lw-prose`,
+`lw-announce` and `lw-footer`, `lw-container`, `lw-section*`, the display type, `lw-eyebrow`, `lw-lead`, `lw-prose`,
 `lw-chip` and the shared variables. Everything else in the table below needs `marketing.css`.
 
 | Classes | For |
 |---|---|
-| `lw-container`, `lw-section`, `lw-section-head`, `lw-section-muted` | Page rhythm |
+| `lw-container`, `lw-section` | Page rhythm |
 | `lw-page-ground` (+ `data-ground="mist"`), `lw-page-dark`, `lw-aurora` | Page backgrounds |
 | `lw-site-header`, `lw-site-brand` (+ `img.is-ink`/`img.is-ondark`, `lw-site-brand-name`), `lw-site-nav`, `lw-site-actions`, `lw-announce` | Site chrome (the `site-header` block emits the rest) |
 | `lw-chat-frame` (+ `data-size`), `lw-chat-mark` | The chat panel's frame and mark (the `chat` block emits them) |
 | `lw-chip` + `data-tone` (`success`, `warning`, `danger`, `info`, `neutral`) | A status chip that wraps |
 | `lw-hero`, `lw-hero-compact`, `lw-hero-plain`, `lw-hero-actions`, `lw-display`, `lw-display-sm`, `lw-display-fit`, `lw-eyebrow`, `lw-lead` | Hero and display type |
-| `lw-features`, `lw-feature`, `lw-feature-icon`, `lw-steps`, `lw-step` | Feature grids and flows |
+| `lw-features`, `lw-feature`, `lw-steps`, `lw-step` | Feature grids and flows |
 | `lw-card-lit` (+ `is-static`, `lw-lit-icon`, `useSpotlight`) | A card with a lit top edge, a corner glow and a pointer spotlight |
 | `lw-form-calm` | Calm form fields (card in light, page in dark) and 44px controls |
-| `lw-plans`, `lw-plan`, `lw-plan-featured`, `lw-compare` | Pricing and comparison |
+| `lw-plan`, `lw-plan-featured`, `lw-compare` | Pricing and comparison |
 | `lw-stat-row` (+ `is-centered`), `lw-logo-rail` (+ `is-interactive`), `lw-quote`, `lw-media-plate`, `lw-prose` | Proof and content |
-| `lw-footer`, `lw-cookie` | Footer and consent |
+| `lw-footer` | Footer |
 | `lw-reveal`, `lw-reveal-group`, `lw-settle` (scale only) | Scroll reveal, CSS only |
 
 - **Dark and motion.** Dark follows `.dark`. Ambient motion is off unless an ancestor sets
