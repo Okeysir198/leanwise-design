@@ -601,6 +601,15 @@
           "html:has([data-slot=\"bottom-nav\"], [data-slot=\"save-bar\"])": {
             "scroll-padding-bottom": "var(--bottom-clear, auto)"
           },
+          "html:has([data-slot=\"notice-bar\"] > [data-tone])": {
+            "--notice-h": "2.5rem",
+            "scroll-padding-top": "var(--notice-h)"
+          },
+          "@media (width < 40rem)": {
+            "html:has([data-slot=\"notice-bar\"] > [data-tone])": {
+              "--notice-h": "3.5rem"
+            }
+          },
           ":is(.honeycomb, main:has([data-slot=\"state-view\"][data-page]))": {
             "position": "relative"
           },
@@ -1060,6 +1069,23 @@
           "path": "registry/blocks/bottom-nav.tsx",
           "type": "registry:component",
           "target": "components/bottom-nav.tsx"
+        }
+      ]
+    },
+    {
+      "name": "notice-bar",
+      "type": "registry:block",
+      "title": "Notice bar",
+      "description": "One line across the page for a state the whole app is in, read out when it comes and at the top while the page scrolls; OfflineBar shows it while the connection is gone. The `notice` of an app-shell.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/notice-bar.tsx",
+          "type": "registry:component",
+          "target": "components/notice-bar.tsx"
         }
       ]
     },

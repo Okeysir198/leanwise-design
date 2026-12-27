@@ -70,7 +70,7 @@ bin/lw-token-lint.mjs  the consumer lint
 bin/lw-word-lint.mjs   the consumer check for texts that are too long (rule: README §The brand)
 bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP, Node 22+)
 skills/leanwise-ui/    the agent skill consumers copy
-registry/blocks/       OUR blocks (app-shell (+ app-shell-nav), state-view, file-upload, section-nav, bottom-nav, save-bar, setup-checklist,
+registry/blocks/       OUR blocks (app-shell (+ app-shell-nav), state-view, file-upload, section-nav, bottom-nav, notice-bar, save-bar, setup-checklist,
                        login-card, sign-in-form, password-input, code-input, app-header, user-menu, company-label, people-list + company-settings (+ use-answer), work-panel, hex-board,
                        stat-card, info-card, timeline, flow, story, story-player, film-player, site-header, chat (+ chat-frame), theme-toggle, theme-menu,
                        language-toggle, illustrations):

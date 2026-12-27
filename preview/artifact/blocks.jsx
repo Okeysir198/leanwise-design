@@ -29,6 +29,8 @@ mount(<FileUpload value={FILES} onValueChange={() => {}} multiple progress={[64]
 //@ BottomNav | Blocks | 100 | 800
 const S = [{ title: "Customers", href: "#customers", icon: UsersIcon, current: true }, { title: "Ask", href: "#ask", icon: MessageSquareIcon }, { title: "Sources", href: "#sources", icon: DatabaseIcon }, { title: "Settings", href: "#settings", icon: SettingsIcon }];
 mount(<BottomNav row aria-label="Sections" items={S} />);
+//@ NoticeBar | Blocks | 160
+mount(<div className="flex flex-col gap-3"><NoticeBar>No connection. Your work is kept on this device.</NoticeBar><NoticeBar tone="info" action={<a href="#sync" className="underline underline-offset-4">Send now</a>}>3 records wait to be sent</NoticeBar><NoticeBar tone="destructive">This account closes on 31 January</NoticeBar></div>);
 //@ SaveBar | Blocks | 380
 mount(<div className="flex flex-col gap-8"><form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}><Field><FieldLabel htmlFor="org">Business name</FieldLabel><Input id="org" defaultValue="Acme Dental" /></Field><SaveBar changed onUndo={() => {}} /></form><form onSubmit={(e) => e.preventDefault()}><SaveBar changed error="Not saved: another person changed the name. Load the page again to see it." onUndo={() => {}} /></form></div>);
 //@ SetupChecklist | Blocks | 340 | 900

@@ -319,8 +319,8 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 
 | Block | What it is |
 |---|---|
-| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; between `md` and `lg` the sidebar starts folded and opens over the page (`open` and `onOpenChange` are about `lg` and up); `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language; `at`, the page's address, for pages that share one nav item |
-| `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md` |
+| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; between `md` and `lg` the sidebar starts folded and opens over the page (`open` and `onOpenChange` are about `lg` and up); `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language; `at`, the page's address, for pages that share one nav item; `notice` takes a `notice-bar` |
+| `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md`; `back.onClick` lets the app go back itself |
 | `company-label` | Which company the person works in, at the top of the `user-menu` or on an invitation |
 | `people-list` | The page of who works in the company: invite, change a role, remove, withdraw an invitation ([People and company](#people-and-company)) |
 | `company-settings` | The company's own page: `CompanySettings` (name, tax code, customer number) and `CloseAccount` |
@@ -335,6 +335,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
 | `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |
 | `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it; a line under the field while Caps Lock is on (`capsLabel`), so its parent is a `Field` or a `flex flex-col gap-*` |
+| `notice-bar` | One line under the header for a state the whole app is in: `NoticeBar` with `tone` and `action`, `OfflineBar` while the connection is gone, `useOnline`; pass it to `app-shell` as `notice` |
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes; `error` says why a save was refused |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
 | `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel; `corner` and `footer` slots |
@@ -645,7 +646,7 @@ An app that shows only a header, the brand and its own pages imports `site.css` 
   `.lw-section[id]` and `.lw-prose` headings, so a `#fragment` lands below the sticky header.
   Re-point `--header-h` if your header is taller (e.g. with `.lw-announce`), give any other anchor
   target `scroll-margin-block-start: var(--anchor-offset)`, and do not also set
-  `scroll-padding-top` on `html`: the two add up.
+  `scroll-padding-top` on `html`: the two add up. A `notice-bar` sets it while it speaks, because it stands below the header.
 - **Fitted titles.** `lw-display-fit` (with `lw-display`) sets each `<br>`-separated line of a
   title to fill its container without wrapping, once the container is at least 40rem wide;
   narrower, it is the plain `lw-display` size and wraps. Set `--fit-em` to the longest line's width

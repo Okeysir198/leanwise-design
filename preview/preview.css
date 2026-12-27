@@ -264,8 +264,14 @@
   .relative {
     position: relative;
   }
+  .relative\! {
+    position: relative !important;
+  }
   .static {
     position: static;
+  }
+  .static\! {
+    position: static !important;
   }
   .sticky {
     position: sticky;
@@ -278,9 +284,6 @@
   }
   .inset-y-0 {
     inset-block: 0px;
-  }
-  .top-\(--anchor-offset\,0px\) {
-    top: var(--anchor-offset,0px);
   }
   .top-0 {
     top: 0px;
@@ -314,6 +317,9 @@
   }
   .top-\[60\%\] {
     top: 60%;
+  }
+  .top-\[calc\(var\(--anchor-offset\,0px\)\+var\(--notice-h\,0px\)\)\] {
+    top: calc(var(--anchor-offset,0px) + var(--notice-h,0px));
   }
   .top-auto {
     top: auto;
@@ -392,6 +398,9 @@
   }
   .z-20 {
     z-index: 20;
+  }
+  .z-30 {
+    z-index: 30;
   }
   .z-40 {
     z-index: 40;
@@ -2488,6 +2497,11 @@
   }
   .transition-\[stroke-dashoffset\] {
     transition-property: stroke-dashoffset;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-\[top\] {
+    transition-property: top;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
@@ -5939,6 +5953,14 @@
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 0px;
   }
+  @media (width < 48rem) {
+    :has( > [data-slot=app-header] :focus-visible) ~ .\[\:has\(\>\[data-slot\=app-header\]_\:focus-visible\)\~\&\]\:max-md\:top-14 {
+      top: calc(var(--spacing) * 14);
+    }
+    :has( > [data-slot=app-header]:not([data-away])) ~ .\[\:has\(\>\[data-slot\=app-header\]\:not\(\[data-away\]\)\)\~\&\]\:max-md\:top-14 {
+      top: calc(var(--spacing) * 14);
+    }
+  }
   :root.dark .\[\:root\.dark_\&\]\:block {
     display: block;
   }
@@ -5956,6 +5978,9 @@
   }
   [data-side=right][data-state=collapsed] .\[\[data-side\=right\]\[data-state\=collapsed\]_\&\]\:cursor-w-resize {
     cursor: w-resize;
+  }
+  [data-slot=app-header]:is(:not([data-away]), :has(:focus-visible)) ~ .\[\[data-slot\=app-header\]\:is\(\:not\(\[data-away\]\)\,\:has\(\:focus-visible\)\)\~\&\]\:top-14 {
+    top: calc(var(--spacing) * 14);
   }
   [data-variant=legend] + .\[\[data-variant\=legend\]\+\&\]\:-mt-1\.5 {
     margin-top: calc(var(--spacing) * -1.5);
@@ -6365,6 +6390,15 @@
   }
   html:has([data-slot="bottom-nav"], [data-slot="save-bar"]) {
     scroll-padding-bottom: var(--bottom-clear, auto);
+  }
+  html:has([data-slot="notice-bar"] > [data-tone]) {
+    --notice-h: 2.5rem;
+    scroll-padding-top: var(--notice-h);
+  }
+  @media (width < 40rem) {
+    html:has([data-slot="notice-bar"] > [data-tone]) {
+      --notice-h: 3.5rem;
+    }
   }
   .dark {
     --primary-ink: initial;

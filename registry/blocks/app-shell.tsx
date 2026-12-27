@@ -44,8 +44,10 @@ type AppShellProps = React.ComponentProps<typeof SidebarProvider> & {
   breadcrumb?: React.ReactNode
   /** Header, right side: search, theme toggle, primary action. */
   actions?: React.ReactNode
-  /** Below md, in place of that header: an AppHeader. */
+  /** Below md, in place of that header: an AppHeader, not wrapped in anything. */
   phoneHeader?: React.ReactNode
+  /** Under the header, at the top while the page scrolls: a NoticeBar or an OfflineBar. */
+  notice?: React.ReactNode
   /** The name of the button and the edge that fold the sidebar, in the app's language. */
   toggleLabel?: string
   /** The page's address, for pages that share one nav item: a change closes the tablet's menu. Without it, the active item's. */
@@ -56,7 +58,7 @@ type AppShellProps = React.ComponentProps<typeof SidebarProvider> & {
 const COLLAPSED_BRAND = "group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:whitespace-nowrap group-data-[collapsible=icon]:[&_.lw-site-brand]:justify-center group-data-[collapsible=icon]:[&_.lw-site-brand]:px-0 group-data-[collapsible=icon]:[&_.lw-site-brand-name]:sr-only!"
 
 /* The shape of the stock sidebar-07 block, with the nav passed in as data. */
-function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions, phoneHeader, toggleLabel = "Toggle sidebar", at, children, ...props }: AppShellProps) {
+function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions, phoneHeader, notice, toggleLabel = "Toggle sidebar", at, children, ...props }: AppShellProps) {
   /* `signedIn && <AppHeader />` may be false: then the shell keeps its own header. */
   const phone = Boolean(phoneHeader)
   return (
@@ -96,6 +98,7 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
           {breadcrumb}
           {actions != null && <div className="ml-auto flex items-center gap-2">{actions}</div>}
         </header>
+        {notice}
         <div className={cn("flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6 md:pt-2", !phone && "max-md:pt-0")}>{children}</div>
       </SidebarInset>
       </AppShellFrame>

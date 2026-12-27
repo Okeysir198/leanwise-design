@@ -445,6 +445,15 @@
   html:has([data-slot="bottom-nav"], [data-slot="save-bar"]) {
     scroll-padding-bottom: var(--bottom-clear, auto);
   }
+  html:has([data-slot="notice-bar"] > [data-tone]) {
+    --notice-h: 2.5rem;
+    scroll-padding-top: var(--notice-h);
+  }
+  @media (width < 40rem) {
+    html:has([data-slot="notice-bar"] > [data-tone]) {
+      --notice-h: 3.5rem;
+    }
+  }
   /* A dark panel inside a light selected row takes its own link ink. */
   .dark {
     --primary-ink: initial;
