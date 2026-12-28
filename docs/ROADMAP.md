@@ -14,7 +14,7 @@
 | 8.9 | One line for the whole app | `notice-bar` with its place in `app-shell`, `site.css`, `back.onClick`, the Caps Lock line follows every field (#62) | With the connection switched off, nothing covers the line and no focused field hides under it at three widths | done | 2026-12-27 | |
 | 8.9.1 | Points of the apps and the reviews | One font file less for Vietnamese, 44 px for the X of a window on touch, room in the tablet header, a focused field clear of the phone header, key checks in `check focus` (#66) | The key checks fail without the fixes; a Vietnamese page loads 37 KB of text font in place of 54 | done | 2026-12-28 | open points: #67 |
 | A | The apps take the design over | Each app runs on 8.x and loads its shared components from here | The take-over issue in each of the seven apps is closed | building | - | 5 of 7 closed; the other two are worked on in their own repos |
-| B | Pages for the team | The design system page and the mock-up show the latest release | Both pages show the latest release | building | - | they show 8.9.0; 8.9.1 follows; the owner shares them |
+| B | Pages for the team | The design system page and the mock-up show the latest release | Both pages show 8.9.1 | done | 2026-12-28 | the owner shares them |
 | 9.0 | Next major version | A smaller `marketing.css`; a clearer name for the exported `Action` of `sign-in-form` | The release check passes; each app builds after its bump | building | - | written and checked (#63); released when the apps are on 8.x |
 
 Not tested yet: a screen reader. Small gaps the apps report are collected in issues for the next 8.x release.
