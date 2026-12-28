@@ -1,5 +1,13 @@
 # Look back
 
+## 2026-12-28: v8.9.1 (points of the apps and the reviews)
+
+- **Helped:** a check written for one fault found another. The new key check measured that focus on the header's menu button moved the page by 300 px, in the fix and in the released v8.9.0. Room above a focused control is now its own margin, not padding of the page.
+- **Helped:** three reviewers, each on the lines the one before had not seen. The first found that our own README recipe would land anchors 56 px too low; the last, that a rule meant for a pinned list also took the room from one that is not pinned.
+- **Helped:** an app measured its offline files and saw a font nobody needed. A report with a number is fixed in an hour.
+- **Cost more than it gave:** the first fix was pushed before its browser check had run. The check then failed, and the fix was rebuilt. Wait for the browser before calling a keyboard fault fixed.
+- **Next:** a card with a coarse pointer in the release check, so touch sizes are not measured by a script outside the repo (#67). Not tested: a real iPhone, a screen reader.
+
 ## 2026-12-27: v8.9.0 (one line for the whole app, `site.css`)
 
 - **Helped:** the fresh reviewer read what else on a page is sticky or lifted. Card buttons slid over the notice and a keyboard stop could hide under it; 313 passing tests and a first browser test on a short page had shown neither. The second test used a low window, so that the page really scrolled.
