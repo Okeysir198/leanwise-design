@@ -187,14 +187,15 @@ async function rendered() {
    declared viewport. --self-test: controls flush in an unpadded overflow-x-auto strip go
    red (outline path and box-shadow path); the same strip, and a long one focus has to
    scroll, go green with focus-room; a focusable stock table row keeps its outline inside the
-   row (red without the row's slot); and the consumer bin, driven over CDP, agrees. */
+   row (red without the row's slot); and the consumer bin, driven over CDP, agrees.
+   Last, what only a key press shows (lib/key-checks.mjs). */
 async function focus() {
   const { probe, FOCUSABLE } = await import("./lib/focus-clip.mjs");
   /* The bin needs a CDP endpoint: the attached browser's, or one this launch opens. */
   const DEBUG_PORT = 9339;
   const browser = await openBrowser({ debugPort: DEBUG_PORT });
   const problems = [];
-  let checked = 0, inMenus = 0;
+  let checked = 0, inMenus = 0, keys = 0;
   const need = (ok, msg) => { checked++; if (!ok) problems.push(msg); };
   const sweep = async (page, within) => {
     await page.keyboard.press("Shift"); /* keyboard modality: programmatic focus then shows :focus-visible */
@@ -261,11 +262,15 @@ async function focus() {
       inMenus += menu?.checked ?? 0;
       for (const m of new Set([...(menu?.problems ?? []), ...r.problems])) problems.push(`${rel} [${page.viewportSize().width}px] ${m}`);
     }
+    const { keyChecks } = await import("./lib/key-checks.mjs");
+    const k = await keyChecks(page);
+    keys = k.checked;
+    problems.push(...k.problems);
   } finally {
     await browser.close();
   }
   if (!inMenus) problems.push("no ring was read inside an open menu");
-  return report("focus", { problems, checked, minChecked: 100, summary: `focus clip: ${checked} focus rings painted whole, ${inMenus} of them in an open menu.` });
+  return report("focus", { problems, checked, minChecked: 100, summary: `focus clip: ${checked} focus rings painted whole, ${inMenus} of them in an open menu; ${keys} key checks hold.` });
 }
 
 /* -------------------------------------------------------------- visual

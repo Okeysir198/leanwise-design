@@ -92,7 +92,7 @@ function AppShell({ brand, nav, linkAs: Link = "a", footer, breadcrumb, actions,
       {/* A wide child with a scroll area of its own, such as a stock Table, scrolls there instead of widening the page. */}
       <SidebarInset className="min-w-0">
         {phone && <div className="contents md:hidden">{phoneHeader}</div>}
-        <header className={cn("flex h-16 shrink-0 items-center gap-2 px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:max-lg:h-12", phone && "max-md:hidden")}>
+        <header className={cn("flex h-16 pointer-coarse:min-h-14 shrink-0 items-center gap-2 px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:max-lg:h-12", phone && "max-md:hidden")}>
           <SidebarTrigger aria-label={toggleLabel} className="-ml-1.5" />
           <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center" />
           {breadcrumb}

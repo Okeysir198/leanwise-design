@@ -105,6 +105,8 @@ test("the shadcn CLI writes the same rules from leanwise-base", () => {
   for (const [sel, media, prop] of [
     ['html:has([data-slot="bottom-nav"])', /width < 48rem/, "--bottom-nav-h"],
     ['html:has([data-slot="save-bar"])', /^(?!.*@media)/, "--bottom-clear"],
+    ['html:has([data-slot="app-header"]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *)', /width < 48rem/, "scroll-margin-top"],
+    ['html:has([data-slot="notice-bar"] > [data-tone]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *)', /^(?!.*@media)/, "scroll-margin-top"],
     ['[data-slot="sidebar-inset"]', /^(?!.*@media)/, "min-width"],
     [CARD, /^(?!.*@(media|layer))/, "overflow"],
   ]) {
@@ -118,4 +120,9 @@ test("the shadcn CLI writes the hover fills, the row grounds and the solid surfa
   const fills = (css) => [...stripComments(css).matchAll(/@utility bg-[^{]+\{[^]*?\n\}/g)].map((m) => m[0].replace(/\s+/g, " "));
   assert.equal(fills(cli).length, 9);
   assert.deepEqual(fills(cli), fills(read("theme.css")));
+});
+
+test("app-shell: on touch its header leaves room above and below a 44px control", async () => {
+  const html = await render("app-shell", "AppShell", { nav: [], children: "PAGE" });
+  assert.match(html, /<header class="[^"]*\bh-16\b[^"]*pointer-coarse:min-h-14/);
 });

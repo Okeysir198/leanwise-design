@@ -58,7 +58,7 @@ scripts/{assets,favicon,affordance,forced-colors,templates}.mjs   standalone gen
 scripts/lib/           oklch, theme (theme.css), tokens-json, registry (r/), bundle (preview
                        bundle + preview.css + manifest), card-build, tw, contrast, lint, color,
                        png, cards, css, generated, parse, report, browser, rendered-contrast,
-                       focus-clip (the in-page probe shared by `check focus` and the bin)
+                       focus-clip (the in-page probe shared by `check focus` and the bin), key-checks
 theme.css theme-strict.css tokens.json   GENERATED (theme-strict = theme without stock fallbacks; README)
 registry/ registry.json r/   shadcn registry source and its built items
 marketing.css          plain-CSS marketing layer over theme variables; site.css = its header and layout parts, GENERATED (scripts/lib/site-css.mjs)
@@ -102,7 +102,7 @@ node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
 | `presence` | every role/ramp/type/radius utility compiles through Tailwind + theme.css |
 | `a11y` | axe (WCAG 2.1 A/AA) over every `@dsCard` page, light and `.dark`; serious/critical fail; every template opens without a crash. A node may opt out of one rule with `data-a11y-expect="<rule-id>"` |
 | `rendered` | contrast AS PAINTED over every `@dsCard` page, light and dark: alpha inks and the element/ancestor `opacity` chain composited over stacked grounds; text and placeholders ≥4.5 (large 3), `currentColor` svg icons and unchecked control borders ≥3; disabled exempt, opt-out `data-contrast-expect`. In light also what does not fit (`cut-text.mjs`): a page that scrolls sideways at the card's viewport, a line cut without an ellipsis, a button past the edge of its table; opt-out `data-cut-expect`. `--self-test`: `text-muted-foreground/70` + an `opacity-50` svg go red, the clean fixture green |
-| `focus` | every focus ring painted whole over every `@dsCard` page at its declared viewport: each control in the Tab order is focused and a ring (only what focus adds) cut by a scroll/clip ancestor on its containing-block chain fails; opt-out `data-focus-expect`. `--self-test`: an unpadded `overflow-x-auto` strip goes red (outline and box-shadow rings), the same strips with `focus-room` green, a focusable stock table row keeps its outline inside (red without its slot), and `lw-focus-clip` agrees over CDP. Without `LW_CDP` it launches with a debug port (9339) for the bin |
+| `focus` | every focus ring painted whole over every `@dsCard` page at its declared viewport: each control in the Tab order is focused and a ring (only what focus adds) cut by a scroll/clip ancestor on its containing-block chain fails; opt-out `data-focus-expect`. Then what only a key press shows (`key-checks.mjs`): the Caps Lock line, a row reached backwards under a phone's bars. `--self-test`: an unpadded `overflow-x-auto` strip goes red (outline and box-shadow rings), the same strips with `focus-room` green, a focusable stock table row keeps its outline inside (red without its slot), and `lw-focus-clip` agrees over CDP. Without `LW_CDP` it launches with a debug port (9339) for the bin |
 | `visual` | every card x light/dark, per-shot soft/strong pixel rules; `--record` a baseline, then `--compare` |
 | `pack` | `npm pack`, install the tarball in a scratch app, resolve every export, compile theme.css from it, parse `r/`, run the bin both ways |
 

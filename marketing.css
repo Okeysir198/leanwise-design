@@ -38,8 +38,9 @@
 }
 [data-ambient="on"] { --ambient-play: running; }
 
-/* Without this a #fragment lands its heading under the sticky header. */
-.lw-section[id], .lw-prose :is(h2, h3, h4) { scroll-margin-block-start: var(--anchor-offset); }
+/* Without this a #fragment lands its heading under the sticky header. --notice-h is the notice-bar's
+   height while it speaks. */
+.lw-section[id], .lw-prose :is(h2, h3, h4) { scroll-margin-block-start: calc(var(--anchor-offset) + var(--notice-h, 0px)); }
 [data-ambient="off"] { --ambient-play: paused; }
 
 /* ---- Layout + type --------------------------------------------------------- */
