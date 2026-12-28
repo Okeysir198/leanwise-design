@@ -429,11 +429,17 @@
   html {
     scrollbar-color: var(--scrollbar) transparent;
   }
-  /* A focused field scrolls clear of the bottom-nav and save-bar blocks. */
+  /* A focused field scrolls clear of the bars at the foot and the top of the page. */
   @media (width < 48rem) {
     html:has([data-slot="bottom-nav"]) {
       --bottom-nav-h: calc(3.5rem + 1px + env(safe-area-inset-bottom));
       --bottom-clear: calc(var(--bottom-nav-h) + 0.5rem);
+    }
+    html:has([data-slot="app-header"]) {
+      --app-header-clear: 4rem;
+    }
+    html:has([data-slot="app-header"]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *) {
+      scroll-margin-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px));
     }
   }
   html:has([data-slot="save-bar"]) {
@@ -447,7 +453,10 @@
   }
   html:has([data-slot="notice-bar"] > [data-tone]) {
     --notice-h: 2.5rem;
-    scroll-padding-top: var(--notice-h);
+    scroll-padding-top: auto;
+  }
+  html:has([data-slot="notice-bar"] > [data-tone]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *) {
+    scroll-margin-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px));
   }
   @media (width < 40rem) {
     html:has([data-slot="notice-bar"] > [data-tone]) {
@@ -760,7 +769,8 @@
   [data-slot="command-item"],
   a[data-slot="item"],
   button[data-slot="item"],
-  button[data-slot$="-trigger"][data-size] {
+  button[data-slot$="-trigger"][data-size],
+  button[data-slot$="-close"][data-size] {
     min-height: 2.75rem;
   }
 }
@@ -769,8 +779,16 @@
 @media (pointer: coarse) {
   [data-slot="button"],
   button[data-slot$="-trigger"][data-size],
+  button[data-slot$="-close"][data-size],
   [data-slot="pagination-link"][data-size^="icon"] {
     min-width: 2.75rem;
+  }
+}
+
+/* The X in the corner of a dialog or sheet grows evenly to its 44px, so it stays where a mouse sees it and off the title. */
+@media (pointer: coarse) {
+  button[data-slot$="-close"][data-size="icon-sm"].absolute {
+    margin: -0.5rem;
   }
 }
 

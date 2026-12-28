@@ -290,7 +290,7 @@ export const STOCK_OVERRIDES = [
           '[data-slot="pagination-link"]', '[data-slot="accordion-trigger"]', '[data-slot="sidebar-menu-button"]',
           '[data-slot="dropdown-menu-item"]', '[data-slot="dropdown-menu-checkbox-item"]', '[data-slot="dropdown-menu-radio-item"]',
           '[data-slot="dropdown-menu-sub-trigger"]', '[data-slot="context-menu-item"]', '[data-slot="select-item"]',
-          '[data-slot="command-item"]', 'a[data-slot="item"]', 'button[data-slot="item"]', 'button[data-slot$="-trigger"][data-size]'],
+          '[data-slot="command-item"]', 'a[data-slot="item"]', 'button[data-slot="item"]', 'button[data-slot$="-trigger"][data-size]', 'button[data-slot$="-close"][data-size]'],
     decl: { "min-height": "2.75rem" },
     keys: [["button", 'data-slot="button"'], ["input", 'data-slot="input"'], ["native-select", 'data-slot="native-select"'],
            ["select", 'data-slot="select-trigger"'], ["input-group", 'data-slot="input-group"'], ["toggle", 'data-slot="toggle"'],
@@ -300,12 +300,16 @@ export const STOCK_OVERRIDES = [
            ["dropdown-menu", 'data-slot="dropdown-menu-checkbox-item"'], ["dropdown-menu", 'data-slot="dropdown-menu-radio-item"'],
            ["dropdown-menu", 'data-slot="dropdown-menu-sub-trigger"'], ["context-menu", 'data-slot="context-menu-item"'],
            ["select", 'data-slot="select-item"'], ["command", 'data-slot="command-item"'], ["item", 'data-slot="item"'],
-           ["dropdown-menu", 'data-slot="dropdown-menu-trigger"'], ["button", "data-size={size}"]] },
+           ["dropdown-menu", 'data-slot="dropdown-menu-trigger"'], ["dialog", 'data-slot="dialog-close"'], ["sheet", 'data-slot="sheet-close"'], ["button", "data-size={size}"]] },
   { why: "On touch every Button is 44px wide as well as tall: a square icon one, and a short one whose label is hidden on phones (`sr-only sm:not-sr-only`). A labelled Button is already wider, so min-width changes nothing there.",
     media: "(pointer: coarse)",
-    sel: ['[data-slot="button"]', 'button[data-slot$="-trigger"][data-size]', '[data-slot="pagination-link"][data-size^="icon"]'],
+    sel: ['[data-slot="button"]', 'button[data-slot$="-trigger"][data-size]', 'button[data-slot$="-close"][data-size]', '[data-slot="pagination-link"][data-size^="icon"]'],
     decl: { "min-width": "2.75rem" },
     keys: [["button", "data-size={size}"], ["pagination", 'size = "icon"']] },
+  { why: "The X in the corner of a dialog or sheet grows evenly to its 44px, so it stays where a mouse sees it and off the title.",
+    media: "(pointer: coarse)",
+    sel: ['button[data-slot$="-close"][data-size="icon-sm"].absolute'], decl: { margin: "-0.5rem" },
+    keys: [["dialog", "absolute top-2 right-2"], ["sheet", "absolute top-3 right-3"]] },
   { why: "The horizontal tabs list is a fixed h-8; on touch it grows with its 44px triggers instead of clipping them.",
     media: "(pointer: coarse)",
     sel: ['[data-slot="tabs-list"]'], decl: { height: "auto" },
@@ -373,10 +377,15 @@ const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => {
   return `${r.why ? `/* ${r.why} */\n` : ""}${ats.map((at, i) => `${pads[i]}${at} {\n`).join("")}${ruleCss(r, "  ".repeat(ats.length))}${pads.reverse().map((pad) => `${pad}}\n`).join("")}`;
 }).join("\n");
 
-/* The bars of the bottom-nav and save-bar blocks cover the foot of the page, the notice-bar its top. --bottom-nav-h is
+/* The bars of the bottom-nav and save-bar blocks cover the foot of the page, the app-header of a phone and the notice-bar its top. --bottom-nav-h is
    the nav's height (save-bar sits on it); --bottom-clear is what a focused field must scroll
    clear of, read by html here and by an inner scroller as scroll-pb-(--bottom-clear). In
    @layer base, so a page's own value wins. The save-bar rule comes second: it counts the nav in. */
+/* At the top the room is a margin of the focused control, never scroll-padding of the page: a control
+   of the bar itself would lie in that padding, and its focus would move the page. For the same reason
+   not on a section-nav that is pinned there. */
+const BELOW_BARS = ':focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *)';
+const ROOM_ABOVE = { "scroll-margin-top": "calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px))" };
 export const BOTTOM_BARS = {
   /* The media query is outermost: the shadcn CLI drops one nested inside a selector. */
   "@media (width < 48rem)": {
@@ -384,13 +393,18 @@ export const BOTTOM_BARS = {
       "--bottom-nav-h": "calc(3.5rem + 1px + env(safe-area-inset-bottom))",
       "--bottom-clear": "calc(var(--bottom-nav-h) + 0.5rem)",
     },
+    /* The header and room for a focus ring. Also while it is away: scrolling up to the focused field brings it back. */
+    'html:has([data-slot="app-header"])': { "--app-header-clear": "4rem" },
+    [`html:has([data-slot="app-header"]) ${BELOW_BARS}`]: ROOM_ABOVE,
   },
   'html:has([data-slot="save-bar"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)" },
   /* Room for a refusal of three lines. */
   'html:has([data-slot="save-bar-error"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 9rem)" },
   'html:has([data-slot="bottom-nav"], [data-slot="save-bar"])': { "scroll-padding-bottom": "var(--bottom-clear, auto)" },
-  /* The notice-bar stands under a header, so its height comes on top of --anchor-offset. Two lines on a phone. */
-  'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "2.5rem", "scroll-padding-top": "var(--notice-h)" },
+  /* The notice-bar stands under a header, so the two heights add up. Two lines on a phone.
+     `auto`: see ROOM_ABOVE; stated, so a theme installed as a copy holds no padding either. */
+  'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "2.5rem", "scroll-padding-top": "auto" },
+  [`html:has([data-slot="notice-bar"] > [data-tone]) ${BELOW_BARS}`]: ROOM_ABOVE,
   "@media (width < 40rem)": { 'html:has([data-slot="notice-bar"] > [data-tone])': { "--notice-h": "3.5rem" } },
 };
 
@@ -567,7 +581,7 @@ ${decl(typeScale)}
   html {
     scrollbar-color: var(--scrollbar) transparent;
   }
-  /* A focused field scrolls clear of the bottom-nav and save-bar blocks. */
+  /* A focused field scrolls clear of the bars at the foot and the top of the page. */
 ${css(BOTTOM_BARS, "  ")}
   /* A dark panel inside a light selected row takes its own link ink. */
 ${css(DARK_INK_RESET, "  ")}

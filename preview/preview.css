@@ -5074,6 +5074,9 @@
     .pointer-coarse\:min-h-11 {
       min-height: calc(var(--spacing) * 11);
     }
+    .pointer-coarse\:min-h-14 {
+      min-height: calc(var(--spacing) * 14);
+    }
     .pointer-coarse\:min-w-11 {
       min-width: calc(var(--spacing) * 11);
     }
@@ -6381,6 +6384,12 @@
       --bottom-nav-h: calc(3.5rem + 1px + env(safe-area-inset-bottom));
       --bottom-clear: calc(var(--bottom-nav-h) + 0.5rem);
     }
+    html:has([data-slot="app-header"]) {
+      --app-header-clear: 4rem;
+    }
+    html:has([data-slot="app-header"]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *) {
+      scroll-margin-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px));
+    }
   }
   html:has([data-slot="save-bar"]) {
     --bottom-clear: calc(var(--bottom-nav-h, 1rem) + 4.5rem);
@@ -6393,7 +6402,10 @@
   }
   html:has([data-slot="notice-bar"] > [data-tone]) {
     --notice-h: 2.5rem;
-    scroll-padding-top: var(--notice-h);
+    scroll-padding-top: auto;
+  }
+  html:has([data-slot="notice-bar"] > [data-tone]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *) {
+    scroll-margin-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px));
   }
   @media (width < 40rem) {
     html:has([data-slot="notice-bar"] > [data-tone]) {
@@ -6591,11 +6603,14 @@
   }
 }
 @media (pointer: coarse) {
-  [data-slot="button"], [data-slot="input"], [data-slot="native-select"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="toggle"], [data-slot="toggle-group-item"], [data-slot="tabs-trigger"], [data-slot="pagination-link"], [data-slot="accordion-trigger"], [data-slot="sidebar-menu-button"], [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="select-item"], [data-slot="command-item"], a[data-slot="item"], button[data-slot="item"], button[data-slot$="-trigger"][data-size] {
+  [data-slot="button"], [data-slot="input"], [data-slot="native-select"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="toggle"], [data-slot="toggle-group-item"], [data-slot="tabs-trigger"], [data-slot="pagination-link"], [data-slot="accordion-trigger"], [data-slot="sidebar-menu-button"], [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-item"], [data-slot="select-item"], [data-slot="command-item"], a[data-slot="item"], button[data-slot="item"], button[data-slot$="-trigger"][data-size], button[data-slot$="-close"][data-size] {
     min-height: 2.75rem;
   }
-  [data-slot="button"], button[data-slot$="-trigger"][data-size], [data-slot="pagination-link"][data-size^="icon"] {
+  [data-slot="button"], button[data-slot$="-trigger"][data-size], button[data-slot$="-close"][data-size], [data-slot="pagination-link"][data-size^="icon"] {
     min-width: 2.75rem;
+  }
+  button[data-slot$="-close"][data-size="icon-sm"].absolute {
+    margin: -0.5rem;
   }
   [data-slot="tabs-list"] {
     height: auto;

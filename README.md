@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.9.0
+npm i github:Okeysir198/leanwise-design#v8.9.1
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.9.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.9.1/r/{name}.json"
   }
 }
 ```
@@ -236,8 +236,12 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   its own: wrap it, or keep its padding and add `scroll-p-1`. A border on it moves out with the
   margin: put it on the children. A focusable stock `TableRow` draws its outline inside its edge;
   keep it there (no `focus-visible:ring-*` of your own on a row, or make it `ring-inset`).
+- **The X of a stock dialog or sheet is named "Close" in English.** In another language pass
+  `showCloseButton={false}` and place your own last in the content: a `DialogClose asChild` around a ghost
+  `icon-sm` Button with an `XIcon`, your `aria-label` and `className="absolute top-2 right-2"`; in a sheet
+  `SheetClose` and `top-3 right-3`.
 - **Touch targets are 44px** on a coarse pointer: every stock control, menu item and link row,
-  square icon buttons, and the checkbox, radio and switch hit areas. A mouse keeps Nova's
+  square icon buttons, the X of a dialog or sheet, and the checkbox, radio and switch hit areas. A mouse keeps Nova's
   density. **Pointer cursor** on everything interactive. **Scrollbars** use the `scrollbar` role
   (native and `ScrollArea`); a scroll area that should rest quiet (a chat log, a side panel)
   takes the `scrollbar-subtle` utility: a thin faint thumb in Firefox, a 6px rounded thumb with no
@@ -644,8 +648,9 @@ An app that shows only a header, the brand and its own pages imports `site.css` 
 - **Anchors.** `--anchor-offset` (`--header-h` + 0.5rem) is the `scroll-margin` on
   `.lw-section[id]` and `.lw-prose` headings, so a `#fragment` lands below the sticky header.
   Re-point `--header-h` if your header is taller (e.g. with `.lw-announce`), give any other anchor
-  target `scroll-margin-block-start: var(--anchor-offset)`, and do not also set
-  `scroll-padding-top` on `html`: the two add up. A `notice-bar` sets it while it speaks, because it stands below the header.
+  target `scroll-margin-block-start: calc(var(--anchor-offset, 0.5rem) + var(--notice-h, 0px))`, and do not also set
+  `scroll-padding-top` on `html`: the two add up. theme.css keeps a focused control clear of a phone's `app-header` and of a `notice-bar`
+  with a margin on that control; the controls of a toolbar you pin at the top take `scroll-mt-0`.
 - **Fitted titles.** `lw-display-fit` (with `lw-display`) sets each `<br>`-separated line of a
   title to fill its container without wrapping, once the container is at least 40rem wide;
   narrower, it is the plain `lw-display` size and wraps. Set `--fit-em` to the longest line's width
