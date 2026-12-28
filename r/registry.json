@@ -594,7 +594,7 @@
             "html:has([data-slot=\"app-header\"])": {
               "--app-header-clear": "4rem"
             },
-            "html:has([data-slot=\"app-header\"]) :focus-visible:not([data-slot=\"app-header\"] *, [data-slot=\"notice-bar\"] *, [data-slot=\"section-nav\"] *, [role=\"dialog\"] *, [role=\"alertdialog\"] *)": {
+            "html:has([data-slot=\"app-header\"]) :focus-visible:not([data-slot=\"app-header\"] *, [data-slot=\"notice-bar\"] *, [data-slot=\"section-nav\"][class*=\"sticky\"] *, [role=\"dialog\"] *, [role=\"alertdialog\"] *)": {
               "scroll-margin-top": "calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px))"
             }
           },
@@ -611,7 +611,7 @@
             "--notice-h": "2.5rem",
             "scroll-padding-top": "auto"
           },
-          "html:has([data-slot=\"notice-bar\"] > [data-tone]) :focus-visible:not([data-slot=\"app-header\"] *, [data-slot=\"notice-bar\"] *, [data-slot=\"section-nav\"] *, [role=\"dialog\"] *, [role=\"alertdialog\"] *)": {
+          "html:has([data-slot=\"notice-bar\"] > [data-tone]) :focus-visible:not([data-slot=\"app-header\"] *, [data-slot=\"notice-bar\"] *, [data-slot=\"section-nav\"][class*=\"sticky\"] *, [role=\"dialog\"] *, [role=\"alertdialog\"] *)": {
             "scroll-margin-top": "calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px))"
           },
           "@media (width < 40rem)": {
@@ -831,7 +831,7 @@
           "[data-slot=\"button\"], button[data-slot$=\"-trigger\"][data-size], button[data-slot$=\"-close\"][data-size], [data-slot=\"pagination-link\"][data-size^=\"icon\"]": {
             "min-width": "2.75rem"
           },
-          "button[data-slot$=\"-close\"][data-size].absolute": {
+          "button[data-slot$=\"-close\"][data-size=\"icon-sm\"].absolute": {
             "margin": "-0.5rem"
           },
           "[data-slot=\"tabs-list\"]": {
@@ -1176,7 +1176,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.1"
       ],
       "registryDependencies": [],
       "files": [
@@ -1194,7 +1194,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.1"
       ],
       "registryDependencies": [],
       "files": [
@@ -1228,7 +1228,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.1"
       ],
       "registryDependencies": [
         "button"
@@ -1247,7 +1247,7 @@
       "title": "Theme menu",
       "description": "The theme as one row of a user-menu or any DropdownMenu: it names the choice in force and opens to light, dark and system, on useTheme from @leanwise/design/hooks.",
       "dependencies": [
-        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v8.9.1"
       ],
       "registryDependencies": [
         "dropdown-menu",
