@@ -1637,9 +1637,6 @@
   .bg-cta {
     background-color: var(--cta);
   }
-  .bg-current {
-    background-color: currentcolor;
-  }
   .bg-destructive-bright {
     background-color: var(--destructive-bright);
   }
@@ -1727,6 +1724,9 @@
   .bg-warning-soft {
     background-color: var(--warning-soft);
   }
+  .bg-warning-soft-foreground {
+    background-color: var(--warning-soft-foreground);
+  }
   .bg-white {
     background-color: var(--color-white);
   }
@@ -1792,6 +1792,9 @@
   .fill-current {
     fill: currentcolor;
   }
+  .fill-destructive-bright {
+    fill: var(--destructive-bright);
+  }
   .fill-destructive\/15 {
     fill: var(--destructive);
     @supports (color: color-mix(in lab, red, red)) {
@@ -1831,6 +1834,9 @@
   .fill-secondary {
     fill: var(--secondary);
   }
+  .fill-success {
+    fill: var(--success);
+  }
   .fill-success\/15 {
     fill: var(--success);
     @supports (color: color-mix(in lab, red, red)) {
@@ -1842,6 +1848,9 @@
   }
   .fill-warning-foreground {
     fill: var(--warning-foreground);
+  }
+  .fill-warning-soft-foreground {
+    fill: var(--warning-soft-foreground);
   }
   .fill-warning\/15 {
     fill: var(--warning);
@@ -1881,6 +1890,9 @@
   }
   .stroke-warning {
     stroke: var(--warning);
+  }
+  .stroke-warning-soft-foreground {
+    stroke: var(--warning-soft-foreground);
   }
   .object-cover {
     object-fit: cover;
@@ -2276,9 +2288,6 @@
   .text-destructive {
     color: var(--destructive);
   }
-  .text-destructive-bright {
-    color: var(--destructive-bright);
-  }
   .text-destructive-soft-foreground {
     color: var(--destructive-soft-foreground);
   }
@@ -2332,9 +2341,6 @@
   }
   .text-sidebar-primary-foreground {
     color: var(--sidebar-primary-foreground);
-  }
-  .text-success {
-    color: var(--success);
   }
   .text-success-foreground {
     color: var(--success-foreground);
