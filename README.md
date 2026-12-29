@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.9.1
+npm i github:Okeysir198/leanwise-design#v8.10.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.9.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.10.0/r/{name}.json"
   }
 }
 ```
@@ -330,7 +330,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `company-settings` | The company's own page: `CompanySettings` (name, tax code, customer number) and `CloseAccount` |
 | `user-menu` | The person signed in, their company and their menu: a sidebar row; `UserLabel` heads the phone's menu and shows a long name whole; in a row of a fixed height give the row `[&>span>span]:truncate` |
 | `work-panel` | The top of a start page: what needs the person, one button, and all the work as a `hex-board` |
-| `stat-card` | The numbers of a report page: a number with its base (`note`), change and trend, a share as the logo's hexagon, the one filled card of a page, and a share bar for a table cell |
+| `stat-card` | The numbers of a report page: a number with its base (`note`, an array for up to three lines), its change and trend, or its share of a limit (`meter`, `tone`, `status`) for a quota, a share as the logo's hexagon, the one filled card of a page, and a share bar for a table cell |
 | `info-card` | One thing with its state on one calm surface; with `href` the whole card is the link |
 | `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
 | `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
