@@ -194,7 +194,8 @@ test("user-menu, company-label: a long name or address is cut only in the sideba
 test("stat-card: the trend is hidden from a screen reader, and one value draws none", async () => {
   const props = { label: "Failed", value: "2", change: { children: "3 fewer", direction: "down", tone: "good" } };
   const html = await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { ...props, trend: [5, 5, 2] });
-  assert.match(html, /data-slot="stat-trend" aria-hidden="true" class="[^"]*text-success/, "the line has the colour of the change");
+  assert.match(html, /data-slot="stat-trend" aria-hidden="true"[^>]*>.*class="fill-success".*class="stroke-success".*bg-success"/, "the line has the colour of the change");
+  assert.ok(!/stat-trend.*currentColor|bg-current/.test(html), "no colour of text paints the line");
   assert.match(html, /text-success-soft-foreground[^>]*>.*3 fewer/);
   assert.ok(!(await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { ...props, trend: [5] })).includes("stat-trend"));
 });
@@ -580,8 +581,8 @@ test("stat-card: a share of a limit is a bar without a second number, in the ton
   assert.match(await at({ meter: 30 }), /bg-primary[^>]*style="width:30%"/);
   assert.ok(!(await at({})).includes("stat-meter"));
   assert.match(await at({ meter: 0 / 0 }), /style="width:0%"/, "no limit yet is an empty bar, not a full one");
-  assert.match(await at({ trend: [1, 2], tone: "warn" }), /data-slot="stat-trend" aria-hidden="true" class="[^"]*text-warning-soft-foreground/, "amber on a card is too faint for a line");
-  assert.match(await at({ trend: [1, 2], tone: "warn", change: { children: "2 fewer", tone: "good" } }), /data-slot="stat-trend" aria-hidden="true" class="[^"]*text-success/, "the change's own tone leads the trend");
+  assert.match(await at({ trend: [1, 2], tone: "warn" }), /data-slot="stat-trend".*class="stroke-warning-soft-foreground"/, "amber on a card is too faint for a line");
+  assert.match(await at({ trend: [1, 2], tone: "warn", change: { children: "2 fewer", tone: "good" } }), /data-slot="stat-trend".*class="stroke-success"/, "the change's own tone leads the trend");
 });
 
 test("stat-card: a warning or a bad state colours the number, good news does not", async () => {
@@ -603,6 +604,6 @@ test("stat-card: a state in words stands in the corner without an arrow, and a n
   for (const none of [false, null, ""]) assert.ok(!/stat-status|stat-note/.test(await at({ status: none, note: none })), `${JSON.stringify(none)} leaves an empty place`);
   assert.ok(!(await at({ status: "Exceeded", change: { children: "3 more" } })).includes("stat-change"), "one corner, one thing");
   assert.match(await at({ status: false, change: { children: "3 more" } }), /stat-change/);
-  assert.match(await at({ status: "Exceeded", tone: "bad", trend: [1, 2], change: { children: "3 more", tone: "good" } }), /data-slot="stat-trend" aria-hidden="true" class="[^"]*text-destructive-bright/, "a change that is not shown colours nothing");
+  assert.match(await at({ status: "Exceeded", tone: "bad", trend: [1, 2], change: { children: "3 more", tone: "good" } }), /data-slot="stat-trend".*class="stroke-destructive-bright"/, "a change that is not shown colours nothing");
   assert.match(html, /data-slot="stat-note"[^>]*><span class="block">600 left<\/span><span class="block">Renews 1 January</);
 });

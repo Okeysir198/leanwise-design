@@ -85,3 +85,11 @@ test("every action button carries its icon, in the blocks and on what apps copy 
   const labels = found.filter(({ label, bare }) => bare && !PLAIN.has(label)).map(({ f, label }) => `${f}: ${label}`);
   assert.deepEqual(labels, []);
 });
+
+test("a status fill is never the colour of text in a block: a line or a dot takes it as fill or stroke", () => {
+  const FILL_AS_INK = /\btext-(?:success|warning|info|review|cta|destructive-bright)(?![-\w])/g;
+  assert.deepEqual("text-success text-cta/80 text-success-soft-foreground text-cta-foreground".match(FILL_AS_INK), ["text-success", "text-cta"]);
+  const blocks = read("registry/blocks", ".tsx");
+  assert.ok(blocks.length > 20);
+  assert.deepEqual(blocks.flatMap(({ f, src }) => (src.match(FILL_AS_INK) ?? []).map((hit) => `${f}: ${hit}`)), []);
+});
