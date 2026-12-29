@@ -603,5 +603,6 @@ test("stat-card: a state in words stands in the corner without an arrow, and a n
   for (const none of [false, null, ""]) assert.ok(!/stat-status|stat-note/.test(await at({ status: none, note: none })), `${JSON.stringify(none)} leaves an empty place`);
   assert.ok(!(await at({ status: "Exceeded", change: { children: "3 more" } })).includes("stat-change"), "one corner, one thing");
   assert.match(await at({ status: false, change: { children: "3 more" } }), /stat-change/);
+  assert.match(await at({ status: "Exceeded", tone: "bad", trend: [1, 2], change: { children: "3 more", tone: "good" } }), /data-slot="stat-trend" aria-hidden="true" class="[^"]*text-destructive-bright/, "a change that is not shown colours nothing");
   assert.match(html, /data-slot="stat-note"[^>]*><span class="block">600 left<\/span><span class="block">Renews 1 January</);
 });

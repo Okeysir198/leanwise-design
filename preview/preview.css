@@ -4191,6 +4191,9 @@
   :is(.\*\:data-\[slot\=badge\]\:max-w-full > *)[data-slot="badge"] {
     max-width: 100%;
   }
+  :is(.\*\:data-\[slot\=badge\]\:wrap-anywhere > *)[data-slot="badge"] {
+    overflow-wrap: anywhere;
+  }
   :is(.\*\:data-\[slot\=badge\]\:whitespace-normal > *)[data-slot="badge"] {
     white-space: normal;
   }

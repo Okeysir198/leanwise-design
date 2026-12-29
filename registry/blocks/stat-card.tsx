@@ -20,6 +20,8 @@ const SOFT: Record<StatTone, string> = { good: "bg-success-soft", warn: "bg-warn
 const LINE: Record<StatTone, string> = { good: "text-success", warn: "text-warning-soft-foreground", bad: "text-destructive-bright", even: "text-primary" }
 const FILL: Record<StatTone, string> = { good: "bg-primary", warn: "bg-warning", bad: "bg-destructive-bright", even: "bg-primary" }
 const POINT = "[clip-path:polygon(0_0,calc(100%-4px)_0,100%_50%,calc(100%-4px)_100%,0_100%)]"
+/* A Badge too long for a narrow card takes a second line. */
+const WRAP = "*:data-[slot=badge]:h-auto *:data-[slot=badge]:max-w-full *:data-[slot=badge]:whitespace-normal *:data-[slot=badge]:wrap-anywhere"
 
 /* A share as a bar that ends in the hexagon's point. For the eye: a number beside it says the share. */
 function Bar({ value, tone = "good", className, ...props }: React.ComponentProps<"span"> & { value: number; tone?: StatTone }) {
@@ -77,8 +79,6 @@ function StatCard({ label, value, unit, note, icon, change, status, tone, meter,
 }) {
   const drawn = trend != null && trend.length > 1
   const shown = (node: React.ReactNode) => node != null && node !== false && node !== ""
-  /* A Badge too long for a narrow card takes a second line. */
-  const WRAP = "*:data-[slot=badge]:h-auto *:data-[slot=badge]:max-w-full *:data-[slot=badge]:whitespace-normal"
   /* A long number ("98.765.432.100") gets smaller until it fits its card; a digit is 0.6em wide. */
   const fit = typeof value === "string" || typeof value === "number"
     ? ({ "--fit": `calc((100cqi - 2 * var(--card-spacing)) / ${(String(value).length * 0.6).toFixed(1)})` } as React.CSSProperties) : undefined
@@ -97,7 +97,7 @@ function StatCard({ label, value, unit, note, icon, change, status, tone, meter,
         {change && !shown(status) ? <StatChange {...change} className={cn("order-2 max-w-full rounded-md px-2 py-0.5 @min-[16rem]/stat:order-none", SOFT[change.tone ?? "even"])} /> : null}
       </div>
       {meter != null ? <Bar data-slot="stat-meter" value={meter} tone={tone} className="mx-(--card-spacing)" /> : null}
-      {drawn ? <Trend values={trend} tone={change?.tone ?? tone} className="mx-(--card-spacing)" /> : null}
+      {drawn ? <Trend values={trend} tone={shown(status) ? tone : change?.tone ?? tone} className="mx-(--card-spacing)" /> : null}
     </Card>
   )
 }
