@@ -17,7 +17,13 @@ type StatChangeProps = {
 
 const INK: Record<StatTone, string> = { good: "text-success-soft-foreground", warn: "text-warning-soft-foreground", bad: "text-destructive-soft-foreground", even: "text-muted-foreground" }
 const SOFT: Record<StatTone, string> = { good: "bg-success-soft", warn: "bg-warning-soft", bad: "bg-destructive-soft", even: "bg-muted" }
-const LINE: Record<StatTone, string> = { good: "text-success", warn: "text-warning-soft-foreground", bad: "text-destructive-bright", even: "text-primary" }
+/* The trend's soft area, its line and its newest point: fills and strokes, so no status fill becomes a colour of text. */
+const LINE: Record<StatTone, [area: string, line: string, point: string]> = {
+  good: ["fill-success", "stroke-success", "bg-success"],
+  warn: ["fill-warning-soft-foreground", "stroke-warning-soft-foreground", "bg-warning-soft-foreground"],
+  bad: ["fill-destructive-bright", "stroke-destructive-bright", "bg-destructive-bright"],
+  even: ["fill-primary", "stroke-primary", "bg-primary"],
+}
 const FILL: Record<StatTone, string> = { good: "bg-primary", warn: "bg-warning", bad: "bg-destructive-bright", even: "bg-primary" }
 const POINT = "[clip-path:polygon(0_0,calc(100%-4px)_0,100%_50%,calc(100%-4px)_100%,0_100%)]"
 /* A Badge too long for a narrow card takes a second line. */
@@ -46,13 +52,14 @@ function Trend({ values, tone = "even", className }: { values: number[]; tone?: 
   const low = Math.min(...values), span = Math.max(...values) - low || 1
   const y = (v: number) => 36 - ((v - low) / span) * 30
   const line = values.map((v, i) => `${i ? "L" : "M"}${(i / (values.length - 1)) * 100} ${y(v).toFixed(2)}`).join("")
+  const [area, stroke, point] = LINE[tone]
   return (
-    <div data-slot="stat-trend" aria-hidden="true" className={cn("relative h-10 md:h-14", LINE[tone], className)}>
+    <div data-slot="stat-trend" aria-hidden="true" className={cn("relative h-10 md:h-14", className)}>
       <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 size-full">
-        <path d={`${line}L100 40H0Z`} fill="currentColor" opacity=".1" />
-        <path d={line} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={`${line}L100 40H0Z`} className={area} opacity=".1" />
+        <path d={line} fill="none" className={stroke} strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
-      <span className="ring-card absolute right-0 size-3 -translate-y-1/2 rounded-full bg-current ring-2" style={{ top: `${(y(values[values.length - 1]) / 40) * 100}%` }} />
+      <span className={cn("ring-card absolute right-0 size-3 -translate-y-1/2 rounded-full ring-2", point)} style={{ top: `${(y(values[values.length - 1]) / 40) * 100}%` }} />
     </div>
   )
 }

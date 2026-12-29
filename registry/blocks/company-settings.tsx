@@ -102,7 +102,7 @@ function CompanySettings({ company, onSave, readOnly = false, unsaved = false, h
               {body}
               {refused ? <p role="alert" className="text-destructive text-sm">{refused.text}</p> : null}
               <div className="flex items-center justify-end gap-3">
-                <span role="status" className="text-success text-sm font-medium">{state === "saved" ? t.saved : null}</span>
+                <span role="status" className="text-success-soft-foreground text-sm font-medium">{state === "saved" ? t.saved : null}</span>
                 <Button type="submit" aria-disabled={off || undefined} className="h-10 px-4 aria-disabled:opacity-50">
                   {busy ? <Spinner data-icon="inline-start" aria-hidden="true" /> : <SaveIcon data-icon="inline-start" aria-hidden="true" />}{t.save}
                 </Button>
