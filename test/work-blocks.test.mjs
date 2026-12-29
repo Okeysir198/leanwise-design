@@ -569,3 +569,32 @@ test("sign-in-form: a provider's mark takes its own room, so a narrow button's l
   assert.doesNotMatch(cls, /absolute/);
   assert.match(cls, /after:w-5/);
 });
+
+test("stat-card: a share of a limit is a bar without a second number, in the tone of the card", async () => {
+  const at = (props) => renderBlock("registry/blocks/stat-card.tsx", "StatCard", { label: "Credits used", value: "7.200", ...props });
+  const html = await at({ meter: 72, tone: "warn" });
+  assert.match(html, /data-slot="stat-meter" aria-hidden="true"/, "the number says it; the bar is for the eye");
+  assert.match(html, /bg-warning[ "][^>]*style="width:72%"/);
+  assert.ok(!html.includes("72%<"), "no second printed percentage");
+  assert.match(await at({ meter: 140, tone: "bad" }), /bg-destructive-bright[^>]*style="width:100%"/);
+  assert.match(await at({ meter: 30 }), /bg-primary[^>]*style="width:30%"/);
+  assert.ok(!(await at({})).includes("stat-meter"));
+});
+
+test("stat-card: a warning or a bad state colours the number, good news does not", async () => {
+  const number = async (tone) => (await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { label: "Credits used", value: "9.400", tone })).match(/<span style="[^"]*" class="([^"]*)">9\.400/)[1];
+  assert.match(await number("warn"), /text-warning-soft-foreground/);
+  assert.match(await number("bad"), /text-destructive-soft-foreground/);
+  for (const tone of ["good", "even", undefined]) assert.doesNotMatch(await number(tone), /soft-foreground/, String(tone));
+  const change = await renderBlock("registry/blocks/stat-card.tsx", "StatChange", { children: "near the limit", tone: "warn" });
+  assert.match(change, /text-warning-soft-foreground/);
+  assert.match(await renderBlock("registry/blocks/stat-card.tsx", "Meter", { value: 80, tone: "warn" }), /bg-warning[ "]/);
+});
+
+test("stat-card: a state in words stands in the corner without an arrow, and a note may have lines", async () => {
+  const html = await renderBlock("registry/blocks/stat-card.tsx", "StatCard", { label: "Credits used", value: "10.400", status: "Exceeded", note: ["600 left", "Renews 1 January"] });
+  assert.match(html, /data-slot="stat-status"[^>]*>Exceeded</);
+  assert.ok(!html.includes("stat-change") && !html.includes("lucide"), "no arrow beside a state");
+  assert.equal([...html.matchAll(/<span class="block">/g)].length, 2, "one line per note");
+  assert.match(html, /data-slot="stat-note"[^>]*><span class="block">600 left<\/span><span class="block">Renews 1 January</);
+});

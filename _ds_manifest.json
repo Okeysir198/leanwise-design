@@ -1914,8 +1914,8 @@
     {
       "path": "preview/cards/stat-card.card.html",
       "group": "Blocks",
-      "viewport": "1100x900",
-      "subtitle": "StatCard, HexGauge on the one filled FeatureCard, and Meter in a full-width table: the numbers of a report page",
+      "viewport": "1100x1100",
+      "subtitle": "StatCard with a change, a trend or a share of a limit, HexGauge on the one filled FeatureCard, and Meter in a full-width table: the numbers of a report page",
       "name": "Statistic cards"
     },
     {

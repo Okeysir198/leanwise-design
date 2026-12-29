@@ -5,7 +5,7 @@ import { HexMark } from "./hex-board"
 import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-type StatTone = "good" | "bad" | "even"
+type StatTone = "good" | "warn" | "bad" | "even"
 type StatChangeProps = {
   /** The difference and what it is compared with, in words: "6 more than last week". */
   children: React.ReactNode
@@ -15,9 +15,20 @@ type StatChangeProps = {
   tone?: StatTone
 }
 
-const INK: Record<StatTone, string> = { good: "text-success-soft-foreground", bad: "text-destructive-soft-foreground", even: "text-muted-foreground" }
-const SOFT: Record<StatTone, string> = { good: "bg-success-soft", bad: "bg-destructive-soft", even: "bg-muted" }
-const LINE: Record<StatTone, string> = { good: "text-success", bad: "text-destructive-bright", even: "text-primary" }
+const INK: Record<StatTone, string> = { good: "text-success-soft-foreground", warn: "text-warning-soft-foreground", bad: "text-destructive-soft-foreground", even: "text-muted-foreground" }
+const SOFT: Record<StatTone, string> = { good: "bg-success-soft", warn: "bg-warning-soft", bad: "bg-destructive-soft", even: "bg-muted" }
+const LINE: Record<StatTone, string> = { good: "text-success", warn: "text-warning", bad: "text-destructive-bright", even: "text-primary" }
+const FILL: Record<StatTone, string> = { good: "bg-primary", warn: "bg-warning", bad: "bg-destructive-bright", even: "bg-primary" }
+const POINT = "[clip-path:polygon(0_0,calc(100%-4px)_0,100%_50%,calc(100%-4px)_100%,0_100%)]"
+
+/* A share as a bar that ends in the hexagon's point. For the eye: a number beside it says the share. */
+function Bar({ value, tone = "good", className, ...props }: React.ComponentProps<"span"> & { value: number; tone?: StatTone }) {
+  return (
+    <span {...props} aria-hidden="true" className={cn("bg-muted block h-2", POINT, className)}>
+      <span className={cn("block h-full", POINT, FILL[tone])} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    </span>
+  )
+}
 const ARROW = { up: ArrowUpIcon, down: ArrowDownIcon, same: MinusIcon }
 
 /* A difference: an arrow for the way it went, a colour for whether that is good. */
@@ -44,17 +55,23 @@ function Trend({ values, tone = "even", className }: { values: number[]; tone?: 
   )
 }
 
-/* One number someone acts on: its icon and name, how it changed at the top right, the number, and its
-   last values. Four on a page at most, two side by side on a phone, where the change stands under the number;
+/* One number someone acts on: its icon and name, how it changed or its state at the top right, the number, and its
+   last values or its share of a limit. Four on a page at most, two side by side on a phone, where the change stands under the number;
    one too long for its corner takes the line below the name. */
-function StatCard({ label, value, unit, note, icon, change, trend, className, ...props }: Omit<React.ComponentProps<"div">, "children"> & {
+function StatCard({ label, value, unit, note, icon, change, status, tone, meter, trend, className, ...props }: Omit<React.ComponentProps<"div">, "children"> & {
   label: React.ReactNode
   value: React.ReactNode
   unit?: React.ReactNode
-  /** One quiet line under the number: what it is counted from, "3 of 12 lots". */
+  /** Quiet under the number: what it is counted from, "3 of 12 lots". An array gives one line each, three at most. */
   note?: React.ReactNode
   icon?: React.ReactNode
   change?: StatChangeProps
+  /** In place of `change`, a state in words at the top right: a Badge "Exceeded". */
+  status?: React.ReactNode
+  /** The state of the number itself: `warn` and `bad` colour it, the bar and the trend. */
+  tone?: StatTone
+  /** 0 to 100: the number's share of a limit, as a bar. */
+  meter?: number
   /** Two values or more, the newest last. */
   trend?: number[]
 }) {
@@ -69,13 +86,15 @@ function StatCard({ label, value, unit, note, icon, change, trend, className, ..
           {icon != null ? <HexMark aria-hidden="true" className="h-9 @max-[11rem]/stat:hidden">{icon}</HexMark> : null}
           <span className="text-muted-foreground min-w-0 text-sm leading-snug font-medium">{label}</span>
         </div>
-        <span style={fit} className="order-1 basis-full text-[length:clamp(1rem,var(--fit,2.25rem),2.25rem)] leading-none font-semibold tracking-tight wrap-anywhere tabular-nums @min-[16rem]/stat:text-[length:clamp(1rem,var(--fit,3rem),3rem)]">
+        <span style={fit} className={cn("order-1 basis-full text-[length:clamp(1rem,var(--fit,2.25rem),2.25rem)] leading-none font-semibold tracking-tight wrap-anywhere tabular-nums @min-[16rem]/stat:text-[length:clamp(1rem,var(--fit,3rem),3rem)]", (tone === "warn" || tone === "bad") && INK[tone])}>
           {value}{unit != null ? <span className="text-muted-foreground ml-1 inline-block text-lg font-medium tracking-normal">{unit}</span> : null}
         </span>
-        {note != null ? <span data-slot="stat-note" className="text-muted-foreground order-1 basis-full text-sm wrap-anywhere">{note}</span> : null}
+        {note != null ? <span data-slot="stat-note" className="text-muted-foreground order-1 basis-full text-sm wrap-anywhere">{Array.isArray(note) ? note.map((line, i) => <span key={i} className="block">{line}</span>) : note}</span> : null}
+        {status != null ? <span data-slot="stat-status" className="order-2 max-w-full @min-[16rem]/stat:order-none">{status}</span> : null}
         {change ? <StatChange {...change} className={cn("order-2 max-w-full rounded-md px-2 py-0.5 @min-[16rem]/stat:order-none", SOFT[change.tone ?? "even"])} /> : null}
       </div>
-      {drawn ? <Trend values={trend} tone={change?.tone} className="mx-(--card-spacing)" /> : null}
+      {meter != null ? <Bar data-slot="stat-meter" value={meter} tone={tone} className="mx-(--card-spacing)" /> : null}
+      {drawn ? <Trend values={trend} tone={change?.tone ?? tone} className="mx-(--card-spacing)" /> : null}
     </Card>
   )
 }
@@ -127,12 +146,9 @@ function FeatureCard({ className, children, ...props }: React.ComponentProps<"di
 
 /* A share in a table cell: the number, and a bar that ends in the hexagon's point. */
 function Meter({ value, tone = "good", className }: { /** 0 to 100. */ value: number; tone?: StatTone; className?: string }) {
-  const point = "[clip-path:polygon(0_0,calc(100%-4px)_0,100%_50%,calc(100%-4px)_100%,0_100%)]"
   return (
     <span data-slot="meter" className={cn("flex items-center gap-3", className)}>
-      <span aria-hidden="true" className={cn("bg-muted h-2 min-w-12 flex-1", point)}>
-        <span className={cn("block h-full", point, tone === "bad" ? "bg-destructive-bright" : "bg-primary")} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
-      </span>
+      <Bar value={value} tone={tone} className="min-w-12 flex-1" />
       <span className="w-10 text-right font-medium tabular-nums">{value}%</span>
     </span>
   )

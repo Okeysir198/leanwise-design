@@ -2342,6 +2342,9 @@
   .text-success-soft-foreground {
     color: var(--success-soft-foreground);
   }
+  .text-warning {
+    color: var(--warning);
+  }
   .text-warning-foreground {
     color: var(--warning-foreground);
   }
