@@ -1,5 +1,11 @@
 # Look back
 
+## 2026-12-29: v8.10.0 (a quota on the number card)
+
+- **Helped:** the app wrote what its card needs and what the block lacks, point by point, with its own source named. Asked, built, reviewed and released within one hour.
+- **Helped:** the reviewer tried how an app would really write it (`status={over && <Badge/>}`) and found the empty place that leaves; and a limit of 0 that drew a full bar.
+- **Next:** a state that only a prop combination shows (a warning trend) needs its own example on a card, or no check ever paints it.
+
 ## 2026-12-28: v8.9.1 (points of the apps and the reviews)
 
 - **Helped:** a check written for one fault found another. The new key check measured that focus on the header's menu button moved the page by 300 px, in the fix and in the released v8.9.0. Room above a focused control is now its own margin, not padding of the page.
