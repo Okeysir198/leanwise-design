@@ -21,6 +21,7 @@ lwCard("Long texts, 375px", "Each block in a grid, as an app places it.", (
     <div className="grid grid-cols-2 gap-3">
       <StatCard label="Phiếu kiểm hoàn thành đúng hạn" value="1.234.567" unit="phiếu" change={{ children: "tăng 12,5 % so với tháng trước", direction: "up", tone: "good" }} />
       <StatCard label="Giá trị hàng trả lại" value="98.765.432.100" unit="đ" />
+      <StatCard label="Dung lượng" value="5,4" unit="trên 5 GB" meter={108} tone="bad" status={<Badge variant="destructive">Đã vượt quá giới hạn của gói</Badge>} />
     </div>
     <Timeline milestones items={[{ title: "Đã tiếp nhận", time: "21/12, 08:10", state: "done" }, { title: "Đã kiểm tra", time: "23/12, 09:40", state: "done" }, { title: "Chờ phê duyệt", time: "Hôm nay", state: "now" }, { title: "Vận chuyển", time: "28/12", state: "next" }]} />
     <SetupChecklist title="Bắt đầu với Leanwise trong ba bước" progress={(done, total) => `Xong ${done} trong ${total} bước`} steps={[{ title: "Thêm website của công ty", detail: "Trợ lý đọc các trang để học.", done: true }, { title: "Hỏi thử trợ lý như một khách hàng", detail: "noithatminhhoaxuatkhau.example.com/san-pham/ban-ghe-ngoai-troi", action: { label: "Mở khung chat và hỏi thử", href: "#ask" } }, { title: "Cài đặt", detail: "Dán một dòng mã." }]} />

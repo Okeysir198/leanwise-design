@@ -14,7 +14,7 @@ lwCard("Statistic cards", "One filled card for the number that matters most, whi
       <StatCard label="Lots inspected" value="36" icon={<FileTextIcon />} trend={[22, 25, 24, 30, 28, 33, 36]} change={{ children: "6 more", direction: "up", tone: "good" }} />
       <StatCard label="Failed" value="2" icon={<FileTextIcon />} trend={[6, 5, 7, 4, 5, 3, 2]} change={{ children: "3 fewer", direction: "down", tone: "good" }} />
       <StatCard label="Time to approve" value="1.8" unit="h" icon={<UsersIcon />} trend={[1.2, 1.1, 1.4, 1.3, 1.6, 1.5, 1.8]} change={{ children: "0.6 longer", direction: "up", tone: "bad" }} />
-      <StatCard label="Claims" value="25" unit="%" note="3 of 12 lots" icon={<UsersIcon />} change={{ children: "No change" }} />
+      <StatCard label="Claims" value="25" unit="%" note="3 of 12 lots" icon={<UsersIcon />} trend={[20, 22, 21, 25, 24, 25, 25]} change={{ children: "Near the limit", tone: "warn" }} />
     </div>
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
       <StatCard label="Credits used" value="3.100" unit="of 10.000" meter={31} note="Renews 1 January" icon={<FileTextIcon />} />

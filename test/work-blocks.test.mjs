@@ -579,6 +579,9 @@ test("stat-card: a share of a limit is a bar without a second number, in the ton
   assert.match(await at({ meter: 140, tone: "bad" }), /bg-destructive-bright[^>]*style="width:100%"/);
   assert.match(await at({ meter: 30 }), /bg-primary[^>]*style="width:30%"/);
   assert.ok(!(await at({})).includes("stat-meter"));
+  assert.match(await at({ meter: 0 / 0 }), /style="width:0%"/, "no limit yet is an empty bar, not a full one");
+  assert.match(await at({ trend: [1, 2], tone: "warn" }), /data-slot="stat-trend" aria-hidden="true" class="[^"]*text-warning-soft-foreground/, "amber on a card is too faint for a line");
+  assert.match(await at({ trend: [1, 2], tone: "warn", change: { children: "2 fewer", tone: "good" } }), /data-slot="stat-trend" aria-hidden="true" class="[^"]*text-success/, "the change's own tone leads the trend");
 });
 
 test("stat-card: a warning or a bad state colours the number, good news does not", async () => {
@@ -596,5 +599,9 @@ test("stat-card: a state in words stands in the corner without an arrow, and a n
   assert.match(html, /data-slot="stat-status"[^>]*>Exceeded</);
   assert.ok(!html.includes("stat-change") && !html.includes("lucide"), "no arrow beside a state");
   assert.equal([...html.matchAll(/<span class="block">/g)].length, 2, "one line per note");
+  const at = (props) => renderBlock("registry/blocks/stat-card.tsx", "StatCard", { label: "Credits used", value: "10.400", ...props });
+  for (const none of [false, null, ""]) assert.ok(!/stat-status|stat-note/.test(await at({ status: none, note: none })), `${JSON.stringify(none)} leaves an empty place`);
+  assert.ok(!(await at({ status: "Exceeded", change: { children: "3 more" } })).includes("stat-change"), "one corner, one thing");
+  assert.match(await at({ status: false, change: { children: "3 more" } }), /stat-change/);
   assert.match(html, /data-slot="stat-note"[^>]*><span class="block">600 left<\/span><span class="block">Renews 1 January</);
 });

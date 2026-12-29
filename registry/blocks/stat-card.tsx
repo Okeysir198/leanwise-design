@@ -17,7 +17,7 @@ type StatChangeProps = {
 
 const INK: Record<StatTone, string> = { good: "text-success-soft-foreground", warn: "text-warning-soft-foreground", bad: "text-destructive-soft-foreground", even: "text-muted-foreground" }
 const SOFT: Record<StatTone, string> = { good: "bg-success-soft", warn: "bg-warning-soft", bad: "bg-destructive-soft", even: "bg-muted" }
-const LINE: Record<StatTone, string> = { good: "text-success", warn: "text-warning", bad: "text-destructive-bright", even: "text-primary" }
+const LINE: Record<StatTone, string> = { good: "text-success", warn: "text-warning-soft-foreground", bad: "text-destructive-bright", even: "text-primary" }
 const FILL: Record<StatTone, string> = { good: "bg-primary", warn: "bg-warning", bad: "bg-destructive-bright", even: "bg-primary" }
 const POINT = "[clip-path:polygon(0_0,calc(100%-4px)_0,100%_50%,calc(100%-4px)_100%,0_100%)]"
 
@@ -25,7 +25,7 @@ const POINT = "[clip-path:polygon(0_0,calc(100%-4px)_0,100%_50%,calc(100%-4px)_1
 function Bar({ value, tone = "good", className, ...props }: React.ComponentProps<"span"> & { value: number; tone?: StatTone }) {
   return (
     <span {...props} aria-hidden="true" className={cn("bg-muted block h-2", POINT, className)}>
-      <span className={cn("block h-full", POINT, FILL[tone])} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+      <span className={cn("block h-full", POINT, FILL[tone])} style={{ width: `${Math.min(100, Math.max(0, value || 0))}%` }} />
     </span>
   )
 }
@@ -66,16 +66,19 @@ function StatCard({ label, value, unit, note, icon, change, status, tone, meter,
   note?: React.ReactNode
   icon?: React.ReactNode
   change?: StatChangeProps
-  /** In place of `change`, a state in words at the top right: a Badge "Exceeded". */
+  /** A state in words at the top right, a Badge "Exceeded"; `change` then stays away. */
   status?: React.ReactNode
-  /** The state of the number itself: `warn` and `bad` colour it, the bar and the trend. */
+  /** `warn` and `bad` colour the number and the bar; say the state in words too. */
   tone?: StatTone
-  /** 0 to 100: the number's share of a limit, as a bar. */
+  /** 0 to 100, a bar for the eye: name the limit in `unit` or `note`. */
   meter?: number
   /** Two values or more, the newest last. */
   trend?: number[]
 }) {
   const drawn = trend != null && trend.length > 1
+  const shown = (node: React.ReactNode) => node != null && node !== false && node !== ""
+  /* A Badge too long for a narrow card takes a second line. */
+  const WRAP = "*:data-[slot=badge]:h-auto *:data-[slot=badge]:max-w-full *:data-[slot=badge]:whitespace-normal"
   /* A long number ("98.765.432.100") gets smaller until it fits its card; a digit is 0.6em wide. */
   const fit = typeof value === "string" || typeof value === "number"
     ? ({ "--fit": `calc((100cqi - 2 * var(--card-spacing)) / ${(String(value).length * 0.6).toFixed(1)})` } as React.CSSProperties) : undefined
@@ -89,9 +92,9 @@ function StatCard({ label, value, unit, note, icon, change, status, tone, meter,
         <span style={fit} className={cn("order-1 basis-full text-[length:clamp(1rem,var(--fit,2.25rem),2.25rem)] leading-none font-semibold tracking-tight wrap-anywhere tabular-nums @min-[16rem]/stat:text-[length:clamp(1rem,var(--fit,3rem),3rem)]", (tone === "warn" || tone === "bad") && INK[tone])}>
           {value}{unit != null ? <span className="text-muted-foreground ml-1 inline-block text-lg font-medium tracking-normal">{unit}</span> : null}
         </span>
-        {note != null ? <span data-slot="stat-note" className="text-muted-foreground order-1 basis-full text-sm wrap-anywhere">{Array.isArray(note) ? note.map((line, i) => <span key={i} className="block">{line}</span>) : note}</span> : null}
-        {status != null ? <span data-slot="stat-status" className="order-2 max-w-full @min-[16rem]/stat:order-none">{status}</span> : null}
-        {change ? <StatChange {...change} className={cn("order-2 max-w-full rounded-md px-2 py-0.5 @min-[16rem]/stat:order-none", SOFT[change.tone ?? "even"])} /> : null}
+        {shown(note) ? <span data-slot="stat-note" className="text-muted-foreground order-1 basis-full text-sm wrap-anywhere">{Array.isArray(note) ? note.map((line, i) => <span key={i} className="block">{line}</span>) : note}</span> : null}
+        {shown(status) ? <span data-slot="stat-status" className={cn("order-2 max-w-full @min-[16rem]/stat:order-none", WRAP)}>{status}</span> : null}
+        {change && !shown(status) ? <StatChange {...change} className={cn("order-2 max-w-full rounded-md px-2 py-0.5 @min-[16rem]/stat:order-none", SOFT[change.tone ?? "even"])} /> : null}
       </div>
       {meter != null ? <Bar data-slot="stat-meter" value={meter} tone={tone} className="mx-(--card-spacing)" /> : null}
       {drawn ? <Trend values={trend} tone={change?.tone ?? tone} className="mx-(--card-spacing)" /> : null}

@@ -2342,9 +2342,6 @@
   .text-success-soft-foreground {
     color: var(--success-soft-foreground);
   }
-  .text-warning {
-    color: var(--warning);
-  }
   .text-warning-foreground {
     color: var(--warning-foreground);
   }
@@ -4187,6 +4184,15 @@
   }
   :is(.\*\:data-\[slot\=avatar\]\:ring-background > *)[data-slot="avatar"] {
     --tw-ring-color: var(--background);
+  }
+  :is(.\*\:data-\[slot\=badge\]\:h-auto > *)[data-slot="badge"] {
+    height: auto;
+  }
+  :is(.\*\:data-\[slot\=badge\]\:max-w-full > *)[data-slot="badge"] {
+    max-width: 100%;
+  }
+  :is(.\*\:data-\[slot\=badge\]\:whitespace-normal > *)[data-slot="badge"] {
+    white-space: normal;
   }
   .data-\[slot\=checkbox-group\]\:gap-3[data-slot="checkbox-group"] {
     gap: calc(var(--spacing) * 3);
