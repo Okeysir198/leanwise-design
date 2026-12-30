@@ -545,9 +545,9 @@
   font-weight: 600;
 }
 
-/* Stock CardFooter starts at the left, so each app had its buttons elsewhere: they stand at the bottom right, what stands before them stays left. A footer that states its own layout keeps it, and so does a button sent to the far left. */
+/* Stock CardFooter starts at the left, so each app had its buttons elsewhere: they stand at the bottom right, what stands before them stays left. A footer with a layout of its own (justify, column, grid, reverse, an auto margin on a child) keeps it. */
 @layer base {
-  [data-slot="card-footer"]:not([class*="justify-"], [class*="flex-col"]) > :is(button, [data-slot="button"]):not(:is(button, [data-slot="button"]) ~ *, [class*="mr-auto"], [class*="me-auto"]) {
+  [data-slot="card-footer"]:not([class*="justify-"], [class*="flex-col"], [class*="grid"], [class*="reverse"], :has(> :is([class*="ml-auto"], [class*="mr-auto"], [class*="mx-auto"], [class*="ms-auto"], [class*="me-auto"]))) > :is(button:not([role]), [data-slot="button"]):not(:is(button:not([role]), [data-slot="button"]) ~ *) {
     margin-inline-start: auto;
   }
 }
@@ -1078,6 +1078,9 @@
     }
     .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) > [data-corner] {
       grid-area: 1 / 2;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) > [data-corner]:first-child + * {
+      grid-area: 1 / 1;
     }
     .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"])[data-corner]::before {
       content: none;

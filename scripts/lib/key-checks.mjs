@@ -116,7 +116,10 @@ export async function keyChecks(page) {
       h(N.TableCell, { "data-label": "Contact" }, "a@example.com"),
       h(N.TableCell, { id: "state", "data-corner": true, "data-label": "Status" }, h(N.Badge, null, "New"))))),
     h(N.Card, null, h(N.CardFooter, { id: "foot" }, h("span", { id: "note" }, "Note"), h(N.Button, { id: "no", variant: "ghost" }, "Cancel"), h(N.Button, { id: "yes" }, "Save"))),
-    h(N.Card, null, h(N.CardFooter, { id: "apart" }, h(N.Button, { id: "del", className: "mr-auto" }, "Delete"), h(N.Button, { id: "ok" }, "Save"))))`);
+    h(N.Card, null, h(N.CardFooter, { id: "apart" }, h(N.Button, { id: "del", className: "mr-auto" }, "Delete"), h(N.Button, { id: "ok" }, "Save"))),
+    h(N.Card, null, h(N.CardFooter, { id: "steps" }, h(N.Button, { id: "back" }, "Back"), h(N.Button, { id: "next", className: "ml-auto" }, "Next"))),
+    h(N.Card, null, h(N.CardFooter, { id: "halves", className: "grid grid-cols-2" }, h(N.Button, { id: "half" }, "A"), h(N.Button, null, "B"))),
+    h(N.Card, null, h(N.CardFooter, { id: "agree" }, h(N.Checkbox, { id: "box", "aria-label": "Agree" }), h(N.Button, { id: "send" }, "Send"))))`);
   const place = await page.evaluate(() => {
     /* How far inside its frame's padding each stands, from the left and from the right. */
     const inside = (id, frame) => {
@@ -125,11 +128,13 @@ export async function keyChecks(page) {
     };
     const first = document.getElementById("first").getBoundingClientRect(), badge = document.querySelector("#state > *").getBoundingClientRect();
     return { badge: inside("#state > *", "#row"), over: first.right > badge.left, label: getComputedStyle(document.getElementById("state"), "::before").content,
-      note: inside("#note", "#foot"), yes: inside("#yes", "#foot"), no: inside("#no", "#foot"), del: inside("#del", "#apart"), ok: inside("#ok", "#apart") };
+      note: inside("#note", "#foot"), yes: inside("#yes", "#foot"), no: inside("#no", "#foot"), del: inside("#del", "#apart"), ok: inside("#ok", "#apart"),
+      own: [inside("#back", "#steps").left, inside("#next", "#steps").right, inside("#half", "#halves").left, inside("#box", "#agree").left, inside("#send", "#agree").right] };
   });
   need(place.badge.right <= 2 && place.badge.top <= 4 && !place.over && place.label === "none", `the state of a stacked row is not at the top right of its card: ${JSON.stringify(place)}`);
   need(place.note.left === 0 && place.yes.right === 0 && place.no.left > 60, `the buttons of a CardFooter are not at the right, or its note not at the left: ${JSON.stringify(place)}`);
   need(place.del.left === 0 && place.ok.right === 0, `a button sent to the far left of a CardFooter is not there: ${JSON.stringify(place)}`);
+  need(place.own.every((n) => n === 0), `a CardFooter with a layout of its own, or a checkbox before its button, is moved: ${JSON.stringify(place.own)}`);
 
   for (const [what, tree] of [["without a control in its headings", table(false)], ["whose TableHeader is hidden", table(true, { className: "@max-[40rem]/table:hidden" })]]) {
     await render(page, tree);

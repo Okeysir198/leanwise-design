@@ -118,6 +118,10 @@ const ACTIVE = '[data-active]:not([data-active="false"])';
 const CURRENT_PAGE = `[data-slot="sidebar-menu-button"]${ACTIVE}`;
 const COLLAPSED_PAGE = `[data-collapsible="icon"] [data-slot="sidebar-menu-button"].data-active\\:bg-sidebar-accent${ACTIVE}`;
 
+/* A CardFooter that leaves its layout to the stock row, and a button in it (a checkbox, a switch and a select trigger are buttons with a role). */
+const FOOTER_FREE = `[data-slot="card-footer"]:not([class*="justify-"], [class*="flex-col"], [class*="grid"], [class*="reverse"], :has(> :is(${["ml", "mr", "mx", "ms", "me"].map((m) => `[class*="${m}-auto"]`).join(", ")})))`;
+const ACTION = ':is(button:not([role]), [data-slot="button"])';
+
 /**
  * Overrides of STOCK shadcn defaults, keyed on the stock class so a call-site utility
  * (tailwind-merge drops the default) still wins. ONE table: theme.css prints it,
@@ -159,9 +163,9 @@ export const STOCK_OVERRIDES = [
   { why: "Their weight, in its own rule: a call-site weight replaces the class it is keyed on.",
     sel: ['[data-slot="table-header"] [data-slot="table-head"].font-medium'], decl: { "font-weight": "600" },
     keys: [["table", "align-middle font-medium whitespace-nowrap"]] },
-  { why: "Stock CardFooter starts at the left, so each app had its buttons elsewhere: they stand at the bottom right, what stands before them stays left. A footer that states its own layout keeps it, and so does a button sent to the far left.",
+  { why: "Stock CardFooter starts at the left, so each app had its buttons elsewhere: they stand at the bottom right, what stands before them stays left. A footer with a layout of its own (justify, column, grid, reverse, an auto margin on a child) keeps it.",
     layer: "base",
-    sel: ['[data-slot="card-footer"]:not([class*="justify-"], [class*="flex-col"]) > :is(button, [data-slot="button"]):not(:is(button, [data-slot="button"]) ~ *, [class*="mr-auto"], [class*="me-auto"])'], decl: { "margin-inline-start": "auto" },
+    sel: [`${FOOTER_FREE} > ${ACTION}:not(${ACTION} ~ *)`], decl: { "margin-inline-start": "auto" },
     keys: [["card", "flex items-center rounded-b-xl"], ["button", 'data-slot="button"']] },
   { why: "Stock Card titles are medium at body size, so a page of cards has no headings to scan; semibold gives it some.",
     sel: ['[data-slot="card-title"].font-medium'], decl: { "font-weight": "600", "letter-spacing": "-0.01em" },
@@ -460,6 +464,7 @@ export const TABLE_STACK = {
       [`${CORNERED} > *`]: { "grid-column": "1 / -1" },
       [`${CORNERED} > :first-child`]: { "grid-area": "1 / 1" },
       [`${CORNERED} > [data-corner]`]: { "grid-area": "1 / 2" },
+      [`${CORNERED} > [data-corner]:first-child + *`]: { "grid-area": "1 / 1" },
       /* A state says itself what it is. */
       [`${CELL}[data-corner]::before`]: { content: "none" },
     },
