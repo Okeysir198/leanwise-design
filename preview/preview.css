@@ -1747,6 +1747,7 @@
     background-color: transparent;
   }
   .bg-input\/30:where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    background-color: var(--field);
     --muted-foreground: var(--selected-muted-foreground);
   }
   .from-primary\/15 {
@@ -3045,6 +3046,9 @@
   }
   .peer-data-active\/menu-button\:text-sidebar-accent-foreground:is(:is(:where(.peer\/menu-button):where([data-state="active"]), :where(.peer\/menu-button):where([data-active]:not([data-active="false"]))) ~ *) {
     color: var(--sidebar-accent-foreground);
+  }
+  .first-letter\:uppercase::first-letter {
+    text-transform: uppercase;
   }
   .marker\:text-muted-foreground ::marker {
     color: var(--muted-foreground);
@@ -4863,6 +4867,14 @@
       display: none;
     }
   }
+  @container (width < 32rem) {
+    .\@max-lg\:hidden {
+      display: none;
+    }
+    .\@max-lg\:py-2\.5 {
+      padding-block: calc(var(--spacing) * 2.5);
+    }
+  }
   @container info (width < 19rem) {
     .\@max-\[19rem\]\/info\:hidden {
       display: none;
@@ -4953,6 +4965,13 @@
   .dark\:bg-transparent:is(.dark *) {
     background-color: transparent;
   }
+  .dark\:bg-input\/30:is(.dark *):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(.group\/button):where(.dark *) {
+    background-color: transparent;
+  }
+  .dark\:bg-input\/30:is(.dark *):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    background-color: var(--field);
+    --muted-foreground: var(--selected-muted-foreground);
+  }
   .dark\:bg-destructive\/20:is(.dark *):where(:hover):where([class^="hover:bg-destructive/20"], [class*=" hover:bg-destructive/20"], [class*=":hover:bg-destructive/20"]):where(:not(.dark *)) {
     background-color: var(--destructive);
     @supports (color: color-mix(in lab, red, red)) {
@@ -4961,12 +4980,6 @@
   }
   .dark\:bg-destructive\/20:is(.dark *):where([class^="dark:bg-destructive/20"], [class*=" dark:bg-destructive/20"]):where(.dark *) {
     background-color: var(--destructive-soft);
-  }
-  .dark\:bg-input\/30:is(.dark *):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(.group\/button):where(.dark *) {
-    background-color: transparent;
-  }
-  .dark\:bg-input\/30:is(.dark *):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
-    --muted-foreground: var(--selected-muted-foreground);
   }
   .dark\:text-muted-foreground:is(.dark *) {
     color: var(--muted-foreground);
@@ -5384,6 +5397,7 @@
     background-color: transparent;
   }
   :is(.dark\:data-active\:bg-input\/30:is(.dark *):where([data-state="active"]), .dark\:data-active\:bg-input\/30:is(.dark *):where([data-active]:not([data-active="false"]))):where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    background-color: var(--field);
     --muted-foreground: var(--selected-muted-foreground);
   }
   .dark\:data-active\:text-foreground:is(.dark *):where([data-state="active"]), .dark\:data-active\:text-foreground:is(.dark *):where([data-active]:not([data-active="false"])) {
@@ -5581,6 +5595,11 @@
   }
   .\[\&_\[data-slot\=alert\]\>svg\]\:row-span-1 [data-slot=alert] > svg {
     grid-row: span 1 / span 1;
+  }
+  @media (width < 48rem) {
+    .max-md\:\[\&_\[data-slot\=hex-board\]\]\:hidden [data-slot=hex-board] {
+      display: none;
+    }
   }
   .\[\&_\[data-slot\=hex-board\]\>svg\]\:max-h-\[max\(4rem\,calc\(100svh-35\.5rem\)\)\] [data-slot=hex-board] > svg {
     max-height: max(4rem, calc(100svh - 35.5rem));
