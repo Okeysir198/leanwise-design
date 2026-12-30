@@ -1097,6 +1097,7 @@
   }
   .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"]:not(:has(a[href], button, input, select)) {
     position: absolute;
+    padding: 0;
     width: 1px;
     min-width: 0;
     max-width: 1px;

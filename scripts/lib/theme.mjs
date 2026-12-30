@@ -473,7 +473,7 @@ export const TABLE_STACK = {
       [`${HEADING}.h-10`]: { height: "auto" },
       [`${HEADING}.whitespace-nowrap`]: { "white-space": "normal" },
       /* Hidden from the eye only: a screen reader counts the columns, so each cell keeps its own heading. Its column's width is no width here. */
-      [`${HEADING}:not(${HELD})`]: { position: "absolute", width: "1px", "min-width": "0", "max-width": "1px", height: "1px", overflow: "hidden", "clip-path": "inset(50%)" },
+      [`${HEADING}:not(${HELD})`]: { position: "absolute", padding: "0", width: "1px", "min-width": "0", "max-width": "1px", height: "1px", overflow: "hidden", "clip-path": "inset(50%)" },
       [`${ROW}.border-b`]: { border: "1px solid var(--border)" },
       [`${CELL}.p-2`]: { padding: "0" },
       [`${CELL}.px-2`]: { "padding-inline": "0" },
