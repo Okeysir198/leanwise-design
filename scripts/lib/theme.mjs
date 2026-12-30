@@ -51,11 +51,11 @@ export const HOVER_UTILITIES = {
   ...hoverFill("bg-cta/90", `color-mix(in srgb, black ${HOVER_FILL.ctaBlack}%, var(--cta))`),
   ...restFill("bg-destructive/20", "var(--destructive-soft)", hoverFill("bg-destructive/20", faded("destructive", HOVER_FILL.destructive), ":where(:not(.dark *))")),
   ...hoverFill("bg-destructive/30", `color-mix(in srgb, black ${SOFT_HOVER}%, var(--destructive-soft))`, ":where(.dark *)"),
-  /* A field keeps its fill in dark, where the muted ink of a placeholder or an icon is too weak on it (3.9:1):
-     it takes the one of a selected row, and a Select under the pointer the text colour. */
+  /* A field in dark takes the `field` role, one step above the card: the stock fill mixes in the bright edge and looks like
+     a filled button. Its placeholder and icons take the muted ink of a selected row, a Select under the pointer the text colour. */
   "@utility bg-input/30": {
     ...restFill("bg-input/30", "transparent", {}, ":where(.group\\/button)")["@utility bg-input/30"],
-    ...atRest("bg-input/30", { "--muted-foreground": "var(--selected-muted-foreground)" }, ":where(:not(.group\\/button))"),
+    ...atRest("bg-input/30", { "background-color": "var(--field)", "--muted-foreground": "var(--selected-muted-foreground)" }, ":where(:not(.group\\/button))"),
   },
   ...hoverFill("bg-input/50", { "--muted-foreground": "var(--foreground)", "background-color": faded("input", HOVER_FILL.inputDark) }, ":where(.dark *)"),
 };

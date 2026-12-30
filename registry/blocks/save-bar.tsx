@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
+import { FocusRoom } from "./focus-room"
+
 /* A server has nothing to lay out, and React 18 warns about a layout effect there. */
 const useLayoutEffect = typeof document === "undefined" ? React.useEffect : React.useLayoutEffect
 
@@ -68,6 +70,7 @@ function Bar({
       )}
       {...props}
     >
+      <FocusRoom />
       {error ? <div role="alert" data-slot="save-bar-error" className="text-destructive basis-full pt-1 pr-2 text-sm">{error}</div> : null}
       <p aria-hidden="true" className="text-muted-foreground min-w-0 flex-1 text-sm">{note}</p>
       <Button {...busy} type="button" variant="ghost" className="aria-disabled:opacity-50" onClick={() => !saving && onUndo()}><Undo2Icon data-icon="inline-start" aria-hidden="true" />{undoLabel}</Button>

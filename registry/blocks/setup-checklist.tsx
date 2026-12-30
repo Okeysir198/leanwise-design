@@ -15,7 +15,7 @@ type SetupStep = {
 
 /* Getting started in three or four steps. The first step not done is the next one: it is
    aria-current="step", takes the selected tint and the only primary button. `progress` words
-   the count under the title, `doneLabel` names the check for a screen reader. */
+   the count under the title, a done step is one line where the card is narrow, `doneLabel` names the check for a screen reader. */
 function SetupChecklist({
   title,
   steps,
@@ -47,7 +47,7 @@ function SetupChecklist({
                 key={title}
                 data-slot="setup-step"
                 aria-current={isNext ? "step" : undefined}
-                className={cn("flex flex-col gap-3 rounded-lg border p-4", isNext && "border-primary-border bg-selected text-selected-foreground")}
+                className={cn("flex flex-col gap-3 rounded-lg border p-4", done && "@max-lg:py-2.5", isNext && "border-primary-border bg-selected text-selected-foreground")}
               >
                 <div className="flex items-center gap-3">
                   <span
@@ -61,7 +61,7 @@ function SetupChecklist({
                   </span>
                   <span className="font-medium">{title}</span>
                 </div>
-                <p className={cn("text-sm", !isNext && "text-muted-foreground")}>{detail}</p>
+                <p className={cn("text-sm", !isNext && "text-muted-foreground", done && "@max-lg:hidden")}>{detail}</p>
                 {!done && action && (
                   <Button asChild={action.href != null} type={action.href == null ? "button" : undefined} variant={isNext ? "default" : "outline"} size="lg" className="mt-auto self-end" onClick={action.onClick}>
                     {action.href != null ? <Link href={action.href}>{label}</Link> : label}

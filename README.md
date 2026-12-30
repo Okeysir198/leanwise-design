@@ -197,6 +197,8 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   rows, each on one line (`truncate`); the rest is behind its tab. Lists, reports and forms scroll; never shrink text to avoid it.
 - **Cards side by side are equally high.** Put them in a `grid` and leave its `items-*` alone: it stretches them, and the
   last line of an `info-card` stays at the bottom. A card inside a wrapper, such as an `<li>`, takes `h-full`.
+- **A form is at most 40rem wide** (`max-w-160` on its fields' wrapper), also in a card that is wider: a one-line field across a
+  whole page is hard to read. A search field, a table and a long text area take the width they need.
 - **Menus and selects have a floor:** a menu is at least 12rem wide, a select field 10rem. Change it with `min-w-*`; on a dropdown menu or a select
   field a `w-*` does it too.
 - **Button order.** One amber CTA per view; `default` (solid cyan) for the first choice; `outline`
