@@ -194,7 +194,7 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActio
               {onResend ? <Button {...press} className={button} onClick={() => void ask(() => onResend(p))}><SendIcon data-icon="inline-start" aria-hidden="true" />{t.resend}</Button> : null}
               <Button {...press} className={button} onClick={() => void ask(() => onWithdraw(p))}><Undo2Icon data-icon="inline-start" aria-hidden="true" />{t.withdraw}</Button>
             </div>
-          ) : p.you ? <span className="text-muted-foreground text-sm max-md:order-first max-md:mr-auto max-md:pl-12.5">{role}, {t.you}</span> : (
+          ) : p.you ? <span className="text-muted-foreground text-sm max-md:order-first max-md:mr-auto max-md:pl-12.5 first-letter:uppercase">{t.you}, {role}</span> : (
             <>
               <RoleSelect roles={roles} size="sm" value={p.role} aria-label={t.roleOf(p.name ?? p.email)} onChange={(e) => { const to = roles.find((r) => r.id === e.target.value); if (to) onAsk({ person: p, role: to, from: e.currentTarget }) }} />
               {removable ? <Button {...press} className={cn(button, "text-destructive")} onClick={(e) => onAsk({ person: p, from: e.currentTarget })}><Trash2Icon data-icon="inline-start" aria-hidden="true" />{t.remove}</Button> : null}

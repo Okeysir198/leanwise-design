@@ -2,6 +2,8 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+import { FocusRoom } from "./focus-room"
+
 type BottomNavItem = { title: string; href: string; icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; current?: boolean }
 type BottomNavLinkProps = { href: string; className?: string; "aria-current"?: "page"; children?: React.ReactNode }
 
@@ -54,6 +56,7 @@ function BottomNav({
           </li>
         ))}
       </ul>
+      <FocusRoom />
     </nav>
   )
 }

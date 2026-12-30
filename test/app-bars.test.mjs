@@ -56,6 +56,12 @@ test("setup-checklist: an action's icon stands before its label, in a link and i
   assert.match(html, /<button [^>]*><svg data-icon="inline-start" aria-hidden="true"><\/svg>Run<\/button>/);
 });
 
+test("setup-checklist: where the card is narrow a done step is its title alone", async () => {
+  const html = await render("setup-checklist", "SetupChecklist", { title: "Start", steps: [{ title: "A", detail: "first", done: true }, { title: "B", detail: "second" }] });
+  assert.match(html, /<p class="[^"]*@max-lg:hidden[^"]*">first</);
+  assert.doesNotMatch(html, /<p class="[^"]*hidden[^"]*">second</);
+});
+
 test("no button of a block sends itself to the left", () => {
   const dir = new URL("../registry/blocks/", import.meta.url), files = readdirSync(dir).filter((f) => f.endsWith(".tsx"));
   const buttons = files.flatMap((f) => (readFileSync(new URL(f, dir), "utf8").match(/<Button\b(?:=>|[^>])*/g) ?? []).map((b) => `${f}: ${b}`));

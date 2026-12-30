@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.2.0
+npm i github:Okeysir198/leanwise-design#v9.3.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.2.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.3.0/r/{name}.json"
   }
 }
 ```
@@ -197,6 +197,8 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   rows, each on one line (`truncate`); the rest is behind its tab. Lists, reports and forms scroll; never shrink text to avoid it.
 - **Cards side by side are equally high.** Put them in a `grid` and leave its `items-*` alone: it stretches them, and the
   last line of an `info-card` stays at the bottom. A card inside a wrapper, such as an `<li>`, takes `h-full`.
+- **A form is at most 40rem wide** (`max-w-160` on its fields' wrapper), also in a card that is wider: a one-line field across a
+  whole page is hard to read. A search field, a table and a long text area take the width they need.
 - **Menus and selects have a floor:** a menu is at least 12rem wide, a select field 10rem. Change it with `min-w-*`; on a dropdown menu or a select
   field a `w-*` does it too.
 - **Button order.** One amber CTA per view; `default` (solid cyan) for the first choice; `outline`
@@ -358,7 +360,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `notice-bar` | One line under the header for a state the whole app is in: `NoticeBar` with `tone` and `action`, `OfflineBar` while the connection is gone, `useOnline`; pass it to `app-shell` as `notice` |
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes; `error` says why a save was refused |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
-| `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel; `corner` and `footer` slots |
+| `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel, on a phone a low band without its `hex-board`; `corner` and `footer` slots |
 | `sign-in-form` | The form inside a `login-card`, the same in every app ([Sign-in](#sign-in)) |
 | `timeline` | What happened and what comes next, in order: a vertical history, or `milestones`, side by side: up to four on every screen, five or six from `md` up. The current step is the one solid mark |
 | `theme-toggle` | The theme button ([Dark mode](#dark-mode)) |

@@ -940,6 +940,7 @@
     background-color: transparent;
   }
   &:where([class^="dark:bg-input/30"], [class*=" dark:bg-input/30"]):where(:not(.group\/button)):where(.dark *) {
+    background-color: var(--field);
     --muted-foreground: var(--selected-muted-foreground);
   }
 }

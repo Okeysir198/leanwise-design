@@ -6,8 +6,11 @@ import { NAMESPACE } from "./bundle.mjs";
 
 /* `shown`: what tells that it is drawn; a window draws outside its root. */
 const render = (page, build, shown = "#keys > *") => page.evaluate(([ns, src]) => {
+  /* The tree before goes first, with what it listens to on the window. */
+  window.keysRoot?.unmount();
   document.body.innerHTML = '<div id="keys"></div>';
-  window.ReactDOM.createRoot(document.getElementById("keys")).render(new Function("N", "h", `return ${src}`)(window[ns], window.React.createElement));
+  window.keysRoot = window.ReactDOM.createRoot(document.getElementById("keys"));
+  window.keysRoot.render(new Function("N", "h", `return ${src}`)(window[ns], window.React.createElement));
 }, [NAMESPACE, build]).then(() => page.waitForSelector(shown));
 
 export async function keyChecks(page) {
@@ -81,6 +84,40 @@ export async function keyChecks(page) {
   await render(page, `h(N.BottomNav, { items: ["Tổng quan", "Kiểm tra", "Báo cáo", "Nhân sự", "Cài đặt"].map((title, i) => ({ title, href: "#" + i, icon: "svg", current: !i })) })`);
   const cut = await page.evaluate(() => [...document.querySelectorAll("[data-slot=bottom-nav-link] > span")].filter((t) => t.scrollWidth > t.clientWidth).map((t) => t.textContent));
   need((await page.locator("[data-slot=bottom-nav-link]").count()) === 5 && !cut.length, `a title of the bottom nav is cut at 320px: ${cut.join(", ")}`);
+
+  /* A tall text area reached with Tab while only its first line is in view: the whole box comes clear of the bar at the foot. */
+  for (const [what, bar] of [["bottom nav", `h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] })`], ["save bar", `h(N.SaveBar, { changed: true, onUndo() {} })`],
+    ["bottom nav, after a save bar left", `h(function Two() { const [changed, set] = React.useState(true); React.useEffect(() => { const t = setTimeout(set, 30, false); return () => clearTimeout(t); }, []); return h("div", null, h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] }), h(N.SaveBar, { changed, onUndo() {} })); })`]]) {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await render(page, `h("form", { style: { padding: 16 } }, h("button", { id: "before", type: "button" }, "A"), h("div", { style: { height: 900 } }), h(N.Textarea, { id: "area", style: { height: 200 } }), h("div", { style: { height: 900 } }), ${bar})`);
+    await page.waitForTimeout(100);
+    const start = await page.evaluate(() => { document.getElementById("before").focus({ preventScroll: true }); scrollTo(0, document.getElementById("area").getBoundingClientRect().top + scrollY - innerHeight + 130); return scrollY; });
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(150);
+    const area = await page.evaluate(() => { const bar = document.querySelector("[data-slot=bottom-nav], [data-slot=save-bar]").getBoundingClientRect(); return { on: document.activeElement.id, room: Math.round(bar.top - document.getElementById("area").getBoundingClientRect().bottom) }; });
+    need(start > 0 && area.on === "area" && area.room >= 4, `a text area reached with Tab stays behind the ${what}: ${JSON.stringify(area)}`);
+    /* A Tab that left the page never came up; the click that follows leaves the page where it is. */
+    const box = await page.evaluate((y) => { document.activeElement.blur(); window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" })); scrollTo(0, y); const r = document.getElementById("area").getBoundingClientRect(); return { x: r.left + 40, y: r.top + 15, from: scrollY }; }, start);
+    await page.mouse.click(box.x, box.y);
+    await page.waitForTimeout(100);
+    const clicked = await page.evaluate(() => ({ on: document.activeElement.id, at: scrollY }));
+    need(clicked.on === "area" && clicked.at === box.from, `a click into a text area moved the page from ${box.from}: ${JSON.stringify(clicked)}`);
+  }
+
+  /* Beside a keyboard a phone has no room for the drawing of the sign-in page. */
+  const boards = [];
+  for (const width of [375, 900, 1200]) {
+    await page.setViewportSize({ width, height: 700 });
+    await render(page, `h(N.LoginCard, { title: "Sign in", aside: h("div", null, h("p", { id: "line" }, "Brand"), h(N.HexBoard, { cells: [{ tone: "done" }], label: "Lots" })) }, h(N.Input, { "aria-label": "Email" }))`);
+    boards.push(await page.evaluate(() => [document.querySelector("[data-slot=hex-board]"), document.getElementById("line")].map((el) => el.getClientRects().length > 0).join()));
+  }
+  need(boards.join(" ") === "false,true true,true true,true", `the drawing of the sign-in page shows on a phone, or is missing from md up: ${boards.join(" ")}`);
+  await page.setViewportSize({ width: 320, height: 568 });
+
+  /* In dark a field is one step above the card, not the stock mix with its bright edge. */
+  await render(page, `h(N.Card, { className: "dark" }, h(N.Input, { id: "field", "aria-label": "Name" }), h("i", { id: "want", style: { background: "var(--field)" } }))`);
+  const field = await page.evaluate(() => ["field", "want"].map((id) => getComputedStyle(document.getElementById(id)).backgroundColor));
+  need(field[0] === field[1] && field[1] !== "rgba(0, 0, 0, 0)", `a dark field is not painted in the field role: ${field.join(" / ")}`);
 
   /* Inside an AppShell the phone's header is gone from md up: nothing keeps room for it there. */
   await page.setViewportSize({ width: 900, height: 600 });
