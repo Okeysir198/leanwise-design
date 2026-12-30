@@ -94,6 +94,55 @@ export async function keyChecks(page) {
   need(inShell.seen && inShell.hidden && inShell.room === "0px", `a hidden phone header keeps room at 900px, or was not measured: ${JSON.stringify(inShell)}`);
   await page.setViewportSize(size);
 
+  /* A stacked table on a phone: a heading with a control stays, whole and with its ring; a plain one is out of sight but still read. */
+  await page.setViewportSize({ width: 375, height: 600 });
+  const table = (control, header = {}) => `h(N.Table, { className: "table-stack" },
+    h(N.TableHeader, ${JSON.stringify(header)}, h(N.TableRow, null, h(N.TableHead, { id: "plain", className: "w-[390px]" }, "Contact"), h(N.TableHead, null, ${control ? `h(N.Button, { id: "sort", variant: "ghost", size: "sm" }, "Name")` : `"Name"`}))),
+    h(N.TableBody, null, h(N.TableRow, null, h(N.TableCell, { "data-label": "Contact" }, "a@example.com"), h(N.TableCell, { "data-label": "Name" }, "An"))))`;
+  const stacked = () => page.evaluate(() => {
+    const at = (sel) => document.querySelector(sel)?.getBoundingClientRect() ?? null, frame = at("[data-slot=table-container]"), sort = at("#sort"), plain = document.getElementById("plain");
+    return {
+      cards: at("[data-slot=table-body] > tr").top - frame.top, plain: at("#plain").width,
+      read: plain.checkVisibility(), wide: document.querySelector("[data-slot=table-container]").scrollWidth - Math.round(frame.width), room: sort && Math.min(sort.left - frame.left, sort.top - frame.top), sort: sort && sort.width > 0 && sort.bottom <= at("[data-slot=table-body]").top,
+    };
+  });
+  await render(page, table(true));
+  const held = await stacked();
+  need(held.sort && held.room >= 4, `the sort button of a stacked table is not whole above its cards: ${JSON.stringify(held)}`);
+  need(held.plain <= 1 && held.read && held.wide <= 0, `a plain heading beside a sort button is seen, not read, or scrolls the table: ${JSON.stringify(held)}`);
+  /* The state at the top right and the buttons at the bottom right, on a stacked row and on a stock Card. */
+  await render(page, `h("div", null, h(N.Table, { className: "table-stack" }, h(N.TableBody, null, h(N.TableRow, { id: "row" },
+      h(N.TableCell, { id: "first", "data-label": "Name" }, "A long name that takes more than the one line it has beside a state"),
+      h(N.TableCell, { "data-label": "Contact" }, "a@example.com"),
+      h(N.TableCell, { id: "state", "data-corner": true, "data-label": "Status" }, h(N.Badge, null, "New"))))),
+    h(N.Card, null, h(N.CardFooter, { id: "foot" }, h("span", { id: "note" }, "Note"), h(N.Button, { id: "no", variant: "ghost" }, "Cancel"), h(N.Button, { id: "yes" }, "Save"))),
+    h(N.Card, null, h(N.CardFooter, { id: "apart" }, h(N.Button, { id: "del", className: "mr-auto" }, "Delete"), h(N.Button, { id: "ok" }, "Save"))),
+    h(N.Card, null, h(N.CardFooter, { id: "steps" }, h(N.Button, { id: "back" }, "Back"), h(N.Button, { id: "next", className: "ml-auto" }, "Next"))),
+    h(N.Card, null, h(N.CardFooter, { id: "halves", className: "grid grid-cols-2" }, h(N.Button, { id: "half" }, "A"), h(N.Button, null, "B"))),
+    h(N.Card, null, h(N.CardFooter, { id: "agree" }, h(N.Checkbox, { id: "box", "aria-label": "Agree" }), h(N.Button, { id: "send" }, "Send"))))`);
+  const place = await page.evaluate(() => {
+    /* How far inside its frame's padding each stands, from the left and from the right. */
+    const inside = (id, frame) => {
+      const r = document.querySelector(id).getBoundingClientRect(), f = document.querySelector(frame), b = f.getBoundingClientRect(), s = getComputedStyle(f);
+      return { left: Math.round(r.left - b.left - parseFloat(s.paddingLeft)), right: Math.round(b.right - r.right - parseFloat(s.paddingRight)), top: Math.round(r.top - b.top - parseFloat(s.paddingTop)) };
+    };
+    const first = document.getElementById("first").getBoundingClientRect(), badge = document.querySelector("#state > *").getBoundingClientRect();
+    return { badge: inside("#state > *", "#row"), over: first.right > badge.left, label: getComputedStyle(document.getElementById("state"), "::before").content,
+      note: inside("#note", "#foot"), yes: inside("#yes", "#foot"), no: inside("#no", "#foot"), del: inside("#del", "#apart"), ok: inside("#ok", "#apart"),
+      own: [inside("#back", "#steps").left, inside("#next", "#steps").right, inside("#half", "#halves").left, inside("#box", "#agree").left, inside("#send", "#agree").right] };
+  });
+  need(place.badge.right <= 2 && place.badge.top <= 4 && !place.over && place.label === "none", `the state of a stacked row is not at the top right of its card: ${JSON.stringify(place)}`);
+  need(place.note.left === 0 && place.yes.right === 0 && place.no.left > 60, `the buttons of a CardFooter are not at the right, or its note not at the left: ${JSON.stringify(place)}`);
+  need(place.del.left === 0 && place.ok.right === 0, `a button sent to the far left of a CardFooter is not there: ${JSON.stringify(place)}`);
+  need(place.own.every((n) => n === 0), `a CardFooter with a layout of its own, or a checkbox before its button, is moved: ${JSON.stringify(place.own)}`);
+
+  for (const [what, tree] of [["without a control in its headings", table(false)], ["whose TableHeader is hidden", table(true, { className: "@max-[40rem]/table:hidden" })]]) {
+    await render(page, tree);
+    const bare = await stacked();
+    need(bare.cards < 1, `a stacked table ${what} keeps room for them: ${JSON.stringify(bare)}`);
+  }
+  await page.setViewportSize(size);
+
   const touch = await touchChecks(page.context().browser(), page.url());
   return { problems: [...problems, ...touch.problems], checked: checked + touch.checked };
 }

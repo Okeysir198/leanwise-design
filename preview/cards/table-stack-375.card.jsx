@@ -18,7 +18,7 @@ lwCard("Stacked table", "One table at both widths: cards in a narrow place, colu
         <TableRow key={r.name}>
           <TableHead scope="row" data-label="Name">{r.name}</TableHead>
           <TableCell data-label="Contact">{r.contact}</TableCell>
-          <TableCell data-label="Status"><Badge variant="secondary">{r.status}</Badge></TableCell>
+          <TableCell data-corner data-label="Status"><Badge variant="secondary">{r.status}</Badge></TableCell>
           <TableCell className="text-right"><Button variant="outline" size="sm"><ReplyIcon data-icon="inline-start" aria-hidden="true" />Reply</Button></TableCell>
         </TableRow>
       ))}

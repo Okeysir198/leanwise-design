@@ -545,6 +545,13 @@
   font-weight: 600;
 }
 
+/* Stock CardFooter starts at the left, so each app had its buttons elsewhere: they stand at the bottom right, what stands before them stays left. A footer with a layout of its own (justify, column, grid, reverse, an auto margin on a child) keeps it. */
+@layer base {
+  [data-slot="card-footer"]:not([class*="justify-"], [class*="flex-col"], [class*="grid"], [class*="reverse"], :has(> :is([class*="ml-auto"], [class*="mr-auto"], [class*="mx-auto"], [class*="ms-auto"], [class*="me-auto"]))) > :is(button:not([role]), [data-slot="button"]):not(:is(button:not([role]), [data-slot="button"]) ~ *) {
+    margin-inline-start: auto;
+  }
+}
+
 /* Stock Card titles are medium at body size, so a page of cards has no headings to scan; semibold gives it some. */
 [data-slot="card-title"].font-medium {
   font-weight: 600;
@@ -1019,8 +1026,21 @@
       flex-direction: column;
       gap: 0.75rem;
     }
-    .table-stack > [data-slot="table-header"] {
+    .table-stack > [data-slot="table-header"]:not(:has(a[href], button, input, select)) {
       display: none;
+    }
+    .table-stack > [data-slot="table-header"]:has(a[href], button, input, select) {
+      display: block;
+      border-radius: var(--radius);
+    }
+    .table-stack > [data-slot="table-header"] > [data-slot="table-row"] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      border-radius: var(--radius);
+    }
+    .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"]:has(a[href], button, input, select) {
+      padding-block: 0.25rem;
     }
     .table-stack > [data-slot="table-caption"] {
       display: block;
@@ -1045,6 +1065,26 @@
       font-weight: 400;
       color: var(--muted-foreground);
     }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) fit-content(50%);
+      column-gap: 0.75rem;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) > * {
+      grid-column: 1 / -1;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) > :first-child {
+      grid-area: 1 / 1;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) > [data-corner] {
+      grid-area: 1 / 2;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) > [data-corner]:first-child + * {
+      grid-area: 1 / 1;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"])[data-corner]::before {
+      content: none;
+    }
   }
 }
 @container table (width < 40rem) {
@@ -1053,6 +1093,28 @@
   }
   .table-stack > [data-slot="table-footer"].bg-muted\/50 {
     background-color: transparent;
+  }
+  .table-stack > [data-slot="table-header"] > [data-slot="table-row"].border-b {
+    border: 0;
+  }
+  .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"].px-2 {
+    padding-inline: 0.25rem;
+  }
+  .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"].h-10 {
+    height: auto;
+  }
+  .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"].whitespace-nowrap {
+    white-space: normal;
+  }
+  .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"]:not(:has(a[href], button, input, select)) {
+    position: absolute;
+    padding: 0;
+    width: 1px;
+    min-width: 0;
+    max-width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"].border-b {
     border: 1px solid var(--border);

@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.0.0
+npm i github:Okeysir198/leanwise-design#v9.1.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.0.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.1.0/r/{name}.json"
   }
 }
 ```
@@ -187,7 +187,9 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   the navigation. No icon on `Cancel` and `Back`, nor on the one full-width button of a sign-in form, unless the app gives it a `submitIcon`.
 - **One layout for a card or a row:** icon (`HexMark`) with title and description at the top left, the state as one
   `Badge` at the top right; the content; more information (who, when) at the bottom left, buttons at the bottom right.
-  `@leanwise/info-card` lays it out.
+  `@leanwise/info-card` lays it out. In a stock `Card` the badge is in `CardAction` and the buttons are in `CardFooter`,
+  which sets buttons that are its direct children right, spaced with `gap-*`; a footer with a layout of its own (`justify-*`, `flex-col`,
+  a grid, an `ml-auto` or `mr-auto` on a child) keeps it, and a wrapper around the buttons takes `ml-auto`. In a stacked table: `data-corner`.
 - **A card is one calm surface.** No line and no tinted bar inside it, a hexagon in the light brand tint, and the state said
   once, by the badge. The whole card is the link (`href`), so it has no "Open" button; a button stands on it only where
   something waits for a decision, two at most, the refusing one as `ghost` with `text-destructive`.
@@ -475,7 +477,10 @@ import google from "@leanwise/design/assets/providers/google.svg"
   for the cards alone asks the same place, not the window: `@max-[40rem]/table:hidden`. A cell with no `data-label` shows no label.
   It measures the stock `data-slot="table-container"`, which the app's `table.tsx` keeps, and whose parent has a
   width of its own (not `w-fit` or an `auto` column).
-  The column headings are hidden there; Chromium still exposes the table, its rows and cells, and reads
+  The column headings are hidden there, except one that holds a control (sort, help, select all): it stays in
+  a row above the cards. A control that stands elsewhere on a phone takes `@max-[40rem]/table:hidden` on its
+  `TableHead`, or on `TableHeader` when no other is left; its button has no negative margin, which cuts its ring. **The state's cell takes `data-corner`**: its `Badge` stands at the
+  top right of the card, beside the first cell (keep that one visible), without a label. The cell with the row's buttons takes `text-right` and no `data-label`. Chromium still exposes the table, its rows and cells, and reads
   each `data-label` as part of its cell.
 
 ### language-toggle and illustrations

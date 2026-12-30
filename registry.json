@@ -642,8 +642,21 @@
               "flex-direction": "column",
               "gap": "0.75rem"
             },
-            ".table-stack > [data-slot=\"table-header\"]": {
+            ".table-stack > [data-slot=\"table-header\"]:not(:has(a[href], button, input, select))": {
               "display": "none"
+            },
+            ".table-stack > [data-slot=\"table-header\"]:has(a[href], button, input, select)": {
+              "display": "block",
+              "border-radius": "var(--radius)"
+            },
+            ".table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"]": {
+              "display": "flex",
+              "flex-wrap": "wrap",
+              "align-items": "center",
+              "border-radius": "var(--radius)"
+            },
+            ".table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"] > [data-slot=\"table-head\"]:has(a[href], button, input, select)": {
+              "padding-block": "0.25rem"
             },
             ".table-stack > [data-slot=\"table-caption\"]": {
               "display": "block",
@@ -667,6 +680,26 @@
               "line-height": "var(--text-xs--line-height)",
               "font-weight": "400",
               "color": "var(--muted-foreground)"
+            },
+            ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"]:has(> [data-corner])": {
+              "display": "grid",
+              "grid-template-columns": "minmax(0, 1fr) fit-content(50%)",
+              "column-gap": "0.75rem"
+            },
+            ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"]:has(> [data-corner]) > *": {
+              "grid-column": "1 / -1"
+            },
+            ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"]:has(> [data-corner]) > :first-child": {
+              "grid-area": "1 / 1"
+            },
+            ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"]:has(> [data-corner]) > [data-corner]": {
+              "grid-area": "1 / 2"
+            },
+            ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"]:has(> [data-corner]) > [data-corner]:first-child + *": {
+              "grid-area": "1 / 1"
+            },
+            ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"] > :is([data-slot=\"table-cell\"], [data-slot=\"table-head\"])[data-corner]::before": {
+              "content": "none"
             }
           },
           "[data-slot=\"table-cell\"]": {
@@ -678,6 +711,9 @@
           },
           "[data-slot=\"table-row\"]": {
             "border-color": "color-mix(in oklab, var(--border) 65%, transparent)"
+          },
+          "[data-slot=\"card-footer\"]:not([class*=\"justify-\"], [class*=\"flex-col\"], [class*=\"grid\"], [class*=\"reverse\"], :has(> :is([class*=\"ml-auto\"], [class*=\"mr-auto\"], [class*=\"mx-auto\"], [class*=\"ms-auto\"], [class*=\"me-auto\"]))) > :is(button:not([role]), [data-slot=\"button\"]):not(:is(button:not([role]), [data-slot=\"button\"]) ~ *)": {
+            "margin-inline-start": "auto"
           },
           ".group\\/button.border-border.bg-background": {
             "color": "var(--primary-ink, var(--primary))"
@@ -984,6 +1020,28 @@
           ".table-stack > [data-slot=\"table-footer\"].bg-muted\\/50": {
             "background-color": "transparent"
           },
+          ".table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"].border-b": {
+            "border": "0"
+          },
+          ".table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"] > [data-slot=\"table-head\"].px-2": {
+            "padding-inline": "0.25rem"
+          },
+          ".table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"] > [data-slot=\"table-head\"].h-10": {
+            "height": "auto"
+          },
+          ".table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"] > [data-slot=\"table-head\"].whitespace-nowrap": {
+            "white-space": "normal"
+          },
+          ".table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"] > [data-slot=\"table-head\"]:not(:has(a[href], button, input, select))": {
+            "position": "absolute",
+            "padding": "0",
+            "width": "1px",
+            "min-width": "0",
+            "max-width": "1px",
+            "height": "1px",
+            "overflow": "hidden",
+            "clip-path": "inset(50%)"
+          },
           ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"].border-b": {
             "border": "1px solid var(--border)"
           },
@@ -1187,7 +1245,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.0.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.1.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -1205,7 +1263,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.0.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.1.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -1239,7 +1297,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.0.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.1.0"
       ],
       "registryDependencies": [
         "button"
@@ -1258,7 +1316,7 @@
       "title": "Theme menu",
       "description": "The theme as one row of a user-menu or any DropdownMenu: it names the choice in force and opens to light, dark and system, on useTheme from @leanwise/design/hooks.",
       "dependencies": [
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.0.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.1.0"
       ],
       "registryDependencies": [
         "dropdown-menu",

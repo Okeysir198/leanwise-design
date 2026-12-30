@@ -1698,7 +1698,7 @@
       "path": "preview/cards/table-stack-place.card.html",
       "group": "Components",
       "viewport": "1200x1000",
-      "subtitle": "The same table-stack twice in one window: columns where there is room, cards where the table has less than 40rem",
+      "subtitle": "The same table-stack twice in one window: columns where there is room, cards where the table has less than 40rem, under the heading that sorts",
       "name": "Stacked table, by its place"
     },
     {

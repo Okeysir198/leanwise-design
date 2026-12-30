@@ -26,7 +26,7 @@ test("table-stack changes a table only where its own place is narrower than 40re
 test("the stock table still carries the classes table-stack resets", () => {
   const src = read("preview/src/ui/table.tsx");
   const classes = Object.keys(Object.values(TABLE_STACK.unlayered)[0]).map((s) => /\.([\w-]+(?:\\\/\d+)?)$/.exec(s)?.[1].replace("\\", "")).filter(Boolean);
-  assert.deepEqual(classes, ["border-t", "bg-muted/50", "border-b", "p-2", "px-2", "h-10", "whitespace-nowrap"]);
+  assert.deepEqual([...new Set(classes)], ["border-t", "bg-muted/50", "border-b", "px-2", "h-10", "whitespace-nowrap", "p-2"]);
   for (const c of classes) assert.match(src, new RegExp(`[" ]${c}[" ]`), `table.tsx lacks ${c}`);
 });
 
