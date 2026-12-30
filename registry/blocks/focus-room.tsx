@@ -8,15 +8,18 @@ function FocusRoom() {
   React.useEffect(() => {
     let tab = false
     const onDown = (e: KeyboardEvent) => { tab = e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey }
+    /* A press too: Tab into the address bar ends without a keyup here, and a click must not move the page. */
     const onUp = () => { tab = false }
     /* A frame later: the browser's own scroll comes first. */
     const onFocus = ({ target }: FocusEvent) => { if (tab && target instanceof HTMLTextAreaElement) requestAnimationFrame(() => target.scrollIntoView({ block: "nearest" })) }
     window.addEventListener("keydown", onDown, true)
     window.addEventListener("keyup", onUp, true)
+    window.addEventListener("pointerdown", onUp, true)
     window.addEventListener("focusin", onFocus)
     return () => {
       window.removeEventListener("keydown", onDown, true)
       window.removeEventListener("keyup", onUp, true)
+      window.removeEventListener("pointerdown", onUp, true)
       window.removeEventListener("focusin", onFocus)
     }
   }, [])

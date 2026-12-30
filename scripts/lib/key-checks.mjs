@@ -96,6 +96,12 @@ export async function keyChecks(page) {
     await page.waitForTimeout(150);
     const area = await page.evaluate(() => { const bar = document.querySelector("[data-slot=bottom-nav], [data-slot=save-bar]").getBoundingClientRect(); return { on: document.activeElement.id, room: Math.round(bar.top - document.getElementById("area").getBoundingClientRect().bottom) }; });
     need(start > 0 && area.on === "area" && area.room >= 4, `a text area reached with Tab stays behind the ${what}: ${JSON.stringify(area)}`);
+    /* A Tab that left the page never came up; the click that follows leaves the page where it is. */
+    const box = await page.evaluate((y) => { document.activeElement.blur(); window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" })); scrollTo(0, y); const r = document.getElementById("area").getBoundingClientRect(); return { x: r.left + 40, y: r.top + 15, from: scrollY }; }, start);
+    await page.mouse.click(box.x, box.y);
+    await page.waitForTimeout(100);
+    const clicked = await page.evaluate(() => ({ on: document.activeElement.id, at: scrollY }));
+    need(clicked.on === "area" && clicked.at === box.from, `a click into a text area moved the page from ${box.from}: ${JSON.stringify(clicked)}`);
   }
 
   /* Beside a keyboard a phone has no room for the drawing of the sign-in page. */
