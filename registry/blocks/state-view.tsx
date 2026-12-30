@@ -39,7 +39,7 @@ function StateView({ state, title, description, icon, action, onRetry, texts, pa
   const text = { ...TEXT, ...texts }
   const retry = (state === "error" || state === "offline") && onRetry
   const Icon = state === "loading" ? null : ICON[state]
-  const media = icon ?? (Icon ? <Icon /> : <Spinner className={compact ? "size-4" : "size-5"} />)
+  const media = icon ?? (Icon ? <Icon /> : <Spinner aria-hidden="true" role={undefined} aria-label={undefined} className={compact ? "size-4" : "size-5"} />)
   const what = {
     "data-slot": "state-view",
     "data-state": state,

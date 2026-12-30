@@ -94,7 +94,7 @@ function AppHeader({
       <div className="lw-container [--lw-gutter:1rem]!">
         <div className={cn("flex min-w-0 items-center gap-2.5", title != null && "[&_.lw-site-brand-name]:sr-only! [&_.lw-site-brand]:flex-none!", back && "gap-0.5")}>
           {back ? (
-            <Link href={back.href} onClick={back.onClick} aria-label={back.label} className="-ml-3 inline-flex size-11 shrink-0 items-center justify-center rounded-lg"><ArrowLeftIcon aria-hidden="true" className="size-5" /></Link>
+            <Link href={back.href} onClick={back.onClick} aria-label={back.label} className="-ml-3 inline-flex size-11 shrink-0 items-center justify-center rounded-lg focus-visible:-outline-offset-2"><ArrowLeftIcon aria-hidden="true" className="size-5" /></Link>
           ) : brand}
           {title != null ? <span aria-hidden="true" className="truncate text-lg font-semibold tracking-tight">{title}</span> : null}
         </div>

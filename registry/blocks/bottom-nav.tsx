@@ -7,7 +7,8 @@ type BottomNavLinkProps = { href: string; className?: string; "aria-current"?: "
 
 /* The app's three to five sections. Below md: a bar fixed to the bottom, icon above label.
    From md up: hidden, or with `row` an underlined row where the component sits, so one nav
-   serves both. Keep titles to a word or two; a longer one truncates.
+   serves both. Keep titles to a word or two; a longer one truncates. On the narrowest phones
+   (under 22.5rem) the letters are a little smaller, so five short titles still fit.
    While the bar is on the page theme.css sets --bottom-nav-h and keeps a focused field clear of
    it; end the page content with `max-md:pb-(--bottom-nav-h)` so its last line is too.
    The ring is inset: the links reach the edge of the screen. */
@@ -43,7 +44,7 @@ function BottomNav({
               aria-current={current ? "page" : undefined}
               className={cn(
                 "text-muted-foreground hover:text-foreground flex items-center font-medium transition-colors focus-visible:-outline-offset-2",
-                "max-md:min-h-14 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:px-1 max-md:text-xs max-md:aria-[current=page]:text-primary",
+                "max-md:min-h-14 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:px-1 max-md:text-xs max-md:aria-[current=page]:text-primary max-[22.5rem]:px-0 max-[22.5rem]:text-[0.6875rem] max-[22.5rem]:tracking-tight",
                 "md:aria-[current=page]:border-primary md:aria-[current=page]:text-foreground md:-mb-px md:min-h-11 md:gap-2 md:border-b-2 md:border-transparent md:px-3 md:text-sm"
               )}
             >

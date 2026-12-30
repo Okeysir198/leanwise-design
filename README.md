@@ -240,6 +240,17 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   `showCloseButton={false}` and place your own last in the content: a `DialogClose asChild` around a ghost
   `icon-sm` Button with an `XIcon`, your `aria-label` and `className="absolute top-2 right-2"`; in a sheet
   `SheetClose` and `top-3 right-3`.
+- **Stock parts carry a few English words for a screen reader.** They are in the app's own copies under
+  `components/ui`, which shadcn hands over to be edited: translate them there once, or per use where a prop takes it.
+
+  | Stock file | The word | Per use |
+  |---|---|---|
+  | `dialog.tsx`, `sheet.tsx` | "Close", the name of the X | your own X, as above |
+  | `spinner.tsx` | `aria-label="Loading"` | `<Spinner aria-label={t.loading} />`, or `aria-hidden="true"` beside words that say it |
+  | `breadcrumb.tsx` | "More" in `BreadcrumbEllipsis` | hidden from a screen reader as it stands; as the trigger of a menu, name the trigger: `aria-label={t.more}` |
+  | `sidebar.tsx` | "Toggle Sidebar" | `aria-label` on `SidebarTrigger` and `SidebarRail`; `app-shell` passes its `toggleLabel` to both |
+
+  The blocks here take every word as a prop with an English default (`texts`, `menuLabel`, `showLabel`, …): pass them all in another language.
 - **Touch targets are 44px** on a coarse pointer: every stock control, menu item and link row,
   square icon buttons, the X of a dialog or sheet, and the checkbox, radio and switch hit areas. That X draws its focus ring inside itself there, so a window that scrolls its own content cuts nothing. A mouse keeps Nova's
   density. **Pointer cursor** on everything interactive. **Scrollbars** use the `scrollbar` role
@@ -367,14 +378,16 @@ the marketing header). Mark the item whose section is on screen `current`; a `#h
 ```tsx
 import google from "@leanwise/design/assets/providers/google.svg"
 
-<LoginCard title={<h1>Sign in</h1>} notice={refused ? <Alert variant="destructive">…</Alert> : null}>
-  <SignInForm
-    providers={[{ label: "Continue with Google", icon: <img src={google} alt="" />, href: "/auth/google" }]}
-    identifier="email-or-username" password busy={busy} errors={errors}
-    onSubmit={({ identifier, password, form }) => signIn(identifier, password)}
-    link={{ label: "Get a code by email", onClick: toCode }}
-  />
-</LoginCard>
+<main>{/* LoginCard draws no landmark of its own */}
+  <LoginCard title={<h1>Sign in</h1>} notice={refused ? <Alert variant="destructive">…</Alert> : null}>
+    <SignInForm
+      providers={[{ label: "Continue with Google", icon: <img src={google} alt="" />, href: "/auth/google" }]}
+      identifier="email-or-username" password busy={busy} errors={errors}
+      onSubmit={({ identifier, password, form }) => signIn(identifier, password)}
+      link={{ label: "Get a code by email", onClick: toCode }}
+    />
+  </LoginCard>
+</main>
 ```
 
 - **`identifier`** is `email` (the default: checked for a complete address, field name `email`) or
