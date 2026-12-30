@@ -385,13 +385,13 @@ const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => {
    the nav's height (save-bar sits on it); --bottom-clear is what a focused field must scroll
    clear of, read by html here and by an inner scroller as scroll-pb-(--bottom-clear). In
    @layer base, so a page's own value wins. The save-bar rule comes second: it counts the nav in. */
-/* An app-header that stands alone stays at the top at every width; the one AppShell holds is gone from md up. */
-const HEADER_ALONE = 'html:has([data-slot="app-header"]:not([data-slot="app-shell-phone"] > *))';
 /* At the top the room is a margin of the focused control, never scroll-padding of the page: a control
    of the bar itself would lie in that padding, and its focus would move the page. For the same reason
    not on a section-nav that is pinned there. */
 const BELOW_BARS = ':focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *)';
 const ROOM_ABOVE = { "scroll-margin-top": "calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px))" };
+/* An app-header that stands alone stays at the top at every width; the one AppShell holds is gone from md up. */
+const HEADER_ALONE = 'html:has([data-slot="app-header"]:not([data-slot="app-shell-phone"] *))';
 export const BOTTOM_BARS = {
   /* The media query is outermost: the shadcn CLI drops one nested inside a selector. */
   "@media (width < 48rem)": {

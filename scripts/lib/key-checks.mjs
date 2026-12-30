@@ -113,7 +113,11 @@ async function touchChecks(browser, url) {
       ["sheet", "sheet", 12, `h(N.Sheet, { defaultOpen: true }, h(N.SheetContent, null, h(N.SheetTitle, null, "T"), h(N.SheetDescription, null, "D")))`],
     ]) {
       await render(page, tree, `[data-slot=${slot}-close]`);
-      const x = await box(`[data-slot=${slot}-close]`), frame = await box(`[data-slot=${slot}-content]`);
+      /* The frame without its border and without a scrollbar that takes room: where the X is placed. */
+      const x = await box(`[data-slot=${slot}-close]`), frame = await page.evaluate((sel) => {
+        const el = document.querySelector(sel), r = el.getBoundingClientRect();
+        return { x: r.x + el.clientLeft, y: r.y + el.clientTop, w: el.clientWidth, h: el.clientHeight };
+      }, `[data-slot=${slot}-content]`);
       /* A mouse sees a 28px X at `inset` from the corner: the same middle. */
       const mid = inset + 14;
       need(is44(x) && Math.abs(frame.x + frame.w - (x.x + 22) - mid) <= 1 && Math.abs(x.y + 22 - frame.y - mid) <= 1, `the X of a ${name} is not 44px around the middle a mouse sees: ${JSON.stringify({ x, frame })}`);
@@ -122,7 +126,7 @@ async function touchChecks(browser, url) {
         const el = document.querySelector(`[data-slot=${slot}-close]`);
         el.focus();
         const r = el.getBoundingClientRect(), f = el.closest(`[data-slot=${slot}-content]`).getBoundingClientRect(), s = getComputedStyle(el);
-        const reach = /inset/.test(s.boxShadow) ? 0 : 4;
+        const reach = s.boxShadow.split(/,(?![^(]*\))/).every((part) => /inset/.test(part)) ? 0 : 4;
         return { seen: el.matches(":focus-visible"), shadow: s.boxShadow, whole: r.top - reach >= f.top && r.right + reach <= f.right };
       }, slot);
       need(ring.seen && ring.shadow !== "none" && ring.whole, `the focus ring of a ${name}'s X reaches past the window, where a scrolling window cuts it: ${JSON.stringify(ring)}`);

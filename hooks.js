@@ -1,6 +1,6 @@
 "use client";
 /**
- * Runtime hooks — @leanwise/design/hooks. SSR-safe: nothing reads window at
+ * Runtime hooks — @leanwise/design/hooks. SSR-safe: nothing needs window at
  * module scope or during render.
  */
 import { useState, useEffect, useLayoutEffect as layoutEffect, useCallback, useMemo, useRef } from "react";

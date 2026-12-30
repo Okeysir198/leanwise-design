@@ -41,7 +41,7 @@ test("theme.css keeps a focused field clear of a notice that speaks", () => {
   const room = /:focus-visible:not\(\[data-slot="app-header"\] \*, \[data-slot="notice-bar"\] \*, \[data-slot="section-nav"\]\[class\*="sticky"\] \*, \[role="dialog"\] \*, \[role="alertdialog"\] \*\) \{\s*scroll-margin-top: calc\(var\(--app-header-clear, 0\.5rem\) \+ var\(--notice-h, 0px\)\);/.source;
   assert.match(css, new RegExp(/html:has\(\[data-slot="notice-bar"\] > \[data-tone\]\) /.source + room));
   assert.match(css, new RegExp(/@media \(width < 48rem\) \{[^@]*html:has\(\[data-slot="app-header"\]\) \{\s*--app-header-clear: 4rem;\s*\}\s*html:has\(\[data-slot="app-header"\]\) /.source + room));
-  const alone = /html:has\(\[data-slot="app-header"\]:not\(\[data-slot="app-shell-phone"\] > \*\)\)/.source;
+  const alone = /html:has\(\[data-slot="app-header"\]:not\(\[data-slot="app-shell-phone"\] \*\)\)/.source;
   assert.match(css, new RegExp(/@media \(width >= 48rem\) \{[^@]*/.source + alone + / \{\s*--app-header-clear: 4rem;\s*\}\s*/.source + alone + " " + room), "a header that stands alone keeps its room on a wide screen, the one of an AppShell none");
   assert.doesNotMatch(css, /html[^{}]*\{[^}]*scroll-padding-top: (?!auto)/, "focus on a control of the bar would move the page");
 });

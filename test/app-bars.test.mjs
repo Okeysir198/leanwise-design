@@ -106,7 +106,7 @@ test("the shadcn CLI writes the same rules from leanwise-base", () => {
     ['html:has([data-slot="bottom-nav"])', /width < 48rem/, "--bottom-nav-h"],
     ['html:has([data-slot="save-bar"])', /^(?!.*@media)/, "--bottom-clear"],
     ['html:has([data-slot="app-header"]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *)', /width < 48rem/, "scroll-margin-top"],
-    ['html:has([data-slot="app-header"]:not([data-slot="app-shell-phone"] > *)) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *)', /width >= 48rem/, "scroll-margin-top"],
+    ['html:has([data-slot="app-header"]:not([data-slot="app-shell-phone"] *)) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *)', /width >= 48rem/, "scroll-margin-top"],
     ['html:has([data-slot="notice-bar"] > [data-tone]) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *)', /^(?!.*@media)/, "scroll-margin-top"],
     ['[data-slot="sidebar-inset"]', /^(?!.*@media)/, "min-width"],
     [CARD, /^(?!.*@(media|layer))/, "overflow"],
