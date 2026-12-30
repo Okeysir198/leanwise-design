@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.10.1
+npm i github:Okeysir198/leanwise-design#v8.10.2
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.10.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.10.2/r/{name}.json"
   }
 }
 ```
@@ -241,7 +241,7 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   `icon-sm` Button with an `XIcon`, your `aria-label` and `className="absolute top-2 right-2"`; in a sheet
   `SheetClose` and `top-3 right-3`.
 - **Touch targets are 44px** on a coarse pointer: every stock control, menu item and link row,
-  square icon buttons, the X of a dialog or sheet, and the checkbox, radio and switch hit areas. A mouse keeps Nova's
+  square icon buttons, the X of a dialog or sheet, and the checkbox, radio and switch hit areas. That X draws its focus ring inside itself there, so a window that scrolls its own content cuts nothing. A mouse keeps Nova's
   density. **Pointer cursor** on everything interactive. **Scrollbars** use the `scrollbar` role
   (native and `ScrollArea`); a scroll area that should rest quiet (a chat log, a side panel)
   takes the `scrollbar-subtle` utility: a thin faint thumb in Firefox, a 6px rounded thumb with no
@@ -650,7 +650,7 @@ An app that shows only a header, the brand and its own pages imports `site.css` 
   `.lw-section[id]` and `.lw-prose` headings, so a `#fragment` lands below the sticky header.
   Re-point `--header-h` if your header is taller (e.g. with `.lw-announce`), give any other anchor
   target `scroll-margin-block-start: calc(var(--anchor-offset, 0.5rem) + var(--notice-h, 0px))`, and do not also set
-  `scroll-padding-top` on `html`: the two add up. theme.css keeps a focused control clear of a phone's `app-header` and of a `notice-bar`
+  `scroll-padding-top` on `html`: the two add up. theme.css keeps a focused control clear of an `app-header` (on a phone, and at every width where it stands alone) and of a `notice-bar`
   with a margin on that control; the controls of a toolbar you pin at the top take `scroll-mt-0`.
 - **Fitted titles.** `lw-display-fit` (with `lw-display`) sets each `<br>`-separated line of a
   title to fill its container without wrapping, once the container is at least 40rem wide;

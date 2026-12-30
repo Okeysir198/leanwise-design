@@ -298,7 +298,7 @@ test("sign-in-form: a press on a link is stopped only while the form is busy, an
 test("app-shell: with a phone header the shell's own header gives way below md; without one it stays", async () => {
   const at = (props) => renderBlock("registry/blocks/app-shell.tsx", "AppShell", { nav: [], breadcrumb: "Home", ...props });
   const both = await at({ phoneHeader: "PHONE" });
-  assert.match(both, /<div class="contents md:hidden">PHONE<\/div><header class="[^"]*max-md:hidden/, "no box around it: a box would end the sticky bar at its own foot");
+  assert.match(both, /<div data-slot="app-shell-phone" class="contents md:hidden">PHONE<\/div><header class="[^"]*max-md:hidden/, "no box around it: a box would end the sticky bar at its own foot");
   for (const none of [undefined, false, ""]) assert.ok(!(await at({ phoneHeader: none })).includes("max-md:hidden"), "no phone header, so the shell keeps its own");
 });
 

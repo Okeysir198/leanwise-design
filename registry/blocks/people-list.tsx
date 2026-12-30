@@ -17,6 +17,9 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
+/* A server has nothing to lay out, and React 18 warns about a layout effect there. */
+const useLayoutEffect = typeof document === "undefined" ? React.useEffect : React.useLayoutEffect
+
 /* An address too long for its line breaks after the "@" first. */
 const address = (email: string) => { const [name, ...host] = email.split("@"); return host.length ? <>{name}@<wbr />{host.join("@")}</> : email }
 /* From md up the status stands in the middle of the lines beside it. */
@@ -160,7 +163,7 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActio
   const { busy, refused, ask } = useAnswer(t.failed)
   const row = React.useRef<HTMLDivElement>(null)
   /* A row that leaves with the focus hands it to the list, so the next Tab goes on from here. */
-  React.useLayoutEffect(() => {
+  useLayoutEffect(() => {
     const el = row.current
     /* `list` is read as the row leaves: it is still empty when the first rows arrive. */
     return () => { if (el?.contains(document.activeElement)) list.current?.focus({ preventScroll: true }) }

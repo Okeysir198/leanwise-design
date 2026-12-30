@@ -93,3 +93,11 @@ test("a status fill is never the colour of text in a block: a line or a dot take
   assert.ok(blocks.length > 20);
   assert.deepEqual(blocks.flatMap(({ f, src }) => (src.match(FILL_AS_INK) ?? []).map((hit) => `${f}: ${hit}`)), []);
 });
+
+test("no layout effect runs on a server: React 18 warns there, so a block and a hook name the effect for the place", () => {
+  const SAFE = { tsx: 'const useLayoutEffect = typeof document === "undefined" ? React.useEffect : React.useLayoutEffect\n', js: "const useLayoutEffect = canDOM() ? layoutEffect : useEffect;\n" };
+  const files = [...read("registry/blocks", ".tsx"), { f: "hooks.js", src: fs.readFileSync(path.join(ROOT, "hooks.js"), "utf8") }];
+  const used = files.filter(({ src }) => /useLayoutEffect\(/.test(src));
+  assert.ok(used.length >= 4, "nothing was read");
+  assert.deepEqual(used.filter(({ f, src }) => !src.includes(SAFE[f.split(".").pop()]) || /React\.useLayoutEffect\(/.test(src)).map(({ f }) => f), []);
+});

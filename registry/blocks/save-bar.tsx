@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
+/* A server has nothing to lay out, and React 18 warns about a layout effect there. */
+const useLayoutEffect = typeof document === "undefined" ? React.useEffect : React.useLayoutEffect
+
 /* Shown only while a form differs from what was saved: the note, Undo, Save. The last child of
    the form it saves, so it sticks to the bottom of the screen while the form is in view, and
    above a bottom-nav on a phone (--bottom-nav-h, set by theme.css). Save submits that form. The
@@ -47,7 +50,7 @@ function Bar({
   ...props
 }: SaveBarProps & { status: React.RefObject<HTMLParagraphElement | null> }) {
   const bar = React.useRef<HTMLDivElement>(null)
-  React.useLayoutEffect(() => {
+  useLayoutEffect(() => {
     const el = bar.current
     return () => {
       if (el?.contains(document.activeElement)) status.current?.focus({ preventScroll: true })
