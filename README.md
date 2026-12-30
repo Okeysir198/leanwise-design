@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.1.2
+npm i github:Okeysir198/leanwise-design#v9.2.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.1.2/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.2.0/r/{name}.json"
   }
 }
 ```
@@ -339,7 +339,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 
 | Block | What it is |
 |---|---|
-| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; between `md` and `lg` the sidebar starts folded and opens over the page (`open` and `onOpenChange` are about `lg` and up); `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language; `at`, the page's address, for pages that share one nav item; `notice` takes a `notice-bar` |
+| `app-shell` | The stock `sidebar-07` shape with the nav as data: collapsible sidebar, grouped menu, current page via `isActive`; between `md` and `lg` the sidebar starts folded and opens over the page (`open` and `onOpenChange` are about `lg` and up); `linkAs` takes the router's Link; `phoneHeader` takes an `app-header` for below `md`; `toggleLabel` names the fold button in the app's language; `at`, the page's address, for pages that share one nav item; `notice` takes a `notice-bar`; `fill` makes the shell exactly as high as the screen, for panes that scroll by themselves (each takes `min-h-0 flex-1 overflow-y-auto`; the content area has no padding then) |
 | `app-header` | An app's header on a phone: one bar with the brand, the page's title or the way back, one action and a full-screen menu; it steps aside on the way down; `app-shell` takes over from `md`; `back.onClick` lets the app go back itself |
 | `company-label` | Which company the person works in, at the top of the `user-menu` or on an invitation |
 | `people-list` | The page of who works in the company: invite, change a role, remove, withdraw an invitation ([People and company](#people-and-company)) |

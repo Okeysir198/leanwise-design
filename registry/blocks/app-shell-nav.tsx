@@ -35,7 +35,7 @@ function AppShellFrame({ at, defaultOpen = true, open, onOpenChange, className, 
   const tablet = React.useSyncExternalStore(listen, () => window.matchMedia(TABLET).matches, () => false)
   const [beside, setBeside] = React.useState(defaultOpen)
   const [pulled, setPulled] = React.useState(false)
-  const over = tablet && pulled, wide = open ?? beside
+  const over = tablet && pulled, wide = open ?? beside, shown = tablet ? pulled : wide
   const frame = React.useRef<HTMLDivElement>(null)
   const close = React.useCallback(() => setPulled(false), [])
   React.useEffect(close, [at, tablet, close])
@@ -56,7 +56,9 @@ function AppShellFrame({ at, defaultOpen = true, open, onOpenChange, className, 
   return (
     <SidebarProvider
       {...props}
-      open={tablet ? pulled : wide}
+      /* What the header's height reads. A :has() on this wrapper would do it too, but then each element added to the page restyles all of it. */
+      data-folded={shown ? undefined : ""}
+      open={shown}
       onOpenChange={(to) => { if (tablet) { setPulled(to); keep(wide) } else { setBeside(to); onOpenChange?.(to) } }}
       className={cn(tablet && "**:data-[slot=sidebar-gap]:w-(--sidebar-width-icon)!", over && "**:data-[slot=sidebar-container]:z-50 **:data-[slot=sidebar-inset]:isolate", className)}
     >

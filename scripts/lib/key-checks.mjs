@@ -92,6 +92,23 @@ export async function keyChecks(page) {
     return { seen: row.matches(":focus-visible"), hidden: !document.querySelector("[data-slot=app-header]").getClientRects().length, room: getComputedStyle(row).scrollMarginTop };
   });
   need(inShell.seen && inShell.hidden && inShell.room === "0px", `a hidden phone header keeps room at 900px, or was not measured: ${JSON.stringify(inShell)}`);
+
+  /* A filled shell: the page does not scroll, the pane does, between the bars. And its header is lower beside a folded sidebar, never on a phone. */
+  for (const [width, open, head] of [[1200, true, 64], [1200, false, 48], [375, false, 64]]) {
+    await page.setViewportSize({ width, height: 600 });
+    await render(page, `h(N.AppShell, { nav: [{ items: [{ title: "A", url: "#a" }] }], defaultOpen: ${open}, fill: true, notice: h(N.NoticeBar, null, "No connection") },
+      h("div", { id: "pane", style: { overflowY: "auto", flex: "1 1 0%", minHeight: 0 } }, Array.from({ length: 60 }, (_, i) => h("p", { key: i }, "Row " + i))),
+      h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] }))`);
+    await page.waitForTimeout(400);
+    const filled = await page.evaluate(() => {
+      const box = (sel) => document.querySelector(sel).getBoundingClientRect(), pane = document.getElementById("pane"), nav = box("[data-slot=bottom-nav]");
+      const s = getComputedStyle(document.querySelector("[data-slot=app-shell-content]"));
+      scrollTo(0, 500);
+      return { page: scrollY, scrolls: pane.scrollHeight > pane.clientHeight + 100, top: Math.round(box("#pane").top - box("[data-slot=notice-bar] > *").bottom), foot: Math.round((nav.height ? nav.top : innerHeight) - box("#pane").bottom), pad: s.padding, head: Math.round(box("[data-slot=sidebar-inset] > header").height) };
+    });
+    need(filled.page === 0 && filled.scrolls && filled.top === 0 && filled.foot === 0 && filled.pad === "0px", `a filled shell at ${width}px does not hold its pane between the bars: ${JSON.stringify(filled)}`);
+    need(filled.head === head, `the shell's header is ${filled.head}px at ${width}px with the sidebar ${open ? "open" : "folded"}, not ${head}px`);
+  }
   await page.setViewportSize(size);
 
   /* A stacked table on a phone: a heading with a control stays, whole and with its ring; a plain one is out of sight but still read. */
