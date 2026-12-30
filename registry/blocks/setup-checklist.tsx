@@ -63,7 +63,7 @@ function SetupChecklist({
                 </div>
                 <p className={cn("text-sm", !isNext && "text-muted-foreground")}>{detail}</p>
                 {!done && action && (
-                  <Button asChild={action.href != null} type={action.href == null ? "button" : undefined} variant={isNext ? "default" : "outline"} size="lg" className="mt-auto self-start" onClick={action.onClick}>
+                  <Button asChild={action.href != null} type={action.href == null ? "button" : undefined} variant={isNext ? "default" : "outline"} size="lg" className="mt-auto self-end" onClick={action.onClick}>
                     {action.href != null ? <Link href={action.href}>{label}</Link> : label}
                   </Button>
                 )}

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { read } from "./_root.mjs";
 import { renderBlock } from "./_render.mjs";
@@ -53,6 +54,13 @@ test("setup-checklist: an action's icon stands before its label, in a link and i
   const html = await render("setup-checklist", "SetupChecklist", { title: "Start", steps });
   assert.match(html, /<a [^>]*href="#go"[^>]*><svg data-icon="inline-start" aria-hidden="true"><\/svg>Go<\/a>/);
   assert.match(html, /<button [^>]*><svg data-icon="inline-start" aria-hidden="true"><\/svg>Run<\/button>/);
+});
+
+test("no block puts a button at the left foot of its card", () => {
+  const dir = new URL("../registry/blocks/", import.meta.url), files = readdirSync(dir).filter((f) => f.endsWith(".tsx"));
+  const buttons = files.flatMap((f) => (readFileSync(new URL(f, dir), "utf8").match(/<Button\b.*/g) ?? []).map((b) => `${f}: ${b}`));
+  assert.ok(buttons.length > 15 && buttons.some((b) => b.startsWith("setup-checklist")), "the buttons were not found");
+  assert.deepEqual(buttons.filter((b) => /\b(self-start|mr-auto|me-auto)\b/.test(b)), []);
 });
 
 test("setup-checklist: the first step not done is the next one, with the only primary button", async () => {
