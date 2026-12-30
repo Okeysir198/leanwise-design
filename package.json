@@ -63,10 +63,10 @@
     "README.md"
   ],
   "scripts": {
-    "gen": "node scripts/gen.mjs && node scripts/assets.mjs && node scripts/favicon.mjs",
+    "gen": "node scripts/heat.mjs && node scripts/gen.mjs && node scripts/assets.mjs && node scripts/favicon.mjs",
     "test": "node --test test/*.test.mjs",
     "lint": "node scripts/check.mjs lint",
-    "check": "node scripts/gen.mjs --check && node scripts/assets.mjs --check && node scripts/favicon.mjs --check && npm test && tsc --noEmit && node scripts/check.mjs lint && node scripts/check.mjs contrast && node scripts/check.mjs presence && node scripts/affordance.mjs --self-test && node scripts/affordance.mjs && node scripts/templates.mjs",
+    "check": "node scripts/heat.mjs && node scripts/gen.mjs --check && node scripts/assets.mjs --check && node scripts/favicon.mjs --check && npm test && tsc --noEmit && node scripts/check.mjs lint && node scripts/check.mjs contrast && node scripts/check.mjs presence && node scripts/affordance.mjs --self-test && node scripts/affordance.mjs && node scripts/templates.mjs",
     "check:ci": "npm run check && npm run check:pack && npm run check:a11y && npm run check:rendered && npm run check:focus && node scripts/forced-colors.mjs && npm run check:visual -- --self-test",
     "check:pack": "node scripts/check.mjs pack",
     "check:a11y": "node scripts/check.mjs a11y",

@@ -6,6 +6,9 @@ import { fileURLToPath } from "node:url";
 import esbuild from "esbuild";
 import postcss from "postcss";
 import tailwind from "@tailwindcss/postcss";
+import { stopWhenHot } from "../../scripts/heat.mjs";
+
+stopWhenHot();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(process.env.LW_ROOT ?? path.join(HERE, "../.."));

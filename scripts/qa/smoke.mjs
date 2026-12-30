@@ -12,6 +12,7 @@ import net from "node:net";
 import path from "node:path";
 import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { stopWhenHot } from "../heat.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const [layer, flag] = process.argv.slice(2);
@@ -38,6 +39,7 @@ if (known) {
   process.exit(0);
 }
 if (layer === "L2" && !(process.env.LW_CDP && process.env.LW_BROWSER_GATE)) die("L2 needs LW_CDP and LW_BROWSER_GATE (see the skill)");
+stopWhenHot();
 
 fs.mkdirSync(LOGS, { recursive: true });
 const started = new Date().toISOString();
