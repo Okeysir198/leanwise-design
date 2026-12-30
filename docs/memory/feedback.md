@@ -1,5 +1,13 @@
 # Look back
 
+## 2026-12-30: v8.10.2 and v9.0.0 (faults in shared parts, the major version)
+
+- **Helped:** the checks were written into `check focus` first and seen red on a second machine with the fix broken there, in its throwaway checkout. No sabotage commit, no second branch.
+- **Helped:** the reviewer held the 11px letters against the README's own floor of 12px; the tighter spacing alone was enough.
+- **Cost more than it gave:** every regenerate waited minutes for a shared lane, five times in one morning. From now on: collect all source changes of a release, regenerate once.
+- **Missed here:** a plan note ("released when the apps are on 8.x") stood in three places; when the plan changed, each had to be found. A condition belongs in one place, the roadmap row.
+- **Next:** the look on a real iPhone, with the back arrow's ring in Safari's engine. Not tested: a screen reader, React 18 itself.
+
 ## 2026-12-29: v8.10.1 (no status fill as the colour of text)
 
 - **Helped:** an app's own gate read the installed block and named the line within hours of the release. The fix kept the painted colours, read back from the browser for each trend.
