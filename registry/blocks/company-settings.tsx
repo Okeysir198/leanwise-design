@@ -144,7 +144,7 @@ function CloseAccount({ name, onClose, texts, className, ...props }: Omit<React.
         <p className="text-muted-foreground text-sm">{t.description}</p>
         {/* While it runs the question stays: it can't be taken back. */}
         <AlertDialog open={open} onOpenChange={(to) => { if (busy) return; setOpen(to); setRefused(null) }}>
-          <div ref={from}><AlertDialogTrigger asChild><Button variant="destructive" className="h-10 px-4"><Trash2Icon data-icon="inline-start" aria-hidden="true" />{t.close}</Button></AlertDialogTrigger></div>
+          <div ref={from} className="ml-auto"><AlertDialogTrigger asChild><Button variant="destructive" className="h-10 px-4"><Trash2Icon data-icon="inline-start" aria-hidden="true" />{t.close}</Button></AlertDialogTrigger></div>
           <AlertDialogContent onCloseAutoFocus={(e) => { e.preventDefault(); from.current?.querySelector("button")?.focus() }}>
             <AlertDialogHeader>
               <AlertDialogTitle>{t.question(name)}</AlertDialogTitle>
