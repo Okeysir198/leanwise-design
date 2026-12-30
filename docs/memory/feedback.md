@@ -1,5 +1,12 @@
 # Look back
 
+## 2026-12-30: v9.1.0 (one place for the state and the buttons of a card)
+
+- **Helped:** the reviewer asked what the new footer rule does to an app that changes nothing, and found four layouts it would have moved. The release check had passed: no card here has such a footer. Now the check has them.
+- **Helped:** the test iPhone reads a page from the home network in half a minute; two points that had waited three days were settled in one run.
+- **Cost more than it gave:** the full release check ran twice, because it started beside the review. The order stays: review first, then the full check once.
+- **Not tested:** a screen reader; an app on 9.1.0.
+
 ## 2026-12-30: v8.10.2 and v9.0.0 (faults in shared parts, the major version)
 
 - **Helped:** the checks were written into `check focus` first and seen red on a second machine with the fix broken there, in its throwaway checkout. No sabotage commit, no second branch.
