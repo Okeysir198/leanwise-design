@@ -55,7 +55,7 @@ function StateView({ state, title, description, icon, action, onRetry, texts, pa
           <ItemTitle className="line-clamp-none">{title ?? text[state]}</ItemTitle>
           {description != null && <ItemDescription className="line-clamp-none">{description}</ItemDescription>}
         </ItemContent>
-        {(again || action != null) && <ItemActions>{again}{action}</ItemActions>}
+        {(again || action != null) && <ItemActions className="ml-auto">{again}{action}</ItemActions>}
       </Item>
     )
   return (

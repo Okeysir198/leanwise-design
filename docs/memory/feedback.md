@@ -5,7 +5,8 @@
 - **Helped:** the reviewer asked what the new footer rule does to an app that changes nothing, and found four layouts it would have moved. The release check had passed: no card here has such a footer. Now the check has them.
 - **Helped:** the test iPhone reads a page from the home network in half a minute; two points that had waited three days were settled in one run.
 - **Cost more than it gave:** the full release check ran twice, because it started beside the review. The order stays: review first, then the full check once.
-- **Not tested:** a screen reader; an app on 9.1.0.
+- **Missed here:** a rule for every card was set without reading every block for it; an app found the checklist an hour later (9.1.1), another the people list (9.1.2), because the search after the first looked at buttons and not at the rows that place them. A new layout rule starts with a measurement of every block at phone width.
+- **Not tested:** a screen reader.
 
 ## 2026-12-30: v8.10.2 and v9.0.0 (faults in shared parts, the major version)
 

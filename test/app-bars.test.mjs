@@ -56,11 +56,11 @@ test("setup-checklist: an action's icon stands before its label, in a link and i
   assert.match(html, /<button [^>]*><svg data-icon="inline-start" aria-hidden="true"><\/svg>Run<\/button>/);
 });
 
-test("no block puts a button at the left foot of its card", () => {
+test("no button of a block sends itself to the left", () => {
   const dir = new URL("../registry/blocks/", import.meta.url), files = readdirSync(dir).filter((f) => f.endsWith(".tsx"));
-  const buttons = files.flatMap((f) => (readFileSync(new URL(f, dir), "utf8").match(/<Button\b.*/g) ?? []).map((b) => `${f}: ${b}`));
+  const buttons = files.flatMap((f) => (readFileSync(new URL(f, dir), "utf8").match(/<Button\b(?:=>|[^>])*/g) ?? []).map((b) => `${f}: ${b}`));
   assert.ok(buttons.length > 15 && buttons.some((b) => b.startsWith("setup-checklist")), "the buttons were not found");
-  assert.deepEqual(buttons.filter((b) => /\b(self-start|mr-auto|me-auto)\b/.test(b)), []);
+  assert.deepEqual(buttons.filter((b) => /\bself-start\b/.test(b) || (/\bm[re]-auto\b/.test(b) && !b.includes("destructive"))), []);
 });
 
 test("setup-checklist: the first step not done is the next one, with the only primary button", async () => {

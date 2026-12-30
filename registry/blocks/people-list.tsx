@@ -186,7 +186,7 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActio
           {p.detail != null ? <div className="text-muted-foreground col-start-1 text-sm wrap-anywhere max-md:col-end-3">{p.detail}</div> : null}
           {status ? <Badge variant={status.tone ? "default" : "outline"} className={cn("col-start-2 row-start-1 ml-3 self-center", SPAN[lines], status.tone && TONES[status.tone])}>{status.label}</Badge> : null}
         </ItemContent>
-        <ItemActions className={cn("flex-wrap max-md:basis-full", p.waiting ? "max-md:justify-end" : "max-md:pl-12.5")}>
+        <ItemActions className="flex-wrap max-md:basis-full max-md:justify-end">
           {rowActions?.(p)}
           {p.waiting ? (
             /* One group: on a narrow phone the two go to the next line together, "Withdraw" never alone. */
@@ -194,10 +194,10 @@ function PersonRow({ person: p, roles, onResend, onWithdraw, removable, rowActio
               {onResend ? <Button {...press} className={button} onClick={() => void ask(() => onResend(p))}><SendIcon data-icon="inline-start" aria-hidden="true" />{t.resend}</Button> : null}
               <Button {...press} className={button} onClick={() => void ask(() => onWithdraw(p))}><Undo2Icon data-icon="inline-start" aria-hidden="true" />{t.withdraw}</Button>
             </div>
-          ) : p.you ? <span className="text-muted-foreground text-sm">{role}, {t.you}</span> : (
+          ) : p.you ? <span className="text-muted-foreground text-sm max-md:order-first max-md:mr-auto max-md:pl-12.5">{role}, {t.you}</span> : (
             <>
               <RoleSelect roles={roles} size="sm" value={p.role} aria-label={t.roleOf(p.name ?? p.email)} onChange={(e) => { const to = roles.find((r) => r.id === e.target.value); if (to) onAsk({ person: p, role: to, from: e.currentTarget }) }} />
-              {removable ? <Button {...press} className={cn(button, "text-destructive max-md:ml-auto")} onClick={(e) => onAsk({ person: p, from: e.currentTarget })}><Trash2Icon data-icon="inline-start" aria-hidden="true" />{t.remove}</Button> : null}
+              {removable ? <Button {...press} className={cn(button, "text-destructive")} onClick={(e) => onAsk({ person: p, from: e.currentTarget })}><Trash2Icon data-icon="inline-start" aria-hidden="true" />{t.remove}</Button> : null}
             </>
           )}
         </ItemActions>

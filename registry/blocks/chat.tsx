@@ -210,7 +210,7 @@ function ChatNotice({
       data-slot="chat-notice"
       data-tone={tone}
       className={cn(
-        "flex flex-col items-start gap-2 rounded-xl border px-3 py-2.5 sm:me-8",
+        "flex flex-col items-start gap-2 [&>:not(p)]:self-end rounded-xl border px-3 py-2.5 sm:me-8",
         tone === "error" ? "border-destructive-border bg-destructive-soft text-destructive-soft-foreground" : "bg-muted text-foreground",
         className
       )}
