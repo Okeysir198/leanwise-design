@@ -13,7 +13,7 @@ globalThis.__react = { useRef: () => ({ current: el }), useEffect: (fn) => { eff
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lw-count-"));
 const file = path.join(dir, "hooks.mjs");
 fs.writeFileSync(file, read("hooks.js")
-  .replace(/import \{[^}]*\} from "react";/, "const { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } = globalThis.__react;")
+  .replace(/import \{[^}]*\} from "react";/, "const { useState, useEffect, useLayoutEffect: layoutEffect, useCallback, useMemo, useRef } = globalThis.__react;")
   .replaceAll('"./theme-script.js"', JSON.stringify(pathToFileURL(path.join(ROOT, "theme-script.js")).href)));
 const { useCountUp } = await import(pathToFileURL(file).href);
 fs.rmSync(dir, { recursive: true, force: true });

@@ -3,10 +3,11 @@
    on a phone and where the header stands alone on a wider screen. Then what only a finger shows. */
 import { NAMESPACE } from "./bundle.mjs";
 
-const render = (page, build) => page.evaluate(([ns, src]) => {
+/* `shown`: what tells that it is drawn; a window draws outside its root. */
+const render = (page, build, shown = "#keys > *") => page.evaluate(([ns, src]) => {
   document.body.innerHTML = '<div id="keys"></div>';
   window.ReactDOM.createRoot(document.getElementById("keys")).render(new Function("N", "h", `return ${src}`)(window[ns], window.React.createElement));
-}, [NAMESPACE, build]).then(() => page.waitForSelector("#keys > *"));
+}, [NAMESPACE, build]).then(() => page.waitForSelector(shown));
 
 export async function keyChecks(page) {
   const problems = [];
@@ -111,8 +112,7 @@ async function touchChecks(browser, url) {
       ["dialog", "dialog", 8, `h(N.Dialog, { defaultOpen: true }, h(N.DialogContent, { className: "max-h-40 overflow-y-auto" }, h(N.DialogTitle, null, "T"), h(N.DialogDescription, null, "D"), h("div", { style: { height: 400 } })))`],
       ["sheet", "sheet", 12, `h(N.Sheet, { defaultOpen: true }, h(N.SheetContent, null, h(N.SheetTitle, null, "T"), h(N.SheetDescription, null, "D")))`],
     ]) {
-      await render(page, `h("div", null, ${tree})`);
-      await page.waitForSelector(`[data-slot=${slot}-close]`);
+      await render(page, tree, `[data-slot=${slot}-close]`);
       const x = await box(`[data-slot=${slot}-close]`), frame = await box(`[data-slot=${slot}-content]`);
       /* A mouse sees a 28px X at `inset` from the corner: the same middle. */
       const mid = inset + 14;
