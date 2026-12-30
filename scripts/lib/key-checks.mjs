@@ -98,6 +98,16 @@ export async function keyChecks(page) {
     need(start > 0 && area.on === "area" && area.room >= 4, `a text area reached with Tab stays behind the ${what}: ${JSON.stringify(area)}`);
   }
 
+  /* Beside a keyboard a phone has no room for the drawing of the sign-in page. */
+  const boards = [];
+  for (const width of [375, 900, 1200]) {
+    await page.setViewportSize({ width, height: 700 });
+    await render(page, `h(N.LoginCard, { title: "Sign in", aside: h("div", null, h("p", { id: "line" }, "Brand"), h(N.HexBoard, { cells: [{ tone: "done" }], label: "Lots" })) }, h(N.Input, { "aria-label": "Email" }))`);
+    boards.push(await page.evaluate(() => [document.querySelector("[data-slot=hex-board]"), document.getElementById("line")].map((el) => el.getClientRects().length > 0).join()));
+  }
+  need(boards.join(" ") === "false,true true,true true,true", `the drawing of the sign-in page shows on a phone, or is missing from md up: ${boards.join(" ")}`);
+  await page.setViewportSize({ width: 320, height: 568 });
+
   /* In dark a field is one step above the card, not the stock mix with its bright edge. */
   await render(page, `h(N.Card, { className: "dark" }, h(N.Input, { id: "field", "aria-label": "Name" }), h("i", { id: "want", style: { background: "var(--field)" } }))`);
   const field = await page.evaluate(() => ["field", "want"].map((id) => getComputedStyle(document.getElementById(id)).backgroundColor));

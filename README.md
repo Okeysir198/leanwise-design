@@ -360,7 +360,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `notice-bar` | One line under the header for a state the whole app is in: `NoticeBar` with `tone` and `action`, `OfflineBar` while the connection is gone, `useOnline`; pass it to `app-shell` as `notice` |
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes; `error` says why a save was refused |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
-| `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel; `corner` and `footer` slots |
+| `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel, on a phone a low band without its `hex-board`; `corner` and `footer` slots |
 | `sign-in-form` | The form inside a `login-card`, the same in every app ([Sign-in](#sign-in)) |
 | `timeline` | What happened and what comes next, in order: a vertical history, or `milestones`, side by side: up to four on every screen, five or six from `md` up. The current step is the one solid mark |
 | `theme-toggle` | The theme button ([Dark mode](#dark-mode)) |
