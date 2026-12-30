@@ -109,7 +109,7 @@ async function touchChecks(browser, url) {
     const is44 = (r) => r && Math.round(r.w) === 44 && Math.round(r.h) === 44;
 
     for (const [name, slot, inset, tree] of [
-      ["dialog", "dialog", 8, `h(N.Dialog, { defaultOpen: true }, h(N.DialogContent, { className: "max-h-40 overflow-y-auto" }, h(N.DialogTitle, null, "T"), h(N.DialogDescription, null, "D"), h("div", { style: { height: 400 } })))`],
+      ["dialog", "dialog", 8, `h(N.Dialog, { defaultOpen: true }, h(N.DialogContent, { style: { maxHeight: 160, overflowY: "auto" } }, h(N.DialogTitle, null, "T"), h(N.DialogDescription, null, "D"), h("div", { style: { height: 400 } })))`],
       ["sheet", "sheet", 12, `h(N.Sheet, { defaultOpen: true }, h(N.SheetContent, null, h(N.SheetTitle, null, "T"), h(N.SheetDescription, null, "D")))`],
     ]) {
       await render(page, tree, `[data-slot=${slot}-close]`);
