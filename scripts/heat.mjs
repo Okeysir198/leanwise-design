@@ -1,6 +1,6 @@
 /* Stops a build or a check before it starts on a machine that is already hot: exit 75, nothing ran.
-   Reads the kernel's thermal zones (Linux); a machine without them is not measured. It does not replace
-   the machine's own lanes. `node scripts/heat.mjs && <command>`, or import and call `stopWhenHot()`. */
+   Reads the kernel's thermal zones (Linux); a machine without them is not measured. Any limit the machine
+   itself sets stands beside it. `node scripts/heat.mjs && <command>`, or import and call `stopWhenHot()`. */
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
