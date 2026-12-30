@@ -343,7 +343,8 @@
           "display": "none"
         },
         ".table-stack > [data-slot=\"table-header\"]:has(a[href], button, input, select)": {
-          "display": "block"
+          "display": "block",
+          "border-radius": "var(--radius)"
         },
         ".table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"]": {
           "display": "flex",

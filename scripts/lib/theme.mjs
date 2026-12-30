@@ -438,7 +438,7 @@ export const TABLE_STACK = {
     [STACK_NARROW]: {
       [`.table-stack, ${ROWS}`]: { display: "flex", "flex-direction": "column", gap: "0.75rem" },
       [`${HEADER}:not(${HELD})`]: { display: "none" },
-      [`${HEADER}${HELD}`]: { display: "block" },
+      [`${HEADER}${HELD}`]: { display: "block", "border-radius": "var(--radius)" },
       /* The padding is the room of a focus ring: the stock container cuts what reaches past it. */
       [HEAD_ROW]: { display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: "0.25rem 0.5rem", padding: "0.25rem" },
       /* Hidden from the eye only: a screen reader counts the columns, so each cell keeps its own heading. */
