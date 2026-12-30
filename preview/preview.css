@@ -4427,11 +4427,14 @@
     .max-md\:z-20 {
       z-index: 20;
     }
+    .max-md\:order-first {
+      order: -9999;
+    }
     .max-md\:col-end-3 {
       grid-column-end: 3;
     }
-    .max-md\:ml-auto {
-      margin-left: auto;
+    .max-md\:mr-auto {
+      margin-right: auto;
     }
     .max-md\:grid {
       display: grid;
@@ -5820,6 +5823,9 @@
   }
   .\[\&\>\:is\(img\,svg\)\]\:shrink-0 > :is(img, svg) {
     flex-shrink: 0;
+  }
+  .\[\&\>\:not\(p\)\]\:self-end > :not(p) {
+    align-self: flex-end;
   }
   .has-\[select\[aria-hidden\=true\]\:last-child\]\:\[\&\>\[data-slot\=select-trigger\]\:last-of-type\]\:rounded-r-lg:has(:is(select[aria-hidden=true]:last-child)) > [data-slot=select-trigger]:last-of-type {
     border-top-right-radius: var(--radius);
