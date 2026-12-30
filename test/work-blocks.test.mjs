@@ -60,6 +60,8 @@ test("state-view: an error can be tried again, and every word can be the app's",
     assert.ok(other.includes(texts[state]) && !other.includes("<button"), `${state}: its title, and nothing to try again`);
   }
   assert.match(await at({ state: "error", texts, title: "No network" }), /No network/);
+  const loading = await at({ state: "loading", texts });
+  assert.ok(loading.includes('data-slot="spinner"') && !loading.includes("Loading"), "the spinner beside the app's words says nothing in English");
   assert.ok(!(await at({ state: "error", onRetry: undefined })).includes("<button"));
   assert.match(await at({ state: "offline" }), /role="status"[^]*lucide-wifi-off[^]*No connection[^]*Try again<\/button>/);
   const denied = await at({ state: "denied" });

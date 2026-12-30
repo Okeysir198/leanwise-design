@@ -75,6 +75,12 @@ export async function keyChecks(page) {
     });
     need(moved.shown && moved.focused && moved.by === 0, `focus on the header's menu moved the page, or was not measured: ${JSON.stringify(moved)}`);
   }
+  /* Five sections on the narrowest phone: every title whole. */
+  await page.setViewportSize({ width: 320, height: 600 });
+  await render(page, `h(N.BottomNav, { items: ["Tổng quan", "Kiểm tra", "Báo cáo", "Nhân sự", "Cài đặt"].map((title, i) => ({ title, href: "#" + i, icon: "svg", current: !i })) })`);
+  const cut = await page.evaluate(() => [...document.querySelectorAll("[data-slot=bottom-nav-link] > span")].filter((t) => t.scrollWidth > t.clientWidth).map((t) => t.textContent));
+  need((await page.locator("[data-slot=bottom-nav-link]").count()) === 5 && !cut.length, `a title of the bottom nav is cut at 320px: ${cut.join(", ")}`);
+
   /* Inside an AppShell the phone's header is gone from md up: nothing keeps room for it there. */
   await page.setViewportSize({ width: 900, height: 600 });
   await render(page, `h(N.AppShell, { nav: [], phoneHeader: h(N.AppHeader, { brand: "B", items: [] }) }, h("button", { id: "in" }, "Row"))`);
