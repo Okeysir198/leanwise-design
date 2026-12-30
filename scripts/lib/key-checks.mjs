@@ -1,6 +1,7 @@
 /* What only a key press shows, read on blocks rendered into an open card page:
    the Caps Lock line of two password fields, and a control reached backwards under a header's bars,
-   on a phone and where the header stands alone on a wider screen. Then what only a finger shows. */
+   on a phone and where the header stands alone on a wider screen, and five titles in the narrowest bottom nav.
+   Then what only a finger shows. */
 import { NAMESPACE } from "./bundle.mjs";
 
 /* `shown`: what tells that it is drawn; a window draws outside its root. */

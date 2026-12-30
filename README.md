@@ -245,10 +245,13 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
 
   | Stock file | The word | Per use |
   |---|---|---|
-  | `dialog.tsx`, `sheet.tsx` | "Close", the name of the X | your own X, as above |
+  | `dialog.tsx`, `sheet.tsx` | "Close", the name of the X; the "Close" button of `DialogFooter showCloseButton` | your own X, as above; your own `DialogClose` button in the footer |
   | `spinner.tsx` | `aria-label="Loading"` | `<Spinner aria-label={t.loading} />`, or `aria-hidden="true"` beside words that say it |
   | `breadcrumb.tsx` | "More" in `BreadcrumbEllipsis` | hidden from a screen reader as it stands; as the trigger of a menu, name the trigger: `aria-label={t.more}` |
-  | `sidebar.tsx` | "Toggle Sidebar" | `aria-label` on `SidebarTrigger` and `SidebarRail`; `app-shell` passes its `toggleLabel` to both |
+  | `sidebar.tsx` | "Toggle Sidebar" | `aria-label` on `SidebarTrigger`, `aria-label` and `title` on `SidebarRail`; `app-shell` passes its `toggleLabel` to both |
+  | `sidebar.tsx` | "Sidebar" and "Displays the mobile sidebar.", the hidden title and description of the sidebar as a phone's sheet | none: edit the file |
+  | `pagination.tsx` | "Previous", "Next", "Go to previous page", "Go to next page", "More pages" | `text` and `aria-label` on `PaginationPrevious` and `PaginationNext`; "More pages" in the file |
+  | `command.tsx` | "Command Palette", "Search for a command to run..." | `title` and `description` on `CommandDialog` |
 
   The blocks here take every word as a prop with an English default (`texts`, `menuLabel`, `showLabel`, …): pass them all in another language.
 - **Touch targets are 44px** on a coarse pointer: every stock control, menu item and link row,
