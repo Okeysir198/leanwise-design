@@ -1,5 +1,6 @@
 /* What only a key press shows, read on blocks rendered into an open card page:
-   the Caps Lock line of two password fields, and a control reached backwards under a phone's bars. */
+   the Caps Lock line of two password fields, and a control reached backwards under a header's bars,
+   on a phone and where the header stands alone on a wider screen. Then what only a finger shows. */
 import { NAMESPACE } from "./bundle.mjs";
 
 const render = (page, build) => page.evaluate(([ns, src]) => {
@@ -34,8 +35,8 @@ export async function keyChecks(page) {
 
   /* A page scrolled down, its header away; Shift+Tab to a row the top edge cuts. */
   const size = page.viewportSize();
-  await page.setViewportSize({ width: 375, height: 600 });
-  for (const notice of [false, true]) {
+  for (const [width, notice] of [[375, false], [375, true], [900, false], [900, true]]) {
+    await page.setViewportSize({ width, height: 600 });
     await render(page, `h("div", null, h(N.AppHeader, { brand: "B", items: [{ title: "A", href: "#a" }] }),
       ${notice ? `h(N.NoticeBar, null, "No connection"),` : ""}
       h("main", null, Array.from({ length: 40 }, (_, i) => h("p", { key: i }, h("button", { id: "r" + i, style: { height: 48 } }, "Row " + i)))))`);
@@ -58,7 +59,7 @@ export async function keyChecks(page) {
         return { id: document.activeElement.id, top: Math.round(document.activeElement.getBoundingClientRect().top), foot: Math.round(foot), away: document.querySelector("[data-slot=app-header]").hasAttribute("data-away") };
       });
       if (!r.away) returned++;
-      need(r.id === "r20" && r.top >= r.foot + 4, `a focused row or its ring lies under the bars${notice ? " with a notice" : ""} (cut by ${cut}px): ${JSON.stringify(r)}`);
+      need(r.id === "r20" && r.top >= r.foot + 4, `a focused row or its ring lies under the bars${notice ? " with a notice" : ""} (${width}px, cut by ${cut}px): ${JSON.stringify(r)}`);
     }
     need(returned > 0, "the header never came back, so nothing was measured");
     /* A control of the header itself keeps its place: focusing it must not move the page. */
@@ -73,6 +74,68 @@ export async function keyChecks(page) {
     });
     need(moved.shown && moved.focused && moved.by === 0, `focus on the header's menu moved the page, or was not measured: ${JSON.stringify(moved)}`);
   }
+  /* Inside an AppShell the phone's header is gone from md up: nothing keeps room for it there. */
+  await page.setViewportSize({ width: 900, height: 600 });
+  await render(page, `h(N.AppShell, { nav: [], phoneHeader: h(N.AppHeader, { brand: "B", items: [] }) }, h("button", { id: "in" }, "Row"))`);
+  await page.keyboard.press("Tab");
+  const inShell = await page.evaluate(() => {
+    const row = document.getElementById("in");
+    row.focus();
+    return { seen: row.matches(":focus-visible"), hidden: !document.querySelector("[data-slot=app-header]").getClientRects().length, room: getComputedStyle(row).scrollMarginTop };
+  });
+  need(inShell.seen && inShell.hidden && inShell.room === "0px", `a hidden phone header keeps room at 900px, or was not measured: ${JSON.stringify(inShell)}`);
   await page.setViewportSize(size);
+
+  const touch = await touchChecks(page.context().browser(), page.url());
+  return { problems: [...problems, ...touch.problems], checked: checked + touch.checked };
+}
+
+/* A finger: 44px for what it presses, the X of a window grown evenly and its ring whole where the window scrolls, a taller header on a tablet. */
+async function touchChecks(browser, url) {
+  const problems = [];
+  let checked = 0;
+  const need = (ok, msg) => { checked++; if (!ok) problems.push(`touch: ${msg}`); };
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 820, height: 900 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(url, { waitUntil: "load" });
+    await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
+    need(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), "this browser shows no coarse pointer, so nothing below was measured");
+    const box = (sel) => page.evaluate((sel) => {
+      const r = document.querySelector(sel)?.getBoundingClientRect();
+      return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null;
+    }, sel);
+    const is44 = (r) => r && Math.round(r.w) === 44 && Math.round(r.h) === 44;
+
+    for (const [name, slot, inset, tree] of [
+      ["dialog", "dialog", 8, `h(N.Dialog, { defaultOpen: true }, h(N.DialogContent, { className: "max-h-40 overflow-y-auto" }, h(N.DialogTitle, null, "T"), h(N.DialogDescription, null, "D"), h("div", { style: { height: 400 } })))`],
+      ["sheet", "sheet", 12, `h(N.Sheet, { defaultOpen: true }, h(N.SheetContent, null, h(N.SheetTitle, null, "T"), h(N.SheetDescription, null, "D")))`],
+    ]) {
+      await render(page, `h("div", null, ${tree})`);
+      await page.waitForSelector(`[data-slot=${slot}-close]`);
+      const x = await box(`[data-slot=${slot}-close]`), frame = await box(`[data-slot=${slot}-content]`);
+      /* A mouse sees a 28px X at `inset` from the corner: the same middle. */
+      const mid = inset + 14;
+      need(is44(x) && Math.abs(frame.x + frame.w - (x.x + 22) - mid) <= 1 && Math.abs(x.y + 22 - frame.y - mid) <= 1, `the X of a ${name} is not 44px around the middle a mouse sees: ${JSON.stringify({ x, frame })}`);
+      await page.keyboard.press("Tab");
+      const ring = await page.evaluate((slot) => {
+        const el = document.querySelector(`[data-slot=${slot}-close]`);
+        el.focus();
+        const r = el.getBoundingClientRect(), f = el.closest(`[data-slot=${slot}-content]`).getBoundingClientRect(), s = getComputedStyle(el);
+        const reach = /inset/.test(s.boxShadow) ? 0 : 4;
+        return { seen: el.matches(":focus-visible"), shadow: s.boxShadow, whole: r.top - reach >= f.top && r.right + reach <= f.right };
+      }, slot);
+      need(ring.seen && ring.shadow !== "none" && ring.whole, `the focus ring of a ${name}'s X reaches past the window, where a scrolling window cuts it: ${JSON.stringify(ring)}`);
+    }
+
+    await render(page, `h(N.AppShell, { nav: [] }, h(N.Button, { id: "icon", size: "icon", "aria-label": "Add" }, "+"), h(N.Button, { id: "word", size: "sm" }, "Save"))`);
+    need(is44(await box("#icon")), `a square icon button is not 44px: ${JSON.stringify(await box("#icon"))}`);
+    const word = await box("#word");
+    need(word && Math.round(word.h) === 44 && word.w >= 44, `a small button is not 44px tall: ${JSON.stringify(word)}`);
+    const head = await box("[data-slot=sidebar-inset] > header");
+    need(head && head.h >= 56, `the header of a tablet is lower than 56px: ${JSON.stringify(head)}`);
+  } finally {
+    await context.close();
+  }
   return { problems, checked };
 }

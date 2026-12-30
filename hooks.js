@@ -3,13 +3,15 @@
  * Runtime hooks — @leanwise/design/hooks. SSR-safe: nothing reads window at
  * module scope or during render.
  */
-import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useLayoutEffect as layoutEffect, useCallback, useMemo, useRef } from "react";
 
 import { storedTheme, paintTheme, persistTheme, THEME_KEY } from "./theme-script.js";
 
 export { THEME_KEY } from "./theme-script.js";
 
 const canDOM = () => typeof window !== "undefined";
+/* A server has nothing to lay out, and React 18 warns about a layout effect there. */
+const useLayoutEffect = canDOM() ? layoutEffect : useEffect;
 
 /* Fired on window when any useTheme sets the mode; every instance follows it. */
 const THEME_CHANGE = "lw-theme-change";
