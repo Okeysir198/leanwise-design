@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { read } from "./_root.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -302,6 +303,20 @@ test("app-shell: with a phone header the shell's own header gives way below md; 
   const both = await at({ phoneHeader: "PHONE" });
   assert.match(both, /<div data-slot="app-shell-phone" class="contents md:hidden">PHONE<\/div><header class="[^"]*max-md:hidden/, "no box around it: a box would end the sticky bar at its own foot");
   for (const none of [undefined, false, ""]) assert.ok(!(await at({ phoneHeader: none })).includes("max-md:hidden"), "no phone header, so the shell keeps its own");
+});
+
+test("app-shell: `fill` takes the padding and the page's own height away; no rule of the shell looks at the whole page", async () => {
+  const at = (props) => renderBlock("registry/blocks/app-shell.tsx", "AppShell", { nav: [], children: "PAGE", ...props });
+  const content = (html) => /<div data-slot="app-shell-content" class="([^"]*)">PAGE/.exec(html)?.[1].split(" ");
+  const plain = await at({}), filled = await at({ fill: true });
+  assert.ok(content(plain).includes("p-4") && !content(plain).includes("min-h-0"));
+  assert.ok(content(filled).includes("min-h-0") && !content(filled).some((c) => /(^|:)(p[xytb]?|gap)-/.test(c)));
+  const wrapper = (html) => /<div[^>]*data-slot="sidebar-wrapper"[^>]*>/.exec(html)[0];
+  assert.match(wrapper(filled), /\bh-dvh\b/);
+  assert.doesNotMatch(wrapper(filled), /min-h-svh/);
+  assert.doesNotMatch(wrapper(plain), /data-folded/);
+  assert.match(wrapper(await at({ defaultOpen: false })), /data-folded=""/);
+  for (const file of ["app-shell", "app-shell-nav"]) assert.doesNotMatch(read(`registry/blocks/${file}.tsx`), /group-has-|\bhas-data-/, `${file}: a :has() around the page restyles it with each element added`);
 });
 
 test("sign-in-form: a field error is tied to its field, and busy holds the button", async () => {
