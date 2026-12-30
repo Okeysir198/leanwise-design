@@ -159,6 +159,10 @@ export const STOCK_OVERRIDES = [
   { why: "Their weight, in its own rule: a call-site weight replaces the class it is keyed on.",
     sel: ['[data-slot="table-header"] [data-slot="table-head"].font-medium'], decl: { "font-weight": "600" },
     keys: [["table", "align-middle font-medium whitespace-nowrap"]] },
+  { why: "Stock CardFooter starts at the left, so each app had its buttons elsewhere: they stand at the bottom right, what stands before them stays left. A footer that states its own layout keeps it, and so does a button sent to the far left.",
+    layer: "base",
+    sel: ['[data-slot="card-footer"]:not([class*="justify-"], [class*="flex-col"]) > :is(button, [data-slot="button"]):not(:is(button, [data-slot="button"]) ~ *, [class*="mr-auto"], [class*="me-auto"])'], decl: { "margin-inline-start": "auto" },
+    keys: [["card", "flex items-center rounded-b-xl"], ["button", 'data-slot="button"']] },
   { why: "Stock Card titles are medium at body size, so a page of cards has no headings to scan; semibold gives it some.",
     sel: ['[data-slot="card-title"].font-medium'], decl: { "font-weight": "600", "letter-spacing": "-0.01em" },
     keys: [["card", "text-base leading-snug font-medium"]] },
@@ -432,6 +436,8 @@ const HELD = ":has(a[href], button, input, select)";
 const HEADER = '.table-stack > [data-slot="table-header"]';
 const HEAD_ROW = `${HEADER} > [data-slot="table-row"]`;
 const HEADING = `${HEAD_ROW} > [data-slot="table-head"]`;
+/* `data-corner` on the state's cell: at the top right of the card, beside the first cell, as on every card. */
+const CORNERED = `${ROW}:has(> [data-corner])`;
 export const TABLE_STACK = {
   base: {
     '[data-slot="table-container"]:has(> .table-stack)': { container: "table / inline-size" },
@@ -439,10 +445,9 @@ export const TABLE_STACK = {
       [`.table-stack, ${ROWS}`]: { display: "flex", "flex-direction": "column", gap: "0.75rem" },
       [`${HEADER}:not(${HELD})`]: { display: "none" },
       [`${HEADER}${HELD}`]: { display: "block", "border-radius": "var(--radius)" },
-      /* The padding is the room of a focus ring: the stock container cuts what reaches past it. */
-      [HEAD_ROW]: { display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: "0.25rem 0.5rem", padding: "0.25rem" },
-      /* Hidden from the eye only: a screen reader counts the columns, so each cell keeps its own heading. */
-      [`${HEADING}:not(${HELD})`]: { position: "absolute", width: "1px", height: "1px", overflow: "hidden", "clip-path": "inset(50%)" },
+      [HEAD_ROW]: { display: "flex", "flex-wrap": "wrap", "align-items": "center", "border-radius": "var(--radius)" },
+      /* The room of a focus ring: the stock container cuts what reaches past it. */
+      [`${HEADING}${HELD}`]: { "padding-block": "0.25rem" },
       /* Below the cards, as caption-bottom puts it below the table. */
       '.table-stack > [data-slot="table-caption"]': { display: "block", order: "1" },
       [ROW]: { display: "flex", "flex-direction": "column", gap: "0.375rem", padding: "0.75rem 1rem", "border-radius": "var(--radius)" },
@@ -451,6 +456,12 @@ export const TABLE_STACK = {
         content: "attr(data-label)", display: "block", "font-size": "var(--text-xs)",
         "line-height": "var(--text-xs--line-height)", "font-weight": "400", color: "var(--muted-foreground)",
       },
+      [CORNERED]: { display: "grid", "grid-template-columns": "minmax(0, 1fr) fit-content(50%)", "column-gap": "0.75rem" },
+      [`${CORNERED} > *`]: { "grid-column": "1 / -1" },
+      [`${CORNERED} > :first-child`]: { "grid-area": "1 / 1" },
+      [`${CORNERED} > [data-corner]`]: { "grid-area": "1 / 2" },
+      /* A state says itself what it is. */
+      [`${CELL}[data-corner]::before`]: { content: "none" },
     },
   },
   unlayered: {
@@ -458,8 +469,11 @@ export const TABLE_STACK = {
       '.table-stack > [data-slot="table-footer"].border-t': { border: "0" },
       '.table-stack > [data-slot="table-footer"].bg-muted\\/50': { "background-color": "transparent" },
       [`${HEAD_ROW}.border-b`]: { border: "0" },
-      [`${HEADING}.px-2`]: { "padding-inline": "0" },
+      [`${HEADING}.px-2`]: { "padding-inline": "0.25rem" },
       [`${HEADING}.h-10`]: { height: "auto" },
+      [`${HEADING}.whitespace-nowrap`]: { "white-space": "normal" },
+      /* Hidden from the eye only: a screen reader counts the columns, so each cell keeps its own heading. Its column's width is no width here. */
+      [`${HEADING}:not(${HELD})`]: { position: "absolute", width: "1px", "min-width": "0", "max-width": "1px", height: "1px", overflow: "hidden", "clip-path": "inset(50%)" },
       [`${ROW}.border-b`]: { border: "1px solid var(--border)" },
       [`${CELL}.p-2`]: { padding: "0" },
       [`${CELL}.px-2`]: { "padding-inline": "0" },

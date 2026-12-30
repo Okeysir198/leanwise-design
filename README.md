@@ -187,7 +187,8 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   the navigation. No icon on `Cancel` and `Back`, nor on the one full-width button of a sign-in form, unless the app gives it a `submitIcon`.
 - **One layout for a card or a row:** icon (`HexMark`) with title and description at the top left, the state as one
   `Badge` at the top right; the content; more information (who, when) at the bottom left, buttons at the bottom right.
-  `@leanwise/info-card` lays it out.
+  `@leanwise/info-card` lays it out. In a stock `Card` the badge is in `CardAction` and the buttons are in `CardFooter`,
+  which sets them right by itself (a footer with its own `justify-*` or `flex-col` keeps its layout); in a stacked table, `data-corner`.
 - **A card is one calm surface.** No line and no tinted bar inside it, a hexagon in the light brand tint, and the state said
   once, by the badge. The whole card is the link (`href`), so it has no "Open" button; a button stands on it only where
   something waits for a decision, two at most, the refusing one as `ghost` with `text-destructive`.
@@ -477,7 +478,8 @@ import google from "@leanwise/design/assets/providers/google.svg"
   width of its own (not `w-fit` or an `auto` column).
   The column headings are hidden there, except one that holds a control (sort, help, select all): it stays in
   a row above the cards. A control that stands elsewhere on a phone takes `@max-[40rem]/table:hidden` on its
-  `TableHead`, or on `TableHeader` for all of them. Chromium still exposes the table, its rows and cells, and reads
+  `TableHead`, or on `TableHeader` when no other is left; its button has no negative margin, which cuts its ring. **The state's cell takes `data-corner`**: its `Badge` stands at the
+  top right of the card, beside the first cell, without a label. The cell with the row's buttons takes `text-right`. Chromium still exposes the table, its rows and cells, and reads
   each `data-label` as part of its cell.
 
 ### language-toggle and illustrations

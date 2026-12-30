@@ -537,6 +537,13 @@
   font-weight: 600;
 }
 
+/* Stock CardFooter starts at the left, so each app had its buttons elsewhere: they stand at the bottom right, what stands before them stays left. A footer that states its own layout keeps it, and so does a button sent to the far left. */
+@layer base {
+  [data-slot="card-footer"]:not([class*="justify-"], [class*="flex-col"]) > :is(button, [data-slot="button"]):not(:is(button, [data-slot="button"]) ~ *, [class*="mr-auto"], [class*="me-auto"]) {
+    margin-inline-start: auto;
+  }
+}
+
 /* Stock Card titles are medium at body size, so a page of cards has no headings to scan; semibold gives it some. */
 [data-slot="card-title"].font-medium {
   font-weight: 600;
@@ -1022,15 +1029,10 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.25rem 0.5rem;
-      padding: 0.25rem;
+      border-radius: var(--radius);
     }
-    .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"]:not(:has(a[href], button, input, select)) {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+    .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"]:has(a[href], button, input, select) {
+      padding-block: 0.25rem;
     }
     .table-stack > [data-slot="table-caption"] {
       display: block;
@@ -1055,6 +1057,23 @@
       font-weight: 400;
       color: var(--muted-foreground);
     }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) fit-content(50%);
+      column-gap: 0.75rem;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) > * {
+      grid-column: 1 / -1;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) > :first-child {
+      grid-area: 1 / 1;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"]:has(> [data-corner]) > [data-corner] {
+      grid-area: 1 / 2;
+    }
+    .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"])[data-corner]::before {
+      content: none;
+    }
   }
 }
 @container table (width < 40rem) {
@@ -1068,10 +1087,22 @@
     border: 0;
   }
   .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"].px-2 {
-    padding-inline: 0;
+    padding-inline: 0.25rem;
   }
   .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"].h-10 {
     height: auto;
+  }
+  .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"].whitespace-nowrap {
+    white-space: normal;
+  }
+  .table-stack > [data-slot="table-header"] > [data-slot="table-row"] > [data-slot="table-head"]:not(:has(a[href], button, input, select)) {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    max-width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"].border-b {
     border: 1px solid var(--border);
