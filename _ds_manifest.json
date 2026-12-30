@@ -1482,7 +1482,7 @@
       "sourcePath": "registry/blocks/setup-checklist.tsx"
     },
     {
-      "name": "Action",
+      "name": "SignInAction",
       "sourcePath": "registry/blocks/sign-in-form.tsx"
     },
     {

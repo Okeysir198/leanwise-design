@@ -10,8 +10,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 /* Somewhere to go: a link with `href`, or a button with `onClick`. */
-type SignInAction = { label: string; href?: string; onClick?: (event: React.MouseEvent) => void }
-type SignInProvider = SignInAction & { /** The provider's own mark, an <img alt=""> or <svg>. */ icon?: React.ReactNode }
+type SignInLink = { label: string; href?: string; onClick?: (event: React.MouseEvent) => void }
+type SignInProvider = SignInLink & { /** The provider's own mark, an <img alt=""> or <svg>. */ icon?: React.ReactNode }
 /* `form` holds every field by name, the app's own among them. */
 type SignInValues = { identifier: string; password: string; form: FormData }
 
@@ -42,7 +42,7 @@ const PROVIDER = cn(BIG, "px-3 [&>:is(img,svg)]:size-5 [&>:is(img,svg)]:shrink-0
 
 /* A busy link keeps its address and stops the press instead: `busy` may be set in the very press that
    follows it, and the browser reads the address after that. */
-function Action({ action: { label, href, onClick }, icon, variant, className, disabled }: { action: SignInAction; icon?: React.ReactNode; variant: "outline" | "link"; className: string; disabled?: boolean }) {
+function SignInAction({ action: { label, href, onClick }, icon, variant, className, disabled }: { action: SignInLink; icon?: React.ReactNode; variant: "outline" | "link"; className: string; disabled?: boolean }) {
   return href != null
     ? <a data-slot="button" href={href} aria-disabled={disabled || undefined} onClick={disabled ? (e: React.MouseEvent) => e.preventDefault() : onClick} className={cn(buttonVariants({ variant }), "aria-disabled:pointer-events-none aria-disabled:opacity-50", className)}>{icon}{label}</a>
     : <Button type="button" variant={variant} className={className} disabled={disabled} onClick={onClick}>{icon}{label}</Button>
@@ -72,7 +72,7 @@ function SignInForm({
   /** Messages for the fields of this form, by name: { email: "…" }. */
   errors?: SignInErrors
   /** One link under the button: get a code instead, forgot the password. */
-  link?: SignInAction
+  link?: SignInLink
   texts?: Partial<typeof TEXT>
 }) {
   const t = { ...TEXT, ...texts }
@@ -127,7 +127,7 @@ function SignInForm({
       {providers.length ? (
         <>
           <div className="flex flex-col gap-2">
-            {providers.map((p) => <Action key={p.label} action={p} icon={p.icon} variant="outline" className={PROVIDER} disabled={busy} />)}
+            {providers.map((p) => <SignInAction key={p.label} action={p} icon={p.icon} variant="outline" className={PROVIDER} disabled={busy} />)}
           </div>
           <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background in-data-[slot=card]:*:data-[slot=field-separator-content]:bg-card">{t.or}</FieldSeparator>
         </>
@@ -144,9 +144,9 @@ function SignInForm({
           <Button type="submit" className={BIG} disabled={busy}>{busy ? <Spinner aria-label={t.busy} /> : submitIcon}{password ? t.signIn : t.sendCode}</Button>
         </FieldGroup>
       </form>
-      {link ? <p className="text-center text-sm"><Action action={link} variant="link" className="h-auto min-h-6 p-0 whitespace-normal underline underline-offset-4" disabled={busy} /></p> : null}
+      {link ? <p className="text-center text-sm"><SignInAction action={link} variant="link" className="h-auto min-h-6 p-0 whitespace-normal underline underline-offset-4" disabled={busy} /></p> : null}
     </div>
   )
 }
 
-export { Action, SignInForm, type SignInAction, type SignInErrors, type SignInProvider, type SignInValues }
+export { SignInAction, SignInForm, type SignInLink, type SignInErrors, type SignInProvider, type SignInValues }

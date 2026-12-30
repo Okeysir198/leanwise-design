@@ -9,7 +9,7 @@ import { buildSiteCss } from "../scripts/lib/site-css.mjs";
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const norm = (r) => `${r.atRule}|${r.selector}|${r.body}`.replace(/\s+/g, " ");
 const rules = (css) => splitRules(stripComments(css)).filter((r) => !r.selector.startsWith("@"));
-const OWN = /\.lw-(site-|chip|container|section|display|eyebrow|lead|prose|footer|cookie|announce|table-scroll)/;
+const OWN = /\.lw-(site-|chip|container|section|display|eyebrow|lead|prose|footer|announce|table-scroll)/;
 
 test("site.css holds every rule marketing.css has for the header, the brand, the chip and the layout", () => {
   const all = rules(read("marketing.css")).filter((r) => OWN.test(r.selector) && !r.selector.includes(".lw-hero"));

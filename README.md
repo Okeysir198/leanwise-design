@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v8.10.2
+npm i github:Okeysir198/leanwise-design#v9.0.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v8.10.2/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.0.0/r/{name}.json"
   }
 }
 ```
@@ -240,6 +240,20 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   `showCloseButton={false}` and place your own last in the content: a `DialogClose asChild` around a ghost
   `icon-sm` Button with an `XIcon`, your `aria-label` and `className="absolute top-2 right-2"`; in a sheet
   `SheetClose` and `top-3 right-3`.
+- **Stock parts carry a few English words for a screen reader.** They are in the app's own copies under
+  `components/ui`, which shadcn hands over to be edited: translate them there once, or per use where a prop takes it.
+
+  | Stock file | The word | Per use |
+  |---|---|---|
+  | `dialog.tsx`, `sheet.tsx` | "Close", the name of the X; the "Close" button of `DialogFooter showCloseButton` | your own X, as above; your own `DialogClose` button in the footer |
+  | `spinner.tsx` | `aria-label="Loading"` | `<Spinner aria-label={t.loading} />`, or `aria-hidden="true"` beside words that say it |
+  | `breadcrumb.tsx` | "More" in `BreadcrumbEllipsis` | hidden from a screen reader as it stands; as the trigger of a menu, name the trigger: `aria-label={t.more}` |
+  | `sidebar.tsx` | "Toggle Sidebar" | `aria-label` on `SidebarTrigger`, `aria-label` and `title` on `SidebarRail`; `app-shell` passes its `toggleLabel` to both |
+  | `sidebar.tsx` | "Sidebar" and "Displays the mobile sidebar.", the hidden title and description of the sidebar as a phone's sheet | none: edit the file |
+  | `pagination.tsx` | "Previous", "Next", "Go to previous page", "Go to next page", "More pages" | `text` and `aria-label` on `PaginationPrevious` and `PaginationNext`; "More pages" in the file |
+  | `command.tsx` | "Command Palette", "Search for a command to run..." | `title` and `description` on `CommandDialog` |
+
+  The blocks here take every word as a prop with an English default (`texts`, `menuLabel`, `showLabel`, …): pass them all in another language.
 - **Touch targets are 44px** on a coarse pointer: every stock control, menu item and link row,
   square icon buttons, the X of a dialog or sheet, and the checkbox, radio and switch hit areas. That X draws its focus ring inside itself there, so a window that scrolls its own content cuts nothing. A mouse keeps Nova's
   density. **Pointer cursor** on everything interactive. **Scrollbars** use the `scrollbar` role
@@ -367,14 +381,16 @@ the marketing header). Mark the item whose section is on screen `current`; a `#h
 ```tsx
 import google from "@leanwise/design/assets/providers/google.svg"
 
-<LoginCard title={<h1>Sign in</h1>} notice={refused ? <Alert variant="destructive">…</Alert> : null}>
-  <SignInForm
-    providers={[{ label: "Continue with Google", icon: <img src={google} alt="" />, href: "/auth/google" }]}
-    identifier="email-or-username" password busy={busy} errors={errors}
-    onSubmit={({ identifier, password, form }) => signIn(identifier, password)}
-    link={{ label: "Get a code by email", onClick: toCode }}
-  />
-</LoginCard>
+<main>{/* LoginCard draws no landmark of its own */}
+  <LoginCard title={<h1>Sign in</h1>} notice={refused ? <Alert variant="destructive">…</Alert> : null}>
+    <SignInForm
+      providers={[{ label: "Continue with Google", icon: <img src={google} alt="" />, href: "/auth/google" }]}
+      identifier="email-or-username" password busy={busy} errors={errors}
+      onSubmit={({ identifier, password, form }) => signIn(identifier, password)}
+      link={{ label: "Get a code by email", onClick: toCode }}
+    />
+  </LoginCard>
+</main>
 ```
 
 - **`identifier`** is `email` (the default: checked for a complete address, field name `email`) or
@@ -604,8 +620,7 @@ JavaScript. Draw frames with `lw-story-row` (`data-tone="brand"|"danger"`, `data
   landscape from 880px of stage, below that a portrait stage shows the pane marked `data-narrow`.
   Heights are minimums, so a longer translation grows the window instead of clipping. App pieces:
   `lw-app-pane`, `-pane-head`, `-pad`, `-item` (`data-active`), `-card` (`data-tone`), `-note`,
-  `-quote`, `-bubble`, `-file`, `-drop`, `-row` (`data-cols="link"|"3"`, `data-head`, `data-tone`,
-  `data-muted`), `-page`, `-btn` (`data-tone="brand"`).
+  `-quote`, `-bubble`, `-page`.
 
 ## Marketing sites
 
@@ -619,23 +634,23 @@ JavaScript. Draw frames with `lw-story-row` (`data-tone="brand"|"danger"`, `data
 ```
 
 An app that shows only a header, the brand and its own pages imports `site.css` in its place. It holds the site chrome with
-`lw-announce`, `lw-footer` and `lw-cookie`, `lw-container`, `lw-section*`, the display type, `lw-eyebrow`, `lw-lead`, `lw-prose`,
+`lw-announce` and `lw-footer`, `lw-container`, `lw-section`, the display type, `lw-eyebrow`, `lw-lead`, `lw-prose`,
 `lw-chip` and the shared variables. Everything else in the table below needs `marketing.css`.
 
 | Classes | For |
 |---|---|
-| `lw-container`, `lw-section`, `lw-section-head`, `lw-section-muted` | Page rhythm |
+| `lw-container`, `lw-section` | Page rhythm |
 | `lw-page-ground` (+ `data-ground="mist"`), `lw-page-dark`, `lw-aurora` | Page backgrounds |
 | `lw-site-header`, `lw-site-brand` (+ `img.is-ink`/`img.is-ondark`, `lw-site-brand-name`), `lw-site-nav`, `lw-site-actions`, `lw-announce` | Site chrome (the `site-header` block emits the rest) |
 | `lw-chat-frame` (+ `data-size`), `lw-chat-mark` | The chat panel's frame and mark (the `chat` block emits them) |
 | `lw-chip` + `data-tone` (`success`, `warning`, `danger`, `info`, `neutral`) | A status chip that wraps |
 | `lw-hero`, `lw-hero-compact`, `lw-hero-plain`, `lw-hero-actions`, `lw-display`, `lw-display-sm`, `lw-display-fit`, `lw-eyebrow`, `lw-lead` | Hero and display type |
-| `lw-features`, `lw-feature`, `lw-feature-icon`, `lw-steps`, `lw-step` | Feature grids and flows |
+| `lw-features`, `lw-feature`, `lw-steps`, `lw-step` | Feature grids and flows |
 | `lw-card-lit` (+ `is-static`, `lw-lit-icon`, `useSpotlight`) | A card with a lit top edge, a corner glow and a pointer spotlight |
 | `lw-form-calm` | Calm form fields (card in light, page in dark) and 44px controls |
-| `lw-plans`, `lw-plan`, `lw-plan-featured`, `lw-compare` | Pricing and comparison |
+| `lw-plan`, `lw-plan-featured`, `lw-compare` | Pricing (cards for your own grid) and comparison |
 | `lw-stat-row` (+ `is-centered`), `lw-logo-rail` (+ `is-interactive`), `lw-quote`, `lw-media-plate`, `lw-prose` | Proof and content |
-| `lw-footer`, `lw-cookie` | Footer and consent |
+| `lw-footer` | Footer |
 | `lw-reveal`, `lw-reveal-group`, `lw-settle` (scale only) | Scroll reveal, CSS only |
 
 - **Dark and motion.** Dark follows `.dark`. Ambient motion is off unless an ancestor sets
