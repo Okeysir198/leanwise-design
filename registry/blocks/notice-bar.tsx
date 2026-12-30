@@ -22,10 +22,13 @@ type NoticeBarProps = React.ComponentProps<"div"> & {
    bar, and the header in the wrapper AppShell puts around `phoneHeader`, which is gone from md up. */
 const UNDER_HEADER = "[[data-slot=app-header]:is(:not([data-away]),:has(:focus-visible))~&]:top-14 [:has(>[data-slot=app-header]:not([data-away]))~&]:max-md:top-14 [:has(>[data-slot=app-header]_:focus-visible)~&]:max-md:top-14"
 
+/* A server has nothing to lay out, and React 18 warns about a layout effect there. */
+const useLayoutEffect = typeof document === "undefined" ? React.useEffect : React.useLayoutEffect
+
 /* The focus a leaving action held goes to the words' place, so the next Tab goes on from here. */
 function Action({ said, children }: { said: React.RefObject<HTMLSpanElement | null>; children: React.ReactNode }) {
   const ref = React.useRef<HTMLSpanElement>(null)
-  React.useLayoutEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current
     return () => {
       if (el?.contains(document.activeElement)) said.current?.focus({ preventScroll: true })

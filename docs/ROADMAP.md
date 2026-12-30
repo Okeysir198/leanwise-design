@@ -16,7 +16,7 @@
 | 8.10 | A quota on the number card | `stat-card`: a share of a limit (`meter`), a warning tone, a state in words (`status`), notes in lines (#69) | A quota card with a long Vietnamese state fits a phone, light and dark | done | 2026-12-29 | asked for by an app |
 | 8.10.1 | A fault an app reported | `stat-card` and `company-settings` take no status fill as the colour of text; a test keeps every block so (#70) | The test fails on the three places without the fix; the trends paint the same colours | done | 2026-12-29 | found by an app's own gate |
 | A | The apps take the design over | Each app runs on 8.x and loads its shared components from here | The take-over issue in each of the seven apps is closed | building | - | 5 of 7 closed; the other two are worked on in their own repos |
-| B | Pages for the team | The design system page and the mock-up show the latest release | Both pages show the latest release | building | - | they show 8.9.1; 8.10.1 follows; the owner shares them |
+| B | Pages for the team | The design system page and the mock-up show the latest release | Both pages show 8.10.1 | done | 2026-12-29 | the owner shares them |
 | 9.0 | Next major version | A smaller `marketing.css`; a clearer name for the exported `Action` of `sign-in-form` | The release check passes; each app builds after its bump | building | - | written and checked (#63); released when the apps are on 8.x |
 
 Not tested yet: a screen reader. Small gaps the apps report are collected in issues for the next 8.x release.

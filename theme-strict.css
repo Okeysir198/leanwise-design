@@ -450,6 +450,14 @@
       scroll-margin-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px));
     }
   }
+  @media (width >= 48rem) {
+    html:has([data-slot="app-header"]:not([data-slot="app-shell-phone"] *)) {
+      --app-header-clear: 4rem;
+    }
+    html:has([data-slot="app-header"]:not([data-slot="app-shell-phone"] *)) :focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *) {
+      scroll-margin-top: calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px));
+    }
+  }
   html:has([data-slot="save-bar"]) {
     --bottom-clear: calc(var(--bottom-nav-h, 1rem) + 4.5rem);
   }
@@ -797,6 +805,13 @@
 @media (pointer: coarse) {
   button[data-slot$="-close"][data-size="icon-sm"].absolute {
     margin: -0.5rem;
+  }
+}
+
+/* Grown to the corner, that X would paint its focus ring outside the window, where a window that scrolls its own content cuts it. On touch the ring is drawn inside the X. */
+@media (pointer: coarse) {
+  button[data-slot$="-close"][data-size="icon-sm"].absolute:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ring);
   }
 }
 

@@ -310,6 +310,10 @@ export const STOCK_OVERRIDES = [
     media: "(pointer: coarse)",
     sel: ['button[data-slot$="-close"][data-size="icon-sm"].absolute'], decl: { margin: "-0.5rem" },
     keys: [["dialog", "absolute top-2 right-2"], ["sheet", "absolute top-3 right-3"]] },
+  { why: "Grown to the corner, that X would paint its focus ring outside the window, where a window that scrolls its own content cuts it. On touch the ring is drawn inside the X.",
+    media: "(pointer: coarse)",
+    sel: ['button[data-slot$="-close"][data-size="icon-sm"].absolute:focus-visible'], decl: { "box-shadow": `inset 0 0 0 ${RING_PX}px var(--ring)` },
+    keys: [["dialog", "absolute top-2 right-2"], ["sheet", "absolute top-3 right-3"]] },
   { why: "The horizontal tabs list is a fixed h-8; on touch it grows with its 44px triggers instead of clipping them.",
     media: "(pointer: coarse)",
     sel: ['[data-slot="tabs-list"]'], decl: { height: "auto" },
@@ -386,6 +390,8 @@ const STOCK_OVERRIDES_CSS = STOCK_OVERRIDES.map((r) => {
    not on a section-nav that is pinned there. */
 const BELOW_BARS = ':focus-visible:not([data-slot="app-header"] *, [data-slot="notice-bar"] *, [data-slot="section-nav"][class*="sticky"] *, [role="dialog"] *, [role="alertdialog"] *)';
 const ROOM_ABOVE = { "scroll-margin-top": "calc(var(--app-header-clear, 0.5rem) + var(--notice-h, 0px))" };
+/* An app-header that stands alone stays at the top at every width; the one AppShell holds is gone from md up. */
+const HEADER_ALONE = 'html:has([data-slot="app-header"]:not([data-slot="app-shell-phone"] *))';
 export const BOTTOM_BARS = {
   /* The media query is outermost: the shadcn CLI drops one nested inside a selector. */
   "@media (width < 48rem)": {
@@ -396,6 +402,10 @@ export const BOTTOM_BARS = {
     /* The header and room for a focus ring. Also while it is away: scrolling up to the focused field brings it back. */
     'html:has([data-slot="app-header"])': { "--app-header-clear": "4rem" },
     [`html:has([data-slot="app-header"]) ${BELOW_BARS}`]: ROOM_ABOVE,
+  },
+  "@media (width >= 48rem)": {
+    [HEADER_ALONE]: { "--app-header-clear": "4rem" },
+    [`${HEADER_ALONE} ${BELOW_BARS}`]: ROOM_ABOVE,
   },
   'html:has([data-slot="save-bar"])': { "--bottom-clear": "calc(var(--bottom-nav-h, 1rem) + 4.5rem)" },
   /* Room for a refusal of three lines. */
