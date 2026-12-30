@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { ROOT } from "./_root.mjs";
 
 const until = async (what, ok) => {
@@ -47,3 +47,20 @@ for (const [sig, code] of [["SIGINT", 130], ["SIGTERM", 143]])
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+test("smoke: a check that did not start (exit 75) is neither a pass nor a fail", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lw-smoke-"));
+  try {
+    fs.mkdirSync(path.join(dir, "scripts/qa"), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, "scripts/qa/smoke.mjs"), path.join(dir, "scripts/qa/smoke.mjs"));
+    fs.writeFileSync(path.join(dir, ".gitignore"), ".verify\npacked\n");
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ scripts: { check: "exit 75", "check:pack": "node -e \"require('fs').writeFileSync('packed', '')\"" } }));
+    const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.hooksPath=/dev/null", ...a], { cwd: dir });
+    git("init", "-q"); git("add", "."); git("commit", "-qm", "t");
+    const r = spawnSync(process.execPath, ["scripts/qa/smoke.mjs", "L1"], { cwd: dir, encoding: "utf8" });
+    assert.equal(r.status, 75);
+    assert.match(r.stderr, /nothing recorded/);
+    assert.ok(!fs.existsSync(path.join(dir, "packed")), "the next check started");
+    assert.deepEqual(fs.readdirSync(path.join(dir, ".verify")).filter((f) => f.endsWith(".json")), []);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

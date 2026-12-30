@@ -42,6 +42,7 @@ last line is the commit trailer `Verified: <layer> <pass|fail> @<sha>`; any fail
   a passing L2 record; `--force` runs them anyway.
 - A browser check the gate refuses is `not_tested`; the run is then recorded as L1 and exits non-zero.
 - Nothing is recorded when the tree or HEAD changes during the run.
+- Exit 75: the machine was at 78 C or more (`scripts/heat.mjs`), so nothing ran and nothing is recorded: wait, or use another machine.
 
 ## Report
 

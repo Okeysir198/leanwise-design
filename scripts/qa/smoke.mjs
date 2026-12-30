@@ -59,14 +59,20 @@ const sh = (cmd, fd, env = {}) => new Promise((done) => {
   const child = spawn(cmd, { cwd: ROOT, shell: true, detached: true, stdio: ["ignore", fd, fd], env: { ...process.env, ...env } });
   group = child.pid;
   const timer = setTimeout(killGroup, 600_000);
-  child.on("close", (code) => { clearTimeout(timer); group = null; done(code === 0); });
+  child.on("close", (code) => { clearTimeout(timer); group = null; done(code); });
 });
 const run = async (name, cmd, env) => {
   const t = Date.now();
   const log = path.join(LOGS, `${name}.log`);
   const fd = fs.openSync(log, "w");
-  const pass = await sh(cmd, fd, env);
+  const code = await sh(cmd, fd, env), pass = code === 0;
   fs.closeSync(fd);
+  /* 75: the check did not start (scripts/heat.mjs). Neither a pass nor a fail. */
+  if (code === 75) {
+    server?.kill();
+    console.error(`${fs.readFileSync(log, "utf8").trim().split("\n").at(-1)}\n${name}: not run, nothing recorded`);
+    process.exit(75);
+  }
   checks.push({ name, pass, seconds: since(t), log: path.relative(ROOT, log) });
   console.log(`  ${pass ? "PASS" : "FAIL"} ${name.padEnd(14)} ${since(t)}s  ${path.relative(ROOT, log)}`);
 };
@@ -125,7 +131,7 @@ if (layer === "L1") {
     const cards = await serve();
     for (const [name, cmd] of Object.entries(BROWSER)) {
       /* A refusal is not a defect: the check is untested, and the run counts as L1. */
-      if (await sh(process.env.LW_BROWSER_GATE, "ignore")) await run(name, cmd, { LW_CARDS_URL: cards });
+      if (await sh(process.env.LW_BROWSER_GATE, "ignore") === 0) await run(name, cmd, { LW_CARDS_URL: cards });
       else { skip(name, "LW_BROWSER_GATE refused browser work"); reached = "L1"; }
     }
     server.kill();
