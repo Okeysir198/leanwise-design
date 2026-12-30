@@ -94,6 +94,27 @@ export async function keyChecks(page) {
   need(inShell.seen && inShell.hidden && inShell.room === "0px", `a hidden phone header keeps room at 900px, or was not measured: ${JSON.stringify(inShell)}`);
   await page.setViewportSize(size);
 
+  /* A stacked table on a phone: a heading with a control stays, whole and with its ring; a plain one is out of sight but still read. */
+  await page.setViewportSize({ width: 375, height: 600 });
+  const table = (control) => `h(N.Table, { className: "table-stack" },
+    h(N.TableHeader, null, h(N.TableRow, null, h(N.TableHead, { id: "plain" }, "Contact"), h(N.TableHead, null, ${control ? `h(N.Button, { id: "sort", variant: "ghost", size: "sm" }, "Name")` : `"Name"`}))),
+    h(N.TableBody, null, h(N.TableRow, null, h(N.TableCell, { "data-label": "Contact" }, "a@example.com"), h(N.TableCell, { "data-label": "Name" }, "An"))))`;
+  const stacked = () => page.evaluate(() => {
+    const at = (sel) => document.querySelector(sel)?.getBoundingClientRect() ?? null, frame = at("[data-slot=table-container]"), sort = at("#sort"), plain = document.getElementById("plain");
+    return {
+      cards: at("[data-slot=table-body] > tr").top - frame.top, plain: at("#plain").width,
+      read: plain.checkVisibility(), room: sort && Math.min(sort.left - frame.left, sort.top - frame.top), sort: sort && sort.width > 0 && sort.bottom <= at("[data-slot=table-body]").top,
+    };
+  });
+  await render(page, table(true));
+  const held = await stacked();
+  need(held.sort && held.room >= 4, `the sort button of a stacked table is not whole above its cards: ${JSON.stringify(held)}`);
+  need(held.plain <= 1 && held.read, `a plain heading beside a sort button is seen, or not read: ${JSON.stringify(held)}`);
+  await render(page, table(false));
+  const bare = await stacked();
+  need(bare.cards < 1, `a stacked table without a control in its headings keeps room for them: ${JSON.stringify(bare)}`);
+  await page.setViewportSize(size);
+
   const touch = await touchChecks(page.context().browser(), page.url());
   return { problems: [...problems, ...touch.problems], checked: checked + touch.checked };
 }

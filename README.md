@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.0.0
+npm i github:Okeysir198/leanwise-design#v9.1.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.0.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.1.0/r/{name}.json"
   }
 }
 ```
@@ -475,7 +475,9 @@ import google from "@leanwise/design/assets/providers/google.svg"
   for the cards alone asks the same place, not the window: `@max-[40rem]/table:hidden`. A cell with no `data-label` shows no label.
   It measures the stock `data-slot="table-container"`, which the app's `table.tsx` keeps, and whose parent has a
   width of its own (not `w-fit` or an `auto` column).
-  The column headings are hidden there; Chromium still exposes the table, its rows and cells, and reads
+  The column headings are hidden there, except one that holds a control (sort, help, select all): it stays in
+  a row above the cards. A control that stands elsewhere on a phone takes `@max-[40rem]/table:hidden` on its
+  `TableHead`, or on `TableHeader` for all of them. Chromium still exposes the table, its rows and cells, and reads
   each `data-label` as part of its cell.
 
 ### language-toggle and illustrations

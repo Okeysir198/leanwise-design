@@ -51,7 +51,7 @@ follow its component guidance.
   decision). In a form or dialog the first choice stands at the far right, a destructive one at the far left. An action button carries its icon, the same in every app
   (`<SaveIcon data-icon="inline-start" />Save`; the list is in the README); `Cancel` has none.
 - **Toasts are stock Sonner** with `richColors` (themed by `theme.css`), never a hand-made toaster. **A table in a
-  narrow place** (a phone, beside a sidebar) is `<Table className="table-stack">` with `data-label` on each `TableCell`.
+  narrow place** (a phone, beside a sidebar) is `<Table className="table-stack">` with `data-label` on each `TableCell`; a heading with a control (sort) stays above the cards.
 - **Alerts and callouts are soft**: `bg-info-soft text-info-soft-foreground border-info-border`,
   and the `success-soft`, `warning-soft`, `destructive-soft` trios; status chips use the
   same trios. Solid status fills are for badges. On a marketing page a status label that can

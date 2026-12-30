@@ -427,12 +427,22 @@ const STACK_NARROW = "@container table (width < 40rem)";
 const ROWS = '.table-stack > :is([data-slot="table-body"], [data-slot="table-footer"])';
 const ROW = `${ROWS} > [data-slot="table-row"]`;
 const CELL = `${ROW} > :is([data-slot="table-cell"], [data-slot="table-head"])`;
+/* A heading that holds a control (sort, help, select all) stays, in a row above the cards. */
+const HELD = ":has(a[href], button, input, select)";
+const HEADER = '.table-stack > [data-slot="table-header"]';
+const HEAD_ROW = `${HEADER} > [data-slot="table-row"]`;
+const HEADING = `${HEAD_ROW} > [data-slot="table-head"]`;
 export const TABLE_STACK = {
   base: {
     '[data-slot="table-container"]:has(> .table-stack)': { container: "table / inline-size" },
     [STACK_NARROW]: {
       [`.table-stack, ${ROWS}`]: { display: "flex", "flex-direction": "column", gap: "0.75rem" },
-      '.table-stack > [data-slot="table-header"]': { display: "none" },
+      [`${HEADER}:not(${HELD})`]: { display: "none" },
+      [`${HEADER}${HELD}`]: { display: "block" },
+      /* The padding is the room of a focus ring: the stock container cuts what reaches past it. */
+      [HEAD_ROW]: { display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: "0.25rem 0.5rem", padding: "0.25rem" },
+      /* Hidden from the eye only: a screen reader counts the columns, so each cell keeps its own heading. */
+      [`${HEADING}:not(${HELD})`]: { position: "absolute", width: "1px", height: "1px", overflow: "hidden", "clip-path": "inset(50%)" },
       /* Below the cards, as caption-bottom puts it below the table. */
       '.table-stack > [data-slot="table-caption"]': { display: "block", order: "1" },
       [ROW]: { display: "flex", "flex-direction": "column", gap: "0.375rem", padding: "0.75rem 1rem", "border-radius": "var(--radius)" },
@@ -447,6 +457,9 @@ export const TABLE_STACK = {
     [STACK_NARROW]: {
       '.table-stack > [data-slot="table-footer"].border-t': { border: "0" },
       '.table-stack > [data-slot="table-footer"].bg-muted\\/50': { "background-color": "transparent" },
+      [`${HEAD_ROW}.border-b`]: { border: "0" },
+      [`${HEADING}.px-2`]: { "padding-inline": "0" },
+      [`${HEADING}.h-10`]: { height: "auto" },
       [`${ROW}.border-b`]: { border: "1px solid var(--border)" },
       [`${CELL}.p-2`]: { padding: "0" },
       [`${CELL}.px-2`]: { "padding-inline": "0" },
