@@ -286,6 +286,9 @@ const LEFT = {
   "a row in a grid of one column": `<div className="grid gap-4"><p /><div className="flex gap-2"><Button>Save</Button></div></div>`,
   "sent to the left in a place that is not known": `<Panel><Button className={cn("self-start", TOUCH)}>Add</Button></Panel>`,
   "a row named in the file": `<form><Field /><div className={cn(ROW, "mt-2")}><Button>Save</Button></div></form>`,
+  "under a span that is a block": `<form><div><span className="block">3 selected</span><Button>Clear</Button></div></form>`,
+  "after a comment": `<form><Field /><div className="flex gap-2">{/* note */}<Button>Save</Button></div></form>`,
+  "after a space": `<form><Field />{" "}<Button>Save</Button></form>`,
   "a trigger, under a condition": `<form><Field />{on ? <AlertDialogTrigger asChild><Button>Delete</Button></AlertDialogTrigger> : null}</form>`,
   "classes in a call": `<form><Field /><div className={cn("flex gap-2", on && "pt-2")}><Button>Save</Button></div></form>`,
 };
@@ -325,6 +328,8 @@ const PLACED = {
   "centred by its content": `<form><Field /><div className="flex place-content-center"><Button>Save</Button></div></form>`,
   "one of two icon sizes": `<form><Field /><Button size={m === "x" ? "icon" : "icon-sm"}>x</Button></form>`,
   "delete in a wrapper at the far left": `<div className="flex justify-end gap-2"><div className="mr-auto"><Button variant="destructive">Delete</Button></div><Button>Save</Button></div>`,
+  "pushed right by a space that stays": `<form><Field /><div className="flex justify-between">&nbsp;<Button>Save</Button></div></form>`,
+  "after words in an element of their own": `<form><div><span>3 selected</span> <Button>Clear</Button></div></form>`,
   "not shown": `<form><Field /><Button className="hidden">Save</Button></form>`,
   "a row named elsewhere": `<form><Field /><div className={cn(ACTIONS, "mt-2")}><Button>Save</Button></div></form>`,
   "a row that is partly named elsewhere": `<form><Field /><div className={cn(BAR, "justify-end")}><Button>Save</Button></div></form>`,
@@ -339,6 +344,12 @@ test("action lint: finds the buttons that start at the left, and only those", ()
   assert.deepEqual([...sides(LEFT["full width on a phone only"]), ...sides(LEFT["set right on a computer only"]), ...sides(LEFT["a full-width row"])], ["on a computer", "on a phone", "everywhere"]);
 });
 
+test("action lint: reads what TypeScript reads", () => {
+  for (const code of ["class S { accessor n = 0 }", "abstract class S { abstract accessor n: number }", "@registry.scope('x').part class S { @observable accessor n = 0; constructor(@inject(A) private a: A) {} }",
+    "import defer * as a from 'a';", "function f() { using a = b(); }", "enum E { A }", "const f = <T,>(x: T) => x satisfies T;", "declare module 'x' { export const a: string }", "export default @part class S {}", "import json from './a.json' with { type: 'json' };"])
+    assert.equal(actionsIn(`${code}\nconst A = () => <form><Field /><Button>Save</Button></form>;`)[0]?.left, "everywhere", code);
+});
+
 test("action lint: the comment, the allowed number, stock files and an empty folder", () => {
   const dir = mkdtempSync(join(tmpdir(), "lw-actions-")), { log, error } = console;
   const row = (note = "") => `export const A = () => (\n  <form>\n    <Field />\n    ${note}\n    <Button>Add</Button>\n  </form>\n);\n`;
@@ -350,8 +361,12 @@ test("action lint: the comment, the allowed number, stock files and an empty fol
     writeFileSync(join(dir, "ok.tsx"), row("{/* lw-actions: ok, a palette of tools */}"));
     assert.equal(runActionLint([dir]), 0);
     writeFileSync(join(dir, "a.tsx"), row());
-    assert.deepEqual(actionLint([dir], { cwd: dir }), { wrong: [{ file: "a.tsx", line: 5, name: "<Button>Add</Button>", left: "everywhere" }], actions: 2 });
+    assert.deepEqual(actionLint([dir], { cwd: dir }), { wrong: [{ file: "a.tsx", line: 5, name: "<Button>Add</Button>", left: "everywhere" }], actions: 2, unread: [] });
     assert.deepEqual([runActionLint([dir]), runActionLint([dir, "--allow", "1"]), runActionLint([dir, "--alow", "1"]), runActionLint([])], [1, 0, 2, 2]);
+    /* One file it cannot read stops no other, and is never a pass. */
+    writeFileSync(join(dir, "0.jsx"), "type P = {| a: string |};\nconst A = <Button />;\n");
+    const { wrong, unread } = actionLint([dir], { cwd: dir });
+    assert.deepEqual([wrong.length, unread.map((u) => u.file), runActionLint([dir, "--allow", "1"])], [1, ["0.jsx"], 2]);
   } finally {
     Object.assign(console, { log, error });
     rmSync(dir, { recursive: true, force: true });

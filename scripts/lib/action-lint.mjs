@@ -8,6 +8,10 @@ import { STOCK } from "./lint.mjs";
 import { walk } from "./word-lint.mjs";
 
 const OK = /lw-actions: ok/;
+/* What TypeScript reads without an option. */
+const SYNTAX = ["typescript", "jsx", "decorators-legacy", "decoratorAutoAccessors", "deferredImportEvaluation", "explicitResourceManagement"];
+/* Stock and plain parts that stand on the line of what follows them. */
+const ON_THE_LINE = /^(span|a|b|i|strong|em|small|code|kbd|label|Badge|Kbd|Link)$/;
 /* What goes to the far left, apart from the others. */
 const REFUSES = /destructive|Trash|<X(Icon)?\b|delete|remove|reject|discard/i;
 
@@ -46,7 +50,7 @@ function at(classes, phone, stock = "") {
 
 /* The buttons of one file: { line, name, left }, `left` being "" or where: "on a phone", "on a computer", "everywhere". */
 export function actionsIn(src) {
-  const { program } = parse(src, { sourceType: "module", errorRecovery: true, plugins: ["typescript", "jsx", "decorators"] });
+  const { program } = parse(src, { sourceType: "module", errorRecovery: true, plugins: SYNTAX });
   const above = new Map();
   const nodes = (n) => Object.entries(n).filter(([key]) => !/Comments$|^(loc|extra|errors|tokens)$/.test(key)).flatMap(([, v]) => v).filter((v) => typeof v?.type === "string");
   (function link(n) { for (const c of nodes(n)) { above.set(c, n); link(c); } })(program);
@@ -89,7 +93,7 @@ export function actionsIn(src) {
       if (/^(JSXAttribute|ReturnStatement|VariableDeclarator|ObjectProperty|ArrowFunctionExpression|FunctionExpression)$/.test(p.type)) return;
     }
   };
-  const isSpace = (c) => (c.type === "JSXText" ? !c.value.trim() : c.type === "JSXExpressionContainer" && (c.expression.type === "JSXEmptyExpression" || literal(c.expression)?.trim() === ""));
+  const isSpace = (c) => (c.type === "JSXText" ? !/[^ \t\r\n]/.test(c.value) : c.type === "JSXExpressionContainer" && (c.expression.type === "JSXEmptyExpression" || literal(c.expression)?.trim() === ""));
   const inside = (n) => n.children.filter((c) => !isSpace(c));
   /* The elements in a child: itself, or those in its expression. */
   const tags = (c) => (isTag(c) ? [c] : nodes(c).flatMap(tags));
@@ -171,6 +175,8 @@ export function actionsIn(src) {
         if (name === "td" || name === "TableCell") return kids.every(isAction) || (box !== b && kids.length === 1);
         /* Words before the button, on its line. */
         if (inline && before.some((k) => !tags(k).length)) return false;
+        const last = before.at(-1);
+        if (inline && last && isTag(last) && ON_THE_LINE.test(tag(last)) && !look(last, phone)("block", "flex", "grid")) return false;
         found &&= sure.some((k) => !isAction(k)) || name in PARTS || name === "form";
       }
       if (found) return true;
@@ -190,21 +196,23 @@ export function actionsIn(src) {
   return found;
 }
 
-/* The buttons under `paths` that start at the left. One with `lw-actions: ok` on its line or the line above it stays. */
+/* The buttons under `paths` that start at the left, and the files that could not be read. One with `lw-actions: ok` on its line or the line above it stays. */
 export function actionLint(paths, { cwd = process.cwd() } = {}) {
-  const wrong = [];
+  const wrong = [], unread = [];
   let actions = 0;
   for (const file of new Set(paths.flatMap((p) => walk(p)))) {
     if (!/\.[jt]sx$/.test(file) || STOCK.test(file)) continue;
     const src = readFileSync(file, "utf8");
     if (!src.includes("<Button")) continue;
     const lines = src.split("\n");
-    for (const { line, name, left } of actionsIn(src)) {
+    let all;
+    try { all = actionsIn(src); } catch (e) { unread.push({ file: relative(cwd, file), why: e.message }); continue; }
+    for (const { line, name, left } of all) {
       actions++;
       if (left && ![line, line - 1].some((l) => OK.test(lines[l - 1] ?? ""))) wrong.push({ file: relative(cwd, file), line, name, left });
     }
   }
-  return { wrong, actions };
+  return { wrong, actions, unread };
 }
 
 /* The CLI. `--allow N` is a ratchet for an app that has such buttons today: more than N fail. */
@@ -218,9 +226,10 @@ export function runActionLint(argv) {
   }
   if (!paths.length) { console.error("usage: lw-action-lint [--allow 0] <src-dir or file>..."); return 2; }
   for (const p of paths) if (!existsSync(p)) { console.error(`lw-action-lint: no such path: ${p}`); return 2; }
-  const { wrong, actions } = actionLint(paths);
-  if (!actions) { console.error("lw-action-lint: no <Button> found; name the folder that holds the app's pages"); return 1; }
+  const { wrong, actions, unread } = actionLint(paths);
+  for (const { file, why } of unread) console.error(`${file}: not read: ${why}`);
+  if (!actions && !unread.length) { console.error("lw-action-lint: no <Button> found; name the folder that holds the app's pages"); return 1; }
   for (const { file, line, name, left } of wrong) console.log(`${file}:${line}  ${left}  ${name.length > 110 ? `${name.slice(0, 110)}…` : name}`);
   console.log(`action lint: ${wrong.length} of ${actions} buttons start at the left${allow ? ` (allowed: ${allow}${wrong.length < allow ? `; set --allow ${wrong.length}` : ""})` : ""}.`);
-  return wrong.length > allow ? 1 : 0;
+  return unread.length ? 2 : wrong.length > allow ? 1 : 0;
 }
