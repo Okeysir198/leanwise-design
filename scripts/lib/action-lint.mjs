@@ -8,6 +8,8 @@ import { STOCK } from "./lint.mjs";
 import { walk } from "./word-lint.mjs";
 
 const OK = /lw-actions: ok/;
+/* What goes to the far left, apart from the others. */
+const REFUSES = /destructive|Trash|<X(Icon)?\b|delete|remove|reject|discard/i;
 
 /* Stock parts that fill their place, as their own classes lay out what is in them. */
 const STACK = "flex flex-col";
@@ -21,7 +23,7 @@ const NO_BOX = /^(Fragment|React\.Fragment|Suspense|React\.Suspense|Form|Tooltip
 
 /* The classes that decide a place, by what they set: within a group the widest breakpoint that applies wins. */
 const GROUPS = [/^(flex|inline-flex|grid|inline-grid|block|inline-block|inline|hidden|contents)$/, /^flex-(row|col)/, /^grid-cols-/, /^justify-(start|end|center|between|around|evenly|normal|stretch)$/,
-  /^justify-items-/, /^justify-self-/, /^items-/, /^self-/, /^place-items-/, /^text-(left|right|center|start|end|justify)$/, /^w-/, /^(flex-(1|auto|none|initial)|grow(-0)?)$/, /^m[lsx]-/, /^m[re]-/, /^(absolute|fixed|static|relative|sticky)$/];
+  /^justify-items-/, /^justify-self-/, /^items-/, /^self-/, /^place-items-/, /^place-content-/, /^place-self-/, /^text-(left|right|center|start|end|justify)$/, /^w-/, /^(flex-(1|auto|none|initial)|(flex-)?grow(-0)?)$/, /^m[lsx]-/, /^m[re]-/, /^(absolute|fixed|static|relative|sticky)$/];
 const WIDTHS = ["sm", "md", "lg", "xl", "2xl"];
 /* `classes` as they stand on a phone or on a computer. Two in one group at one width come from a condition: both stay. */
 function at(classes, phone, stock = "") {
@@ -63,19 +65,24 @@ export function actionsIn(ts, src, file = "a.tsx") {
   /* The file's own `const ROW = "flex gap-2"`. */
   const words = new Map();
   for (const st of sf.statements) if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) if (d.initializer && ts.isStringLiteralLike(d.initializer)) words.set(d.name.getText(sf), d.initializer.text);
-  /* Every string in an attribute: `cn("a", on && "b")` may be both. */
-  const strings = (n, name) => {
-    const out = [], a = attr(n, name);
-    const read = (x) => { if (ts.isStringLiteralLike(x) || ts.isTemplateHead(x) || ts.isTemplateMiddle(x) || ts.isTemplateTail(x)) out.push(x.text); else if (ts.isIdentifier(x) && words.has(x.text)) out.push(words.get(x.text)); else ts.forEachChild(x, read); };
-    if (a?.initializer) read(a.initializer);
-    return out;
+  /* What an expression can come to: the texts, and null for what is not known here (`className` itself is the caller's). */
+  const results = (x) => {
+    if (!x) return [];
+    if (ts.isStringLiteralLike(x)) return [x.text];
+    if (ts.isIdentifier(x)) return words.has(x.text) ? [words.get(x.text)] : /^(className|undefined)$/.test(x.text) ? [] : [null];
+    if (ts.isPropertyAccessExpression(x)) return x.name.text === "className" ? [] : [null];
+    if (ts.isJsxExpression(x) || ts.isParenthesizedExpression(x) || ts.isAsExpression(x)) return results(x.expression);
+    if (ts.isConditionalExpression(x)) return [...results(x.whenTrue), ...results(x.whenFalse)];
+    if (ts.isBinaryExpression(x)) return [...(x.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ? [] : results(x.left)), ...results(x.right)];
+    if (ts.isTemplateExpression(x)) return [x.head.text, ...x.templateSpans.flatMap((p) => [...results(p.expression), p.literal.text])];
+    if (ts.isArrayLiteralExpression(x)) return x.elements.flatMap(results);
+    if (ts.isObjectLiteralExpression(x)) return x.properties.map((p) => (p.name && !ts.isComputedPropertyName(p.name) ? p.name.text : null));
+    if (ts.isCallExpression(x)) return /^(cn|cx|clsx|classNames|twMerge|twJoin)$/.test(x.expression.getText(sf)) ? x.arguments.flatMap(results) : [null];
+    return ts.isNumericLiteral(x) || [ts.SyntaxKind.NullKeyword, ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(x.kind) ? [] : [null];
   };
-  const classes = (n) => strings(n, "className").join(" ");
-  /* `className={row}` or `cn(ROW, "mt-2")` with a name from elsewhere: what it sets is not known here. */
-  const isVague = (n) => {
-    const e = attr(n, "className")?.initializer?.expression, parts = !e ? [] : ts.isCallExpression(e) ? e.arguments : [e];
-    return parts.some((x) => (ts.isIdentifier(x) && x.text !== "className" && !words.has(x.text)) || ts.isPropertyAccessExpression(x) || (ts.isCallExpression(x)) || ts.isElementAccessExpression(x));
-  };
+  const values = (n, name) => results(attr(n, name)?.initializer);
+  const classes = (n) => values(n, "className").filter((v) => v != null).join(" ");
+  const isVague = (n) => values(n, "className").includes(null);
   /* The element a node stands in; none when that cannot be known: a prop, a variable, the end of a component, or a
      list made from data, which is a choice (chips, suggestions) and not an action row. */
   const parent = (n) => {
@@ -93,19 +100,33 @@ export function actionsIn(ts, src, file = "a.tsx") {
     const all = tags(c);
     return all.length > 0 && all.every((t) => isButton(t) || (NO_BOX.test(tag(t)) && inside(t).some(isAction)));
   };
-  /* Shown only sometimes: a spinner, a message. */
-  const isMaybe = (c) => ts.isJsxExpression(c) && (ts.isBinaryExpression(c.expression) || (ts.isConditionalExpression(c.expression) && [c.expression.whenTrue, c.expression.whenFalse].some((e) => e.kind === ts.SyntaxKind.NullKeyword)));
+  /* A spinner or a message, shown only sometimes; not a field or a title. */
+  const isMaybe = (c) => {
+    const e = ts.isJsxExpression(c) ? c.expression : c;
+    const when = ts.isBinaryExpression(e) ? e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken : ts.isConditionalExpression(e) && [e.whenTrue, e.whenFalse].some((x) => x.kind === ts.SyntaxKind.NullKeyword);
+    return when && !tags(c).some((t) => /Input|Select|Textarea|Search|Field|Label|Title|^(h[1-6]|input|select|label)$/.test(tag(t)));
+  };
 
   /* A button that is no action of its own: a picker, a switch, a small icon, a way back, a link in a text; and a refusal at the far left. */
   const exempt = (b) => {
-    const all = (name, re) => { const s = strings(b, name); return s.length > 0 && s.every((v) => re.test(v)); };
+    const all = (name, re) => { const s = values(b, name); return s.length > 0 && s.every((v) => re.test(v)); };
     const own = classes(b), text = b.getText(sf);
     return attr(b, "role") || attr(b, "aria-pressed") || all("size", /icon/) || all("variant", /^link$/) || /(^|\s)(justify-(start|between)|-m[lsx]-\S+)(\s|$)/.test(own) || /\b(Arrow|Chevron)Left(Icon)?\b/.test(text)
-      || (/\bmr-auto\b/.test(own) && /destructive|Trash|<X(Icon)?\b|delete|remove|reject|discard/i.test(text));
+      || (/\bmr-auto\b/.test(own) && REFUSES.test(text));
   };
 
-  const look = (n, phone) => at(classes(n), phone, PARTS[tag(n)] ?? (tag(n) === "Field" ? (strings(n, "orientation").includes("horizontal") ? "flex" : STACK) : ""));
+  const look = (n, phone) => at(classes(n), phone, PARTS[tag(n)] ?? (tag(n) === "Field" ? (values(n, "orientation").includes("horizontal") ? "flex" : STACK) : ""));
   const isRow = (is) => (is("flex", "inline-flex") || (!is("grid", "inline-grid") && is("justify-end", "justify-between", "justify-center"))) && (!is("flex-col", "flex-col-reverse") || is("flex-row", "flex-row-reverse"));
+
+  /* Text alignment is inherited: the nearest element that sets it decides. */
+  const isAligned = (el, phone) => {
+    for (let n = el; n; n = parent(n)) {
+      const is = look(n, phone);
+      if (is("text-right", "text-end", "text-center")) return true;
+      if (is("text-left", "text-start", "text-justify")) return false;
+    }
+    return false;
+  };
 
   function left(b, phone) {
     /* `box` holds the button at its left edge; `from` is `box`, or what stands around it without a box of its own. */
@@ -114,21 +135,21 @@ export function actionsIn(ts, src, file = "a.tsx") {
       const is = look(box, phone), el = parent(from);
       /* In a place that is not known, only a button sent to the left by name. */
       const sent = box === b && is("self-start", "justify-self-start");
-      if (is("hidden", "contents", "sr-only", "absolute", "fixed", "float-right", "float-end", "ml-auto", "ms-auto", "mx-auto")) return false;
+      if (is("hidden", "contents", "sr-only", "absolute", "fixed", "float-right", "float-end", "ml-auto", "ms-auto", "mx-auto", "place-self-end", "place-self-center")) return false;
       if (!el) return sent;
-      if (box === b && is("w-full", "basis-full", "flex-1", "grow", "flex-auto")) return false;
+      if (box === b && is("w-full", "basis-full", "flex-1", "grow", "flex-grow", "flex-auto")) return false;
       const name = tag(el), kids = inside(el), before = [...kids.slice(0, kids.findIndex((k) => k.pos <= from.pos && k.end >= from.end)), ...earlier];
       if (NO_BOX.test(name)) { from = el; earlier = before; continue; }
       if (box === b && name.endsWith("Footer") && is("mr-auto", "me-auto")) return true;
       if (!(name in PARTS) && !BOXES.has(name) && name !== "Field") return sent;
       if (isVague(el)) return sent && !isRow(look(el, phone));
       const up = look(el, phone), sure = before.filter((k) => !isMaybe(k) || isAction(k));
-      const outer = parent(el), fills = !outer || NO_BOX.test(tag(outer)) || !isRow(look(outer, phone)) || up("w-full", "flex-1", "grow", "flex-auto", "basis-full");
+      const outer = parent(el), fills = !outer || NO_BOX.test(tag(outer)) || !isRow(look(outer, phone)) || up("w-full", "flex-1", "grow", "flex-grow", "flex-auto", "basis-full");
       let found = fills;
 
       if (isRow(up)) {
-        if (is("mr-auto", "me-auto")) return true;
-        const packed = up("justify-end") || up("justify-start", "justify-normal") || !up("justify-center", "justify-between", "justify-around", "justify-evenly");
+        if (is("mr-auto", "me-auto")) return !REFUSES.test(box.getText(sf));
+        const packed = up("justify-end") || up("justify-start", "justify-normal") || !up("justify-center", "justify-between", "justify-around", "justify-evenly", "place-content-center", "place-content-end");
         if (!packed && !(up("justify-between") && kids.length === 1)) return false;
         if (packed && (up("flex-row-reverse") ? !up("justify-end") : up("justify-end"))) return false;
         /* Beside a field or a title a button belongs to it; a `Delete` at the far left pushes the others right. */
@@ -148,7 +169,7 @@ export function actionsIn(ts, src, file = "a.tsx") {
         if (!start && (box === b || (/(^|[\s:])grid-cols-(?!1\b)/.test(classes(el)) && !is("col-span-full")))) return false;
       } else {
         const inline = box === b || is("inline-flex", "inline-block", "inline-grid", "inline");
-        if (inline && up("text-right", "text-end", "text-center")) return false;
+        if (inline && isAligned(el, phone)) return false;
         if (name === "td" || name === "TableCell") return kids.every(isAction) || (box !== b && kids.length === 1);
         /* Words before the button, on its line. */
         if (inline && before.some((k) => !tags(k).length)) return false;
