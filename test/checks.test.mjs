@@ -8,6 +8,8 @@ import * as palette from "../src/palette.mjs";
 import { checkContrast } from "../scripts/lib/contrast.mjs";
 import { HOVER_FILL } from "../scripts/lib/theme.mjs";
 import { ctaConfig, ctaLines, lint } from "../scripts/lib/lint.mjs";
+import ts from "typescript";
+import { actionsIn, actionLint, runActionLint } from "../scripts/lib/action-lint.mjs";
 import { runWordLint, textsIn, wordLint } from "../scripts/lib/word-lint.mjs";
 import { buildTokensJson } from "../scripts/lib/tokens-json.mjs";
 import { read } from "./_root.mjs";
@@ -252,4 +254,62 @@ test("word lint: finds the texts a screen should not hold, and only those", () =
     mkdirSync(join(dir, "empty"));
     assert.equal(run(join(dir, "empty")), 1, "a wrong folder cannot pass");
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+/* One line of markup per case; the buttons of `left` start at the left, those of `placed` do not. */
+const LEFT = {
+  "a row under the fields of a form": `<form className="grid gap-4"><Field /><div className="flex gap-2"><Button variant="outline">Cancel</Button><Button>Save</Button></div></form>`,
+  "the last thing in a card": `<Card><CardContent><p>Text</p><Button>Open</Button></CardContent></Card>`,
+  "alone in a block after a list": `<section><ul /><div className="pt-2"><Button>Add</Button></div></section>`,
+  "in a column that starts at the left": `<div className="flex flex-col items-start gap-2"><p /><Button>Retry</Button></div>`,
+  "sent to the left": `<div className="flex justify-between"><Button className="self-start">Add</Button></div>`,
+  "a tool pushed away from the others": `<DialogFooter><Button className="sm:mr-auto">Test</Button><Button>Save</Button></DialogFooter>`,
+  "a wrapper in a card's footer": `<CardFooter><div className="flex gap-2"><Button>Save</Button></div></CardFooter>`,
+  "a table's cell": `<TableRow><TableCell>Name</TableCell><TableCell><Button>Edit</Button></TableCell></TableRow>`,
+  "a horizontal field": `<FieldGroup><Field orientation="horizontal"><Button type="submit">Save</Button></Field></FieldGroup>`,
+  "a row in a grid of one column": `<div className="grid gap-4"><p /><div className="flex gap-2"><Button>Save</Button></div></div>`,
+  "a trigger, under a condition": `<form><Field />{on ? <AlertDialogTrigger asChild><Button>Delete</Button></AlertDialogTrigger> : null}</form>`,
+  "classes in a call": `<form><Field /><div className={cn("flex gap-2", on && "pt-2")}><Button>Save</Button></div></form>`,
+};
+const PLACED = {
+  "set right": `<form><Field /><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline">Cancel</Button><Button>Save</Button></div></form>`,
+  "set right by an element further out": `<header className="x"><div className="flex items-center justify-between"><h1>T</h1><div className="flex gap-2"><Button>New</Button></div></div></header>`,
+  "pushed right": `<form><Field /><div className="flex gap-2"><Input /><Button className="ml-auto">New</Button></div></form>`,
+  "stock footers": `<div><p /><DialogFooter><Button>Save</Button></DialogFooter><CardFooter><Button>Save</Button></CardFooter></div>`,
+  "delete at the far left": `<form><Field /><div className="flex gap-2"><Button variant="destructive" className="mr-auto">Delete</Button><Button variant="outline">Cancel</Button><Button>Save</Button></div></form>`,
+  "full width": `<form><Field /><Button className="w-full">Sign in</Button></form>`,
+  "stretched by its column": `<form className="flex flex-col gap-2"><Field /><Button>Sign in</Button></form>`,
+  "centred": `<div className="flex flex-col items-center"><p /><Button>Retry</Button></div>`,
+  "a row in a column that ends at the right": `<div className="flex flex-col items-end"><p /><div className="flex gap-2"><Button>Save</Button></div></div>`,
+  "a cell of a grid": `<div className="grid grid-cols-2"><p /><div className="flex gap-2"><Button>Save</Button></div></div>`,
+  "a cell set right": `<TableRow><TableCell className="text-right"><Button>Edit</Button></TableCell></TableRow>`,
+  "beside its field": `<form><Field /><div className="flex gap-2"><Input /><Button>Search</Button></div></form>`,
+  "an icon, a picker, a way back, a link": `<form><Field /><Button size="icon-sm">x</Button><Button className="w-60 justify-start">Date</Button><Button variant="ghost"><ArrowLeftIcon />Back</Button><Button variant="link">More</Button></form>`,
+  "choices made from data": `<section><p /><div className="flex gap-2">{all.map((a) => <Button key={a}>{a}</Button>)}</div></section>`,
+  "handed to a component": `<PageHeader actions={<div className="flex gap-2"><Button>New</Button></div>} />`,
+  "in a component that is not known": `<section><p /><Toolbar><Button>New</Button></Toolbar></section>`,
+};
+test("action lint: finds the buttons that start at the left, and only those", () => {
+  const sides = (markup) => actionsIn(ts, `const A = () => (${markup});`).map((b) => b.left);
+  for (const [what, markup] of Object.entries(LEFT)) assert.ok(sides(markup).includes(true), `not found: ${what}`);
+  for (const [what, markup] of Object.entries(PLACED)) assert.ok(!sides(markup).includes(true), `found, but it is in its place: ${what}`);
+});
+
+test("action lint: the comment, the allowed number, stock files and an empty folder", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lw-actions-")), { log, error } = console;
+  const row = (note = "") => `export const A = () => (\n  <form>\n    <Field />\n    ${note}\n    <Button>Add</Button>\n  </form>\n);\n`;
+  try {
+    console.log = console.error = () => {};
+    mkdirSync(join(dir, "components/ui"), { recursive: true });
+    writeFileSync(join(dir, "components/ui/stock.tsx"), row());
+    assert.equal(runActionLint([dir]), 1, "a folder without buttons of its own passed");
+    writeFileSync(join(dir, "ok.tsx"), row("{/* lw-actions: ok, a palette of tools */}"));
+    assert.equal(runActionLint([dir]), 0);
+    writeFileSync(join(dir, "a.tsx"), row());
+    assert.deepEqual(actionLint(ts, [dir], { cwd: dir }), { wrong: [{ file: "a.tsx", line: 5, name: "<Button>Add</Button>" }], actions: 2 });
+    assert.deepEqual([runActionLint([dir]), runActionLint([dir, "--allow", "1"]), runActionLint([dir, "--alow", "1"]), runActionLint([])], [1, 0, 2, 2]);
+  } finally {
+    Object.assign(console, { log, error });
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

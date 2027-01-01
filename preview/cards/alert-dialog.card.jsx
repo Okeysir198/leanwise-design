@@ -7,7 +7,7 @@ const {
 
 lwCard("Alert dialog", "Reserved for destructive or irreversible steps; the safe choice is the default focus.", (
   <>
-    <Button variant="destructive" className="self-start"><Trash2Icon data-icon="inline-start" aria-hidden="true" />Delete source</Button>
+    <Button variant="destructive" className="self-end"><Trash2Icon data-icon="inline-start" aria-hidden="true" />Delete source</Button>
     <AlertDialog open>
       <AlertDialogContent>
         <AlertDialogHeader>

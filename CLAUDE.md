@@ -68,6 +68,7 @@ brand.js hooks.js      brandVars(hex, scheme); useTheme, useReducedMotion, useSp
 theme-script.js        THEME_BOOTSTRAP (a literal) + the storedTheme/paintTheme/persistTheme useTheme runs
 bin/lw-token-lint.mjs  the consumer lint
 bin/lw-word-lint.mjs   the consumer check for texts that are too long (rule: README §The brand)
+bin/lw-action-lint.mjs the consumer check for buttons that start at the left (rule: README §The brand)
 bin/lw-focus-clip.mjs  the consumer focus-ring sweep over a running app (raw CDP, Node 22+)
 skills/leanwise-ui/    the agent skill consumers copy
 registry/blocks/       OUR blocks (app-shell (+ app-shell-nav), state-view, file-upload, section-nav, bottom-nav, notice-bar, save-bar, setup-checklist,
@@ -98,6 +99,7 @@ node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
 |---|---|
 | `lint` | no raw hex, no Tailwind palette class, no `[var(--x)]`, amber CTA (any "cta" in a `variant` value) ≤1 per file, or only in package.json `lw-token-lint.ctaFiles` |
 | `lint` (words) | no default text of a block over 12 words (`lw-word-lint` on `registry/blocks`) |
+| `lint` (actions) | no `Button` in `registry/blocks` or the mock-up starts at the left of its place (`lw-action-lint`) |
 | `contrast` | text pairs ≥4.5 in both themes; `SEPARATIONS` (border/page in light, card/page in dark, selected/hover, scroll thumb, sidebar active) above their floors; `input`/`ring`/`primary` ≥3:1 on every surface; role parity light⇄dark; anchors exact in palette and theme.css; `chart-N-foreground` ≥4.5 on every surface; chart-1..5 pairwise dE76 ≥19 normal and ≥15 worst dichromacy; code colours and film accents on their grounds; the label of a hovered button; brand hue band |
 | `presence` | every role/ramp/type/radius utility compiles through Tailwind + theme.css |
 | `a11y` | axe (WCAG 2.1 A/AA) over every `@dsCard` page, light and `.dark`; serious/critical fail; every template opens without a crash. A node may opt out of one rule with `data-a11y-expect="<rule-id>"` |

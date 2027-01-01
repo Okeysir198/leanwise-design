@@ -13,6 +13,9 @@ const render = (page, build, shown = "#keys > *") => page.evaluate(([ns, src]) =
   window.keysRoot.render(new Function("N", "h", `return ${src}`)(window[ns], window.React.createElement));
 }, [NAMESPACE, build]).then(() => page.waitForSelector(shown));
 
+/* A bottom nav of one section. */
+const NAV = `h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] })`;
+
 export async function keyChecks(page) {
   const problems = [];
   let checked = 0;
@@ -86,8 +89,8 @@ export async function keyChecks(page) {
   need((await page.locator("[data-slot=bottom-nav-link]").count()) === 5 && !cut.length, `a title of the bottom nav is cut at 320px: ${cut.join(", ")}`);
 
   /* A tall text area reached with Tab while only its first line is in view: the whole box comes clear of the bar at the foot. */
-  for (const [what, bar] of [["bottom nav", `h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] })`], ["save bar", `h(N.SaveBar, { changed: true, onUndo() {} })`],
-    ["bottom nav, after a save bar left", `h(function Two() { const [changed, set] = React.useState(true); React.useEffect(() => { const t = setTimeout(set, 30, false); return () => clearTimeout(t); }, []); return h("div", null, h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] }), h(N.SaveBar, { changed, onUndo() {} })); })`]]) {
+  for (const [what, bar] of [["bottom nav", NAV], ["save bar", `h(N.SaveBar, { changed: true, onUndo() {} })`],
+    ["bottom nav, after a save bar left", `h(function Two() { const [changed, set] = React.useState(true); React.useEffect(() => { const t = setTimeout(set, 30, false); return () => clearTimeout(t); }, []); return h("div", null, ${NAV}, h(N.SaveBar, { changed, onUndo() {} })); })`]]) {
     await page.setViewportSize({ width: 320, height: 568 });
     await render(page, `h("form", { style: { padding: 16 } }, h("button", { id: "before", type: "button" }, "A"), h("div", { style: { height: 900 } }), h(N.Textarea, { id: "area", style: { height: 200 } }), h("div", { style: { height: 900 } }), ${bar})`);
     await page.waitForTimeout(100);
@@ -135,7 +138,7 @@ export async function keyChecks(page) {
     await page.setViewportSize({ width, height: 600 });
     await render(page, `h(N.AppShell, { nav: [{ items: [{ title: "A", url: "#a" }] }], defaultOpen: ${open}, fill: true, notice: h(N.NoticeBar, null, "No connection") },
       h("div", { id: "pane", style: { overflowY: "auto", flex: "1 1 0%", minHeight: 0 } }, Array.from({ length: 60 }, (_, i) => h("p", { key: i }, "Row " + i))),
-      h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] }))`);
+      ${NAV})`);
     await page.waitForTimeout(400);
     const filled = await page.evaluate(() => {
       const box = (sel) => document.querySelector(sel).getBoundingClientRect(), pane = document.getElementById("pane"), nav = box("[data-slot=bottom-nav]");
