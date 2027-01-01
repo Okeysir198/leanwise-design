@@ -82,6 +82,37 @@ export function ctaLines(src) {
   return at.sort((x, y) => x - y);
 }
 
+/* [line, class] of every Button that looks like a badge at rest: a soft status fill, or amber. A hover tint
+   and a solid green approval are fine. */
+export function statusButtons(src) {
+  const out = [];
+  for (const m of src.matchAll(/<Button(?![\w.])/g)) {
+    /* Through the opening tag, to its own `className`: not one in braces, in a string or in a comment. */
+    let depth = 0, from = -1;
+    for (let j = m.index + m[0].length; j < src.length; j++) {
+      const c = src[j], two = src.slice(j, j + 2);
+      if (two === "//" || two === "/*") {
+        const end = two === "//" ? src.indexOf("\n", j) : src.indexOf("*/", j);
+        if (end < 0) break;
+        j = end + (two === "//" ? 0 : 1);
+        continue;
+      }
+      if (c === '"' || c === "'" || c === "`") { for (j++; j < src.length && src[j] !== c; j++) if (src[j] === "\\") j++; }
+      else if (c === "{") depth++;
+      else if (c === "}") depth--;
+      if (depth) continue;
+      if (from >= 0 && /["'}]/.test(src[j])) {
+        const hit = /(?<![\w:-])bg-(?:warning|(?:warning|success|info|review|destructive)-soft)(?![\w-])/.exec(src.slice(from, j));
+        if (hit) out.push([src.slice(0, from + hit.index).split("\n").length, hit[0]]);
+        break;
+      }
+      if (c === ">") break;
+      if (c === "c" && /\s/.test(src[j - 1]) && /^className\s*=/.test(src.slice(j, j + 40))) { from = j; j += /^className\s*=/.exec(src.slice(j, j + 40))[0].length - 1; }
+    }
+  }
+  return out;
+}
+
 /* The CTA rule's setting: `"lw-token-lint": { "ctaFiles": [...] }` in the package.json at
    `cwd`, paths relative to it. Unset, the amber CTA is one per file. */
 export function ctaConfig(cwd = process.cwd()) {
@@ -116,6 +147,7 @@ export function lint(paths, cwd = process.cwd(), { ctaFiles } = {}) {
         }
       });
       if (STOCK.test(rel)) continue;
+      for (const [n, hit] of statusButtons(src)) problems.push(`${rel}:${n}  [status-button]  ${hit}  — a button in this colour reads as a badge: use a variant (default, outline, ghost, destructive), and say the state in a Badge`);
       const ctas = ctaLines(src);
       if (allowed) {
         if (!allowed.has(rel)) for (const n of ctas) problems.push(`${rel}:${n}  [cta-outside]  variant "cta" — only the files in ctaFiles may use the amber CTA`);

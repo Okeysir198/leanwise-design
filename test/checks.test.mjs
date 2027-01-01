@@ -7,7 +7,7 @@ import { join } from "node:path";
 import * as palette from "../src/palette.mjs";
 import { checkContrast } from "../scripts/lib/contrast.mjs";
 import { HOVER_FILL } from "../scripts/lib/theme.mjs";
-import { ctaConfig, ctaLines, lint } from "../scripts/lib/lint.mjs";
+import { ctaConfig, ctaLines, lint, statusButtons } from "../scripts/lib/lint.mjs";
 import { actionsIn, actionLint, runActionLint } from "../scripts/lib/action-lint.mjs";
 import { runWordLint, textsIn, wordLint } from "../scripts/lib/word-lint.mjs";
 import { buildTokensJson } from "../scripts/lib/tokens-json.mjs";
@@ -108,6 +108,29 @@ test("contrast: the film accents hold their floors on the fixed dark ground", ()
   fails(p, /light: --film-accent-1-border on --film-accent-1-soft .* \(< 3\)/);
   p = clone(); for (const t of Object.values(p.themes)) for (const s of ["-soft", "-border"]) for (const n of [1, 2, 3, 4]) delete t[`film-accent-${n}${s}`];
   fails(p, /expected film-accent-1\.\.4 each with -soft and -border/);
+});
+
+test("lint: a button that looks like a badge", () => {
+  for (const [src, want] of [
+    ['<Button variant="outline" className="bg-warning-soft text-warning-soft-foreground" />', [[1, "bg-warning-soft"]]],
+    ['<Button\n  onClick={() => go()}\n  className={cn("h-10", ok && "bg-warning")}\n/>', [[3, "bg-warning"]]],
+    ['<Button title="a > b" className="bg-success-soft" />', [[1, "bg-success-soft"]]],
+    ['<Button className="hover:bg-warning/20 bg-cta" />', []],
+    ['<Button className="bg-warning-border" />', []],
+    ['<Button className="bg-success text-success-foreground" />', []],
+    ['<Button>Send<Badge className="bg-warning-soft" /></Button>', []],
+    ['<Button icon={<i className="bg-warning" />} />', []],
+    ['<Button icon={<CheckIcon />} className="bg-warning-soft" />', [[1, "bg-warning-soft"]]],
+    ['<Button onClick={() => set(new Set<string>())} disabled={i <n} className={"bg-warning"}>', [[1, "bg-warning"]]],
+    ['<Button onClick={() => { /* don\'t */ go() }}>Go</Button>\nconst tone = cond ? "bg-warning" : ""', []],
+    ['<Button // it\'s late\n  className="bg-info-soft">', [[2, "bg-info-soft"]]],
+    ['<ButtonGroup className="bg-warning-soft" />', []],
+  ]) assert.deepEqual(statusButtons(src), want, src);
+  const dir = mkdtempSync(join(tmpdir(), "lw-status-"));
+  try {
+    writeFileSync(join(dir, "a.tsx"), '<Button className="bg-warning-soft" />\n');
+    assert.match(lint([dir], dir).problems.join(), /a\.tsx:1 {2}\[status-button\]/);
+  } finally { rmSync(dir, { recursive: true }); }
 });
 
 test("lint: catches each rule, passes clean source, refuses nothing", () => {

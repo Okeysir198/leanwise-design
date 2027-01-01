@@ -442,14 +442,20 @@ const HEAD_ROW = `${HEADER} > [data-slot="table-row"]`;
 const HEADING = `${HEAD_ROW} > [data-slot="table-head"]`;
 /* `data-corner` on the state's cell: at the top right of the card, beside the first cell, as on every card. */
 const CORNERED = `${ROW}:has(> [data-corner])`;
+/* In a Card its rows are lines with a hairline between them: no card inside a card. Directly in a
+   CardContent that has an inset, their words stand on its line and the row reaches 0.5rem past it on both sides, for its
+   tint, its outline and the ring of a button; anywhere else they keep an inset of their own. */
+const IN_CARD = '[data-slot="card"]';
+const INSET = '[data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]) > [data-slot="table-container"]';
+const SECTION = ':is([data-slot="table-body"], [data-slot="table-footer"])';
 export const TABLE_STACK = {
   base: {
     '[data-slot="table-container"]:has(> .table-stack)': { container: "table / inline-size" },
     [STACK_NARROW]: {
       [`.table-stack, ${ROWS}`]: { display: "flex", "flex-direction": "column", gap: "0.75rem" },
       [`${HEADER}:not(${HELD})`]: { display: "none" },
-      [`${HEADER}${HELD}`]: { display: "block", "border-radius": "var(--radius)" },
-      [HEAD_ROW]: { display: "flex", "flex-wrap": "wrap", "align-items": "center", "border-radius": "var(--radius)" },
+      [`${HEADER}${HELD}`]: { display: "block", "background-color": "transparent" },
+      [HEAD_ROW]: { display: "flex", "flex-wrap": "wrap", "align-items": "center" },
       /* The room of a focus ring: the stock container cuts what reaches past it. */
       [`${HEADING}${HELD}`]: { "padding-block": "0.25rem" },
       /* Below the cards, as caption-bottom puts it below the table. */
@@ -465,6 +471,11 @@ export const TABLE_STACK = {
       [`${CORNERED} > :first-child`]: { "grid-area": "1 / 1" },
       [`${CORNERED} > [data-corner]`]: { "grid-area": "1 / 2" },
       [`${CORNERED} > [data-corner]:first-child + *`]: { "grid-area": "1 / 1" },
+      [`${IN_CARD} .table-stack, ${IN_CARD} ${ROWS}`]: { gap: "0" },
+      [`${IN_CARD} ${ROW}`]: { "border-radius": "0" },
+      [`${IN_CARD} ${HEAD_ROW}`]: { "padding-inline": "0.75rem" },
+      [`${INSET} > ${ROW}`]: { "margin-inline": "-0.5rem", "padding-inline": "0.5rem" },
+      [`${INSET} > ${HEAD_ROW}`]: { "padding-inline": "0" },
       /* A state says itself what it is. */
       [`${CELL}[data-corner]::before`]: { content: "none" },
     },
@@ -480,12 +491,16 @@ export const TABLE_STACK = {
       /* Hidden from the eye only: a screen reader counts the columns, so each cell keeps its own heading. Its column's width is no width here. */
       [`${HEADING}:not(${HELD})`]: { position: "absolute", padding: "0", width: "1px", "min-width": "0", "max-width": "1px", height: "1px", overflow: "hidden", "clip-path": "inset(50%)" },
       [`${ROW}.border-b`]: { border: "1px solid var(--border)" },
+      [`${IN_CARD} ${ROW}.border-b`]: { border: "0" },
+      [`${IN_CARD} ${ROW}.border-b:not(:first-child), ${IN_CARD} .table-stack > ${SECTION} ~ ${SECTION} > [data-slot="table-row"].border-b`]: { "border-top": "1px solid var(--border)" },
       [`${CELL}.p-2`]: { padding: "0" },
       [`${CELL}.px-2`]: { "padding-inline": "0" },
       [`${CELL}.h-10`]: { height: "auto" },
       [`${CELL}.whitespace-nowrap`]: { "white-space": "normal" },
       [`${CELL}[data-label]`]: { "text-align": "start" },
     },
+    /* The room those rows reach into; what is in the table stays where it was. */
+    [`${INSET}.w-full:has(> .table-stack)`]: { width: "calc(100% + 1rem)", "margin-inline": "-0.5rem", "padding-inline": "0.5rem" },
   },
 };
 

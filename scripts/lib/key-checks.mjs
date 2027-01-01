@@ -166,6 +166,8 @@ export async function keyChecks(page) {
   await render(page, table(true));
   const held = await stacked();
   need(held.sort && held.room >= 4, `the sort button of a stacked table is not whole above its cards: ${JSON.stringify(held)}`);
+  const band = await page.evaluate(() => getComputedStyle(document.querySelector("[data-slot=table-header]")).backgroundColor);
+  need(band === "rgba(0, 0, 0, 0)", `the sort button above the cards stands on a tinted band: ${band}`);
   need(held.plain <= 1 && held.read && held.wide <= 0, `a plain heading beside a sort button is seen, not read, or scrolls the table: ${JSON.stringify(held)}`);
   /* The state at the top right and the buttons at the bottom right, on a stacked row and on a stock Card. */
   await render(page, `h("div", null, h(N.Table, { className: "table-stack" }, h(N.TableBody, null, h(N.TableRow, { id: "row" },
@@ -192,6 +194,56 @@ export async function keyChecks(page) {
   need(place.note.left === 0 && place.yes.right === 0 && place.no.left > 60, `the buttons of a CardFooter are not at the right, or its note not at the left: ${JSON.stringify(place)}`);
   need(place.del.left === 0 && place.ok.right === 0, `a button sent to the far left of a CardFooter is not there: ${JSON.stringify(place)}`);
   need(place.own.every((n) => n === 0), `a CardFooter with a layout of its own, or a checkbox before its button, is moved: ${JSON.stringify(place.own)}`);
+
+  /* In a Card the rows of a stacked table are lines, outside one they are cards; the totals keep a line above them, and flush with the card's edge a row keeps an inset. */
+  const row = (name) => `h(N.TableRow, null, h(N.TableCell, { "data-label": "Name" }, "${name}"))`;
+  const listed = (content, own = "") => `h(N.Card, null, h(N.CardContent, { className: "${content}" }, h(N.Table, { className: "table-stack" }, h(N.TableBody, null, ${row("An")}, h(N.TableRow, { className: "${own}" }, h(N.TableCell, null, "Ha"))), h(N.TableFooter, null, ${row("2")}))))`;
+  await render(page, `h("div", null, ${table(false)}, ${listed("")}, ${listed("px-0", "px-8")})`);
+  const edges = await page.evaluate(() => [...document.querySelectorAll(":is([data-slot=table-body], [data-slot=table-footer]) > tr")].map((tr) => { const s = getComputedStyle(tr); return [s.borderLeftWidth, s.borderTopWidth, s.borderTopLeftRadius === "0px" ? "flat" : "round", s.paddingLeft].join(" "); }).join(", "));
+  need(edges === "1px 1px round 16px, 0px 0px flat 8px, 0px 1px flat 8px, 0px 1px flat 8px, 0px 0px flat 16px, 0px 1px flat 32px, 0px 1px flat 16px", `a stacked table in a Card draws cards in a card, misses a line or touches the edge: ${edges}`);
+
+  /* Its words on the line of the card's own, no sideways scroll, stacked or not; a responsive px-0 and a frame between keep the row's own inset. */
+  for (const width of [375, 900]) {
+    await page.setViewportSize({ width, height: 600 });
+    await render(page, `h("div", null, ${listed("")}, ${listed("max-md:px-0")}, h(N.Card, null, h(N.CardContent, null, h("div", { id: "frame", style: { overflowX: "auto" } }, h(N.Table, { className: "table-stack" }, h(N.TableBody, null, ${row("An")}))))))`);
+    const held = await page.evaluate(() => {
+      const left = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().left; };
+      const line = (content) => content.getBoundingClientRect().left + parseFloat(getComputedStyle(content).paddingLeft);
+      const contents = [...document.querySelectorAll("[data-slot=card-content]")];
+      return { off: contents.map((c) => Math.round(left(c.querySelector("td")) - line(c))), scrolls: [...document.querySelectorAll("[data-slot=table-container], #frame")].filter((e) => e.scrollWidth > e.clientWidth).length };
+    });
+    need(held.off.join() === (width < 640 ? "0,16,16" : "8,8,8") && !held.scrolls, `the words of a table in a card at ${width}px are off its line, or it scrolls sideways: ${JSON.stringify(held)}`);
+  }
+
+  /* More tabs than a phone has room for: one row, the chosen tab in view, also the one an arrow key chooses, and the page stays where it is. */
+  const TABS = ["Company", "People", "Calendars", "Devices", "Connections"];
+  await page.setViewportSize({ width: 320, height: 600 });
+  await render(page, `h(N.Tabs, { defaultValue: "Connections" }, h(N.TabsRow, { "aria-label": "Settings" }, ${JSON.stringify(TABS)}.map((t) => h(N.TabsTrigger, { key: t, value: t, id: t }, t))))`);
+  const tabs = () => page.evaluate(async () => {
+    await new Promise((r) => setTimeout(r, 120));
+    const row = document.querySelector("[data-slot=tabs-row]"), r = row.getBoundingClientRect(), on = row.querySelector("[aria-selected=true]"), t = on.getBoundingClientRect();
+    return { on: on.id, whole: t.left >= r.left && t.right <= r.right, lines: new Set([...row.querySelectorAll("[role=tab]")].map((x) => Math.round(x.getBoundingClientRect().top))).size,
+      more: ["start", "end"].filter((e) => row.hasAttribute("data-more-" + e)).join(), faded: getComputedStyle(row).maskImage !== "none", wide: document.documentElement.scrollWidth - innerWidth };
+  });
+  const last = await tabs();
+  need(last.on === "Connections" && last.whole && last.lines === 1 && last.more === "start" && last.faded && last.wide <= 0, `the last of five tabs is not whole in one row: ${JSON.stringify(last)}`);
+  await page.focus("#Connections");
+  await page.keyboard.press("Home");
+  const first = await tabs();
+  need(first.on === "Company" && first.whole && first.more === "end", `the first tab, chosen with a key, is not in view: ${JSON.stringify(first)}`);
+  /* A tab that comes later: the edge says that there is more, and a chosen last tab stays in view. */
+  await page.keyboard.press("End");
+  await tabs();
+  await page.evaluate(() => { document.getElementById("Company").textContent = "A company with a much longer name"; });
+  const later = await tabs();
+  need(later.on === "Connections" && later.whole, `a tab that grew pushed the chosen one out of view: ${JSON.stringify(later)}`);
+  /* Swiped away from the chosen tab: a tab that grows leaves the row where it is. */
+  await page.evaluate(async () => { document.querySelector("[data-slot=tabs-row]").scrollLeft = 0; await new Promise((r) => setTimeout(r, 120)); document.getElementById("People").textContent = "People (10)"; });
+  const swiped = await tabs();
+  need(!swiped.whole && swiped.more === "end", `a tab that grew threw the row back to the chosen one: ${JSON.stringify(swiped)}`);
+  await page.setViewportSize({ width: 900, height: 600 });
+  const roomy = await tabs();
+  need(roomy.more === "" && !roomy.faded, `a tabs row with room for all its tabs still fades: ${JSON.stringify(roomy)}`);
 
   /* A row that wraps on a phone keeps its buttons at the right: people, a compact state, a chat notice, a file to choose, the end of an account. */
   await page.setViewportSize({ width: 320, height: 900 });
@@ -271,6 +323,15 @@ async function touchChecks(browser, url) {
     need(is44(await box("#icon")), `a square icon button is not 44px: ${JSON.stringify(await box("#icon"))}`);
     const word = await box("#word");
     need(word && Math.round(word.h) === 44 && word.w >= 44, `a small button is not 44px tall: ${JSON.stringify(word)}`);
+    /* On a tablet too, wider than the phone rules of the blocks. */
+    await render(page, `h("div", { style: { padding: 16 } },
+      h(N.PeopleList, { title: "People", roles: [{ id: "a", label: "Admin" }, { id: "m", label: "Member" }], onInvite() {}, onRoleChange() {}, onRemove() {}, people: [{ id: "1", name: "Lan", email: "lan@example.com", role: "a", you: true }, { id: "2", name: "Bao", email: "bao@example.com", role: "m" }] }),
+      h(N.FileUpload, { id: "flat", value: [new File(["a"], "a.pdf")], onValueChange() {}, dropzone: "row", hint: "PDF" }))`);
+    const pressed = await page.evaluate(() => [...document.querySelectorAll("#keys :is(button, select)")].map((b) => { const r = b.getBoundingClientRect(); return [b.getAttribute("aria-label") || b.textContent || b.tagName, Math.round(r.width), Math.round(r.height)]; }));
+    need(pressed.length >= 5 && pressed.every(([, w, h]) => w >= 44 && h >= 44), `a control of people-list or file-upload is under 44px on a tablet: ${JSON.stringify(pressed)}`);
+    const flat = await page.evaluate(() => { const z = document.querySelector("[data-slot=file-upload-dropzone]").getBoundingClientRect(), b = document.querySelector("[data-slot=file-upload-dropzone] button").getBoundingClientRect(); return { high: z.height, right: Math.round(z.right - b.right) }; });
+    need(flat.high <= 72 && flat.right === 13, `the one-line drop zone is not one line with its button at the right: ${JSON.stringify(flat)}`);
+    await render(page, `h(N.AppShell, { nav: [] })`);
     const head = await box("[data-slot=sidebar-inset] > header");
     need(head && head.h >= 56, `the header of a tablet is lower than 56px: ${JSON.stringify(head)}`);
   } finally {

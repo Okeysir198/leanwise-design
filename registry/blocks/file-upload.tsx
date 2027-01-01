@@ -42,8 +42,9 @@ type FileUploadProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   browseLabel?: React.ReactNode
   browseVariant?: React.ComponentProps<typeof Button>["variant"]
   browseSize?: React.ComponentProps<typeof Button>["size"]
-  /** Off for a phone or a narrow place: the browse button and the hint alone, without `label`. */
-  dropzone?: boolean
+  /** "row" in a form or a card with other fields: the drop zone on one line, the button at the right. Off for a
+      phone or a narrow place: the browse button and the hint alone, without `label`. */
+  dropzone?: boolean | "row"
   /** Accessible names, from the file's name. */
   removeLabel?: (name: string) => string
   uploadingLabel?: (name: string) => string
@@ -90,6 +91,7 @@ function FileUpload({
     if (ok.length) onValueChange(multiple ? [...value, ...ok] : ok.slice(0, 1))
   }
 
+  const row = dropzone === "row"
   const browse = (
     <Button type="button" variant={browseVariant} size={browseSize} disabled={disabled} onClick={() => inputRef.current?.click()}>
       <FolderOpenIcon data-icon="inline-start" aria-hidden="true" />{browseLabel}
@@ -117,16 +119,29 @@ function FileUpload({
             if (other.length) onReject?.(other, "type")
             add(files.filter((f) => !other.includes(f)))
           }}
-          className="border md:p-6 data-[dragging]:border-primary data-[dragging]:bg-accent data-[disabled]:opacity-50"
+          className={cn("border data-[dragging]:border-primary data-[dragging]:bg-accent data-[disabled]:opacity-50", row ? "flex-row flex-wrap justify-start gap-x-3 gap-y-2 p-3 text-left" : "md:p-6")}
         >
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <UploadIcon />
-            </EmptyMedia>
-            <EmptyTitle>{label}</EmptyTitle>
-            {hint != null && <EmptyDescription>{hint}</EmptyDescription>}
-          </EmptyHeader>
-          <EmptyContent>{browse}</EmptyContent>
+          {row ? (
+            <>
+              <UploadIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
+              <div className="min-w-0 flex-1 basis-40 text-sm">
+                <p className="font-medium">{label}</p>
+                {hint != null && <p className="text-muted-foreground">{hint}</p>}
+              </div>
+              <div className="ml-auto">{browse}</div>
+            </>
+          ) : (
+            <>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <UploadIcon />
+                </EmptyMedia>
+                <EmptyTitle>{label}</EmptyTitle>
+                {hint != null && <EmptyDescription>{hint}</EmptyDescription>}
+              </EmptyHeader>
+              <EmptyContent>{browse}</EmptyContent>
+            </>
+          )}
         </Empty>
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

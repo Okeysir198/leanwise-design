@@ -8,6 +8,7 @@ import { renderBlock } from "./_render.mjs";
 import { splitRules, stripComments } from "../scripts/lib/css.mjs";
 
 const PLACE = '[data-slot="table-container"]:has(> .table-stack)';
+const ROOM = ' | [data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]) > [data-slot="table-container"].w-full:has(> .table-stack)';
 
 /** Every rule naming .table-stack, as "at-rule chain | selector" -> declarations. */
 const stackRules = (css) => Object.fromEntries(
@@ -15,7 +16,8 @@ const stackRules = (css) => Object.fromEntries(
     .map((r) => [`${r.atRule} | ${r.selector}`.replace(/\s+/g, " "), decls(r.body)]));
 
 test("table-stack changes a table only where its own place is narrower than 40rem, whatever the window", () => {
-  const { [`@layer base | ${PLACE}`]: place, ...rules } = stackRules(read("theme.css"));
+  const { [`@layer base | ${PLACE}`]: place, [ROOM]: room, ...rules } = stackRules(read("theme.css"));
+  assert.ok(room, "a table in a card keeps no room for a focus ring");
   assert.deepEqual(place, { container: "table / inline-size" });
   assert.ok(Object.keys(rules).length >= 10, "theme.css has the table-stack rules");
   for (const k of Object.keys(rules)) assert.match(k, /@container table \(width < 40rem\)/, `${k} applies at every width`);

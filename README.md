@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.4.1
+npm i github:Okeysir198/leanwise-design#v9.5.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.4.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.5.0/r/{name}.json"
   }
 }
 ```
@@ -216,6 +216,13 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
 - **Button order.** One amber CTA per view; `default` (solid cyan) for the first choice; `outline`
   for the second choice beside it; `secondary` (light cyan) for small tools in a toolbar or table;
   `ghost` for the least important.
+- **The main button of a form is never grey.** It can always be pressed: a press with something missing shows the
+  error at the first wrong field and moves the focus there. A grey button says no without saying why. Only while the
+  answer is awaited is it `aria-disabled`, with a `Spinner`; what a person may not do at all is not shown, or a short line says why.
+- **A button does not look like a badge.** No soft status fill (`bg-warning-soft`, `bg-success-soft`) and no `bg-warning` on a
+  `Button`: the refusing choice is `ghost` or `outline`, the accepting one `default`. `lw-token-lint` reports it.
+- **Tabs stay in one row.** Two to four short ones fit a phone in a stock `TabsList`; where they may not, take `TabsRow`
+  (`@leanwise/tabs-row`), never `flex-wrap`. More than six: a `section-nav` or pages of their own.
 - **Selected states.** App sidebar: stock `isActive`: the `sidebar-accent` tint, a semibold name and a
   primary icon; a solid primary square when the sidebar is collapsed. A selected table
   row or list item: `data-[state=selected]:bg-selected`, distinct from the `hover:bg-row-hover`
@@ -365,8 +372,9 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `code-input` | A 6-digit sign-in code; each digit draws one side of the logo's hexagon |
 | `hex-board` | Work as a honeycomb in the logo's hexagon: one cell per lot, person or conversation, marked by state, with its legend; `HexMark` puts a company or a row in that shape |
 | `state-view` | Empty, loading, error, offline and no-access states on stock `Empty`; `page` for one that is the whole page; `compact` for one row inside a card; `onRetry` gives an error or a lost connection its button; `texts` words the titles and that button |
-| `file-upload` | Drop zone, browse button and removable file list, with optional progress; `onReject(files, reason)` says what was too large or, when dropped, not in `accept`: name the endings there (`.csv`), as some systems give a file another type or none. `dropzone={false}` leaves the browse button, the hint and the list, for a phone or a narrow place; `browseVariant` and `browseSize` style the button |
+| `file-upload` | Drop zone, browse button and removable file list, with optional progress; `dropzone="row"` is one line, for a form or a card with other fields; `onReject(files, reason)` says what was too large or, when dropped, not in `accept`: name the endings there (`.csv`), as some systems give a file another type or none. `dropzone={false}` leaves the browse button, the hint and the list, for a phone or a narrow place; `browseVariant` and `browseSize` style the button |
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
+| `tabs-row` | `TabsRow` in place of `TabsList`: where the tabs do not fit, one row that scrolls, the chosen tab in view, an edge with more behind it faded |
 | `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |
 | `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it; a line under the field while Caps Lock is on (`capsLabel`), so its parent is a `Field` or a `flex flex-col gap-*` |
 | `notice-bar` | One line under the header for a state the whole app is in: `NoticeBar` with `tone` and `action`, `OfflineBar` while the connection is gone, `useOnline`; pass it to `app-shell` as `notice` |
@@ -472,6 +480,11 @@ import google from "@leanwise/design/assets/providers/google.svg"
 - **Every word is a prop**: `note`, `undoLabel`, `saveLabel`; `progress(done, total)` and `doneLabel`.
   `AppShell`, `BottomNav` and `SetupChecklist` take `linkAs`.
 
+### app-header
+
+- **The title stands once.** On a phone the bar carries it (`title`), so the page's own heading stays for a screen
+  reader and leaves the screen: `<h1 className="max-md:sr-only">`. A line or a count under it that only repeats the title goes too.
+
 ### Toasts, loading and tables on a phone
 
 - **Toasts are stock Sonner** (`npx shadcn add sonner`). With `richColors`, `toast.success`, `.error`,
@@ -494,7 +507,9 @@ import google from "@leanwise/design/assets/providers/google.svg"
   The column headings are hidden there, except one that holds a control (sort, help, select all): it stays in
   a row above the cards. A control that stands elsewhere on a phone takes `@max-[40rem]/table:hidden` on its
   `TableHead`, or on `TableHeader` when no other is left; its button has no negative margin, which cuts its ring. **The state's cell takes `data-corner`**: its `Badge` stands at the
-  top right of the card, beside the first cell (keep that one visible), without a label. The cell with the row's buttons takes `text-right` and no `data-label`. Chromium still exposes the table, its rows and cells, and reads
+  top right of the card, beside the first cell (keep that one visible), without a label. The cell with the row's buttons takes `text-right` and no `data-label`. **In a stock `Card` the rows are lines**, a hairline between them, not cards in a card; put the table directly in `CardContent`, so its words stand on the card's line; a border of your own around the table goes on a phone (`max-sm:border-0`).
+  More than one column to sort by: one `outline` button "Sort" (`ArrowUpDownIcon`, a stock `DropdownMenu` with
+  `DropdownMenuRadioGroup`) at the right above the list, shown there only, and `@max-[40rem]/table:hidden` on the `TableHeader`. Chromium still exposes the table, its rows and cells, and reads
   each `data-label` as part of its cell.
 
 ### language-toggle and illustrations
@@ -723,7 +738,8 @@ npx lw-token-lint src
 ```
 
 It fails on a raw hex, a Tailwind palette class (`bg-blue-500`), a role reached through an
-arbitrary value (`bg-[var(--primary)]`), the amber CTA used more than once in a file, and
+arbitrary value (`bg-[var(--primary)]`), the amber CTA used more than once in a file,
+a `Button` with a soft status fill or `bg-warning`, and
 `import { cn } from "cn"` unless your `package.json` lists `cn` and the installed one is shadcn's
 own (its `repository` is `shadcn-ui/cn`); otherwise import it from `@/lib/utils`. A "cta" string
 anywhere in a JSX `variant=` value counts, once per attribute; a value built elsewhere
