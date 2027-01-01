@@ -33,8 +33,10 @@ follow its component guidance.
   app's `package.json` sets `"lw-token-lint": { "ctaFiles": [...] }`, in which case only those
   files use it (one meaning, such as the demo action). Every other action is the default
   (cyan) button or quieter.
-- **Action order is shadcn's**: right-aligned, primary last (`Cancel`, `Save`). Use the stock
-  dialog/sheet footers, or `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`.
+- **Buttons stand at the right, primary last** (`Cancel`, `Save`), one alone too: page header, toolbar (search, filters and selection stay left),
+  card, form, dialog, sheet, table and list row, notice. Use `CardFooter`, `DialogFooter`, `ItemActions`, a cell with `text-right`, `SheetFooter className="flex-row justify-end"`, or
+  `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`. Not `self-start`, and no bare `<div className="flex gap-2">` around them. Left alone: full-width
+  buttons (sign-in, phone), the centred one of an empty or failed page, `work-panel`, marketing, chat input, a way back, a button beside its field, a palette of tools.
 - **Few words, one strong thing per screen.** One number, chart or piece of waiting work leads, large. No sentence under a
   title that repeats it; explanations stand behind a `?` (ghost icon Button, stock `Popover`) or come when needed. Title
   1 to 4 words, button 1 to 3, empty page one line of up to 8 words and one button, error or question up to 12 words and the
@@ -88,9 +90,10 @@ follow its component guidance.
 ```bash
 npx lw-token-lint src
 npx lw-word-lint src     # or the file that holds the app's texts
+npx lw-action-lint src   # buttons that start at the left
 ```
 
-The second lists texts over 12 words; `--allow N` is the number an app still has, and only goes down. The first fails on raw hex, palette classes, arbitrary `var()`, and the amber CTA more than once in
+The second lists texts over 12 words, the third buttons at the left; `--allow N` is the number an app still has, and only goes down. The first fails on raw hex, palette classes, arbitrary `var()`, and the amber CTA more than once in
 a file, or, with `ctaFiles` set, anywhere outside those files. Run it before you finish, and fix what it reports rather than silencing it.
 
 For a page with a scroll strip, tab bar or other clipping container, sweep the running app

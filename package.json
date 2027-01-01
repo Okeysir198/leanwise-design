@@ -1,6 +1,6 @@
 {
   "name": "@leanwise/design",
-  "version": "9.3.0",
+  "version": "9.4.0",
   "description": "LeanWise brand as a shadcn/ui theme and registry: theme.css for Tailwind v4, brand registry items, marketing layer.",
   "license": "UNLICENSED",
   "type": "module",
@@ -35,7 +35,8 @@
   "bin": {
     "lw-token-lint": "./bin/lw-token-lint.mjs",
     "lw-focus-clip": "./bin/lw-focus-clip.mjs",
-    "lw-word-lint": "./bin/lw-word-lint.mjs"
+    "lw-word-lint": "./bin/lw-word-lint.mjs",
+    "lw-action-lint": "./bin/lw-action-lint.mjs"
   },
   "files": [
     "theme.css",
@@ -58,6 +59,7 @@
     "scripts/lib/lint.mjs",
     "scripts/lib/focus-clip.mjs",
     "scripts/lib/word-lint.mjs",
+    "scripts/lib/action-lint.mjs",
     "scripts/lib/report.mjs",
     "skills",
     "README.md"

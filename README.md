@@ -32,7 +32,7 @@ blocks, so every LeanWise app looks like one product without anyone forking a co
 | `hooks` | `useTheme`, `useReducedMotion`, `useSpotlight`, `useCountUp`, `usePlayerClock`, `THEME_KEY` |
 | `theme-script` | `THEME_BOOTSTRAP`, the inline script that paints the stored theme before first paint |
 | `tokens.json` | The palette as DTCG, resolved to hex, for tools that cannot read CSS |
-| `lw-token-lint`, `lw-word-lint`, `lw-focus-clip` | The [consumer checks](#checks-for-your-app) (bins) |
+| `lw-token-lint`, `lw-word-lint`, `lw-action-lint`, `lw-focus-clip` | The [consumer checks](#checks-for-your-app) (bins) |
 | `skills/leanwise-ui/` | The agent skill for apps built on this package |
 
 Everything is generated from one file, `src/palette.mjs`.
@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.3.0
+npm i github:Okeysir198/leanwise-design#v9.4.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.3.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.4.0/r/{name}.json"
   }
 }
 ```
@@ -173,10 +173,22 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   - About 70 words on a phone's first screen and 90 on a computer's, the people's own data included; tables and documents apart.
   - What protects people stays, in one short sentence: money, deleting, privacy, safety. Never cut a legal text for length.
 - **Ink follows the fill.** White on cyan and on navy; navy on warning; the darkest teal on the amber button.
-- **Action order follows shadcn.** Button groups sit on the right, primary last: `Cancel` then
-  `Save`. Use the stock `DialogFooter`/`AlertDialogFooter`/`SheetFooter`; elsewhere
-  `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`, which stacks full width with the
-  primary on top on phones.
+- **Where the buttons stand: at the right, primary last** (`Cancel`, then `Save`), also when there is only one. `lw-action-lint` finds the others.
+
+  | Place | How |
+  |---|---|
+  | A page's header | title at the left, its actions at the right: `app-shell`'s `actions`, or `flex items-center justify-between` |
+  | A toolbar | search, filters, view switches and what selects rows at the left; what acts (`New`, `Export`) at the right with `ml-auto` |
+  | A card | `CardFooter`, which sets them right by itself |
+  | A form, a list with `Add` below it | `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`: on a phone full width, the primary on top |
+  | A dialog | `DialogFooter`, `AlertDialogFooter` |
+  | A sheet | `SheetFooter className="flex-row justify-end"`; the stock one stacks them full width |
+  | A row of a table or list | the last cell with `text-right`, `ItemActions` in an `Item` |
+  | An error or a notice inside a page | `state-view` with `compact`, `ChatNotice`, or the row above under an alert's text |
+
+  Not at the right, on purpose: the full-width buttons of sign-in and of a phone; the centred button of a page that is empty or failed
+  (`state-view`, `Empty`); the one button under the sentence of a `work-panel` and on marketing pages; a chat's send button and suggestions;
+  a way back; a button beside its field (`Search`); a picker; a palette of tools.
 - **A destructive button stands apart.** In a form or a page's button row, `Delete` or `Reject` goes to the far left
   (`className="mr-auto"`), never next to the primary. In a dialog that asks "Delete this?" it is the answer, so it
   takes the primary's place at the right, after `Cancel`. In a table row it comes last; on an `info-card`, see below.
@@ -737,6 +749,19 @@ long texts today puts their number there and lowers it with each package. A text
 sentence that protects someone) stays with the comment `lw-words: ok` on its line, or on the line above it or its
 tag; JSON has no comments, so there only `--allow` helps. Tests, `new …Error(…)` and `console.…(…)` are not read. Name the
 folder of the screens, not the server's.
+
+Find the buttons that start at the left of their place:
+
+```bash
+npx lw-action-lint [--allow 0] src
+```
+
+It reads the `.tsx` and `.jsx` files with the app's own `typescript` (5 or 6) and lists each `Button` in a form, card, cell or row that nothing
+sets right, centred or full width, and where: on a phone, on a computer, or everywhere. `--allow` is a number that only goes down, as above.
+One that stands at the left on purpose keeps the comment `lw-actions: ok` with the reason, on its line or the line above it.
+
+It leaves alone what it cannot see, so look at the page too: a row inside a component of your own (`<Toolbar>`), class names
+imported from another file, buttons after a search field, a plain `<button>`, and the order of the buttons.
 
 Sweep running pages with scroll strips for focus rings a container cuts:
 

@@ -9,7 +9,7 @@ const SKIP = /^(node_modules|dist|build|coverage|__tests__|__mocks__|fixtures|mo
 const OK = /lw-words: ok/;
 
 /* A link in the tree is not followed: it may be broken, or lead back up. */
-const walk = (p, out = []) => {
+export const walk = (p, out = []) => {
   if (statSync(p).isFile()) { if (EXT.has(extname(p))) out.push(p); return out; }
   for (const e of readdirSync(p, { withFileTypes: true })) {
     if (e.name.startsWith(".") || SKIP.test(e.name)) continue;

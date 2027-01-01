@@ -17,7 +17,7 @@ const PREFIX = "bg|text|border|ring|ring-offset|fill|stroke|from|to|via|accent|c
 /* shadcn's own files, as `shadcn add` writes them: stock is used unmodified, so the colour
    rules (`stock: false`) do not judge it. The stock radix-nova button mixes two roles in an
    arbitrary value; that is shadcn's design, not the app's. */
-const STOCK = /(^|[\\/])components[\\/]ui[\\/]/;
+export const STOCK = /(^|[\\/])components[\\/]ui[\\/]/;
 
 /* May `file` import "cn"? Only when the app declares it and the nearest installed copy, looked up the
    way Node does, is shadcn's own by its repository. The name alone also fits an unrelated package, and

@@ -13,6 +13,9 @@ const render = (page, build, shown = "#keys > *") => page.evaluate(([ns, src]) =
   window.keysRoot.render(new Function("N", "h", `return ${src}`)(window[ns], window.React.createElement));
 }, [NAMESPACE, build]).then(() => page.waitForSelector(shown));
 
+/* A bottom nav of one section. */
+const NAV = `h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] })`;
+
 export async function keyChecks(page) {
   const problems = [];
   let checked = 0;
@@ -86,8 +89,8 @@ export async function keyChecks(page) {
   need((await page.locator("[data-slot=bottom-nav-link]").count()) === 5 && !cut.length, `a title of the bottom nav is cut at 320px: ${cut.join(", ")}`);
 
   /* A tall text area reached with Tab while only its first line is in view: the whole box comes clear of the bar at the foot. */
-  for (const [what, bar] of [["bottom nav", `h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] })`], ["save bar", `h(N.SaveBar, { changed: true, onUndo() {} })`],
-    ["bottom nav, after a save bar left", `h(function Two() { const [changed, set] = React.useState(true); React.useEffect(() => { const t = setTimeout(set, 30, false); return () => clearTimeout(t); }, []); return h("div", null, h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] }), h(N.SaveBar, { changed, onUndo() {} })); })`]]) {
+  for (const [what, bar] of [["bottom nav", NAV], ["save bar", `h(N.SaveBar, { changed: true, onUndo() {} })`],
+    ["bottom nav, after a save bar left", `h(function Two() { const [changed, set] = React.useState(true); React.useEffect(() => { const t = setTimeout(set, 30, false); return () => clearTimeout(t); }, []); return h("div", null, ${NAV}, h(N.SaveBar, { changed, onUndo() {} })); })`]]) {
     await page.setViewportSize({ width: 320, height: 568 });
     await render(page, `h("form", { style: { padding: 16 } }, h("button", { id: "before", type: "button" }, "A"), h("div", { style: { height: 900 } }), h(N.Textarea, { id: "area", style: { height: 200 } }), h("div", { style: { height: 900 } }), ${bar})`);
     await page.waitForTimeout(100);
@@ -135,7 +138,7 @@ export async function keyChecks(page) {
     await page.setViewportSize({ width, height: 600 });
     await render(page, `h(N.AppShell, { nav: [{ items: [{ title: "A", url: "#a" }] }], defaultOpen: ${open}, fill: true, notice: h(N.NoticeBar, null, "No connection") },
       h("div", { id: "pane", style: { overflowY: "auto", flex: "1 1 0%", minHeight: 0 } }, Array.from({ length: 60 }, (_, i) => h("p", { key: i }, "Row " + i))),
-      h(N.BottomNav, { items: [{ title: "A", href: "#a", icon: "svg", current: true }] }))`);
+      ${NAV})`);
     await page.waitForTimeout(400);
     const filled = await page.evaluate(() => {
       const box = (sel) => document.querySelector(sel).getBoundingClientRect(), pane = document.getElementById("pane"), nav = box("[data-slot=bottom-nav]");
@@ -190,7 +193,7 @@ export async function keyChecks(page) {
   need(place.del.left === 0 && place.ok.right === 0, `a button sent to the far left of a CardFooter is not there: ${JSON.stringify(place)}`);
   need(place.own.every((n) => n === 0), `a CardFooter with a layout of its own, or a checkbox before its button, is moved: ${JSON.stringify(place.own)}`);
 
-  /* A row that wraps on a phone keeps its buttons at the right: people, a compact state, a chat notice, the end of an account. */
+  /* A row that wraps on a phone keeps its buttons at the right: people, a compact state, a chat notice, a file to choose, the end of an account. */
   await page.setViewportSize({ width: 320, height: 900 });
   await render(page, `h("div", null,
     h(N.PeopleList, { id: "people", title: "People", roles: [{ id: "a", label: "Admin" }, { id: "m", label: "Member" }], onInvite() {}, onRoleChange() {}, onRemove() {}, onWithdraw() {}, onResend() {},
@@ -198,8 +201,9 @@ export async function keyChecks(page) {
       people: [{ id: "1", name: "Lan", email: "lan@example.com", role: "a", you: true }, { id: "2", name: "Bao", email: "bao@example.com", role: "m" }, { id: "3", email: "dung@example.com", role: "m", waiting: true }, { id: "4", name: "Ha", email: "ha@example.com", role: "a", you: true }] }),
     h(N.StateView, { id: "state", state: "error", compact: true, title: "The list did not load, so nothing is shown here", onRetry() {} }),
     h(N.ChatNotice, { id: "notice", action: h(N.Button, { size: "sm" }, "Again") }, "Not sent."),
+    h(N.FileUpload, { id: "upload", value: [], onValueChange() {}, dropzone: false, hint: "PDF" }),
     h(N.CloseAccount, { id: "close", name: "Acme", onClose() {} }))`);
-  const gaps = await page.evaluate(() => [["#people [data-slot=item]", 3], ["#state", 1], ["#notice", 1], ["#close [data-slot=card-content]", 1]].map(([sel, want]) => {
+  const gaps = await page.evaluate(() => [["#people [data-slot=item]", 3], ["#state", 1], ["#notice", 1], ["#upload > div", 1], ["#close [data-slot=card-content]", 1]].map(([sel, want]) => {
     const rows = [...document.querySelectorAll(sel)].map((el) => {
       const right = Math.max(...[...el.querySelectorAll("button, select")].map((b) => b.getBoundingClientRect().right)), s = getComputedStyle(el);
       return Math.round(el.getBoundingClientRect().right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth) - right);

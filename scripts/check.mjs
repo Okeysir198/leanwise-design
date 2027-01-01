@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { report } from "./lib/report.mjs";
 import { openBrowser } from "./lib/browser.mjs";
@@ -27,7 +28,9 @@ async function lint() {
   const paths = args.filter((a) => !a.startsWith("-"));
   if (paths.length) return runLint(paths);
   const { runWordLint } = await import("./lib/word-lint.mjs");
-  return runLint([path.join(ROOT, "registry")]) || runWordLint([path.join(ROOT, "registry/blocks")]);
+  const { runActionLint } = await import("./lib/action-lint.mjs");
+  const blocks = path.join(ROOT, "registry/blocks");
+  return runLint([path.join(ROOT, "registry")]) || runWordLint([blocks]) || runActionLint([blocks, path.join(ROOT, "mockups/app-frame/src")]);
 }
 
 /* ------------------------------------------------------------ contrast */
@@ -391,6 +394,11 @@ async function pack() {
     const wordLint = (...more) => { try { execFileSync(path.join(app, "node_modules/.bin/lw-word-lint"), ["src", ...more], { cwd: app, stdio: "pipe" }); return 0; } catch (e) { return e.status; } };
     fs.writeFileSync(path.join(app, "src/d.tsx"), 'export const D = () => <p>One two three four five six seven eight nine ten eleven twelve thirteen.</p>;\n');
     need(wordLint() === 1 && wordLint("--allow", "1") === 0, "lw-word-lint from the tarball passed a text of 13 words, or failed an allowed one");
+    const actionLint = (...more) => { try { execFileSync(path.join(app, "node_modules/.bin/lw-action-lint"), ["src/e.tsx", ...more], { cwd: app, stdio: "pipe" }); return 0; } catch (e) { return e.status; } };
+    fs.writeFileSync(path.join(app, "src/e.tsx"), 'export const E = () => <form><p /><div className="flex gap-2"><Button>Save</Button></div></form>;\n');
+    need(actionLint() === 2, "lw-action-lint from the tarball ran without the app's typescript");
+    fs.symlinkSync(path.dirname(createRequire(import.meta.url).resolve("typescript/package.json")), path.join(app, "node_modules/typescript"));
+    need(actionLint() === 1 && actionLint("--allow", "1") === 0, "lw-action-lint from the tarball passed a button at the left, or failed an allowed one");
     /* No browser here: with no arguments it must print usage and exit 2, which proves its
        imports resolve from the tarball. The sweep itself is `check focus`. */
     let usage = -1;
