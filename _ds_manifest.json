@@ -1534,6 +1534,10 @@
       "sourcePath": "registry/blocks/story.tsx"
     },
     {
+      "name": "TabsRow",
+      "sourcePath": "registry/blocks/tabs-row.tsx"
+    },
+    {
       "name": "ThemeMenu",
       "sourcePath": "registry/blocks/theme-menu.tsx"
     },
@@ -1931,6 +1935,13 @@
       "viewport": "900x1400",
       "subtitle": "A product told as app frames beside their captions; static below 1024px, scroll-scrubbed and sticky above",
       "name": "Story"
+    },
+    {
+      "path": "preview/cards/tabs-row-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x420",
+      "subtitle": "TabsRow in place of TabsList: more tabs than a phone has room for, in one row that scrolls, the chosen one in view",
+      "name": "Tabs row, 375px"
     },
     {
       "path": "preview/cards/timeline.card.html",

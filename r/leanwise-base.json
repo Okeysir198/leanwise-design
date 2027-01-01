@@ -344,13 +344,12 @@
         },
         ".table-stack > [data-slot=\"table-header\"]:has(a[href], button, input, select)": {
           "display": "block",
-          "border-radius": "var(--radius)"
+          "background-color": "transparent"
         },
         ".table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"]": {
           "display": "flex",
           "flex-wrap": "wrap",
-          "align-items": "center",
-          "border-radius": "var(--radius)"
+          "align-items": "center"
         },
         ".table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"] > [data-slot=\"table-head\"]:has(a[href], button, input, select)": {
           "padding-block": "0.25rem"
@@ -394,6 +393,22 @@
         },
         ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"]:has(> [data-corner]) > [data-corner]:first-child + *": {
           "grid-area": "1 / 1"
+        },
+        "[data-slot=\"card\"] .table-stack, [data-slot=\"card\"] .table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"])": {
+          "gap": "0"
+        },
+        "[data-slot=\"card\"] .table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"]": {
+          "border-radius": "0"
+        },
+        "[data-slot=\"card\"] .table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"]": {
+          "padding-inline": "0.75rem"
+        },
+        "[data-slot=\"card-content\"]:not([class*=\"px-0\"], [class*=\"p-0\"]) > [data-slot=\"table-container\"] > .table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"]": {
+          "margin-inline": "-0.5rem",
+          "padding-inline": "0.5rem"
+        },
+        "[data-slot=\"card-content\"]:not([class*=\"px-0\"], [class*=\"p-0\"]) > [data-slot=\"table-container\"] > .table-stack > [data-slot=\"table-header\"] > [data-slot=\"table-row\"]": {
+          "padding-inline": "0"
         },
         ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"] > :is([data-slot=\"table-cell\"], [data-slot=\"table-head\"])[data-corner]::before": {
           "content": "none"
@@ -743,6 +758,12 @@
       ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"].border-b": {
         "border": "1px solid var(--border)"
       },
+      "[data-slot=\"card\"] .table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"].border-b": {
+        "border": "0"
+      },
+      "[data-slot=\"card\"] .table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"].border-b:not(:first-child), [data-slot=\"card\"] .table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) ~ :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"].border-b": {
+        "border-top": "1px solid var(--border)"
+      },
       ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"] > :is([data-slot=\"table-cell\"], [data-slot=\"table-head\"]).p-2": {
         "padding": "0"
       },
@@ -758,6 +779,11 @@
       ".table-stack > :is([data-slot=\"table-body\"], [data-slot=\"table-footer\"]) > [data-slot=\"table-row\"] > :is([data-slot=\"table-cell\"], [data-slot=\"table-head\"])[data-label]": {
         "text-align": "start"
       }
+    },
+    "[data-slot=\"card-content\"]:not([class*=\"px-0\"], [class*=\"p-0\"]) > [data-slot=\"table-container\"].w-full:has(> .table-stack)": {
+      "width": "calc(100% + 1rem)",
+      "margin-inline": "-0.5rem",
+      "padding-inline": "0.5rem"
     },
     ".item-rows[data-slot=\"item-group\"]": {
       "gap": "0"

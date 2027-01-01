@@ -37,6 +37,10 @@ follow its component guidance.
   card, form, dialog, sheet, table and list row, notice. Use `CardFooter`, `DialogFooter`, `ItemActions`, a cell with `text-right`, `SheetFooter className="flex-row justify-end"`, or
   `flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`. Not `self-start`, and no bare `<div className="flex gap-2">` around them. Left alone: full-width
   buttons (sign-in, phone), the centred one of an empty or failed page, `work-panel`, marketing, chat input, a way back, a button beside its field, a palette of tools.
+- **A form's main button is never grey**: no `disabled={!valid}`. A press with something missing shows the error at the first wrong
+  field and focuses it; `aria-disabled` and a `Spinner` only while the answer is awaited. **No soft status fill and no `bg-warning` on a `Button`**: it reads as a badge.
+- **Tabs stay in one row**: `TabsRow` (`@leanwise/tabs-row`) in place of `TabsList` where they may not fit a phone, never `flex-wrap`.
+  **A title stands once**: under an `AppHeader` with `title` the page's h1 is `max-md:sr-only`.
 - **Few words, one strong thing per screen.** One number, chart or piece of waiting work leads, large. No sentence under a
   title that repeats it; explanations stand behind a `?` (ghost icon Button, stock `Popover`) or come when needed. Title
   1 to 4 words, button 1 to 3, empty page one line of up to 8 words and one button, error or question up to 12 words and the
@@ -53,7 +57,7 @@ follow its component guidance.
   decision). In a form or dialog the first choice stands at the far right, a destructive one at the far left. An action button carries its icon, the same in every app
   (`<SaveIcon data-icon="inline-start" />Save`; the list is in the README); `Cancel` has none.
 - **Toasts are stock Sonner** with `richColors` (themed by `theme.css`), never a hand-made toaster. **A table in a
-  narrow place** (a phone, beside a sidebar) is `<Table className="table-stack">` with `data-label` on each `TableCell`; the state's cell also takes `data-corner` (its `Badge` at the top right of the card), the buttons' cell `text-right` and no `data-label`; a heading with a control (sort) stays above the cards. In a stock `Card` the `Badge` is in `CardAction` (top right), the buttons in `CardFooter` as direct children (bottom right by themselves).
+  narrow place** (a phone, beside a sidebar) is `<Table className="table-stack">` with `data-label` on each `TableCell`; the state's cell also takes `data-corner` (its `Badge` at the top right of the card), the buttons' cell `text-right` and no `data-label`; a heading with a control (sort) stays above the cards; several sortable columns become one `Sort` menu button there. In a `Card` its rows are lines, not cards. In a stock `Card` the `Badge` is in `CardAction` (top right), the buttons in `CardFooter` as direct children (bottom right by themselves).
 - **Alerts and callouts are soft**: `bg-info-soft text-info-soft-foreground border-info-border`,
   and the `success-soft`, `warning-soft`, `destructive-soft` trios; status chips use the
   same trios. Solid status fills are for badges. On a marketing page a status label that can
