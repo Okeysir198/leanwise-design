@@ -1,0 +1,110 @@
+"use client"
+
+import * as React from "react"
+import { MenuIcon, XIcon } from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { cn } from "@/lib/utils"
+
+import { BOTTOM_NAV_LINK } from "./bottom-nav"
+
+type BottomNavMenuItem = {
+  title: string
+  href: string
+  icon?: React.ComponentType<React.SVGProps<SVGSVGElement>>
+  badge?: React.ReactNode
+  current?: boolean
+}
+
+/* The last entry of a phone's bottom nav, its `menu`: a sheet from the bottom with the pages that have no place in
+   the bar, above them `account` (UserLabel, or a link around it), below them `footer` (language, dark mode, sign out).
+   The entry is marked while one of its own pages is open. With it the AppHeader takes no `items`, so the phone
+   has one menu. A press on any link in it closes the sheet, and so does a change of `closeKey`, or a turn of the phone to a width
+   without the entry. */
+function BottomNavMenu({
+  items, account, footer, label = "Menu", closeLabel = "Close", navLabel = "More pages",
+  linkAs: Link = "a", open: given, defaultOpen = false, onOpenChange, closeKey,
+}: {
+  items: BottomNavMenuItem[]
+  account?: React.ReactNode
+  footer?: React.ReactNode
+  label?: string
+  closeLabel?: string
+  navLabel?: string
+  linkAs?: React.ElementType
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** The path: a change of it closes the sheet, such as the browser's Back. */
+  closeKey?: unknown
+}) {
+  const [own, setOwn] = React.useState(defaultOpen)
+  const open = given ?? own
+  const show = (to: boolean) => {
+    setOwn(to)
+    onOpenChange?.(to)
+  }
+  const entry = React.useRef<HTMLSpanElement>(null)
+  const close = React.useRef(() => {})
+  React.useEffect(() => { close.current = () => { if (open) show(false) } })
+  /* Where the entry is gone, its sheet goes too. */
+  React.useEffect(() => {
+    const wide = window.matchMedia("(width >= 48rem)")
+    const onChange = () => { if (!entry.current?.firstElementChild?.getClientRects().length) close.current() }
+    wide.addEventListener("change", onChange)
+    return () => wide.removeEventListener("change", onChange)
+  }, [])
+  const key = React.useRef(closeKey)
+  React.useEffect(() => {
+    if (key.current !== closeKey) close.current()
+    key.current = closeKey
+  }, [closeKey])
+  return (
+    <Sheet open={open} onOpenChange={show}>
+      <span ref={entry} className="contents">
+        <SheetTrigger data-slot="bottom-nav-link" aria-current={items.some((i) => i.current) ? "true" : undefined} className={cn(BOTTOM_NAV_LINK, "w-full")}>
+          <MenuIcon aria-hidden="true" className="size-5 shrink-0 md:size-4" />
+          <span className="max-w-full truncate">{label}</span>
+        </SheetTrigger>
+      </span>
+      {/* Radix skips links when it places the focus and would take the first button, which may sign the person out: the sheet itself takes it. */}
+      <SheetContent
+        side="bottom" showCloseButton={false} aria-describedby={undefined}
+        onClick={(e) => { if ((e.target as Element).closest("a")) show(false) }}
+        onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus() }}
+        className="mx-auto max-h-[85svh] max-w-lg gap-2 overflow-y-auto rounded-t-2xl outline-hidden p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-base"
+      >
+        <SheetTitle className="sr-only">{label}</SheetTitle>
+        {/* Its height keeps the X clear of the first page when there is no account. */}
+        <div className={cn("flex min-h-11 items-center pr-12", account != null && "border-b pb-2")}><div className="flex min-w-0 flex-1 items-center gap-3 px-3 has-[>a]:px-0 [&>a]:min-w-0 [&>a]:flex-1">{account}</div></div>
+        {items.length ? (
+          <nav aria-label={navLabel}>
+            <ul className="flex flex-col gap-1">
+              {items.map(({ title, href, icon: Icon, badge, current }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={current ? "page" : undefined}
+                    className="hover:bg-sidebar-accent/45 aria-[current=page]:bg-sidebar-accent flex min-h-12 items-center gap-3 rounded-lg px-3 focus-visible:-outline-offset-2 aria-[current=page]:font-semibold"
+                  >
+                    {Icon ? <Icon aria-hidden="true" className={cn("size-5 shrink-0", current ? "text-primary" : "text-muted-foreground")} /> : null}
+                    <span className="min-w-0 flex-1">{title}</span>
+                    {badge != null ? <Badge variant="secondary">{badge}</Badge> : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+        {footer != null ? <div className="border-t pt-2">{footer}</div> : null}
+        <SheetClose asChild>
+          <Button variant="ghost" size="icon-sm" aria-label={closeLabel} className="absolute top-3 right-3"><XIcon aria-hidden="true" /></Button>
+        </SheetClose>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+export { BottomNavMenu, type BottomNavMenuItem }

@@ -49,9 +49,9 @@ follow its component guidance.
   `bg-selected` (never `bg-accent`), which also sets the muted and link inks inside it; a row under the pointer = `hover:bg-row-hover`, which sets the link ink; in-content sections =
   `@leanwise/section-nav`; menus keep the stock tint.
 - **App furniture is the registry's**: `@leanwise/bottom-nav` (phone section bar, `row` for the desktop
-  row), `@leanwise/save-bar` (unsaved changes), `@leanwise/notice-bar` (no connection, one state of the whole app), `@leanwise/setup-checklist` (first-run steps);
+  row; four pages and, as `menu`, `@leanwise/bottom-nav-menu` with the rest, the person, language and sign out; `AppHeader` then takes no `items`), `@leanwise/save-bar` (unsaved changes), `@leanwise/notice-bar` (no connection, one state of the whole app), `@leanwise/setup-checklist` (first-run steps);
   `@leanwise/app-shell` with `@leanwise/user-menu` (`@leanwise/theme-menu` is its theme row), and `@leanwise/app-header` on a phone; sign-in is
-  `@leanwise/login-card` with `@leanwise/sign-in-form` and `@leanwise/code-input`; a company's own pages are
+  `@leanwise/login-card` with its brand panel (`aside`), `@leanwise/sign-in-form` and `@leanwise/code-input`; a company's own pages are
   `@leanwise/people-list` and `@leanwise/company-settings`; numbers are `@leanwise/stat-card`, work by state is `@leanwise/hex-board`, a history is `@leanwise/timeline`, and one thing
   with a state and buttons is `@leanwise/info-card` (`href` makes the whole card the link, so no "Open" button; at most two buttons, only for a
   decision). In a form or dialog the first choice stands at the far right, a destructive one at the far left. An action button carries its icon, the same in every app

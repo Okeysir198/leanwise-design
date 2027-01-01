@@ -16,7 +16,7 @@ export function People({ app }) {
   return (
     <Handed>
       <PeopleList
-        title={<h1 className="headline text-3xl max-md:sr-only">{t("People", "Người dùng")}</h1>}
+        title={<h1 className="headline text-3xl max-md:sr-only">{t("People", "Nhân viên")}</h1>}
         people={people.map((p) => ({ ...p, id: p.email, you: p.email === USER.email }))}
         roles={(ROLES[app.id] ?? ROLES.other).map(([id, label, may]) => ({ id, label: x(label), may: x(may) }))}
         onInvite={({ email, role }) => setPeople((all) => [...without(all, email), { email, role, waiting: true }])}

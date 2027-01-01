@@ -60,6 +60,7 @@
   "FileUpload": "A drop zone with a browse button and the list of chosen files. `dropzone=\"row\"` puts it on one line, for a form; `dropzone={false}` leaves the button and the list, for narrow places.",
   "TabsRow": "Takes the place of `TabsList` where the tabs may not fit, on a phone or in a narrow pane: one row that scrolls, never two rows.",
   "BottomNav": "The three to five sections of an app: a bar at the bottom of a phone, and with `row` an underlined row on wider screens. This picture shows the row at desktop width.",
+  "BottomNavMenu": "The last entry of a phone's `BottomNav`, its `menu`: a sheet with the other pages, the person, language and sign out. The phone then has one menu, so `AppHeader` takes no `items`.",
   "NoticeBar": "One line under the header for a state the whole app is in. `OfflineBar` shows itself while the connection is gone. Keep it to one sentence, and say what happens to the work.",
   "SaveBar": "Shown only while a form has unsaved changes, with Undo and Save. It is the last child of its form. `error` says above the buttons why a save was refused.",
   "SetupChecklist": "Getting started in three or four steps. The next step is tinted and has the only primary button.",

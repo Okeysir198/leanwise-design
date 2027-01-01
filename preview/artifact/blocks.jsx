@@ -29,6 +29,8 @@ mount(<FileUpload value={FILES} onValueChange={() => {}} multiple progress={[64]
 //@ BottomNav | Blocks | 100 | 800
 const S = [{ title: "Customers", href: "#customers", icon: UsersIcon, current: true }, { title: "Ask", href: "#ask", icon: MessageSquareIcon }, { title: "Sources", href: "#sources", icon: DatabaseIcon }, { title: "Settings", href: "#settings", icon: SettingsIcon }];
 mount(<BottomNav row aria-label="Sections" items={S} />);
+//@ BottomNavMenu | Blocks | 160
+mount(<BottomNav row aria-label="Sections" items={S.slice(0, 3)} menu={<BottomNavMenu items={[{ title: "People", href: "#people", icon: UsersIcon }, { title: "Settings", href: "#settings", icon: SettingsIcon }]} account={<UserLabel user={{ name: "Lan Nguyen", initials: "LN", email: "lan@example.com" }} />} />} />);
 //@ NoticeBar | Blocks | 160
 mount(<div className="flex flex-col gap-3"><NoticeBar>No connection. Your work is kept on this device.</NoticeBar><NoticeBar tone="info" action={<a href="#sync" className="underline underline-offset-4">Send now</a>}>3 records wait to be sent</NoticeBar><NoticeBar tone="destructive">This account closes on 31 January</NoticeBar></div>);
 //@ TabsRow | Blocks | 150

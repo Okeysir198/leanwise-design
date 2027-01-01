@@ -4,6 +4,7 @@ import { ArrowUpIcon, CameraIcon, CheckIcon, ChevronRightIcon, EyeIcon, FunnelIc
 import { AppHeader, AppHeaderRow } from "@/blocks/app-header"
 import { AppShell } from "@/blocks/app-shell"
 import { BottomNav } from "@/blocks/bottom-nav"
+import { BottomNavMenu } from "@/blocks/bottom-nav-menu"
 import { HexMark } from "@/blocks/hex-board"
 import { InfoCard } from "@/blocks/info-card"
 import { FeatureCard, HexGauge, Meter, StatCard, StatChange } from "@/blocks/stat-card"
@@ -79,22 +80,43 @@ const titleOf = (app, page, t, x) =>
   : page === "cards" ? t("Cards", "Thẻ")
   : x(app.pages.find((p) => p.id === page).title)
 
-function PhoneHeader({ app, page }) {
+/* The phone's one menu: in the bottom bar where the app has one, else in the header. */
+function usePhoneMenu(app, page, pages) {
   const { s, send, t, x } = useMock()
+  return {
+    account: <a href="#account" className="hover:bg-sidebar-accent/45 flex min-h-13 items-center gap-3 rounded-lg px-3"><UserLabel user={USER} detail={companyOf(s).name} /><ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-4" /></a>,
+    items: pages.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, badge: s.company ? undefined : p.badge, current: p.id === page })),
+    open: s.screen === "menu",
+    onOpenChange: (open) => send(open ? { screen: "menu" } : { screen: "home", from: "menu" }),
+    footer: (
+      <AppHeaderRow className="gap-1">
+        <Button variant="ghost" className="-ml-3 min-h-11 px-3 text-base font-normal" onClick={() => send({ screen: "signin" })}><LogOutIcon className="size-4" />{t("Sign out", "Đăng xuất")}</Button>
+        <span className="ml-auto flex items-center"><Language /><Theme /></span>
+      </AppHeaderRow>
+    ),
+  }
+}
+
+function PhoneHeader({ app, page, bar }) {
+  const { s, send, t, x } = useMock()
+  const menu = usePhoneMenu(app, page, app.pages)
   return (
     <AppHeader
       brand={<Brand name={app.name} />} {...place(app, page, t, x)}
       action={rowOf(app, page) ? null : <Button size="sm" className={`${CTA} min-h-9 px-2.5`} onClick={() => send({ page: "action", screen: "home" })}><app.action.icon data-icon="inline-start" className="max-[23rem]:hidden" />{x(app.action.label)}</Button>}
-      account={<a href="#account" className="hover:bg-sidebar-accent/45 flex min-h-13 items-center gap-3 rounded-lg px-3"><UserLabel user={USER} detail={companyOf(s).name} /><ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-4" /></a>}
-      items={app.pages.map((p) => ({ title: x(p.title), href: `#${p.id}`, icon: p.icon, badge: s.company ? undefined : p.badge, current: p.id === page }))}
-      navLabel={t("Main", "Chính")} closeKey={`${s.app}/${page}`} open={s.screen === "menu"}
-      onOpenChange={(open) => { if (!open) send({ screen: "home", from: "menu" }) }}
-      footer={
-        <AppHeaderRow className="gap-1">
-          <Button variant="ghost" className="-ml-3 min-h-11 px-3 text-base font-normal" onClick={() => send({ screen: "signin" })}><LogOutIcon className="size-4" />{t("Sign out", "Đăng xuất")}</Button>
-          <span className="ml-auto flex items-center"><Language /><Theme /></span>
-        </AppHeaderRow>
-      }
+      {...(bar ? null : { ...menu, onOpenChange: (open) => { if (!open) menu.onOpenChange(false) } })}
+      navLabel={t("Main", "Chính")} closeKey={`${s.app}/${page}`}
+    />
+  )
+}
+
+function PhoneBar({ app, page, tabs }) {
+  const { t, x } = useMock()
+  const menu = usePhoneMenu(app, page, app.pages.filter((p) => !tabs.includes(p)))
+  return (
+    <BottomNav
+      aria-label={t("Daily pages", "Trang dùng hằng ngày")} items={tabs.map((p) => ({ title: x(p.short ?? p.title), href: `#${p.id}`, icon: p.icon, current: p.id === page }))}
+      menu={<BottomNavMenu {...menu} closeLabel={t("Close", "Đóng")} navLabel={t("More pages", "Trang khác")} />}
     />
   )
 }
@@ -353,16 +375,16 @@ export function Frame() {
   const app = { ...APPS[s.app], id: s.app }
   const asked = s.page ?? (["reports", "people", "settings", "buttons", "cards"].includes(s.screen) ? s.screen : null)
   const page = asked && (rowOf(app, asked) || asked === "action" || ["buttons", "cards"].includes(asked) || asked === "account" || app.pages.some((p) => p.id === asked)) ? asked : app.pages[0].id
-  const tabs = s.tabs ? app.pages.filter((p) => p.tab) : []
+  const tabs = s.tabs ? app.pages.filter((p) => p.tab).slice(0, 4) : []
   const offline = t("No connection. Your work is kept on this device.", "Mất kết nối. Dữ liệu vẫn lưu trên máy này.")
   if (phone) {
     return (
       <>
-        <PhoneHeader app={app} page={page} />
+        <PhoneHeader app={app} page={page} bar={tabs.length > 0} />
         <OfflineBar>{offline}</OfflineBar>
         <main className={`flex min-h-[calc(100svh-3.5rem-1px)] flex-col gap-3 px-4 pt-4 ${tabs.length ? "pb-[calc(var(--bottom-nav-h)+0.75rem)]" : "pb-4"}`}><Content app={app} page={page} /></main>
         {tabs.length ? (
-          <BottomNav aria-label={t("Daily pages", "Trang dùng hằng ngày")} items={tabs.map((p) => ({ title: x(p.short ?? p.title), href: `#${p.id}`, icon: p.icon, current: p.id === page }))} />
+          <PhoneBar app={app} page={page} tabs={tabs} />
         ) : null}
       </>
     )

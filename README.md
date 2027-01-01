@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.5.0
+npm i github:Okeysir198/leanwise-design#v9.6.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.5.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.6.0/r/{name}.json"
   }
 }
 ```
@@ -163,6 +163,8 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
 - **Amber is rationed.** It is the one high-energy action: once per file by default, or, where an
   app gives it one meaning (say, "Book a demo"), only in the files that render that action.
   Everything else is the default (cyan) button or quieter. `lw-token-lint` enforces either form.
+- **One name for one thing, in every app.** The brand is written `LeanWise` (`LeanWise Chat`). The page with a company's people is
+  "Nhân viên" (People).
 - **Few words, one strong thing.** People come to a screen to do something, not to read it.
   - One thing leads: a number, a chart or the work that waits, large (`work-panel`, `hex-board`, `stat-card`). The rest is quieter.
   - At rest a screen explains nothing. No sentence under a title that repeats the title; how something works stands
@@ -376,6 +378,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `section-nav` | In-page section navigation: a thin rail, the current section marked by a brand segment |
 | `tabs-row` | `TabsRow` in place of `TabsList`: where the tabs do not fit, one row that scrolls, the chosen tab in view, an edge with more behind it faded |
 | `bottom-nav` | An app's three to five sections: a bar at the bottom of a phone, an underlined row (`row`) or nothing from `md` up |
+| `bottom-nav-menu` | `BottomNavMenu`, the last entry of a phone's `bottom-nav` (`menu`): a sheet with the other pages, the person, language and sign out |
 | `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it; a line under the field while Caps Lock is on (`capsLabel`), so its parent is a `Field` or a `flex flex-col gap-*` |
 | `notice-bar` | One line under the header for a state the whole app is in: `NoticeBar` with `tone` and `action`, `OfflineBar` while the connection is gone, `useOnline`; pass it to `app-shell` as `notice` |
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes; `error` says why a save was refused |
@@ -401,6 +404,9 @@ the marketing header). Mark the item whose section is on screen `current`; a `#h
 `aria-current="location"`.
 
 ### Sign-in
+
+- **Every app shows the form beside the brand panel** (`aside`: the name or logo first, then one sentence and a `HexBoard`), a low
+  teal band on a phone. `corner` holds `LanguageToggle`, then `ThemeToggle`. A lone card is for the steps after it, such as an invitation.
 
 ```tsx
 import google from "@leanwise/design/assets/providers/google.svg"
@@ -469,6 +475,14 @@ import google from "@leanwise/design/assets/providers/google.svg"
   place in the markup does not matter, as long as no ancestor has a transform. While it is on the page
   `theme.css` sets `--bottom-nav-h` below 48rem; give the page content
   `max-md:pb-(--bottom-nav-h)` so its end is not under the bar.
+- **One menu on a phone, and it is in the bar.** The four most used pages stand in `items`; the last entry is
+  `menu={<BottomNavMenu items={…} account={…} footer={…} />}` with every other page, the person, language, dark mode and
+  sign out (`closeKey` is the path). Where the bar is a `row` on wider screens the entry stays at its end; where an
+  `app-shell` takes over it goes with the bar. The `AppHeader` above then takes no `items`, `account` or `footer` and shows no menu button. The entry says "Menu", in Vietnamese too.
+
+  ```tsx
+  <BottomNav items={daily} menu={<BottomNavMenu items={rest} account={<UserLabel user={user} />} footer={<AppHeaderRow>…</AppHeaderRow>} />} />
+  ```
 - **`SaveBar` is the form's last child.** Save submits the form, as Enter in a field does. It sits on the
   bottom nav on a phone, 1rem above the bottom elsewhere. A stock `Card` around the form is fine; any other
   `overflow-hidden` ancestor keeps it from sticking (use `overflow-clip`).

@@ -161,6 +161,18 @@ test("app-header: the menu is a native <details> with every page, the current on
   assert.match(html, /<header[^>]*class="[^"]*not-has-\[:focus-visible,details\[open\]\]:data-away:-translate-y-full/, "the bar must not step aside with its menu open");
 });
 
+test("a phone has one menu: in the bottom nav, and then none in the header", async () => {
+  const bare = await renderBlock("registry/blocks/app-header.tsx", "AppHeader", { brand: "B", title: "People" });
+  assert.ok(!bare.includes("<details"), "a header without items keeps a menu button");
+  const at = (current) => renderTree("registry/blocks/bottom-nav-menu.tsx", (M) => createElement(M.BottomNavMenu, { items: [{ title: "People", href: "/people", current }] }));
+  assert.match(await at(true), /<button[^>]*aria-current="true"[^>]*>/);
+  assert.ok(!(await at(false)).includes("aria-current"), "the entry is marked though none of its pages is open");
+  const nav = await renderBlock("registry/blocks/bottom-nav.tsx", "BottomNav", { items: [{ title: "Home", href: "/", icon: "svg" }], menu: "MENU" });
+  assert.match(nav, /<li class="[^"]*md:hidden[^"]*">MENU<\/li><\/ul>/, "the menu is not the last entry, or shows on a wide screen");
+  const row = await renderBlock("registry/blocks/bottom-nav.tsx", "BottomNav", { row: true, items: [], menu: "MENU" });
+  assert.ok(!/<li class="[^"]*md:hidden[^"]*">MENU/.test(row), "the row of a wide screen loses the only menu");
+});
+
 test("app-header: the bar stays away when Safari springs back at the foot, and returns on a move up", async () => {
   let stepAside;
   await renderTree("registry/blocks/app-header.tsx", (M) => { stepAside = M.stepAside; return null; });
