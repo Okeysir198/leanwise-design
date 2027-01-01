@@ -188,7 +188,7 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
 
   Not at the right, on purpose: the full-width buttons of sign-in and of a phone; the centred button of a page that is empty or failed
   (`state-view`, `Empty`); the one button under the sentence of a `work-panel` and on marketing pages; a chat's send button and suggestions;
-  a way back; a field's own button; a picker; a palette of tools.
+  a way back; a button beside its field (`Search`); a picker; a palette of tools.
 - **A destructive button stands apart.** In a form or a page's button row, `Delete` or `Reject` goes to the far left
   (`className="mr-auto"`), never next to the primary. In a dialog that asks "Delete this?" it is the answer, so it
   takes the primary's place at the right, after `Cancel`. In a table row it comes last; on an `info-card`, see below.
@@ -756,10 +756,12 @@ Find the buttons that start at the left of their place:
 npx lw-action-lint [--allow 0] src
 ```
 
-It reads the `.tsx` and `.jsx` files with the app's own `typescript` and lists each `Button` in a form, card, cell or row that nothing sets right,
-centred or full width. `--allow` is a number that only goes down, as above. One that stands at the left on purpose keeps the comment
-`lw-actions: ok` with the reason, on its line or the line above it. A row inside a component of your own that it cannot see
-through (`<Toolbar>`), a plain `<button>` and the order of the buttons are not judged: look at the page.
+It reads the `.tsx` and `.jsx` files with the app's own `typescript` (5 or 6) and lists each `Button` in a form, card, cell or row that nothing
+sets right, centred or full width, and where: on a phone, on a computer, or everywhere. `--allow` is a number that only goes down, as above.
+One that stands at the left on purpose keeps the comment `lw-actions: ok` with the reason, on its line or the line above it.
+
+It leaves alone what it cannot see, so look at the page too: a row inside a component of your own (`<Toolbar>`), class names
+imported from another file, buttons after a search field, a plain `<button>`, and the order of the buttons.
 
 Sweep running pages with scroll strips for focus rings a container cuts:
 

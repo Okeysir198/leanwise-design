@@ -193,7 +193,7 @@ export async function keyChecks(page) {
   need(place.del.left === 0 && place.ok.right === 0, `a button sent to the far left of a CardFooter is not there: ${JSON.stringify(place)}`);
   need(place.own.every((n) => n === 0), `a CardFooter with a layout of its own, or a checkbox before its button, is moved: ${JSON.stringify(place.own)}`);
 
-  /* A row that wraps on a phone keeps its buttons at the right: people, a compact state, a chat notice, the end of an account. */
+  /* A row that wraps on a phone keeps its buttons at the right: people, a compact state, a chat notice, a file to choose, the end of an account. */
   await page.setViewportSize({ width: 320, height: 900 });
   await render(page, `h("div", null,
     h(N.PeopleList, { id: "people", title: "People", roles: [{ id: "a", label: "Admin" }, { id: "m", label: "Member" }], onInvite() {}, onRoleChange() {}, onRemove() {}, onWithdraw() {}, onResend() {},
@@ -201,8 +201,9 @@ export async function keyChecks(page) {
       people: [{ id: "1", name: "Lan", email: "lan@example.com", role: "a", you: true }, { id: "2", name: "Bao", email: "bao@example.com", role: "m" }, { id: "3", email: "dung@example.com", role: "m", waiting: true }, { id: "4", name: "Ha", email: "ha@example.com", role: "a", you: true }] }),
     h(N.StateView, { id: "state", state: "error", compact: true, title: "The list did not load, so nothing is shown here", onRetry() {} }),
     h(N.ChatNotice, { id: "notice", action: h(N.Button, { size: "sm" }, "Again") }, "Not sent."),
+    h(N.FileUpload, { id: "upload", value: [], onValueChange() {}, dropzone: false, hint: "PDF" }),
     h(N.CloseAccount, { id: "close", name: "Acme", onClose() {} }))`);
-  const gaps = await page.evaluate(() => [["#people [data-slot=item]", 3], ["#state", 1], ["#notice", 1], ["#close [data-slot=card-content]", 1]].map(([sel, want]) => {
+  const gaps = await page.evaluate(() => [["#people [data-slot=item]", 3], ["#state", 1], ["#notice", 1], ["#upload > div", 1], ["#close [data-slot=card-content]", 1]].map(([sel, want]) => {
     const rows = [...document.querySelectorAll(sel)].map((el) => {
       const right = Math.max(...[...el.querySelectorAll("button, select")].map((b) => b.getBoundingClientRect().right)), s = getComputedStyle(el);
       return Math.round(el.getBoundingClientRect().right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth) - right);

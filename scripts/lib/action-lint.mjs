@@ -9,21 +9,38 @@ import { walk } from "./word-lint.mjs";
 
 const OK = /lw-actions: ok/;
 
-/* Stock parts that fill their place and stack or hold what is in them, as their own classes would say. */
-const STACK = "flex flex-col", BLOCK = "";
+/* Stock parts that fill their place, as their own classes lay out what is in them. */
+const STACK = "flex flex-col";
 const PARTS = {
-  Card: STACK, FieldGroup: STACK, FieldSet: STACK, DialogContent: "grid", AlertDialogContent: "grid", SheetContent: STACK,
-  CardContent: BLOCK, TabsContent: BLOCK, AccordionContent: BLOCK, CollapsibleContent: BLOCK, AlertDescription: BLOCK, TableCell: BLOCK,
-  /* The theme sets a footer's own buttons right; a row inside it is the app's. */
-  CardFooter: "flex", SheetFooter: STACK,
+  Card: STACK, FieldGroup: STACK, FieldSet: STACK, SheetContent: STACK, SheetFooter: STACK, DialogContent: "grid", AlertDialogContent: "grid", CardFooter: "flex",
+  CardContent: "", TabsContent: "", AccordionContent: "", CollapsibleContent: "", AlertDescription: "", TableCell: "",
 };
+const BOXES = new Set(["div", "section", "article", "main", "form", "fieldset", "footer", "li", "td", "p", "ul", "ol"]);
 /* They add no box, or hand theirs to their child. */
-const THROUGH = /^(Fragment|React\.Fragment|Suspense|React\.Suspense|Tooltip|TooltipProvider|TooltipTrigger|DialogTrigger|AlertDialogTrigger|SheetTrigger|DialogClose|SheetClose|Dialog|AlertDialog|Sheet|Form)$/;
-const FILLS = new Set(["div", "section", "article", "main", "form", "fieldset", "footer", "li", "td", "p", "ul", "ol"]);
+const NO_BOX = /^(Fragment|React\.Fragment|Suspense|React\.Suspense|Form|Tooltip|TooltipProvider|(Alert)?Dialog|Sheet|(Tooltip|Dialog|AlertDialog|Sheet)Trigger|(Dialog|Sheet)Close)$/;
 
-const RIGHT = /^(m[ls]-auto|mx-auto|self-(end|center)|justify-self-(end|center)|float-(right|end)|absolute|fixed|sticky|w-full|flex-1|grow|flex-grow|basis-full|hidden|contents|sr-only)$/;
-const PLACES = /^(justify-(end|center|between|around|evenly)|text-(right|end|center)|place-(items|content)-(end|center)|justify-items-(end|center)|flex-row-reverse)$/;
-const bare = (c) => c.replace(/^(?:[^[\]:]|\[[^\]]*\])*:/, "").replace(/^!|!$/g, "");
+/* The classes that decide a place, by what they set: within a group the widest breakpoint that applies wins. */
+const GROUPS = [/^(flex|inline-flex|grid|inline-grid|block|inline-block|inline|hidden|contents)$/, /^flex-(row|col)/, /^grid-cols-/, /^justify-(start|end|center|between|around|evenly|normal|stretch)$/,
+  /^justify-items-/, /^justify-self-/, /^items-/, /^self-/, /^place-items-/, /^text-(left|right|center|start|end|justify)$/, /^w-/, /^(flex-(1|auto|none|initial)|grow(-0)?)$/, /^m[lsx]-/, /^m[re]-/, /^(absolute|fixed|static|relative|sticky)$/];
+const WIDTHS = ["sm", "md", "lg", "xl", "2xl"];
+/* `classes` as they stand on a phone or on a computer. Two in one group at one width come from a condition: both stay. */
+function at(classes, phone, stock = "") {
+  const best = new Map();
+  for (const [text, base] of [[stock, -1], [classes, 0]]) for (const c of text.split(/\s+/).filter(Boolean)) {
+    const parts = c.split(/:(?![^[]*\])/), name = parts.pop().replace(/^!|!$/g, "");
+    let rank = base;
+    for (const v of parts) {
+      const width = v.replace(/^@/, "").replace(/\/.*$/, ""), up = /^min-\[/.test(width) ? 3 : WIDTHS.indexOf(width) + 1;
+      rank = up ? (phone ? NaN : Math.max(rank, up)) : width.startsWith("max-") ? (phone ? 9 : NaN) : NaN;
+    }
+    if (Number.isNaN(rank)) continue;
+    const group = GROUPS.findIndex((g) => g.test(name)), key = group < 0 ? name : group, had = best.get(key);
+    if (!had || rank > had.rank) best.set(key, { rank, names: [name] });
+    else if (rank === had.rank) had.names.push(name);
+  }
+  const all = new Set([...best.values()].flatMap((b) => b.names));
+  return (...names) => names.some((n) => all.has(n));
+}
 
 /* The app's TypeScript: looked for from the first path, then from where the command runs. */
 function typescript(path) {
@@ -36,87 +53,119 @@ function typescript(path) {
   return null;
 }
 
-/* The buttons of one file: { line, name, left }. */
+/* The buttons of one file: { line, name, left }, `left` being "" or where: "on a phone", "on a computer", "everywhere". */
 export function actionsIn(ts, src, file = "a.tsx") {
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true);
   const isTag = (n) => ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n);
   const open = (n) => (ts.isJsxElement(n) ? n.openingElement : n);
   const tag = (n) => (ts.isJsxFragment(n) ? "Fragment" : open(n).tagName.getText(sf));
   const attr = (n, name) => (ts.isJsxFragment(n) ? undefined : open(n).attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText(sf) === name));
+  /* The file's own `const ROW = "flex gap-2"`. */
+  const words = new Map();
+  for (const st of sf.statements) if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) if (d.initializer && ts.isStringLiteralLike(d.initializer)) words.set(d.name.getText(sf), d.initializer.text);
   /* Every string in an attribute: `cn("a", on && "b")` may be both. */
-  const strings = (a) => {
-    const out = [];
-    const read = (n) => { if (ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) out.push(n.text); else ts.forEachChild(n, read); };
+  const strings = (n, name) => {
+    const out = [], a = attr(n, name);
+    const read = (x) => { if (ts.isStringLiteralLike(x) || ts.isTemplateHead(x) || ts.isTemplateMiddle(x) || ts.isTemplateTail(x)) out.push(x.text); else if (ts.isIdentifier(x) && words.has(x.text)) out.push(words.get(x.text)); else ts.forEachChild(x, read); };
     if (a?.initializer) read(a.initializer);
-    return out.join(" ");
+    return out;
   };
-  const classes = (n) => strings(attr(n, "className")).split(/\s+/).filter(Boolean).map(bare);
-  /* The element a node stands in. `out` when that cannot be known: a prop, a variable, the end of a component. */
+  const classes = (n) => strings(n, "className").join(" ");
+  /* `className={row}` or `cn(ROW, "mt-2")` with a name from elsewhere: what it sets is not known here. */
+  const isVague = (n) => {
+    const e = attr(n, "className")?.initializer?.expression, parts = !e ? [] : ts.isCallExpression(e) ? e.arguments : [e];
+    return parts.some((x) => (ts.isIdentifier(x) && x.text !== "className" && !words.has(x.text)) || ts.isPropertyAccessExpression(x) || (ts.isCallExpression(x)) || ts.isElementAccessExpression(x));
+  };
+  /* The element a node stands in; none when that cannot be known: a prop, a variable, the end of a component, or a
+     list made from data, which is a choice (chips, suggestions) and not an action row. */
   const parent = (n) => {
-    let chosen = false;
     for (let p = n.parent; p; p = p.parent) {
-      if (isTag(p) || ts.isJsxFragment(p)) return { el: p, chosen };
-      if (ts.isJsxAttribute(p) || ts.isReturnStatement(p) || ts.isVariableDeclaration(p) || ts.isPropertyAssignment(p) || ts.isSourceFile(p)) return { chosen };
-      /* A list of buttons made from data is a choice (chips, suggestions), not an action row. */
-      if (ts.isArrowFunction(p) || ts.isFunctionExpression(p)) chosen = true;
+      if (isTag(p) || ts.isJsxFragment(p)) return p;
+      if (ts.isJsxAttribute(p) || ts.isReturnStatement(p) || ts.isVariableDeclaration(p) || ts.isPropertyAssignment(p) || ts.isArrowFunction(p) || ts.isFunctionExpression(p)) return;
     }
-    return { chosen };
   };
-  const inside = (n) => (ts.isJsxElement(n) || ts.isJsxFragment(n) ? n.children.filter((c) => !(ts.isJsxText(c) && c.containsOnlyTriviaWhiteSpaces) && !(ts.isJsxExpression(c) && !c.expression)) : []);
+  const isSpace = (c) => (ts.isJsxText(c) ? c.containsOnlyTriviaWhiteSpaces : ts.isJsxExpression(c) && (!c.expression || (ts.isStringLiteralLike(c.expression) && !c.expression.text.trim())));
+  const inside = (n) => (isTag(n) && !ts.isJsxElement(n) ? [] : n.children.filter((c) => !isSpace(c)));
   /* The elements in a child: itself, or those in its expression. */
-  const tags = (c) => { const out = []; const read = (n) => { if (isTag(n)) out.push(n); else ts.forEachChild(n, read); }; read(c); return out; };
-  const isButton = (n) => isTag(n) && tag(n) === "Button";
-  const isAction = (c) => { const all = tags(c); return all.length > 0 && all.every((t) => isButton(t) || (THROUGH.test(tag(t)) && inside(t).flatMap(tags).some(isButton))); };
+  const tags = (c) => { const out = []; const read = (n) => { if (isTag(n) || ts.isJsxFragment(n)) out.push(n); else ts.forEachChild(n, read); }; read(c); return out; };
+  const isButton = (n) => tag(n) === "Button";
+  const isAction = (c) => {
+    const all = tags(c);
+    return all.length > 0 && all.every((t) => isButton(t) || (NO_BOX.test(tag(t)) && inside(t).some(isAction)));
+  };
+  /* Shown only sometimes: a spinner, a message. */
+  const isMaybe = (c) => ts.isJsxExpression(c) && (ts.isBinaryExpression(c.expression) || (ts.isConditionalExpression(c.expression) && [c.expression.whenTrue, c.expression.whenFalse].some((e) => e.kind === ts.SyntaxKind.NullKeyword)));
 
-  /* A button that is no action of its own: a picker, a small icon, a way back, a link in a text. */
+  /* A button that is no action of its own: a picker, a switch, a small icon, a way back, a link in a text; and a refusal at the far left. */
   const exempt = (b) => {
-    const cls = classes(b), size = strings(attr(b, "size")), variant = strings(attr(b, "variant"));
-    return attr(b, "role") || /icon/.test(size) || /\blink\b/.test(variant) || cls.some((c) => c === "justify-start" || c === "justify-between" || /^-m[lsx]-/.test(c))
-      || /\b(Arrow|Chevron)Left(Icon)?\b/.test(b.getText(sf)) || (/destructive/.test(variant + cls.join(" ")) && cls.includes("mr-auto"));
+    const all = (name, re) => { const s = strings(b, name); return s.length > 0 && s.every((v) => re.test(v)); };
+    const own = classes(b), text = b.getText(sf);
+    return attr(b, "role") || attr(b, "aria-pressed") || all("size", /icon/) || all("variant", /^link$/) || /(^|\s)(justify-(start|between)|-m[lsx]-\S+)(\s|$)/.test(own) || /\b(Arrow|Chevron)Left(Icon)?\b/.test(text)
+      || (/\bmr-auto\b/.test(own) && /destructive|Trash|<X(Icon)?\b|delete|remove|reject|discard/i.test(text));
   };
 
-  function left(b) {
-    if (classes(b).some((c) => c === "self-start" || c === "mr-auto")) return true;
-    let at = b;
+  const look = (n, phone) => at(classes(n), phone, PARTS[tag(n)] ?? (tag(n) === "Field" ? (strings(n, "orientation").includes("horizontal") ? "flex" : STACK) : ""));
+  const isRow = (is) => (is("flex", "inline-flex") || (!is("grid", "inline-grid") && is("justify-end", "justify-between", "justify-center"))) && (!is("flex-col", "flex-col-reverse") || is("flex-row", "flex-row-reverse"));
+
+  function left(b, phone) {
+    /* `box` holds the button at its left edge; `from` is `box`, or what stands around it without a box of its own. */
+    let box = b, from = b, earlier = [];
     for (;;) {
-      if (classes(at).some((c) => RIGHT.test(c))) return false;
-      const { el, chosen } = parent(at);
-      if (chosen || !el) return false;
-      const name = tag(el);
-      if (THROUGH.test(name)) { at = el; continue; }
-      if (!(name in PARTS) && !FILLS.has(name) && name !== "Field") return false;
-      const own = classes(el), cls = [...(PARTS[name] ?? (name === "Field" ? (/horizontal/.test(strings(attr(el, "orientation"))) ? "flex" : STACK) : "")).split(" "), ...own];
-      if (own.some((c) => PLACES.test(c))) return false;
-      const has = (c) => cls.includes(c);
-      /* `className={look}` says nothing here. */
-      if (attr(el, "className") && !own.length) return false;
-      const kids = inside(el), here = kids.findIndex((k) => k.pos <= at.pos && k.end >= at.end);
-      const before = kids.slice(0, here);
-      if (name === "CardFooter" && at === b) return false;
-      if (has("flex") || has("inline-flex")) {
-        if (has("flex-col") && !has("flex-row")) {
-          if (own.some((c) => c === "items-end" || c === "items-center")) return false;
-          /* Stretched, a button is as wide as its place. */
-          return at !== b || own.includes("items-start");
-        }
+      const is = look(box, phone), el = parent(from);
+      /* In a place that is not known, only a button sent to the left by name. */
+      const sent = box === b && is("self-start", "justify-self-start");
+      if (is("hidden", "contents", "sr-only", "absolute", "fixed", "float-right", "float-end", "ml-auto", "ms-auto", "mx-auto")) return false;
+      if (!el) return sent;
+      if (box === b && is("w-full", "basis-full", "flex-1", "grow", "flex-auto")) return false;
+      const name = tag(el), kids = inside(el), before = [...kids.slice(0, kids.findIndex((k) => k.pos <= from.pos && k.end >= from.end)), ...earlier];
+      if (NO_BOX.test(name)) { from = el; earlier = before; continue; }
+      if (box === b && name.endsWith("Footer") && is("mr-auto", "me-auto")) return true;
+      if (!(name in PARTS) && !BOXES.has(name) && name !== "Field") return sent;
+      if (isVague(el)) return sent && !isRow(look(el, phone));
+      const up = look(el, phone), sure = before.filter((k) => !isMaybe(k) || isAction(k));
+      const outer = parent(el), fills = !outer || NO_BOX.test(tag(outer)) || !isRow(look(outer, phone)) || up("w-full", "flex-1", "grow", "flex-auto", "basis-full");
+      let found = fills;
+
+      if (isRow(up)) {
+        if (is("mr-auto", "me-auto")) return true;
+        const packed = up("justify-end") || up("justify-start", "justify-normal") || !up("justify-center", "justify-between", "justify-around", "justify-evenly");
+        if (!packed && !(up("justify-between") && kids.length === 1)) return false;
+        if (packed && (up("flex-row-reverse") ? !up("justify-end") : up("justify-end"))) return false;
         /* Beside a field or a title a button belongs to it; a `Delete` at the far left pushes the others right. */
-        if (!before.every((k) => isAction(k) && !tags(k).some((t) => classes(t).includes("mr-auto")))) return false;
-        if (name === "CardFooter") return true;
-        at = el;
-        continue;
+        if (sure.some((k) => !isAction(k) || tags(k).some((t) => /\bmr-auto\b/.test(classes(t))))) return false;
+        if (name === "CardFooter") {
+          /* The theme sets a footer's own buttons right, unless the footer has a layout of its own. */
+          return box !== b || /justify-|flex-col|grid|reverse/.test(classes(el));
+        }
+        found = false;
+      } else if (up("flex", "inline-flex")) {
+        if (up("items-end", "items-center") ? !is("self-start") : is("self-end", "self-center")) return false;
+        /* Stretched, a button is as wide as its place. */
+        if (box === b && !is("self-start", "mr-auto", "me-auto") && !up("items-start")) return false;
+      } else if (up("grid", "inline-grid")) {
+        if (up("place-items-center", "place-items-end") || (up("justify-items-end", "justify-items-center") ? !is("justify-self-start") : is("justify-self-end", "justify-self-center"))) return false;
+        const start = is("justify-self-start", "mr-auto", "me-auto") || up("justify-items-start", "place-items-start");
+        if (!start && (box === b || (/(^|[\s:])grid-cols-(?!1\b)/.test(classes(el)) && !is("col-span-full")))) return false;
+      } else {
+        const inline = box === b || is("inline-flex", "inline-block", "inline-grid", "inline");
+        if (inline && up("text-right", "text-end", "text-center")) return false;
+        if (name === "td" || name === "TableCell") return kids.every(isAction) || (box !== b && kids.length === 1);
+        /* Words before the button, on its line. */
+        if (inline && before.some((k) => !tags(k).length)) return false;
+        found &&= sure.some((k) => !isAction(k)) || name in PARTS || name === "form";
       }
-      if (has("grid")) return !own.some((c) => /^grid-cols-/.test(c)) && at !== b;
-      if (name === "td" || name === "TableCell") return kids.every(isAction);
-      /* A block: words before the button on its line, or the button below what came before. */
-      if (before.some((k) => ts.isJsxText(k))) return false;
-      if (before.some((k) => !isAction(k)) || name in PARTS || name === "form") return true;
-      at = el;
+      if (found) return true;
+      box = from = el;
+      earlier = [];
     }
   }
 
   const found = [];
   const visit = (n) => {
-    if (isButton(n) && !exempt(n)) found.push({ line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1, name: n.getText(sf).replace(/\s+/g, " "), left: left(n) });
+    if (isTag(n) && isButton(n) && !exempt(n)) {
+      const phone = left(n, true), computer = left(n, false);
+      found.push({ line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1, name: n.getText(sf).replace(/\s+/g, " "), left: phone && computer ? "everywhere" : phone ? "on a phone" : computer ? "on a computer" : "" });
+    }
     ts.forEachChild(n, visit);
   };
   visit(sf);
@@ -134,7 +183,7 @@ export function actionLint(ts, paths, { cwd = process.cwd() } = {}) {
     const lines = src.split("\n");
     for (const { line, name, left } of actionsIn(ts, src, file)) {
       actions++;
-      if (left && ![line, line - 1].some((l) => OK.test(lines[l - 1] ?? ""))) wrong.push({ file: relative(cwd, file), line, name });
+      if (left && ![line, line - 1].some((l) => OK.test(lines[l - 1] ?? ""))) wrong.push({ file: relative(cwd, file), line, name, left });
     }
   }
   return { wrong, actions };
@@ -155,7 +204,7 @@ export function runActionLint(argv) {
   if (!ts) { console.error("lw-action-lint: needs the `typescript` package (5 or 6) in the app"); return 2; }
   const { wrong, actions } = actionLint(ts, paths);
   if (!actions) { console.error("lw-action-lint: no <Button> found; name the folder that holds the app's pages"); return 1; }
-  for (const { file, line, name } of wrong) console.log(`${file}:${line}  ${name.length > 110 ? `${name.slice(0, 110)}…` : name}`);
+  for (const { file, line, name, left } of wrong) console.log(`${file}:${line}  ${left}  ${name.length > 110 ? `${name.slice(0, 110)}…` : name}`);
   console.log(`action lint: ${wrong.length} of ${actions} buttons start at the left${allow ? ` (allowed: ${allow}${wrong.length < allow ? `; set --allow ${wrong.length}` : ""})` : ""}.`);
   return wrong.length > allow ? 1 : 0;
 }

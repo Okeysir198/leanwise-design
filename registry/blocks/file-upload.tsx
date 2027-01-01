@@ -130,8 +130,8 @@ function FileUpload({
         </Empty>
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {browse}
           {hint != null && <p className="text-sm text-muted-foreground">{hint}</p>}
+          <div className="ml-auto">{browse}</div>
         </div>
       )}
       {/* Beside both layouts, so a change of `dropzone` keeps an open file dialog's input. */}
