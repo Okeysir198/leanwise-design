@@ -5,7 +5,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { report } from "./lib/report.mjs";
 import { openBrowser } from "./lib/browser.mjs";
@@ -345,7 +344,7 @@ async function pack() {
     const app = path.join(tmp, "app");
     fs.mkdirSync(app);
     fs.writeFileSync(path.join(app, "package.json"), '{"name":"lw-pack-probe","private":true,"type":"module"}');
-    execFileSync("npm", ["install", "--no-audit", "--no-fund", "--legacy-peer-deps", "--offline", tgz], { cwd: app, stdio: "pipe" });
+    execFileSync("npm", ["install", "--no-audit", "--no-fund", "--legacy-peer-deps", "--prefer-offline", tgz], { cwd: app, stdio: "pipe" });
     const pkgDir = path.join(app, "node_modules/@leanwise/design");
     const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
 
@@ -396,8 +395,6 @@ async function pack() {
     need(wordLint() === 1 && wordLint("--allow", "1") === 0, "lw-word-lint from the tarball passed a text of 13 words, or failed an allowed one");
     const actionLint = (...more) => { try { execFileSync(path.join(app, "node_modules/.bin/lw-action-lint"), ["src/e.tsx", ...more], { cwd: app, stdio: "pipe" }); return 0; } catch (e) { return e.status; } };
     fs.writeFileSync(path.join(app, "src/e.tsx"), 'export const E = () => <form><p /><div className="flex gap-2"><Button>Save</Button></div></form>;\n');
-    need(actionLint() === 2, "lw-action-lint from the tarball ran without the app's typescript");
-    fs.symlinkSync(path.dirname(createRequire(import.meta.url).resolve("typescript/package.json")), path.join(app, "node_modules/typescript"));
     need(actionLint() === 1 && actionLint("--allow", "1") === 0, "lw-action-lint from the tarball passed a button at the left, or failed an allowed one");
     /* No browser here: with no arguments it must print usage and exit 2, which proves its
        imports resolve from the tarball. The sweep itself is `check focus`. */

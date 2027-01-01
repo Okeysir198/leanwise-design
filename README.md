@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.4.0
+npm i github:Okeysir198/leanwise-design#v9.4.1
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.4.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.4.1/r/{name}.json"
   }
 }
 ```
@@ -756,7 +756,7 @@ Find the buttons that start at the left of their place:
 npx lw-action-lint [--allow 0] src
 ```
 
-It reads the `.tsx` and `.jsx` files with the app's own `typescript` (5 or 6) and lists each `Button` in a form, card, cell or row that nothing
+It reads the `.tsx` and `.jsx` files with a parser of its own, whatever TypeScript the app has, and lists each `Button` in a form, card, cell or row that nothing
 sets right, centred or full width, and where: on a phone, on a computer, or everywhere. `--allow` is a number that only goes down, as above.
 One that stands at the left on purpose keeps the comment `lw-actions: ok` with the reason, on its line or the line above it.
 
