@@ -1,13 +1,12 @@
 /* The consumer action lint: buttons in an app's source that start at the left of their place.
    It reads the markup with the app's own TypeScript and follows each button up to the element that decides where it
    stands. What it cannot see (an unknown component, a `className` from elsewhere) it leaves alone. */
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative, resolve } from "node:path";
+import { STOCK } from "./lint.mjs";
+import { walk } from "./word-lint.mjs";
 
-const SKIP = /^(node_modules|dist|build|coverage|__tests__|__mocks__|fixtures|mocks|e2e)$|\.(test|spec|stories)\.[jt]sx$/;
-/* shadcn's own files, used unmodified. */
-const STOCK = /(^|[\\/])components[\\/]ui[\\/]/;
 const OK = /lw-actions: ok/;
 
 /* Stock parts that fill their place and stack or hold what is in them, as their own classes would say. */
@@ -37,21 +36,9 @@ function typescript(path) {
   return null;
 }
 
-const walk = (p, out = []) => {
-  if (statSync(p).isFile()) { if (/\.[jt]sx$/.test(p)) out.push(p); return out; }
-  for (const e of readdirSync(p, { withFileTypes: true })) {
-    if (e.name.startsWith(".") || SKIP.test(e.name)) continue;
-    const at = join(p, e.name);
-    if (STOCK.test(`${at}/`)) continue;
-    if (e.isDirectory()) walk(at, out);
-    else if (e.isFile() && /\.[jt]sx$/.test(e.name)) out.push(at);
-  }
-  return out;
-};
-
 /* The buttons of one file: { line, name, left }. */
 export function actionsIn(ts, src, file = "a.tsx") {
-  const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, /x$/.test(file) ? ts.ScriptKind.TSX : undefined);
+  const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true);
   const isTag = (n) => ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n);
   const open = (n) => (ts.isJsxElement(n) ? n.openingElement : n);
   const tag = (n) => (ts.isJsxFragment(n) ? "Fragment" : open(n).tagName.getText(sf));
@@ -141,6 +128,7 @@ export function actionLint(ts, paths, { cwd = process.cwd() } = {}) {
   const wrong = [];
   let actions = 0;
   for (const file of new Set(paths.flatMap((p) => walk(p)))) {
+    if (!/\.[jt]sx$/.test(file) || STOCK.test(file)) continue;
     const src = readFileSync(file, "utf8");
     if (!src.includes("<Button")) continue;
     const lines = src.split("\n");
