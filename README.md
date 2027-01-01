@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.6.0
+npm i github:Okeysir198/leanwise-design#v9.6.1
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.6.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.6.1/r/{name}.json"
   }
 }
 ```
@@ -478,9 +478,12 @@ import google from "@leanwise/design/assets/providers/google.svg"
 - **One menu on a phone, and it is in the bar.** The four most used pages stand in `items`; the last entry is
   `menu={<BottomNavMenu items={…} account={…} footer={…} />}` with every other page, the person, language, dark mode and
   sign out (`closeKey` is the path). Where the bar is a `row` on wider screens the entry stays at its end; where an
-  `app-shell` takes over it goes with the bar. The `AppHeader` above then takes no `items`, `account` or `footer` and shows no menu button. The entry says "Menu", in Vietnamese too.
+  `app-shell` takes over it goes with the bar. The sheet is modal: nothing behind it can be pressed, a toast neither, so
+  "Sign out" stands in a stock `SheetClose asChild` and asks once the menu is closed.
+  The `AppHeader` above then takes no `items`, `account` or `footer` and shows no menu button. The entry says "Menu", in Vietnamese too.
 
   ```tsx
+  /* A page chosen in it closes the menu; a button in `footer` does when it stands in a SheetClose. */
   <BottomNav items={daily} menu={<BottomNavMenu items={rest} account={<UserLabel user={user} />} footer={<AppHeaderRow>…</AppHeaderRow>} />} />
   ```
 - **`SaveBar` is the form's last child.** Save submits the form, as Enter in a field does. It sits on the

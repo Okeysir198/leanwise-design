@@ -47,8 +47,18 @@ function BottomNavMenu({
     onOpenChange?.(to)
   }
   const entry = React.useRef<HTMLSpanElement>(null)
+  /* Closed by going to a page: the focus is the new page's, not the entry's. */
+  const left = React.useRef(false)
+  const leave = () => {
+    left.current = true
+    show(false)
+  }
+  const change = (to: boolean) => {
+    left.current = false
+    show(to)
+  }
   const close = React.useRef(() => {})
-  React.useEffect(() => { close.current = () => { if (open) show(false) } })
+  React.useEffect(() => { close.current = () => { if (open) leave() } })
   /* Where the entry is gone, its sheet goes too. */
   React.useEffect(() => {
     const wide = window.matchMedia("(width >= 48rem)")
@@ -62,7 +72,7 @@ function BottomNavMenu({
     key.current = closeKey
   }, [closeKey])
   return (
-    <Sheet open={open} onOpenChange={show}>
+    <Sheet open={open} onOpenChange={change}>
       <span ref={entry} className="contents">
         <SheetTrigger data-slot="bottom-nav-link" aria-current={items.some((i) => i.current) ? "true" : undefined} className={cn(BOTTOM_NAV_LINK, "w-full")}>
           <MenuIcon aria-hidden="true" className="size-5 shrink-0 md:size-4" />
@@ -72,8 +82,17 @@ function BottomNavMenu({
       {/* Radix skips links when it places the focus and would take the first button, which may sign the person out: the sheet itself takes it. */}
       <SheetContent
         side="bottom" showCloseButton={false} aria-describedby={undefined}
-        onClick={(e) => { if ((e.target as Element).closest("a")) show(false) }}
-        onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus() }}
+        onClickCapture={(e) => {
+          const link = (e.target as Element).closest("a")
+          if (!link) return
+          /* A new tab or the page that is open already: nobody goes anywhere, so the focus returns to the entry. Read before a router
+             changes the address; `current` says nothing here, a section is current on its sub-pages too. */
+          const stays = e.ctrlKey || e.metaKey || e.shiftKey || link.target === "_blank" || link.href === window.location.href
+          if (stays) change(false)
+          else leave()
+        }}
+        onCloseAutoFocus={(e) => { if (left.current) e.preventDefault() }}
+        onOpenAutoFocus={(e) => { left.current = false; e.preventDefault(); (e.currentTarget as HTMLElement).focus() }}
         className="mx-auto max-h-[85svh] max-w-lg gap-2 overflow-y-auto rounded-t-2xl outline-hidden p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-base"
       >
         <SheetTitle className="sr-only">{label}</SheetTitle>

@@ -7,6 +7,7 @@
     BottomNavMenu,
     Button,
     LanguageToggle,
+    SheetClose,
     ThemeToggle,
     UserLabel,
     UsersIcon,
@@ -33,7 +34,7 @@
       defaultOpen: true,
       items: REST,
       account: /* @__PURE__ */ React.createElement(UserLabel, { user: { name: "Lan Nguyen", initials: "LN", email: "lan@example.com" } }),
-      footer: /* @__PURE__ */ React.createElement(AppHeaderRow, { className: "gap-1" }, /* @__PURE__ */ React.createElement(Button, { variant: "ghost", className: "-ml-3 min-h-11 px-3 text-base font-normal" }, /* @__PURE__ */ React.createElement(LogOutIcon, { "data-icon": "inline-start", "aria-hidden": "true" }), "Sign out"), /* @__PURE__ */ React.createElement("span", { className: "ml-auto flex items-center" }, /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#vi", other: "VI", label: "Ti\u1EBFng Vi\u1EC7t", lang: "vi" }), /* @__PURE__ */ React.createElement(ThemeToggle, null)))
+      footer: /* @__PURE__ */ React.createElement(AppHeaderRow, { className: "gap-1" }, /* @__PURE__ */ React.createElement(SheetClose, { asChild: true }, /* @__PURE__ */ React.createElement(Button, { variant: "ghost", className: "-ml-3 min-h-11 px-3 text-base font-normal" }, /* @__PURE__ */ React.createElement(LogOutIcon, { "data-icon": "inline-start", "aria-hidden": "true" }), "Sign out")), /* @__PURE__ */ React.createElement("span", { className: "ml-auto flex items-center" }, /* @__PURE__ */ React.createElement(LanguageToggle, { href: "#vi", other: "VI", label: "Ti\u1EBFng Vi\u1EC7t", lang: "vi" }), /* @__PURE__ */ React.createElement(ThemeToggle, null)))
     }
   ) })));
 })();

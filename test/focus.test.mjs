@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "./_root.mjs";
-import { FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE } from "../scripts/lib/theme.mjs";
+import { FIELD_FOCUS, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE } from "../scripts/lib/theme.mjs";
 
 const css = fs.readFileSync(path.join(ROOT, "theme.css"), "utf8");
 /* Every px value in the first capture group of `re` over theme.css. */
@@ -26,6 +26,15 @@ test("focus: the unlayered ring names controls only, never a content surface or 
   for (const s of all) assert.ok(!SURFACE.test(s), `${s} is a surface/item, not a control`);
   assert.ok(css.includes(FOCUS_FIELDS), "theme.css carries FOCUS_FIELDS");
   assert.ok(!/[\s,(]input(?!:not|-)\b/.test(FOCUS_FIELDS), "bare input would ring the borderless CommandInput");
+});
+
+test("focus: theme.css and leanwise-base hold the same rules for a field, a wrong one included", () => {
+  const base = JSON.parse(fs.readFileSync(path.join(ROOT, "r/leanwise-base.json"), "utf8")).css;
+  assert.equal(Object.keys(FIELD_FOCUS).length, 2);
+  for (const [sel, decl] of Object.entries(FIELD_FOCUS)) {
+    assert.deepEqual(base[sel], decl, `leanwise-base: ${sel.slice(0, 60)}`);
+    assert.ok(css.includes(`${sel} {`), `theme.css: ${sel.slice(0, 60)}`);
+  }
 });
 
 test("focus: focus-room's room equals the reach of both rings in theme.css", () => {

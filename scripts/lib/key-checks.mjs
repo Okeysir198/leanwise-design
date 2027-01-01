@@ -111,7 +111,48 @@ export async function keyChecks(page) {
   const click = (sel) => () => page.evaluate((sel) => document.querySelector(sel).click(), sel), widen = () => page.setViewportSize({ width: 900, height: 600 });
   const left = [await menus(false, click("[data-slot=sheet-content] nav a")), await menus(false, click("#me")), await menus(false, () => page.evaluate(() => window.goTo(1))), await menus(false, widen), await menus(true, widen)];
   need(left.join() === "0,0,0,0,1", `the phone's menu stays open after a page, the person, a new path or a wide screen, or closes where the row keeps its entry: ${left}`);
-  await page.setViewportSize({ width: 320, height: 568 });
+  /* The focus goes back to the entry from the X, not after a page was chosen: the new page's title would be skipped. */
+  const focused = [];
+  for (const sel of ["[data-slot=sheet-content] nav a", "[data-slot=sheet-close]"]) {
+    await menus(false, async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(450); await page.click("button[data-slot=bottom-nav-link]"); await page.waitForTimeout(450); await click(sel)(); });
+    focused.push(await page.evaluate(() => document.activeElement.dataset.slot ?? document.activeElement.tagName));
+  }
+  need(focused.join() === "BODY,bottom-nav-link", `the focus after the phone's menu closed by a page, then by its X: ${focused}`);
+  /* It goes back too when nobody left: a new tab, the page that is open already, the X of a menu an app kept open at a link.
+     From a sub-page to its section, which is `current`, somebody did. */
+  const back = [];
+  for (const way of ["tab", "same", "kept", "section"]) {
+    await render(page, `h(function Two() { const [open, set] = React.useState(false), n = React.useRef(0); return h(N.BottomNav, { items: [], menu: h(N.BottomNavMenu, { open, onOpenChange: (to) => { if (!to && ${way === "kept"} && !n.current++) return; set(to); }, items: [{ title: "A", href: ${way === "same" ? "location.href" : `"#${way}"`}, current: ${way === "section"} }] }) }); })`, "button[data-slot=bottom-nav-link]");
+    await page.click("button[data-slot=bottom-nav-link]");
+    await page.waitForTimeout(450);
+    await page.evaluate((ctrlKey) => {
+      const a = document.querySelector("[data-slot=sheet-content] nav a");
+      document.addEventListener("click", (e) => e.preventDefault(), { once: true });
+      a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey }));
+    }, way === "tab");
+    if (way === "kept") { await page.waitForTimeout(200); await click("[data-slot=sheet-close]")(); }
+    await page.waitForTimeout(450);
+    back.push(await page.evaluate(() => document.activeElement.dataset.slot ?? document.activeElement.tagName));
+  }
+  const entry = "bottom-nav-link";
+  need(back.join() === `${entry},${entry},${entry},BODY`, `the focus after the phone's menu closed by a new tab, the open page, the X of a menu kept open, and a section from its sub-page: ${back}`);
+
+  /* A wrong field stays red while it has the focus, with a ring of its own. */
+  await render(page, `h("div", { id: "wrong", className: "grid gap-4" }, h(N.Input, { "aria-invalid": true }), h(N.Textarea, { "aria-invalid": true }), h(N.NativeSelect, { "aria-invalid": true }), h(N.Select, null, h(N.SelectTrigger, { "aria-invalid": true })), h(N.InputGroup, null, h(N.InputGroupInput, { "aria-invalid": true })), h(N.Input, null))`, "#wrong");
+  const fields = page.locator("#wrong :is(input, textarea, select:not([aria-hidden]), button)"), tones = [];
+  for (let i = 0; i < await fields.count(); i++) {
+    /* By key: a button shows its ring only then. */
+    if (i) await page.keyboard.press("Tab");
+    else await fields.first().focus();
+    await page.waitForTimeout(300);
+    tones.push(await fields.nth(i).evaluate((el) => {
+      const probe = document.body.appendChild(Object.assign(document.createElement("i"), { style: "color: var(--destructive)" })), red = getComputedStyle(probe).color;
+      probe.remove();
+      const s = getComputedStyle(el.closest("[data-slot=input-group]") ?? el);
+      return document.activeElement === el && s.borderTopColor === red && s.boxShadow.startsWith(`${red} 0px 0px 0px 2px`);
+    }));
+  }
+  need(tones.join() === "true,true,true,true,true,false", `a wrong field with the focus is not red, or a right one is (input, textarea, native select, select, group, right input): ${tones}`);
 
   /* A tall text area reached with Tab while only its first line is in view: the whole box comes clear of the bar at the foot. */
   for (const [what, bar] of [["bottom nav", NAV], ["save bar", `h(N.SaveBar, { changed: true, onUndo() {} })`],

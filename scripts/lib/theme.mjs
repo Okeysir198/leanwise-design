@@ -545,6 +545,12 @@ export const FOCUS_FIELDS =
   ':is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="native-select"], [data-slot="sidebar-input"], ' +
   'input:not([data-slot]):not([type="checkbox"]):not([type="radio"]), textarea:not([data-slot]), select:not([data-slot])):focus-visible, ' +
   '[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible)';
+/* Selector -> declarations, unlayered, for theme.css and leanwise-base. A refused form puts the focus in the first wrong
+   field: that one stays red, with a solid ring. */
+export const FIELD_FOCUS = {
+  [FOCUS_FIELDS]: { outline: "none", "border-color": "var(--ring)", "box-shadow": "0 0 0 1px var(--ring)" },
+  [`:is(${FOCUS_FIELDS}):is([aria-invalid="true"], :has([aria-invalid="true"]))`]: { "border-color": "var(--destructive)", "box-shadow": "0 0 0 2px var(--destructive)" },
+};
 
 /* 8px for a control; a card or panel is 12px, a chip 6px. */
 export const RADIUS = "0.5rem";
@@ -722,10 +728,6 @@ ${css(ITEM_ROWS, "")}
     }
   }
 }
-${FOCUS_FIELDS} {
-  outline: none;
-  border-color: var(--ring);
-  box-shadow: 0 0 0 1px var(--ring);
-}
+${Object.entries(FIELD_FOCUS).map(([sel, decl]) => `${sel} {\n${css(decl)}\n}`).join("\n")}
 `;
 }

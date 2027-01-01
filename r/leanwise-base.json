@@ -801,6 +801,10 @@
       "outline": "none",
       "border-color": "var(--ring)",
       "box-shadow": "0 0 0 1px var(--ring)"
+    },
+    ":is(:is([data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"sidebar-input\"], input:not([data-slot]):not([type=\"checkbox\"]):not([type=\"radio\"]), textarea:not([data-slot]), select:not([data-slot])):focus-visible, [data-slot=\"input-group\"]:has([data-slot=\"input-group-control\"]:focus-visible)):is([aria-invalid=\"true\"], :has([aria-invalid=\"true\"]))": {
+      "border-color": "var(--destructive)",
+      "box-shadow": "0 0 0 2px var(--destructive)"
     }
   },
   "docs": "The call to action is amber, one per view, on the stock Button: <Button className=\"bg-cta text-cta-foreground hover:bg-cta/90\">. Status fills: bg-success/warning/info/destructive with their -foreground; soft callouts: bg-info-soft text-info-soft-foreground border-info-border. Metric tiles: the stock dashboard-01 block (npx shadcn add dashboard-01, or copy its section-cards.tsx)."
