@@ -11,7 +11,7 @@
   ];
   const ROLES = [{ id: "admin", label: "Qu\u1EA3n tr\u1ECB vi\xEAn" }, { id: "member", label: "Ng\u01B0\u1EDDi d\xF9ng xem v\xE0 duy\u1EC7t phi\u1EBFu ki\u1EC3m" }];
   const PEOPLE_TEXTS = { invite: "M\u1EDDi", resend: "G\u1EEDi l\u1EA1i l\u1EDDi m\u1EDDi", withdraw: "Thu h\u1ED3i l\u1EDDi m\u1EDDi", invited: "\u0110\xE3 m\u1EDDi", remove: "Xo\xE1", you: "b\u1EA1n", count: (n) => `${n} ng\u01B0\u1EDDi` };
-  lwCard("Long texts, 375px", "Each block in a grid, as an app places it.", /* @__PURE__ */ React.createElement("div", { className: "-mx-4 grid gap-8" }, /* @__PURE__ */ React.createElement(PeopleList, { title: /* @__PURE__ */ React.createElement("h2", { className: "text-2xl font-semibold tracking-tight" }, "Ng\u01B0\u1EDDi d\xF9ng"), people: PEOPLE, roles: ROLES, texts: PEOPLE_TEXTS, onInvite: () => {
+  lwCard("Long texts, 375px", "Each block in a grid, as an app places it.", /* @__PURE__ */ React.createElement("div", { className: "-mx-4 grid gap-8" }, /* @__PURE__ */ React.createElement(PeopleList, { title: /* @__PURE__ */ React.createElement("h2", { className: "text-2xl font-semibold tracking-tight" }, "Nh\xE2n vi\xEAn"), people: PEOPLE, roles: ROLES, texts: PEOPLE_TEXTS, onInvite: () => {
   }, onRoleChange: () => {
   }, onWithdraw: () => {
   }, onResend: () => {

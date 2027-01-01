@@ -12,6 +12,7 @@
     --container-xs: 20rem;
     --container-sm: 24rem;
     --container-md: 28rem;
+    --container-lg: 32rem;
     --container-xl: 36rem;
     --container-2xl: 42rem;
     --container-3xl: 48rem;
@@ -858,6 +859,9 @@
   .max-h-72 {
     max-height: calc(var(--spacing) * 72);
   }
+  .max-h-\[85svh\] {
+    max-height: 85svh;
+  }
   .min-h-0 {
     min-height: 0px;
   }
@@ -1028,6 +1032,9 @@
   }
   .max-w-full {
     max-width: 100%;
+  }
+  .max-w-lg {
+    max-width: var(--container-lg);
   }
   .max-w-max {
     max-width: max-content;
@@ -1508,6 +1515,10 @@
   }
   .rounded-ee-sm {
     border-end-end-radius: calc(var(--radius) * 0.6);
+  }
+  .rounded-t-2xl {
+    border-top-left-radius: var(--radius-2xl);
+    border-top-right-radius: var(--radius-2xl);
   }
   .rounded-t-xl {
     border-top-left-radius: calc(var(--radius) * 1.5);
@@ -2089,6 +2100,9 @@
   .pr-8 {
     padding-right: calc(var(--spacing) * 8);
   }
+  .pr-12 {
+    padding-right: calc(var(--spacing) * 12);
+  }
   .pb-0 {
     padding-bottom: 0px;
   }
@@ -2112,6 +2126,9 @@
   }
   .pb-\[calc\(0\.25rem\+env\(safe-area-inset-bottom\)\)\]\! {
     padding-bottom: calc(0.25rem + env(safe-area-inset-bottom)) !important;
+  }
+  .pb-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\] {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
   .pb-\[max\(0\.5rem\,env\(safe-area-inset-bottom\)\)\] {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -3303,6 +3320,14 @@
     .hover\:bg-sidebar-accent:hover {
       background-color: var(--sidebar-accent);
     }
+    .hover\:bg-sidebar-accent\/45:hover {
+      background-color: var(--sidebar-accent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-sidebar-accent\/45:hover {
+        background-color: color-mix(in oklab, var(--sidebar-accent) 45%, transparent);
+      }
+    }
     .hover\:bg-sidebar-accent\/45\!:hover {
       background-color: var(--sidebar-accent) !important;
     }
@@ -3799,6 +3824,9 @@
   .has-\[\>\[data-slot\=radio-group\]\]\:gap-3:has( > [data-slot=radio-group]) {
     gap: calc(var(--spacing) * 3);
   }
+  .has-\[\>a\]\:px-0:has( > a) {
+    padding-inline: 0px;
+  }
   .has-\[\>button\]\:mr-\[-0\.3rem\]:has( > button) {
     margin-right: -0.3rem;
   }
@@ -3903,9 +3931,16 @@
   .aria-\[current\=page\]\:border-primary[aria-current="page"] {
     border-color: var(--primary);
   }
+  .aria-\[current\=page\]\:bg-sidebar-accent[aria-current="page"] {
+    background-color: var(--sidebar-accent);
+  }
   .aria-\[current\=page\]\:font-medium[aria-current="page"] {
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
+  }
+  .aria-\[current\=page\]\:font-semibold[aria-current="page"] {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
   }
   .aria-\[current\=page\]\:text-primary[aria-current="page"] {
     color: var(--primary-ink, var(--primary));
@@ -4560,7 +4595,7 @@
       font-size: var(--text-xs);
       line-height: var(--tw-leading, var(--text-xs--line-height));
     }
-    .max-md\:aria-\[current\=page\]\:text-primary[aria-current="page"] {
+    .max-md\:aria-\[current\]\:text-primary[aria-current] {
       color: var(--primary-ink, var(--primary));
     }
   }
@@ -4654,6 +4689,9 @@
     }
     .md\:-mb-px {
       margin-bottom: -1px;
+    }
+    .md\:ml-auto {
+      margin-left: auto;
     }
     .md\:block {
       display: block;
@@ -4845,10 +4883,10 @@
       content: var(--tw-content);
       display: none;
     }
-    .md\:aria-\[current\=page\]\:border-primary[aria-current="page"] {
+    .md\:aria-\[current\]\:border-primary[aria-current] {
       border-color: var(--primary);
     }
-    .md\:aria-\[current\=page\]\:text-foreground[aria-current="page"] {
+    .md\:aria-\[current\]\:text-foreground[aria-current] {
       color: var(--foreground);
     }
     @media (width < 64rem) {
@@ -5931,6 +5969,12 @@
     .\@md\/field-group\:has-\[\>\[data-slot\=field-content\]\]\:\[\&\>\[role\=checkbox\]\,\[role\=radio\]\]\:mt-px:has( > [data-slot=field-content]) > [role=checkbox], .\@md\/field-group\:has-\[\>\[data-slot\=field-content\]\]\:\[\&\>\[role\=checkbox\]\,\[role\=radio\]\]\:mt-px:has( > [data-slot=field-content]) [role=radio] {
       margin-top: 1px;
     }
+  }
+  .\[\&\>a\]\:min-w-0 > a {
+    min-width: 0px;
+  }
+  .\[\&\>a\]\:flex-1 > a {
+    flex: 1;
   }
   .\[\&\>a\]\:underline > a {
     text-decoration-line: underline;
