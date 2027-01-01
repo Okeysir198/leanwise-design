@@ -90,6 +90,24 @@ function cardPreview(name, { card, width, height, pattern, drop }, text, moved, 
   return { name, code, card: true, pattern, group: pattern ? "Patterns" : "Blocks", width: width ?? +w, height: height ?? h - CARD_HEADING };
 }
 
+/* Names a preview uses and nothing declares: each preview is a page of its own, so one borrowed from its neighbour
+   stops the page and leaves it empty. [preview, name] of each. */
+export function undeclared(previews, exported) {
+  /* The browser's own names stand here one by one: Node, which runs this, does not have them. */
+  const given = new Set([...exported, "React", "ReactDOM", "window", "document", "MouseEvent", "mount", "lwCard"]);
+  const files = new Map(previews.map((c, i) => [`/${i}.jsx`, `export {};\n${c.code}`]));
+  const host = {
+    getSourceFile: (f, v) => (files.has(f) ? ts.createSourceFile(f, files.get(f), v, true, ts.ScriptKind.JSX) : undefined),
+    fileExists: (f) => files.has(f), readFile: (f) => files.get(f), writeFile() {}, getDefaultLibFileName: () => "", getCurrentDirectory: () => "/",
+    getCanonicalFileName: (f) => f, useCaseSensitiveFileNames: () => true, getNewLine: () => "\n",
+  };
+  const program = ts.createProgram([...files.keys()], { allowJs: true, checkJs: true, noLib: true, jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.ESNext, types: [] }, host);
+  const names = [...files.keys()].flatMap((f, i) => program.getSemanticDiagnostics(program.getSourceFile(f))
+    .map((d) => /^Cannot find name '(\w+)'/.exec(ts.flattenDiagnosticMessageText(d.messageText, " "))?.[1])
+    .filter((n) => n && !given.has(n) && !(n in globalThis)).map((n) => `${previews[i].name}: ${n}`));
+  return [...new Set(names)];
+}
+
 const FOLLOW_THEME = `(function(){var r=document.documentElement;function s(){r.classList.toggle("dark",r.getAttribute("data-theme")==="dark")}s();new MutationObserver(s).observe(r,{attributes:true,attributeFilter:["data-theme"]});try{localStorage.setItem("lw-theme",r.getAttribute("data-theme")==="dark"?"dark":"light")}catch(e){}})();`;
 
 function previewPage(c, exported) {
@@ -257,7 +275,7 @@ The marks of the sign-in providers, for the buttons of \`SignInForm\`. They belo
 
 /* ---- the whole artifact ---- */
 
-/** `dir`: the release's files, its hand-written parts among them: those of another release name components and roles it lacks. `release`: { tag, sha, repo, at }. */
+/** `dir`: the release's files, its hand-written parts among them: those of another release name components and roles it lacks. `release`: { tag, sha, repo, at, older }. */
 export function buildArtifact(dir, release) {
   const own = path.join(dir, "preview/artifact");
   if (!fs.existsSync(own)) throw new Error(`${release.tag} has no preview/artifact/: it is older than this build`);
@@ -302,6 +320,13 @@ export function buildArtifact(dir, release) {
     ...parsePreviews(mine("stock.jsx")), ...parsePreviews(mine("blocks.jsx")),
     ...Object.entries(CARDS).map(([name, c]) => cardPreview(name, c, read(`preview/cards/${c.card}.card.jsx`), moved, exported)),
   ];
+  const loose = undeclared(previews, exported);
+  if (loose.length) {
+    const fault = `a preview uses a name it does not declare: ${loose.join(", ")}`;
+    /* An older release is built only to compare with: its fault can't be mended any more. */
+    if (!release.older) throw new Error(fault);
+    console.warn(fault);
+  }
   const components = previews.filter((c) => !c.pattern);
   for (const c of components) if (!exported.has(c.name)) throw new Error(`${c.name}: a preview of something the bundle does not export`);
   const names = new Set(components.map((c) => c.name)), shown = new Set(listed.filter((c) => names.has(c.name)).map((c) => c.sourcePath));

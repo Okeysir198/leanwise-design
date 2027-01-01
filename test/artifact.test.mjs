@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { artifactBundle, buildArtifact, changes, darkByAttribute, groupedAssets, INDEX, liveFiles, mergeIndex, REACT_18, sha256 } from "../scripts/lib/artifact.mjs";
+import { artifactBundle, buildArtifact, changes, darkByAttribute, groupedAssets, INDEX, liveFiles, mergeIndex, REACT_18, sha256, undeclared } from "../scripts/lib/artifact.mjs";
 import { ROOT } from "./_root.mjs";
 
 const RELEASE = { tag: "v0.0.0", sha: "abcdef0", repo: "owner/name", at: "2026-01-02T03:04:05Z" };
@@ -78,6 +78,13 @@ test("artifact: this checkout builds, the same twice, with a preview and a READM
   for (const step of ["sm", "md", "lg", "xl"]) assert.match(files["project/components/bundle.css"], new RegExp(`--radius-${step}: `));
   for (const name of ["Button", "Toaster", "ChartTooltip"]) assert.match(files["project/components/index.d.ts"], new RegExp(`export declare (function|const) ${name}\\b`));
   assert.deepEqual(changes(files, Object.fromEntries(Object.entries(again).map(([p, c]) => [p, sha256(c)]))), { send: [], remove: [] });
+});
+
+test("artifact: a preview that borrows a name from its neighbour is refused", () => {
+  const at = (code) => undeclared([{ name: "A", code: "const S = [1];\nmount(<Nav items={S} />);" }, { name: "B", code }], new Set(["Nav"]));
+  assert.deepEqual(at("mount(<Nav items={S.slice(0, 1)} />);"), ["B: S"]);
+  assert.deepEqual(at("mount(<Other />);"), ["B: Other"]);
+  assert.deepEqual(at("const [a, b] = [React.useId(), Math.max(1, 2)];\nmount(<Nav items={[a, b].map((x) => x)}>{document.title}</Nav>);"), []);
 });
 
 test("artifact: only what differs is sent, the index last; the page's own files stay", () => {

@@ -22,7 +22,7 @@ const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).tr
 
 const sha = git("rev-parse", "--short=7", `${opt.ref}^{commit}`);
 const release = {
-  tag: opt.ref, sha,
+  tag: opt.ref, sha, older: opt.ref !== `v${pkg.version}`,
   repo: pkg.repository.url.match(/github\.com\/(.+?)\.git$/)[1],
   at: new Date(git("log", "-1", "--format=%cI", sha)).toISOString().replace(/\.\d+Z$/, "Z"),
 };
@@ -35,6 +35,8 @@ try {
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
+/* Read before .artifact/ is emptied: the file may lie in it. */
+const live = opt.live && liveFiles(fs.readFileSync(opt.live, "utf8"));
 if (opt.index) files[INDEX] = mergeIndex(JSON.parse(fs.readFileSync(opt.index, "utf8")), JSON.parse(files[INDEX]));
 
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -43,8 +45,8 @@ for (const [p, content] of Object.entries(files)) {
   fs.writeFileSync(path.join(OUT, p), content);
 }
 console.log(`${opt.ref}@${sha}: ${Object.keys(files).length} files in .artifact/project/`);
-if (opt.live) {
-  const live = liveFiles(fs.readFileSync(opt.live, "utf8")), { send, remove } = changes(files, live.files);
+if (live) {
+  const { send, remove } = changes(files, live.files);
   console.log(`compared with ${live.slug}, version ${live.version}: ${Object.keys(live.files).length} files`);
   if (!send.length) console.log("the artifact already holds exactly this");
   for (const p of send) console.log(`send     ${p}`);

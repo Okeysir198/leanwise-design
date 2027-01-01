@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ramp, themes } from "../../src/palette.mjs";
-import { RADIUS, RADIUS_XL, BOTTOM_BARS, DARK_INK_RESET, HONEYCOMB, HONEYCOMB_GROUND, PANEL, FOCUS_CONTROLS, FOCUS_FIELDS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, HOVER_UTILITIES, ITEM_ROWS, ROW_INKS, TABLE_STACK, TEXT_PRIMARY, stockOverridesObject } from "./theme.mjs";
+import { RADIUS, RADIUS_XL, BOTTOM_BARS, DARK_INK_RESET, HONEYCOMB, HONEYCOMB_GROUND, PANEL, FIELD_FOCUS, FOCUS_CONTROLS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, HOVER_UTILITIES, ITEM_ROWS, ROW_INKS, TABLE_STACK, TEXT_PRIMARY, stockOverridesObject } from "./theme.mjs";
 
 const HOMEPAGE = "https://github.com/Okeysir198/leanwise-design";
 const { version: VERSION } = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
@@ -117,11 +117,7 @@ export const ITEMS = [
       ...HONEYCOMB,
       ...TABLE_STACK.unlayered,
       ...ITEM_ROWS,
-      [FOCUS_FIELDS]: {
-        outline: "none",
-        "border-color": "var(--ring)",
-        "box-shadow": "0 0 0 1px var(--ring)",
-      },
+      ...FIELD_FOCUS,
     },
     docs: "The call to action is amber, one per view, on the stock Button: <Button className=\"bg-cta text-cta-foreground hover:bg-cta/90\">. Status fills: bg-success/warning/info/destructive with their -foreground; soft callouts: bg-info-soft text-info-soft-foreground border-info-border. Metric tiles: the stock dashboard-01 block (npx shadcn add dashboard-01, or copy its section-cards.tsx).",
   },
