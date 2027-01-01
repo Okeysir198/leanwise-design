@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs-row",
+  "type": "registry:block",
+  "title": "Tabs row",
+  "description": "A stock TabsList in one row that scrolls where its tabs do not fit: the chosen tab in view, an edge with more behind it faded.",
+  "registryDependencies": [
+    "tabs"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/tabs-row.tsx",
+      "type": "registry:component",
+      "target": "components/tabs-row.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { TabsList } from \"@/components/ui/tabs\"\nimport { cn } from \"@/lib/utils\"\n\n/* More tabs than the place has room for, on a phone or in a narrow pane: a stock TabsList in one row that scrolls.\n   The chosen tab is brought into view, and an edge with more behind it fades. It takes the place of the TabsList;\n   `className` is for the row. Where all tabs fit it looks like the stock list. */\nfunction TabsRow({ className, ...props }: React.ComponentProps<typeof TabsList>) {\n  const ref = React.useRef<HTMLDivElement>(null)\n  React.useEffect(() => {\n    const row = ref.current\n    if (!row) return\n    const fade = 32\n    let seen = true\n    const at = () => {\n      const tab = row.querySelector('[role=\"tab\"][aria-selected=\"true\"]')?.getBoundingClientRect(), box = row.getBoundingClientRect()\n      return tab && { start: tab.left - box.left, end: tab.right - box.right, width: box.width }\n    }\n    const mark = () => {\n      const tab = at()\n      seen = !tab || (tab.start < tab.width && tab.end > -tab.width)\n      row.toggleAttribute(\"data-more-start\", row.scrollLeft > 1)\n      row.toggleAttribute(\"data-more-end\", row.scrollLeft + row.clientWidth < row.scrollWidth - 1)\n    }\n    /* Only the row moves, never the page; the chosen tab stands clear of the fade. */\n    const show = () => {\n      const tab = at()\n      if (tab) row.scrollLeft += Math.min(0, tab.start - fade) || Math.max(0, tab.end + fade)\n      mark()\n    }\n    /* The row follows its place, the list its tabs: one added, a longer word, a font that comes late. Whoever swiped the\n       chosen tab away stays where they are. */\n    const chosen = new MutationObserver(show), size = new ResizeObserver(() => (seen ? show() : mark()))\n    chosen.observe(row, { attributeFilter: [\"aria-selected\"], subtree: true })\n    size.observe(row)\n    if (row.firstElementChild) size.observe(row.firstElementChild)\n    row.addEventListener(\"scroll\", mark, { passive: true })\n    return () => {\n      chosen.disconnect()\n      size.disconnect()\n      row.removeEventListener(\"scroll\", mark)\n    }\n  }, [])\n  return (\n    <div\n      ref={ref}\n      data-slot=\"tabs-row\"\n      className={cn(\n        \"focus-room no-scrollbar max-w-full min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain\",\n        \"data-more-start:mask-l-from-[calc(100%-2rem)] data-more-end:mask-r-from-[calc(100%-2rem)]\",\n        className\n      )}\n    >\n      <TabsList className=\"w-max min-w-fit data-[variant=line]:mb-1.5\" {...props} />\n    </div>\n  )\n}\n\nexport { TabsRow }\n"
+    }
+  ]
+}
