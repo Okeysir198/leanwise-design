@@ -11,7 +11,7 @@ export const USER = { name: "Nguyễn Thu Lan", initials: "TL", email: "lan.nguy
 
 const SETTINGS = { id: "settings", title: ["Settings", "Cài đặt"], icon: SettingsIcon }
 const REPORTS = { id: "reports", title: ["Reports", "Báo cáo"], icon: ChartColumnIcon }
-const PEOPLE = { id: "people", title: ["People", "Người dùng"], icon: UsersIcon }
+const PEOPLE = { id: "people", title: ["People", "Nhân viên"], icon: UsersIcon }
 
 /* Who works in the company, and the roles: id, name, what it may do. */
 export const MEMBERS = [
@@ -22,11 +22,11 @@ export const MEMBERS = [
 ]
 export const ROLES = {
   chat: [
-    ["admin", ["Admin", "Quản trị"], ["People, plan and payment, deleting a website, closing the account.", "Người dùng, gói và thanh toán, xóa website, đóng tài khoản."]],
+    ["admin", ["Admin", "Quản trị"], ["People, plan and payment, deleting a website, closing the account.", "Nhân viên, gói và thanh toán, xóa website, đóng tài khoản."]],
     ["work", ["Editor", "Biên tập"], ["Websites, answers and contact requests.", "Website, câu trả lời và khách cần liên hệ."]],
   ],
   other: [
-    ["admin", ["Admin", "Quản trị"], ["People and settings of the company.", "Người dùng và cài đặt của công ty."]],
+    ["admin", ["Admin", "Quản trị"], ["People and settings of the company.", "Nhân viên và cài đặt của công ty."]],
     ["work", ["Member", "Thành viên"], ["The daily work in the app.", "Công việc hằng ngày trong ứng dụng."]],
   ],
 }

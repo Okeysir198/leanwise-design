@@ -84,9 +84,34 @@ export async function keyChecks(page) {
   }
   /* Five sections on the narrowest phone: every title whole. */
   await page.setViewportSize({ width: 320, height: 600 });
-  await render(page, `h(N.BottomNav, { items: ["Tổng quan", "Kiểm tra", "Báo cáo", "Nhân sự", "Cài đặt"].map((title, i) => ({ title, href: "#" + i, icon: "svg", current: !i })) })`);
+  await render(page, `h(N.BottomNav, { items: ["Tổng quan", "Kiểm tra", "Báo cáo", "Nhân viên", "Cài đặt"].map((title, i) => ({ title, href: "#" + i, icon: "svg", current: !i })) })`);
   const cut = await page.evaluate(() => [...document.querySelectorAll("[data-slot=bottom-nav-link] > span")].filter((t) => t.scrollWidth > t.clientWidth).map((t) => t.textContent));
   need((await page.locator("[data-slot=bottom-nav-link]").count()) === 5 && !cut.length, `a title of the bottom nav is cut at 320px: ${cut.join(", ")}`);
+
+  /* Four pages and the menu: the same width each. The menu opens with a press, holds every other page whole, and a press on one closes it. */
+  await render(page, `h(N.BottomNav, { items: ["Tổng quan", "Kiểm tra", "Báo cáo", "Công việc"].map((title, i) => ({ title, href: "#" + i, icon: "svg" })),
+    menu: h(N.BottomNavMenu, { items: Array.from({ length: 14 }, (_, i) => ({ title: "Page " + i, href: "#p" + i, current: i === 3 })), account: h(N.UserLabel, { user: { name: "Lan Nguyen", initials: "LN", email: "lan@example.com" } }), footer: h(N.Button, { id: "out" }, "Out") }) })`);
+  const bar = await page.evaluate(() => [...document.querySelectorAll("[data-slot=bottom-nav-link]")].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(e).color, e.querySelector("span").scrollWidth > e.querySelector("span").clientWidth].join("|"); }));
+  const last = bar.at(-1).split("|"), plain = bar[0].split("|");
+  need(bar.length === 5 && last[0] === "64" && last[1] === plain[1] && last[2] !== plain[2] && !bar.some((b) => b.endsWith("true")), `the menu entry does not stand like the four pages beside it, or is not marked: ${bar.join("  ")}`);
+  await page.click("button[data-slot=bottom-nav-link]");
+  await page.waitForSelector("[data-slot=sheet-content]");
+  await page.waitForTimeout(350);
+  const sheet = await page.evaluate(() => { const c = document.querySelector("[data-slot=sheet-content]"), r = c.getBoundingClientRect(), x = c.querySelector("[data-slot=sheet-close], [data-slot=button][aria-label=Close]").getBoundingClientRect(), a = c.querySelector("a").getBoundingClientRect(); return { top: Math.round(r.top), foot: Math.round(innerHeight - r.bottom), clear: a.top >= x.bottom, head: Math.round(a.top - r.top), on: document.activeElement === c, pages: c.querySelectorAll("a").length, scrolls: c.scrollHeight > c.clientHeight, wide: c.scrollWidth - c.clientWidth }; });
+  need(sheet.top >= 80 && sheet.foot === 0 && sheet.clear && sheet.head <= 72 && sheet.on && sheet.pages === 14 && sheet.scrolls && sheet.wide <= 0, `the phone's menu does not hold its pages above the foot, its person takes two lines, or a button in it took the focus: ${JSON.stringify(sheet)}`);
+  /* Any link closes it, the person's too; so does a new path, and a width where the entry is gone, but not one where the row keeps it. */
+  const menus = async (row, act) => {
+    await page.setViewportSize({ width: 320, height: 600 });
+    await render(page, `h(function Two() { const [at, go] = React.useState(0); window.goTo = go; return h(N.BottomNav, { row: ${row}, items: [], menu: h(N.BottomNavMenu, { closeKey: at, defaultOpen: true, items: [{ title: "A", href: "#a" }], account: h("a", { id: "me", href: "#me" }, "Lan") }) }); })`, "[data-slot=sheet-content]");
+    await page.waitForTimeout(300);
+    await act();
+    await page.waitForTimeout(450);
+    return page.locator("[data-slot=sheet-content]").count();
+  };
+  const click = (sel) => () => page.evaluate((sel) => document.querySelector(sel).click(), sel), widen = () => page.setViewportSize({ width: 900, height: 600 });
+  const left = [await menus(false, click("[data-slot=sheet-content] nav a")), await menus(false, click("#me")), await menus(false, () => page.evaluate(() => window.goTo(1))), await menus(false, widen), await menus(true, widen)];
+  need(left.join() === "0,0,0,0,1", `the phone's menu stays open after a page, the person, a new path or a wide screen, or closes where the row keeps its entry: ${left}`);
+  await page.setViewportSize({ width: 320, height: 568 });
 
   /* A tall text area reached with Tab while only its first line is in view: the whole box comes clear of the bar at the foot. */
   for (const [what, bar] of [["bottom nav", NAV], ["save bar", `h(N.SaveBar, { changed: true, onUndo() {} })`],
@@ -225,8 +250,8 @@ export async function keyChecks(page) {
     return { on: on.id, whole: t.left >= r.left && t.right <= r.right, lines: new Set([...row.querySelectorAll("[role=tab]")].map((x) => Math.round(x.getBoundingClientRect().top))).size,
       more: ["start", "end"].filter((e) => row.hasAttribute("data-more-" + e)).join(), faded: getComputedStyle(row).maskImage !== "none", wide: document.documentElement.scrollWidth - innerWidth };
   });
-  const last = await tabs();
-  need(last.on === "Connections" && last.whole && last.lines === 1 && last.more === "start" && last.faded && last.wide <= 0, `the last of five tabs is not whole in one row: ${JSON.stringify(last)}`);
+  const end = await tabs();
+  need(end.on === "Connections" && end.whole && end.lines === 1 && end.more === "start" && end.faded && end.wide <= 0, `the last of five tabs is not whole in one row: ${JSON.stringify(end)}`);
   await page.focus("#Connections");
   await page.keyboard.press("Home");
   const first = await tabs();

@@ -64,7 +64,8 @@ function AppHeader({
       `preventDefault()` on a plain click only, so a new tab still opens `href`. */
   back?: { href: string; label: string; onClick?: (event: React.MouseEvent) => void }
   account?: React.ReactNode
-  items: AppHeaderItem[]
+  /** Left out where the phone's menu is in the bottom nav (BottomNavMenu): the bar then has no menu button, and `account` and `footer` go there. */
+  items?: AppHeaderItem[]
   footer?: React.ReactNode
   menuLabel?: string
   navLabel?: string
@@ -99,29 +100,31 @@ function AppHeader({
           {title != null ? <span aria-hidden="true" className="truncate text-lg font-semibold tracking-tight">{title}</span> : null}
         </div>
         <div className="lw-site-actions shrink-0">{action}</div>
-        <details ref={menu} className="lw-site-menu" onToggle={(e) => { if (e.currentTarget.open) ref.current?.removeAttribute("data-away"); onOpenChange?.(e.currentTarget.open) }}>
-          <summary aria-label={menuLabel}>
-            <MenuIcon aria-hidden="true" className="lw-site-menu-open" />
-            <XIcon aria-hidden="true" className="lw-site-menu-close" />
-          </summary>
-          <div className="lw-site-menu-panel">
-            {account != null ? <div className="border-b px-3 py-2">{account}</div> : null}
-            <nav aria-label={navLabel}>
-              {/* Filled rows stand apart; they need no rules between them. */}
-              <ul className="flex flex-col gap-1 [&>li]:border-0!">
-                {items.map(({ title, href, icon: Icon, badge, current }) => (
-                  <li key={href}>
-                    <Link href={href} className={cn("lw-site-row min-h-11! py-1!", current ? "bg-sidebar-accent! [&_.lw-site-link-title]:font-semibold!" : "hover:bg-sidebar-accent/45!")} aria-current={current ? "page" : undefined}>
-                      {Icon ? <span className="lw-site-link-icon"><Icon aria-hidden="true" /></span> : null}
-                      <span className="lw-site-link-title">{title}{badge != null ? <Badge variant="secondary" className="ml-auto">{badge}</Badge> : null}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            {footer != null ? <div className="lw-site-menu-footer flex-col items-stretch! gap-0! pt-1! pb-[calc(0.25rem+env(safe-area-inset-bottom))]!">{footer}</div> : null}
-          </div>
-        </details>
+        {items ? (
+          <details ref={menu} className="lw-site-menu" onToggle={(e) => { if (e.currentTarget.open) ref.current?.removeAttribute("data-away"); onOpenChange?.(e.currentTarget.open) }}>
+            <summary aria-label={menuLabel}>
+              <MenuIcon aria-hidden="true" className="lw-site-menu-open" />
+              <XIcon aria-hidden="true" className="lw-site-menu-close" />
+            </summary>
+            <div className="lw-site-menu-panel">
+              {account != null ? <div className="border-b px-3 py-2">{account}</div> : null}
+              <nav aria-label={navLabel}>
+                {/* Filled rows stand apart; they need no rules between them. */}
+                <ul className="flex flex-col gap-1 [&>li]:border-0!">
+                  {items.map(({ title, href, icon: Icon, badge, current }) => (
+                    <li key={href}>
+                      <Link href={href} className={cn("lw-site-row min-h-11! py-1!", current ? "bg-sidebar-accent! [&_.lw-site-link-title]:font-semibold!" : "hover:bg-sidebar-accent/45!")} aria-current={current ? "page" : undefined}>
+                        {Icon ? <span className="lw-site-link-icon"><Icon aria-hidden="true" /></span> : null}
+                        <span className="lw-site-link-title">{title}{badge != null ? <Badge variant="secondary" className="ml-auto">{badge}</Badge> : null}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              {footer != null ? <div className="lw-site-menu-footer flex-col items-stretch! gap-0! pt-1! pb-[calc(0.25rem+env(safe-area-inset-bottom))]!">{footer}</div> : null}
+            </div>
+          </details>
+        ) : null}
       </div>
     </header>
   )

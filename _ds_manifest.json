@@ -1294,6 +1294,14 @@
       "sourcePath": "registry/blocks/app-shell.tsx"
     },
     {
+      "name": "BottomNavMenu",
+      "sourcePath": "registry/blocks/bottom-nav-menu.tsx"
+    },
+    {
+      "name": "BOTTOM_NAV_LINK",
+      "sourcePath": "registry/blocks/bottom-nav.tsx"
+    },
+    {
       "name": "BottomNav",
       "sourcePath": "registry/blocks/bottom-nav.tsx"
     },
@@ -1753,6 +1761,13 @@
       "viewport": "1100x900",
       "subtitle": "StateView (loading / empty / error, and compact inside a card) and FileUpload, with its drop zone and without",
       "name": "State, upload"
+    },
+    {
+      "path": "preview/cards/bottom-nav-menu-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x700",
+      "subtitle": "BottomNavMenu as the last entry of a BottomNav: the other pages, the person, language, theme and sign out in one sheet; the header has no menu of its own",
+      "name": "Phone menu, 375px"
     },
     {
       "path": "preview/cards/chat-320.card.html",

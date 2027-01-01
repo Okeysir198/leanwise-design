@@ -13,7 +13,7 @@ const PEOPLE_TEXTS = { invite: "Mời", resend: "Gửi lại lời mời", withd
 
 lwCard("Long texts, 375px", "Each block in a grid, as an app places it.", (
   <div className="-mx-4 grid gap-8">
-    <PeopleList title={<h2 className="text-2xl font-semibold tracking-tight">Người dùng</h2>} people={PEOPLE} roles={ROLES} texts={PEOPLE_TEXTS} onInvite={() => {}} onRoleChange={() => {}} onWithdraw={() => {}} onResend={() => {}} onRemove={() => {}} />
+    <PeopleList title={<h2 className="text-2xl font-semibold tracking-tight">Nhân viên</h2>} people={PEOPLE} roles={ROLES} texts={PEOPLE_TEXTS} onInvite={() => {}} onRoleChange={() => {}} onWithdraw={() => {}} onResend={() => {}} onRemove={() => {}} />
     <CompanySettings company={{ name: COMPANY, taxCode: "0312345678-001", customerNo: "LW-2026-000417" }} readOnly texts={{ title: "Công ty", name: "Tên công ty", taxCodeFixed: "Mã số thuế", customerNo: "Mã khách hàng LeanWise" }} />
     <CloseAccount name={COMPANY} onClose={() => {}} texts={{ title: "Đóng tài khoản công ty", description: "Xoá toàn bộ dữ liệu của mọi người trong công ty.", close: "Đóng tài khoản và xoá dữ liệu" }} />
     <SignInForm providers={[{ label: "Tiếp tục bằng tài khoản Microsoft của công ty", icon: <FileTextIcon aria-hidden="true" />, onClick: () => {} }]} onSubmit={() => {}} texts={{ or: "hoặc", email: "Email", sendCode: "Gửi mã đăng nhập dùng một lần vào hộp thư của tôi" }} link={{ label: "Đăng nhập bằng tên đăng nhập và mật khẩu của công ty", href: "#password" }} />
