@@ -1,6 +1,6 @@
 {
   "name": "@leanwise/design",
-  "version": "9.4.0",
+  "version": "9.4.1",
   "description": "LeanWise brand as a shadcn/ui theme and registry: theme.css for Tailwind v4, brand registry items, marketing layer.",
   "license": "UNLICENSED",
   "type": "module",
@@ -75,6 +75,9 @@
     "check:rendered": "node scripts/check.mjs rendered --self-test && node scripts/check.mjs rendered",
     "check:focus": "node scripts/check.mjs focus --self-test && node scripts/check.mjs focus",
     "check:visual": "node scripts/check.mjs visual"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.29.13"
   },
   "devDependencies": {
     "@hookform/resolvers": "^5.9.1",

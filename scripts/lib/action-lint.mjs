@@ -1,9 +1,9 @@
 /* The consumer action lint: buttons in an app's source that start at the left of their place.
-   It reads the markup with the app's own TypeScript and follows each button up to the element that decides where it
+   It reads the markup with a parser of its own, whatever TypeScript the app has, and follows each button up to the element that decides where it
    stands. What it cannot see (an unknown component, a `className` from elsewhere) it leaves alone. */
 import { existsSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { join, relative, resolve } from "node:path";
+import { relative } from "node:path";
+import { parse } from "@babel/parser";
 import { STOCK } from "./lint.mjs";
 import { walk } from "./word-lint.mjs";
 
@@ -44,57 +44,55 @@ function at(classes, phone, stock = "") {
   return (...names) => names.some((n) => all.has(n));
 }
 
-/* The app's TypeScript: looked for from the first path, then from where the command runs. */
-function typescript(path) {
-  for (const from of [path, process.cwd(), import.meta.url]) {
-    try {
-      const ts = createRequire(from.startsWith("file:") ? from : join(resolve(from), "_.js"))("typescript");
-      if (ts.createSourceFile && ts.isJsxElement) return ts;
-    } catch { /* the next place */ }
-  }
-  return null;
-}
-
 /* The buttons of one file: { line, name, left }, `left` being "" or where: "on a phone", "on a computer", "everywhere". */
-export function actionsIn(ts, src, file = "a.tsx") {
-  const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true);
-  const isTag = (n) => ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n);
-  const open = (n) => (ts.isJsxElement(n) ? n.openingElement : n);
-  const tag = (n) => (ts.isJsxFragment(n) ? "Fragment" : open(n).tagName.getText(sf));
-  const attr = (n, name) => (ts.isJsxFragment(n) ? undefined : open(n).attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText(sf) === name));
+export function actionsIn(src) {
+  const { program } = parse(src, { sourceType: "module", errorRecovery: true, plugins: ["typescript", "jsx", "decorators"] });
+  const above = new Map();
+  const nodes = (n) => Object.entries(n).filter(([key]) => !/Comments$|^(loc|extra|errors|tokens)$/.test(key)).flatMap(([, v]) => v).filter((v) => typeof v?.type === "string");
+  (function link(n) { for (const c of nodes(n)) { above.set(c, n); link(c); } })(program);
+  const textOf = (n) => src.slice(n.start, n.end);
+  const isTag = (n) => n.type === "JSXElement" || n.type === "JSXFragment";
+  const tag = (n) => (n.type === "JSXFragment" ? "Fragment" : textOf(n.openingElement.name));
+  const attr = (n, name) => n.openingElement?.attributes.find((a) => a.type === "JSXAttribute" && a.name.name === name);
+  const literal = (n) => (n?.type === "StringLiteral" ? n.value : n?.type === "TemplateLiteral" && !n.expressions.length ? n.quasis[0].value.cooked : undefined);
   /* The file's own `const ROW = "flex gap-2"`. */
   const words = new Map();
-  for (const st of sf.statements) if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) if (d.initializer && ts.isStringLiteralLike(d.initializer)) words.set(d.name.getText(sf), d.initializer.text);
+  for (const st of program.body) for (const d of (st.declaration ?? st).declarations ?? []) if (literal(d.init) != null) words.set(d.id.name, literal(d.init));
   /* What an expression can come to: the texts, and null for what is not known here (`className` itself is the caller's). */
   const results = (x) => {
     if (!x) return [];
-    if (ts.isStringLiteralLike(x)) return [x.text];
-    if (ts.isIdentifier(x)) return words.has(x.text) ? [words.get(x.text)] : /^(className|undefined)$/.test(x.text) ? [] : [null];
-    if (ts.isPropertyAccessExpression(x)) return x.name.text === "className" ? [] : [null];
-    if (ts.isJsxExpression(x) || ts.isParenthesizedExpression(x) || ts.isAsExpression(x)) return results(x.expression);
-    if (ts.isConditionalExpression(x)) return [...results(x.whenTrue), ...results(x.whenFalse)];
-    if (ts.isBinaryExpression(x)) return [...(x.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ? [] : results(x.left)), ...results(x.right)];
-    if (ts.isTemplateExpression(x)) return [x.head.text, ...x.templateSpans.flatMap((p) => [...results(p.expression), p.literal.text])];
-    if (ts.isArrayLiteralExpression(x)) return x.elements.flatMap(results);
-    if (ts.isObjectLiteralExpression(x)) return x.properties.map((p) => (p.name && !ts.isComputedPropertyName(p.name) ? p.name.text : null));
-    if (ts.isCallExpression(x)) return /^(cn|cx|clsx|classNames|twMerge|twJoin)$/.test(x.expression.getText(sf)) ? x.arguments.flatMap(results) : [null];
-    return ts.isNumericLiteral(x) || [ts.SyntaxKind.NullKeyword, ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(x.kind) ? [] : [null];
+    if (literal(x) != null) return [literal(x)];
+    switch (x.type) {
+      case "Identifier": return words.has(x.name) ? [words.get(x.name)] : /^(className|undefined)$/.test(x.name) ? [] : [null];
+      case "MemberExpression": case "OptionalMemberExpression": return x.property.name === "className" ? [] : [null];
+      case "JSXExpressionContainer": case "TSAsExpression": case "TSSatisfiesExpression": case "TSNonNullExpression": return results(x.expression);
+      case "ConditionalExpression": return [...results(x.consequent), ...results(x.alternate)];
+      case "LogicalExpression": case "BinaryExpression": return [...(x.operator === "&&" ? [] : results(x.left)), ...results(x.right)];
+      case "TemplateLiteral": return [...x.quasis.map((q) => q.value.cooked), ...x.expressions.flatMap(results)];
+      case "ArrayExpression": return x.elements.flatMap(results);
+      case "ObjectExpression": return x.properties.map((p) => (p.computed || !p.key ? null : (p.key.value ?? p.key.name)));
+      /* A helper that is not known may add to what it is given. */
+      case "CallExpression": return /^(cn|cx|clsx|class[nN]ames|twMerge|twJoin)$/.test(textOf(x.callee)) ? x.arguments.flatMap(results)
+        : [null, ...x.arguments.flatMap((a) => (a.type === "ObjectExpression" ? a.properties.flatMap((p) => results(p.value)) : results(a)))];
+      case "NumericLiteral": case "NullLiteral": case "BooleanLiteral": return [];
+      default: return [null];
+    }
   };
-  const values = (n, name) => results(attr(n, name)?.initializer);
+  const values = (n, name) => results(attr(n, name)?.value);
   const classes = (n) => values(n, "className").filter((v) => v != null).join(" ");
   const isVague = (n) => values(n, "className").includes(null);
   /* The element a node stands in; none when that cannot be known: a prop, a variable, the end of a component, or a
      list made from data, which is a choice (chips, suggestions) and not an action row. */
   const parent = (n) => {
-    for (let p = n.parent; p; p = p.parent) {
-      if (isTag(p) || ts.isJsxFragment(p)) return p;
-      if (ts.isJsxAttribute(p) || ts.isReturnStatement(p) || ts.isVariableDeclaration(p) || ts.isPropertyAssignment(p) || ts.isArrowFunction(p) || ts.isFunctionExpression(p)) return;
+    for (let p = above.get(n); p; p = above.get(p)) {
+      if (isTag(p)) return p;
+      if (/^(JSXAttribute|ReturnStatement|VariableDeclarator|ObjectProperty|ArrowFunctionExpression|FunctionExpression)$/.test(p.type)) return;
     }
   };
-  const isSpace = (c) => (ts.isJsxText(c) ? c.containsOnlyTriviaWhiteSpaces : ts.isJsxExpression(c) && (!c.expression || (ts.isStringLiteralLike(c.expression) && !c.expression.text.trim())));
-  const inside = (n) => (isTag(n) && !ts.isJsxElement(n) ? [] : n.children.filter((c) => !isSpace(c)));
+  const isSpace = (c) => (c.type === "JSXText" ? !c.value.trim() : c.type === "JSXExpressionContainer" && (c.expression.type === "JSXEmptyExpression" || literal(c.expression)?.trim() === ""));
+  const inside = (n) => n.children.filter((c) => !isSpace(c));
   /* The elements in a child: itself, or those in its expression. */
-  const tags = (c) => { const out = []; const read = (n) => { if (isTag(n) || ts.isJsxFragment(n)) out.push(n); else ts.forEachChild(n, read); }; read(c); return out; };
+  const tags = (c) => (isTag(c) ? [c] : nodes(c).flatMap(tags));
   const isButton = (n) => tag(n) === "Button";
   const isAction = (c) => {
     const all = tags(c);
@@ -102,15 +100,15 @@ export function actionsIn(ts, src, file = "a.tsx") {
   };
   /* A spinner or a message, shown only sometimes; not a field or a title. */
   const isMaybe = (c) => {
-    const e = ts.isJsxExpression(c) ? c.expression : c;
-    const when = ts.isBinaryExpression(e) ? e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken : ts.isConditionalExpression(e) && [e.whenTrue, e.whenFalse].some((x) => x.kind === ts.SyntaxKind.NullKeyword);
+    const e = c.expression;
+    const when = e?.type === "LogicalExpression" ? e.operator === "&&" : e?.type === "ConditionalExpression" && [e.consequent, e.alternate].some((x) => x.type === "NullLiteral");
     return when && !tags(c).some((t) => /Input|Select|Textarea|Search|Field|Label|Title|^(h[1-6]|input|select|label)$/.test(tag(t)));
   };
 
   /* A button that is no action of its own: a picker, a switch, a small icon, a way back, a link in a text; and a refusal at the far left. */
   const exempt = (b) => {
     const all = (name, re) => { const s = values(b, name); return s.length > 0 && s.every((v) => re.test(v)); };
-    const own = classes(b), text = b.getText(sf);
+    const own = classes(b), text = textOf(b);
     return attr(b, "role") || attr(b, "aria-pressed") || all("size", /icon/) || all("variant", /^link$/) || /(^|\s)(justify-(start|between)|-m[lsx]-\S+)(\s|$)/.test(own) || /\b(Arrow|Chevron)Left(Icon)?\b/.test(text)
       || (/\bmr-auto\b/.test(own) && REFUSES.test(text));
   };
@@ -138,7 +136,7 @@ export function actionsIn(ts, src, file = "a.tsx") {
       if (is("hidden", "contents", "sr-only", "absolute", "fixed", "float-right", "float-end", "ml-auto", "ms-auto", "mx-auto", "place-self-end", "place-self-center")) return false;
       if (!el) return sent;
       if (box === b && is("w-full", "basis-full", "flex-1", "grow", "flex-grow", "flex-auto")) return false;
-      const name = tag(el), kids = inside(el), before = [...kids.slice(0, kids.findIndex((k) => k.pos <= from.pos && k.end >= from.end)), ...earlier];
+      const name = tag(el), kids = inside(el), before = [...kids.slice(0, kids.findIndex((k) => k.start <= from.start && k.end >= from.end)), ...earlier];
       if (NO_BOX.test(name)) { from = el; earlier = before; continue; }
       if (box === b && name.endsWith("Footer") && is("mr-auto", "me-auto")) return true;
       if (!(name in PARTS) && !BOXES.has(name) && name !== "Field") return sent;
@@ -148,7 +146,7 @@ export function actionsIn(ts, src, file = "a.tsx") {
       let found = fills;
 
       if (isRow(up)) {
-        if (is("mr-auto", "me-auto")) return !REFUSES.test(box.getText(sf));
+        if (is("mr-auto", "me-auto")) return !REFUSES.test(textOf(box));
         const packed = up("justify-end") || up("justify-start", "justify-normal") || !up("justify-center", "justify-between", "justify-around", "justify-evenly", "place-content-center", "place-content-end");
         if (!packed && !(up("justify-between") && kids.length === 1)) return false;
         if (packed && (up("flex-row-reverse") ? !up("justify-end") : up("justify-end"))) return false;
@@ -182,19 +180,18 @@ export function actionsIn(ts, src, file = "a.tsx") {
   }
 
   const found = [];
-  const visit = (n) => {
+  (function visit(n) {
     if (isTag(n) && isButton(n) && !exempt(n)) {
       const phone = left(n, true), computer = left(n, false);
-      found.push({ line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1, name: n.getText(sf).replace(/\s+/g, " "), left: phone && computer ? "everywhere" : phone ? "on a phone" : computer ? "on a computer" : "" });
+      found.push({ line: n.loc.start.line, name: textOf(n).replace(/\s+/g, " "), left: phone && computer ? "everywhere" : phone ? "on a phone" : computer ? "on a computer" : "" });
     }
-    ts.forEachChild(n, visit);
-  };
-  visit(sf);
+    nodes(n).forEach(visit);
+  })(program);
   return found;
 }
 
 /* The buttons under `paths` that start at the left. One with `lw-actions: ok` on its line or the line above it stays. */
-export function actionLint(ts, paths, { cwd = process.cwd() } = {}) {
+export function actionLint(paths, { cwd = process.cwd() } = {}) {
   const wrong = [];
   let actions = 0;
   for (const file of new Set(paths.flatMap((p) => walk(p)))) {
@@ -202,7 +199,7 @@ export function actionLint(ts, paths, { cwd = process.cwd() } = {}) {
     const src = readFileSync(file, "utf8");
     if (!src.includes("<Button")) continue;
     const lines = src.split("\n");
-    for (const { line, name, left } of actionsIn(ts, src, file)) {
+    for (const { line, name, left } of actionsIn(src)) {
       actions++;
       if (left && ![line, line - 1].some((l) => OK.test(lines[l - 1] ?? ""))) wrong.push({ file: relative(cwd, file), line, name, left });
     }
@@ -221,9 +218,7 @@ export function runActionLint(argv) {
   }
   if (!paths.length) { console.error("usage: lw-action-lint [--allow 0] <src-dir or file>..."); return 2; }
   for (const p of paths) if (!existsSync(p)) { console.error(`lw-action-lint: no such path: ${p}`); return 2; }
-  const ts = typescript(paths[0]);
-  if (!ts) { console.error("lw-action-lint: needs the `typescript` package (5 or 6) in the app"); return 2; }
-  const { wrong, actions } = actionLint(ts, paths);
+  const { wrong, actions } = actionLint(paths);
   if (!actions) { console.error("lw-action-lint: no <Button> found; name the folder that holds the app's pages"); return 1; }
   for (const { file, line, name, left } of wrong) console.log(`${file}:${line}  ${left}  ${name.length > 110 ? `${name.slice(0, 110)}…` : name}`);
   console.log(`action lint: ${wrong.length} of ${actions} buttons start at the left${allow ? ` (allowed: ${allow}${wrong.length < allow ? `; set --allow ${wrong.length}` : ""})` : ""}.`);

@@ -8,7 +8,6 @@ import * as palette from "../src/palette.mjs";
 import { checkContrast } from "../scripts/lib/contrast.mjs";
 import { HOVER_FILL } from "../scripts/lib/theme.mjs";
 import { ctaConfig, ctaLines, lint } from "../scripts/lib/lint.mjs";
-import ts from "typescript";
 import { actionsIn, actionLint, runActionLint } from "../scripts/lib/action-lint.mjs";
 import { runWordLint, textsIn, wordLint } from "../scripts/lib/word-lint.mjs";
 import { buildTokensJson } from "../scripts/lib/tokens-json.mjs";
@@ -321,6 +320,8 @@ const PLACED = {
   "classes of a module, under a condition": `<form><Field /><div className={on ? styles.a : styles.b}><Button>Save</Button></div></form>`,
   "classes in a template": '<form><Field /><div className={`${styles.row} mt-2`}><Button>Save</Button></div></form>',
   "growing to fill its row": `<form><Field /><div className="flex gap-2"><Button className="flex-grow">Save</Button></div></form>`,
+  "set right through a helper that is not known": `<form><Field /><Button className={buttonClass("ml-auto", on && "mt-2")}>Save</Button></form>`,
+  "set right in the options of a helper": `<form><Field /><Button className={buttonVariants({ className: "ml-auto" })}>Save</Button></form>`,
   "centred by its content": `<form><Field /><div className="flex place-content-center"><Button>Save</Button></div></form>`,
   "one of two icon sizes": `<form><Field /><Button size={m === "x" ? "icon" : "icon-sm"}>x</Button></form>`,
   "delete in a wrapper at the far left": `<div className="flex justify-end gap-2"><div className="mr-auto"><Button variant="destructive">Delete</Button></div><Button>Save</Button></div>`,
@@ -332,7 +333,7 @@ const PLACED = {
   "in a component that is not known": `<section><p /><Toolbar><Button>New</Button></Toolbar></section>`,
 };
 test("action lint: finds the buttons that start at the left, and only those", () => {
-  const sides = (markup) => actionsIn(ts, `const ROW = "flex gap-2", END = "flex justify-end"; const A = () => (${markup});`).map((b) => b.left);
+  const sides = (markup) => actionsIn(`const ROW = "flex gap-2", END = "flex justify-end"; const A = () => (${markup});`).map((b) => b.left);
   assert.deepEqual(Object.keys(LEFT).filter((what) => !sides(LEFT[what]).some(Boolean)), [], "not found");
   assert.deepEqual(Object.keys(PLACED).filter((what) => sides(PLACED[what]).some(Boolean)), [], "found, but it is in its place");
   assert.deepEqual([...sides(LEFT["full width on a phone only"]), ...sides(LEFT["set right on a computer only"]), ...sides(LEFT["a full-width row"])], ["on a computer", "on a phone", "everywhere"]);
@@ -349,7 +350,7 @@ test("action lint: the comment, the allowed number, stock files and an empty fol
     writeFileSync(join(dir, "ok.tsx"), row("{/* lw-actions: ok, a palette of tools */}"));
     assert.equal(runActionLint([dir]), 0);
     writeFileSync(join(dir, "a.tsx"), row());
-    assert.deepEqual(actionLint(ts, [dir], { cwd: dir }), { wrong: [{ file: "a.tsx", line: 5, name: "<Button>Add</Button>", left: "everywhere" }], actions: 2 });
+    assert.deepEqual(actionLint([dir], { cwd: dir }), { wrong: [{ file: "a.tsx", line: 5, name: "<Button>Add</Button>", left: "everywhere" }], actions: 2 });
     assert.deepEqual([runActionLint([dir]), runActionLint([dir, "--allow", "1"]), runActionLint([dir, "--alow", "1"]), runActionLint([])], [1, 0, 2, 2]);
   } finally {
     Object.assign(console, { log, error });
