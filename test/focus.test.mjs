@@ -30,7 +30,7 @@ test("focus: the unlayered ring names controls only, never a content surface or 
 
 test("focus: theme.css and leanwise-base hold the same rules for a field, a wrong one included", () => {
   const base = JSON.parse(fs.readFileSync(path.join(ROOT, "r/leanwise-base.json"), "utf8")).css;
-  assert.equal(Object.keys(FIELD_FOCUS).length, 2);
+  assert.equal(Object.keys(FIELD_FOCUS).length, 7);
   for (const [sel, decl] of Object.entries(FIELD_FOCUS)) {
     assert.deepEqual(base[sel], decl, `leanwise-base: ${sel.slice(0, 60)}`);
     assert.ok(css.includes(`${sel} {`), `theme.css: ${sel.slice(0, 60)}`);

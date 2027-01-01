@@ -12,7 +12,7 @@ type LoginCardProps = Omit<React.ComponentProps<"div">, "title"> & {
   notice?: React.ReactNode
   /** The form — stock Label + Input fields and one full-width primary Button. */
   children: React.ReactNode
-  /** The brand side: a panel beside the form from lg, a band above it on a smaller screen. Its name or logo comes first:
+  /** The brand side: a panel beside the form from lg, a third of the page, a band above it on a smaller screen. Its name or logo comes first:
       `corner` stands beside it there. A HexBoard in it shows from md up. */
   aside?: React.ReactNode
   /** Top right corner: LanguageToggle and ThemeToggle. Rendered twice with `aside` (one is hidden), so no ids in it. */
@@ -22,7 +22,7 @@ type LoginCardProps = Omit<React.ComponentProps<"div">, "title"> & {
 }
 
 /* An Alert in the form is centred like the title above it: the icon beside its first line, the rest below. */
-const NOTICE = "flex flex-col gap-4 [&_[data-slot=alert]]:justify-center [&_[data-slot=alert]]:text-center [&_[data-slot=alert]:has(>svg)]:grid-cols-[auto_auto] [&_[data-slot=alert]>svg]:row-span-1 [&_[data-slot=alert-description]]:col-span-full [&_[data-slot=alert-description]]:text-balance"
+const NOTICE = "flex flex-col gap-4 empty:hidden [&_[data-slot=alert]]:justify-center [&_[data-slot=alert]]:text-center [&_[data-slot=alert]:has(>svg)]:grid-cols-[auto_auto] [&_[data-slot=alert]>svg]:row-span-1 [&_[data-slot=alert-description]]:col-span-full [&_[data-slot=alert-description]]:text-balance"
 
 /**
  * The sign-in page. Alone: a single max-w-sm Card centred on the muted ground (the shadcn
@@ -37,16 +37,16 @@ function LoginCard({ logo, title, description, notice, children, aside, corner, 
     : <footer className={cn(links, "px-4 pb-3")}>{footer}</footer>
   if (aside != null)
     return (
-      <div data-slot="login-card" className={cn("grid min-h-svh w-full grid-rows-[auto_1fr] lg:grid-cols-[1.1fr_1fr] lg:grid-rows-1", className)} {...props}>
-        <div data-slot="login-aside" className="bg-panel text-panel-foreground relative isolate overflow-hidden">
+      <div data-slot="login-card" className={cn("grid min-h-svh w-full grid-rows-[auto_1fr] lg:grid-cols-[minmax(24rem,1fr)_2fr] lg:grid-rows-1", className)} {...props}>
+        <div data-slot="login-aside" className={cn("bg-panel text-panel-foreground relative isolate overflow-hidden", corner != null && "max-lg:min-h-17")}>
           {corner != null ? <div className="absolute top-3 right-3 z-10 flex min-h-11 items-center gap-1 lg:hidden">{corner}</div> : null}
-          {/* On a phone the drawing is gone: the keyboard would cover the form's button. On a low window it gives way, so that the form's button and the sentence stay in view. */}
-          <div className="contents max-md:[&_[data-slot=hex-board]]:hidden [&_[data-slot=hex-board]>svg]:max-h-[max(4rem,calc(100svh-35.5rem))] lg:[&_[data-slot=hex-board]>svg]:max-h-[calc(100svh-20rem)]">{aside}</div>
+          {/* On a phone the drawing is gone, also on its side: the keyboard would cover the form's button. On a low window it gives way, so that the form's button and the sentence stay in view. */}
+          <div className="contents [@media(width<64rem)_and_(height<37.5rem)]:[&>*]:gap-2 [@media(width<64rem)_and_(height<37.5rem)]:[&>*]:py-3 [&_[data-slot=hex-board]>svg]:mx-auto max-md:[&_[data-slot=hex-board]]:hidden [@media(width<64rem)_and_(height<37.5rem)]:[&_[data-slot=hex-board]]:hidden [&_[data-slot=hex-board]>svg]:max-h-[max(4rem,calc(100svh-35.5rem))] lg:[&_[data-slot=hex-board]>svg]:max-h-[calc(100svh-24rem)]">{aside}</div>
         </div>
         <div className="bg-background honeycomb flex flex-col">
           {corner != null ? <div className="flex items-center justify-end gap-1 px-8 pt-7.5 pb-4 max-lg:hidden">{corner}</div> : null}
-          <div className="flex flex-1 items-center justify-center px-5 py-7 lg:px-6 lg:py-4">
-            <div className="flex w-full max-w-sm flex-col gap-6">
+          <div className="flex flex-1 items-center justify-center px-5 py-7 lg:px-6 lg:py-4 [@media(width<64rem)_and_(height<37.5rem)]:py-3">
+            <div className="flex w-full max-w-sm flex-col gap-6 [@media(width<64rem)_and_(height<37.5rem)]:gap-3">
               {logo ? <div className="flex justify-center">{logo}</div> : null}
               <div className="flex flex-col gap-1.5 text-center">
                 <div className="text-3xl font-semibold tracking-tight">{title}</div>

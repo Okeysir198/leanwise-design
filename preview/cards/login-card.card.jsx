@@ -1,4 +1,4 @@
-// @dsCard group="Blocks" name="Sign-in page" subtitle="LoginCard alone, and with aside: the form beside the navy brand panel; PasswordInput shows and hides what is typed" viewport="1200x1240"
+// @dsCard group="Blocks" name="Sign-in page" subtitle="LoginCard alone, and with aside: the form beside the brand panel, a third of the page; PasswordInput shows and hides what is typed" viewport="1200x1240"
 const { LoginCard, PasswordInput, HexBoard, Button, Input, Label } = window.LeanWiseDesign_f2d907;
 const CELLS = Array.from({ length: 30 }, (_, i) => ({ tone: i === 8 ? "alert" : i > 26 ? "wait" : "done" }));
 const Form = ({ id }) => (
@@ -11,7 +11,7 @@ const Form = ({ id }) => (
 const aside = (
   <div className="flex h-full flex-col justify-between gap-6 p-8">
     <HexBoard cells={CELLS} rows={4} label="30 lots: 26 passed, 3 waiting, 1 failed" />
-    <p className="text-3xl font-semibold tracking-tight">Every lot checked, every result proven.</p>
+    <p className="text-center text-3xl font-semibold tracking-tight text-balance">Every lot checked, every result proven.</p>
   </div>
 );
 lwCard("Sign-in page", "One card on the muted ground, or the form beside the brand.", (

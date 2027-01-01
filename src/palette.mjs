@@ -44,7 +44,7 @@ const filmAccents = {
 
 export const themes = {
   light: {
-    "background": "oklch(0.995 0.003 200)",
+    "background": "oklch(1 0 0)",
     "foreground": "oklch(0.26 0.035 225)",
     "card": "oklch(1 0 0)",
     "card-foreground": "oklch(0.26 0.035 225)",
@@ -112,7 +112,7 @@ export const themes = {
     "syntax-number": "oklch(0.34 0.14 195)",
     "syntax-variable": "oklch(0.46 0.08 255)",
     "syntax-builtin": "oklch(0.52 0.11 205)",
-    "sidebar": "oklch(0.995 0.003 200)",
+    "sidebar": "oklch(1 0 0)",
     "sidebar-foreground": "oklch(0.26 0.035 225)",
     "sidebar-primary": "#0C727B",
     "sidebar-primary-foreground": "oklch(1 0 0)",
