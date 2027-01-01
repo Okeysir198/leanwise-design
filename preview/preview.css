@@ -229,6 +229,10 @@
     container-type: inline-size;
     container-name: info;
   }
+  .\@container\/sort {
+    container-type: inline-size;
+    container-name: sort;
+  }
   .\@container\/stat {
     container-type: inline-size;
     container-name: stat;
@@ -1083,6 +1087,9 @@
   }
   .min-w-40 {
     min-width: calc(var(--spacing) * 40);
+  }
+  .min-w-44 {
+    min-width: calc(var(--spacing) * 44);
   }
   .min-w-\[96px\] {
     min-width: 96px;
@@ -2654,6 +2661,7 @@
         --primary-hover: color-mix(in srgb, var(--panel-foreground) 90%, var(--panel));
       }
       --ring: var(--panel-foreground);
+      --field: var(--panel);
     }
     @media (forced-colors: active) {
       --primary: CanvasText;
@@ -4490,6 +4498,9 @@
     .max-lg\:hidden {
       display: none;
     }
+    .max-lg\:min-h-17 {
+      min-height: calc(var(--spacing) * 17);
+    }
   }
   @media (width < 48rem) {
     .max-md\:sr-only {
@@ -4908,11 +4919,11 @@
     .lg\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .lg\:grid-cols-\[1\.1fr_1fr\] {
-      grid-template-columns: 1.1fr 1fr;
-    }
     .lg\:grid-cols-\[1fr_1\.15fr\] {
       grid-template-columns: 1fr 1.15fr;
+    }
+    .lg\:grid-cols-\[minmax\(24rem\,1fr\)_2fr\] {
+      grid-template-columns: minmax(24rem,1fr) 2fr;
     }
     .lg\:grid-rows-1 {
       grid-template-rows: repeat(1, minmax(0, 1fr));
@@ -4932,6 +4943,11 @@
     .lg\:text-4xl {
       font-size: var(--text-4xl);
       line-height: var(--tw-leading, var(--text-4xl--line-height));
+    }
+  }
+  @container sort (width < 40rem) {
+    .\@max-\[40rem\]\/sort\:flex {
+      display: flex;
     }
   }
   @container table (width < 40rem) {
@@ -5673,12 +5689,15 @@
       display: none;
     }
   }
+  .\[\&_\[data-slot\=hex-board\]\>svg\]\:mx-auto [data-slot=hex-board] > svg {
+    margin-inline: auto;
+  }
   .\[\&_\[data-slot\=hex-board\]\>svg\]\:max-h-\[max\(4rem\,calc\(100svh-35\.5rem\)\)\] [data-slot=hex-board] > svg {
     max-height: max(4rem, calc(100svh - 35.5rem));
   }
   @media (width >= 64rem) {
-    .lg\:\[\&_\[data-slot\=hex-board\]\>svg\]\:max-h-\[calc\(100svh-20rem\)\] [data-slot=hex-board] > svg {
-      max-height: calc(100svh - 20rem);
+    .lg\:\[\&_\[data-slot\=hex-board\]\>svg\]\:max-h-\[calc\(100svh-24rem\)\] [data-slot=hex-board] > svg {
+      max-height: calc(100svh - 24rem);
     }
   }
   .\[\&_\[data-slot\=sidebar-container\]\]\:absolute [data-slot=sidebar-container] {
@@ -6129,6 +6148,23 @@
   :root.dark .\[\:root\.dark_\&\]\:hidden {
     display: none;
   }
+  @media (width<64rem) and (height<37.5rem) {
+    .\[\@media\(width\<64rem\)_and_\(height\<37\.5rem\)\]\:gap-3 {
+      gap: calc(var(--spacing) * 3);
+    }
+    .\[\@media\(width\<64rem\)_and_\(height\<37\.5rem\)\]\:py-3 {
+      padding-block: calc(var(--spacing) * 3);
+    }
+    .\[\@media\(width\<64rem\)_and_\(height\<37\.5rem\)\]\:\[\&_\[data-slot\=hex-board\]\]\:hidden [data-slot=hex-board] {
+      display: none;
+    }
+    .\[\@media\(width\<64rem\)_and_\(height\<37\.5rem\)\]\:\[\&\>\*\]\:gap-2 > * {
+      gap: calc(var(--spacing) * 2);
+    }
+    .\[\@media\(width\<64rem\)_and_\(height\<37\.5rem\)\]\:\[\&\>\*\]\:py-3 > * {
+      padding-block: calc(var(--spacing) * 3);
+    }
+  }
   [data-side=left][data-collapsible=offcanvas] .\[\[data-side\=left\]\[data-collapsible\=offcanvas\]_\&\]\:-right-2 {
     right: calc(var(--spacing) * -2);
   }
@@ -6291,7 +6327,7 @@
   --brand-700: oklch(0.43 0.073 212);
   --brand-800: oklch(0.4 0.073 222);
   --brand-900: #024576;
-  --background: oklch(0.995 0.003 200);
+  --background: oklch(1 0 0);
   --foreground: oklch(0.26 0.035 225);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.26 0.035 225);
@@ -6363,7 +6399,7 @@
   --syntax-number: oklch(0.34 0.14 195);
   --syntax-variable: oklch(0.46 0.08 255);
   --syntax-builtin: oklch(0.52 0.11 205);
-  --sidebar: oklch(0.995 0.003 200);
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.26 0.035 225);
   --sidebar-primary: #0C727B;
   --sidebar-primary-foreground: oklch(1 0 0);
@@ -6931,11 +6967,11 @@
     [data-slot="card"] .table-stack > [data-slot="table-header"] > [data-slot="table-row"] {
       padding-inline: 0.75rem;
     }
-    [data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]) > [data-slot="table-container"] > .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] {
+    :is([data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]), [data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]) > [data-slot="table-frame"]) > [data-slot="table-container"] > .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] {
       margin-inline: -0.5rem;
       padding-inline: 0.5rem;
     }
-    [data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]) > [data-slot="table-container"] > .table-stack > [data-slot="table-header"] > [data-slot="table-row"] {
+    :is([data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]), [data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]) > [data-slot="table-frame"]) > [data-slot="table-container"] > .table-stack > [data-slot="table-header"] > [data-slot="table-row"] {
       padding-inline: 0;
     }
     .table-stack > :is([data-slot="table-body"], [data-slot="table-footer"]) > [data-slot="table-row"] > :is([data-slot="table-cell"], [data-slot="table-head"])[data-corner]::before {
@@ -6997,7 +7033,7 @@
     text-align: start;
   }
 }
-[data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]) > [data-slot="table-container"].w-full:has(> .table-stack) {
+:is([data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]), [data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]) > [data-slot="table-frame"]) > [data-slot="table-container"].w-full:has(> .table-stack) {
   width: calc(100% + 1rem);
   margin-inline: -0.5rem;
   padding-inline: 0.5rem;
@@ -7014,14 +7050,42 @@
 .item-rows[data-slot="item-group"] > :not(:first-child) {
   border-top: 1px solid var(--border);
 }
+@media (forced-colors: none) {
+  :is(input, textarea, select):autofill {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+  }
+  [data-slot="field"][data-invalid="true"] :is(input, textarea, select):autofill {
+    -webkit-text-fill-color: var(--destructive);
+  }
+}
+:is(input, textarea, select):autofill:not([data-slot="input-group-control"]) {
+  --autofill: inset 0 0 0 100rem var(--field);
+  box-shadow: var(--autofill, 0 0 #0000);
+}
+:is(input, textarea, select):autofill:not([data-slot="input-group-control"])[aria-invalid="true"] {
+  box-shadow: var(--autofill, 0 0 #0000), 0 0 0 3px var(--destructive);
+  @supports (color: color-mix(in lab, red, red)) {
+    box-shadow: var(--autofill, 0 0 #0000), 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent);
+  }
+}
+:is(input, textarea, select):autofill:not([data-slot="input-group-control"])[aria-invalid="true"]:is(.dark *) {
+  box-shadow: var(--autofill, 0 0 #0000), 0 0 0 3px var(--destructive);
+  @supports (color: color-mix(in lab, red, red)) {
+    box-shadow: var(--autofill, 0 0 #0000), 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent);
+  }
+}
+:is(input, textarea, select):autofill[data-slot="input-group-control"] {
+  background-clip: text;
+}
 :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="native-select"], [data-slot="sidebar-input"], input:not([data-slot]):not([type="checkbox"]):not([type="radio"]), textarea:not([data-slot]), select:not([data-slot])):focus-visible, [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible) {
   outline: none;
   border-color: var(--ring);
-  box-shadow: 0 0 0 1px var(--ring);
+  box-shadow: var(--autofill, 0 0 #0000), 0 0 0 1px var(--ring);
 }
 :is(:is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="native-select"], [data-slot="sidebar-input"], input:not([data-slot]):not([type="checkbox"]):not([type="radio"]), textarea:not([data-slot]), select:not([data-slot])):focus-visible, [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible)):is([aria-invalid="true"], :has([aria-invalid="true"])) {
   border-color: var(--destructive);
-  box-shadow: 0 0 0 2px var(--destructive);
+  box-shadow: var(--autofill, 0 0 #0000), 0 0 0 2px var(--destructive);
 }
 @property --tw-translate-x {
   syntax: "*";
