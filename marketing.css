@@ -542,7 +542,7 @@ a.lw-feature:is(:hover, :focus-visible) { border-color: var(--primary); transfor
    controls' own utilities (their hover fill included); zero specificity, so the theme's
    error override still wins, and the calm border never lands on an invalid, focused or
    disabled field. */
-.lw-form-calm { --calm-field: var(--card); }
+.lw-form-calm { --calm-field: var(--card); --field: var(--calm-field); }
 .dark .lw-form-calm { --calm-field: var(--background); }
 :where(.lw-form-calm :is(input:not([type="checkbox"], [type="radio"]), textarea, select):not(:disabled)) { background-color: var(--calm-field); }
 :where(.dark .lw-form-calm :is(input:not([type="checkbox"], [type="radio"]), textarea, select):not([aria-invalid="true"], :focus-visible, :disabled)) { border-color: var(--border); }

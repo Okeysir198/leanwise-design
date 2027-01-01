@@ -8,7 +8,8 @@ import { renderBlock } from "./_render.mjs";
 import { splitRules, stripComments } from "../scripts/lib/css.mjs";
 
 const PLACE = '[data-slot="table-container"]:has(> .table-stack)';
-const ROOM = ' | [data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]) > [data-slot="table-container"].w-full:has(> .table-stack)';
+const CONTENT = '[data-slot="card-content"]:not([class*="px-0"], [class*="p-0"])';
+const ROOM = ` | :is(${CONTENT}, ${CONTENT} > [data-slot="table-frame"]) > [data-slot="table-container"].w-full:has(> .table-stack)`;
 
 /** Every rule naming .table-stack, as "at-rule chain | selector" -> declarations. */
 const stackRules = (css) => Object.fromEntries(

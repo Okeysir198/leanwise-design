@@ -1510,6 +1510,14 @@
       "sourcePath": "registry/blocks/site-header.tsx"
     },
     {
+      "name": "sortLabels",
+      "sourcePath": "registry/blocks/sort-menu.tsx"
+    },
+    {
+      "name": "SortMenu",
+      "sourcePath": "registry/blocks/sort-menu.tsx"
+    },
+    {
       "name": "FeatureCard",
       "sourcePath": "registry/blocks/stat-card.tsx"
     },
@@ -1850,7 +1858,7 @@
       "path": "preview/cards/login-card.card.html",
       "group": "Blocks",
       "viewport": "1200x1240",
-      "subtitle": "LoginCard alone, and with aside: the form beside the navy brand panel; PasswordInput shows and hides what is typed",
+      "subtitle": "LoginCard alone, and with aside: the form beside the brand panel, a third of the page; PasswordInput shows and hides what is typed",
       "name": "Sign-in page"
     },
     {
@@ -1929,6 +1937,13 @@
       "viewport": "1280x900",
       "subtitle": "SiteHeader with a group's panel open: heading line, link cards with image, icon, status and description, a featured column and a footer link; LanguageToggle and a binary ThemeToggle in the actions",
       "name": "Site header panel"
+    },
+    {
+      "path": "preview/cards/sort-menu-375.card.html",
+      "group": "Blocks",
+      "viewport": "375x560",
+      "subtitle": "SortMenu above a stacked table: one button names the column in force, its menu holds the columns; shown in a place narrower than 40rem",
+      "name": "Sort menu, 375px"
     },
     {
       "path": "preview/cards/stat-card.card.html",
@@ -2099,7 +2114,7 @@
     },
     {
       "name": "--background",
-      "value": "oklch(0.995 0.003 200)",
+      "value": "oklch(1 0 0)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2531,7 +2546,7 @@
     },
     {
       "name": "--sidebar",
-      "value": "oklch(0.995 0.003 200)",
+      "value": "oklch(1 0 0)",
       "kind": "color",
       "definedIn": "theme.css"
     },

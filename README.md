@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.6.1
+npm i github:Okeysir198/leanwise-design#v9.7.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.6.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.7.0/r/{name}.json"
   }
 }
 ```
@@ -232,8 +232,8 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   that read on it, with no extra class, as links do on `bg-row-hover`; `bg-selected/50` and other
   opacities do not. In-page navigation: the `@leanwise/section-nav` block. Menus and dropdowns keep
   the stock tint.
-- **Light is a teal white, dark is navy.** In light the page and the sidebar are `background`, almost white with a
-  trace of teal, and cards, popovers and panes are pure white on it with a hairline edge and no shadow. `muted` is
+- **Light is pure white, dark is navy.** In light the page, the sidebar, cards, popovers and panes are all white: a card
+  stands out by its hairline edge alone, with no shadow. `muted` is
   for small recessed things only (quote boxes, placeholders, idle states). Dark steps up from sidebar to page to card.
   The one large tint is a document viewer's canvas behind the page (`bg-muted/30`).
 - **Fills are flat.** No gradient, shine or shadow on a surface, a hexagon or a chart; only the logo keeps its own light.
@@ -382,6 +382,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `password-input` | A password field with a show and hide button; `showLabel` and `hideLabel` word it; a line under the field while Caps Lock is on (`capsLabel`), so its parent is a `Field` or a `flex flex-col gap-*` |
 | `notice-bar` | One line under the header for a state the whole app is in: `NoticeBar` with `tone` and `action`, `OfflineBar` while the connection is gone, `useOnline`; pass it to `app-shell` as `notice` |
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes; `error` says why a save was refused |
+| `sort-menu` | The one button that sorts a list on a phone, above a `table-stack` ([tables](#toasts-loading-and-tables-on-a-phone)) |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
 | `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel, on a phone a low band without its `hex-board`; `corner` and `footer` slots |
 | `sign-in-form` | The form inside a `login-card`, the same in every app ([Sign-in](#sign-in)) |
@@ -405,7 +406,7 @@ the marketing header). Mark the item whose section is on screen `current`; a `#h
 
 ### Sign-in
 
-- **Every app shows the form beside the brand panel** (`aside`: the name or logo first, then one sentence and a `HexBoard`), a low
+- **Every app shows the form beside the brand panel**, a third of the page (`aside`: the name or logo first, then one sentence and a `HexBoard`, centred), a low
   teal band on a phone. `corner` holds `LanguageToggle`, then `ThemeToggle`. A lone card is for the steps after it, such as an invitation.
 
 ```tsx
@@ -524,9 +525,9 @@ import google from "@leanwise/design/assets/providers/google.svg"
   The column headings are hidden there, except one that holds a control (sort, help, select all): it stays in
   a row above the cards. A control that stands elsewhere on a phone takes `@max-[40rem]/table:hidden` on its
   `TableHead`, or on `TableHeader` when no other is left; its button has no negative margin, which cuts its ring. **The state's cell takes `data-corner`**: its `Badge` stands at the
-  top right of the card, beside the first cell (keep that one visible), without a label. The cell with the row's buttons takes `text-right` and no `data-label`. **In a stock `Card` the rows are lines**, a hairline between them, not cards in a card; put the table directly in `CardContent`, so its words stand on the card's line; a border of your own around the table goes on a phone (`max-sm:border-0`).
-  More than one column to sort by: one `outline` button "Sort" (`ArrowUpDownIcon`, a stock `DropdownMenu` with
-  `DropdownMenuRadioGroup`) at the right above the list, shown there only, and `@max-[40rem]/table:hidden` on the `TableHeader`. Chromium still exposes the table, its rows and cells, and reads
+  top right of the card, beside the first cell (keep that one visible), without a label. The cell with the row's buttons takes `text-right` and no `data-label`. **In a stock `Card` the rows are lines**, a hairline between them, not cards in a card; put the table directly in `CardContent`, or in one wrapper with `data-slot="table-frame"` that neither scrolls nor has an edge, so its words stand on the card's line; a border of your own around the table goes on a phone (`max-sm:border-0`).
+  More than one column to sort by: `SortMenu` (`@leanwise/sort-menu`) above the table, which shows there only, both in one plain
+  `<div data-slot="table-frame">` (no `gap`), and `@max-[40rem]/table:hidden` on the `TableHeader`. Chromium still exposes the table, its rows and cells, and reads
   each `data-label` as part of its cell.
 
 ### language-toggle and illustrations

@@ -3,6 +3,7 @@
    on a phone and where the header stands alone on a wider screen, and five titles in the narrowest bottom nav.
    Then what only a finger shows. */
 import { NAMESPACE } from "./bundle.mjs";
+import { compareShots } from "./png.mjs";
 
 /* `shown`: what tells that it is drawn; a window draws outside its root. */
 const render = (page, build, shown = "#keys > *") => page.evaluate(([ns, src]) => {
@@ -149,7 +150,7 @@ export async function keyChecks(page) {
       const probe = document.body.appendChild(Object.assign(document.createElement("i"), { style: "color: var(--destructive)" })), red = getComputedStyle(probe).color;
       probe.remove();
       const s = getComputedStyle(el.closest("[data-slot=input-group]") ?? el);
-      return document.activeElement === el && s.borderTopColor === red && s.boxShadow.startsWith(`${red} 0px 0px 0px 2px`);
+      return document.activeElement === el && s.borderTopColor === red && s.boxShadow.includes(`${red} 0px 0px 0px 2px`);
     }));
   }
   need(tones.join() === "true,true,true,true,true,false", `a wrong field with the focus is not red, or a right one is (input, textarea, native select, select, group, right input): ${tones}`);
@@ -181,12 +182,67 @@ export async function keyChecks(page) {
     boards.push(await page.evaluate(() => [document.querySelector("[data-slot=hex-board]"), document.getElementById("line")].map((el) => el.getClientRects().length > 0).join()));
   }
   need(boards.join(" ") === "false,true true,true true,true", `the drawing of the sign-in page shows on a phone, or is missing from md up: ${boards.join(" ")}`);
+  /* A phone on its side: no drawing, and the form's button in view. Beside the form the panel is a third, its drawing in the middle. A notice that says nothing takes no room. */
+  const signIn = `h(N.LoginCard, { title: "Sign in", notice: h(() => null), aside: h("div", { className: "flex flex-col gap-5 p-5" }, h("p", { className: "text-2xl" }, "Brand"), h("p", { className: "text-2xl" }, "One line about it."), h(N.HexBoard, { cells: Array.from({ length: 12 }, () => ({ tone: "done" })), rows: 3, scale: 0.8, label: "Lots" })) },
+    h("div", { id: "form" }, h(N.Label, { htmlFor: "e" }, "Email"), h(N.Input, { id: "e" }), h(N.Label, { htmlFor: "p" }, "Password"), h(N.PasswordInput, { id: "p" }), h(N.Button, { id: "go", className: "mt-4 w-full" }, "Sign in")))`;
+  const seenAt = async (width, height) => {
+    await page.setViewportSize({ width, height });
+    await render(page, signIn);
+    return page.evaluate(() => {
+      const at = (sel) => document.querySelector(sel).getBoundingClientRect(), panel = at("[data-slot=login-aside]"), board = at("[data-slot=hex-board]"), svg = at("[data-slot=hex-board] > svg");
+      return { part: panel.width / innerWidth, board: board.height > 0, off: Math.round(Math.abs(svg.left + svg.right - board.left - board.right) / 2), under: Math.round(at("#go").bottom - innerHeight), notice: at("#form").top - document.getElementById("form").parentElement.getBoundingClientRect().top };
+    });
+  };
+  const side = await seenAt(844, 390), beside = await seenAt(1440, 900), least = await seenAt(1024, 768);
+  need(!side.board && side.under <= 0, `on a phone on its side the sign-in page shows its drawing, or its button is out of view: ${JSON.stringify(side)}`);
+  need(beside.board && Math.abs(beside.part - 1 / 3) < 0.01 && Math.abs(least.part - 384 / 1024) < 0.01 && beside.off <= 1, `the brand panel is not a third of the page, or its drawing is off its middle: ${JSON.stringify([beside, least])}`);
+  need(side.notice === 0, `a notice that says nothing takes ${side.notice}px above the form`);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await render(page, `h(N.LoginCard, { title: "Code", aside: h("p", { className: "py-5" }, "Brand"), corner: h(N.Button, { id: "corner", className: "min-h-11" }, "VI") }, h(N.Input, { "aria-label": "Code" }))`);
+  const low = await page.evaluate(() => document.querySelector("[data-slot=login-aside]").getBoundingClientRect().bottom - document.getElementById("corner").getBoundingClientRect().bottom);
+  need(low >= 4, `a low brand band leaves ${low}px under its language button, less than a ring`);
   await page.setViewportSize({ width: 320, height: 568 });
 
   /* In dark a field is one step above the card, not the stock mix with its bright edge. */
   await render(page, `h(N.Card, { className: "dark" }, h(N.Input, { id: "field", "aria-label": "Name" }), h("i", { id: "want", style: { background: "var(--field)" } }))`);
   const field = await page.evaluate(() => ["field", "want"].map((id) => getComputedStyle(document.getElementById(id)).backgroundColor));
   need(field[0] === field[1] && field[1] !== "rgba(0, 0, 0, 0)", `a dark field is not painted in the field role: ${field.join(" / ")}`);
+
+  /* A field the browser filled in is painted like one that was typed in: the same picture but for the smoothed
+     edge of its corners and of three password dots (30 pixels; one missing rule changes 120 and more), also with the focus and where the value is refused. */
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  for (const ground of ["bg-background text-foreground", "dark bg-background text-foreground", "bg-panel text-panel-foreground"]) {
+    await render(page, `h("form", { id: "filled", className: "${ground} flex flex-col gap-3 p-4" }, h(N.Input, { id: "mail", "aria-label": "Email", defaultValue: "lan@example.com" }), h(N.Field, { "data-invalid": true }, h(N.Input, { id: "bad", "aria-label": "Name", "aria-invalid": true, defaultValue: "Lan" })), h(N.PasswordInput, { id: "pass", "aria-label": "Password", defaultValue: "abc" }))`);
+    await page.addStyleTag({ content: "#filled input { caret-color: transparent !important }" });
+    const { root } = await cdp.send("DOM.getDocument");
+    for (const id of ["mail", "bad", "pass"]) {
+      const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: `#${id}` });
+      const box = await page.evaluate((id) => { const f = document.getElementById("filled").getBoundingClientRect(), el = document.getElementById(id), r = (el.closest("[data-slot=input-group]") ?? el).getBoundingClientRect(); return { left: r.left - f.left, right: r.right - f.left, top: r.top - f.top, bottom: r.bottom - f.top }; }, id);
+      for (const focused of [false, true]) {
+        const shot = async (forcedPseudoClasses) => {
+          await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses });
+          const filled = await page.evaluate(([id, focused]) => { const el = document.getElementById(id); focused ? el.focus() : el.blur(); return el.matches(":autofill"); }, [id, focused]);
+          await page.waitForTimeout(200);
+          return { filled, png: await page.locator("#filled").screenshot() };
+        };
+        const typed = await shot([]), filled = await shot(["autofill"]);
+        if (id !== "pass" && !focused) {
+          await page.emulateMedia({ forcedColors: "active" });
+          const inks = await page.evaluate((id) => { const s = getComputedStyle(document.getElementById(id)); return [s.color, s.webkitTextFillColor]; }, id);
+          need(inks[0] === inks[1], `a filled-in field keeps an ink of its own in forced colours: ${inks.join(" / ")}`);
+          await page.emulateMedia({ forcedColors: "none" });
+        }
+        await shot([]);
+        const { mask = [], width } = compareShots(typed.png, filled.png);
+        const near = (at, from, to) => Math.min(Math.abs(at - from), Math.abs(at - to)) <= 10;
+        const soft = mask.reduce((n, m, i) => n + (m > 0 && !(near(i % width, box.left, box.right) && near(Math.floor(i / width), box.top, box.bottom))), 0);
+        need(!typed.filled && filled.filled && soft <= 40, `the field "${id}" on "${ground}"${focused ? " with the focus" : ""} looks different when the browser fills it in (${soft} pixels), or was not filled in`);
+      }
+    }
+  }
+  await cdp.detach();
 
   /* Inside an AppShell the phone's header is gone from md up: nothing keeps room for it there. */
   await page.setViewportSize({ width: 900, height: 600 });
@@ -280,6 +336,30 @@ export async function keyChecks(page) {
     });
     need(held.off.join() === (width < 640 ? "0,16,16" : "8,8,8") && !held.scrolls, `the words of a table in a card at ${width}px are off its line, or it scrolls sideways: ${JSON.stringify(held)}`);
   }
+
+  /* One plain wrapper between the card and its table keeps the words on the card's line. */
+  await page.setViewportSize({ width: 375, height: 600 });
+  await render(page, `h(N.Card, null, h(N.CardContent, null, h("div", { "data-slot": "table-frame" }, h(N.Table, { className: "table-stack" }, h(N.TableBody, null, ${row("An")})))))`);
+  const framed = await page.evaluate(() => { const c = document.querySelector("[data-slot=card-content]"), r = document.createRange(); r.selectNodeContents(document.querySelector("td")); return r.getBoundingClientRect().left - c.getBoundingClientRect().left - parseFloat(getComputedStyle(c).paddingLeft); });
+  need(Math.round(framed) === 0, `a table in a table-frame stands ${framed}px off the line of its card`);
+
+  /* The sort button of a list: in a narrow place only; it says the column and the direction, and the same column again turns it round. */
+  const places = [];
+  for (const width of [375, 900]) {
+    await page.setViewportSize({ width, height: 600 });
+    await render(page, `h(() => { const [sort, setSort] = window.React.useState(null); return h("div", null, h(N.SortMenu, { columns: [{ key: "name", label: "Name" }, { key: "sent", label: "Sent" }], sort, onSort: setSort }), h("p", null, "List")); })`);
+    places.push(await page.evaluate(() => document.querySelector("[data-slot=sort-menu] button").getClientRects().length));
+  }
+  need(places.join() === "1,0", `the sort button shows at 375px and 900px: ${places.join()}`);
+  await page.setViewportSize({ width: 375, height: 600 });
+  const spoken = [];
+  for (const column of ["Sent", "Sent", "Name"]) {
+    await page.click("[data-slot=sort-menu] button");
+    await page.click(`[role=menuitemradio]:has-text("${column}")`);
+    await page.waitForSelector("[role=menu]", { state: "detached" });
+    spoken.push(await page.evaluate(() => document.querySelector("[data-slot=sort-menu] button").textContent));
+  }
+  need(spoken.join(" | ") === "Sort: Sent, ascending | Sort: Sent, descending | Sort: Name, ascending", `the sort button says: ${spoken.join(" | ")}`);
 
   /* More tabs than a phone has room for: one row, the chosen tab in view, also the one an arrow key chooses, and the page stays where it is. */
   const TABS = ["Company", "People", "Calendars", "Devices", "Connections"];

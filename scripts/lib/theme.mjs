@@ -79,7 +79,7 @@ export const PANEL = {
     "--background": "var(--panel)", "--foreground": "var(--panel-foreground)", "--muted-foreground": "var(--panel-muted-foreground)",
     "--hex-done": "var(--panel-tile)", "--hex-done-ink": "var(--cta-foreground)", "--hex-alert": "var(--panel-alert)", "--hex-alert-ink": "var(--cta-foreground)", "--warning": "var(--cta)", "--warning-foreground": "var(--cta-foreground)",
     "--muted": panelHover, "--accent": panelHover, "--accent-foreground": "var(--panel-foreground)", "--destructive": "var(--panel-foreground)", "--primary-ink": "var(--panel-foreground)",
-    "&:where(:not(.dark, .dark *))": { "--primary": "var(--panel-foreground)", "--primary-foreground": "var(--panel)", "--primary-hover": `color-mix(in srgb, var(--panel-foreground) ${HOVER_FILL.panelLabel}%, var(--panel))`, "--ring": "var(--panel-foreground)" },
+    "&:where(:not(.dark, .dark *))": { "--primary": "var(--panel-foreground)", "--primary-foreground": "var(--panel)", "--primary-hover": `color-mix(in srgb, var(--panel-foreground) ${HOVER_FILL.panelLabel}%, var(--panel))`, "--ring": "var(--panel-foreground)", "--field": "var(--panel)" },
     /* Forced colours take the fill away but leave the drawings alone, so those take the system's ink. */
     "@media (forced-colors: active)": {
       "--primary": "CanvasText", "--primary-foreground": "Canvas", "--hex-done": "CanvasText", "--hex-done-ink": "Canvas", "--hex-alert": "CanvasText", "--hex-alert-ink": "Canvas", "--warning": "CanvasText", "--warning-foreground": "Canvas", "--ring": "Highlight",
@@ -443,10 +443,11 @@ const HEADING = `${HEAD_ROW} > [data-slot="table-head"]`;
 /* `data-corner` on the state's cell: at the top right of the card, beside the first cell, as on every card. */
 const CORNERED = `${ROW}:has(> [data-corner])`;
 /* In a Card its rows are lines with a hairline between them: no card inside a card. Directly in a
-   CardContent that has an inset, their words stand on its line and the row reaches 0.5rem past it on both sides, for its
+   CardContent that has an inset, or in a `data-slot="table-frame"` in it (a wrapper that neither scrolls nor has an edge), their words stand on its line and the row reaches 0.5rem past it on both sides, for its
    tint, its outline and the ring of a button; anywhere else they keep an inset of their own. */
 const IN_CARD = '[data-slot="card"]';
-const INSET = '[data-slot="card-content"]:not([class*="px-0"], [class*="p-0"]) > [data-slot="table-container"]';
+const ROOMY = '[data-slot="card-content"]:not([class*="px-0"], [class*="p-0"])';
+const INSET = `:is(${ROOMY}, ${ROOMY} > [data-slot="table-frame"]) > [data-slot="table-container"]`;
 const SECTION = ':is([data-slot="table-body"], [data-slot="table-footer"])';
 export const TABLE_STACK = {
   base: {
@@ -545,11 +546,27 @@ export const FOCUS_FIELDS =
   ':is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="native-select"], [data-slot="sidebar-input"], ' +
   'input:not([data-slot]):not([type="checkbox"]):not([type="radio"]), textarea:not([data-slot]), select:not([data-slot])):focus-visible, ' +
   '[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible)';
+/* A field the browser filled in looks like the others. Its own colours are !important, so ours are painted over them:
+   the ink as the text's fill, the ground as an inner shadow, which a ring joins through --autofill. In an input
+   group the group is the ground, and the browser's stays behind the letters. */
+const FILLED_IN = ':is(input, textarea, select):autofill';
+const FILLED = `${FILLED_IN}:not([data-slot="input-group-control"])`;
+const AUTOFILL = "var(--autofill, 0 0 #0000)";
 /* Selector -> declarations, unlayered, for theme.css and leanwise-base. A refused form puts the focus in the first wrong
    field: that one stays red, with a solid ring. */
 export const FIELD_FOCUS = {
-  [FOCUS_FIELDS]: { outline: "none", "border-color": "var(--ring)", "box-shadow": "0 0 0 1px var(--ring)" },
-  [`:is(${FOCUS_FIELDS}):is([aria-invalid="true"], :has([aria-invalid="true"]))`]: { "border-color": "var(--destructive)", "box-shadow": "0 0 0 2px var(--destructive)" },
+  /* Forced colours leave a text's fill alone, so there the system's own ink stays. */
+  "@media (forced-colors: none)": {
+    [FILLED_IN]: { "-webkit-text-fill-color": "var(--foreground)", "caret-color": "var(--foreground)" },
+    [`[data-slot="field"][data-invalid="true"] ${FILLED_IN}`]: { "-webkit-text-fill-color": "var(--destructive)" },
+  },
+  [FILLED]: { "--autofill": "inset 0 0 0 100rem var(--field)", "box-shadow": AUTOFILL },
+  /* The stock halo of a refused field, 20% in light and 40% in dark. */
+  [`${FILLED}[aria-invalid="true"]`]: { "box-shadow": `${AUTOFILL}, 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent)` },
+  [`${FILLED}[aria-invalid="true"]:is(.dark *)`]: { "box-shadow": `${AUTOFILL}, 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent)` },
+  [`${FILLED_IN}[data-slot="input-group-control"]`]: { "background-clip": "text" },
+  [FOCUS_FIELDS]: { outline: "none", "border-color": "var(--ring)", "box-shadow": `${AUTOFILL}, 0 0 0 1px var(--ring)` },
+  [`:is(${FOCUS_FIELDS}):is([aria-invalid="true"], :has([aria-invalid="true"]))`]: { "border-color": "var(--destructive)", "box-shadow": `${AUTOFILL}, 0 0 0 2px var(--destructive)` },
 };
 
 /* 8px for a control; a card or panel is 12px, a chip 6px. */

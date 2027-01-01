@@ -37,6 +37,13 @@ mount(<div className="flex flex-col gap-3"><NoticeBar>No connection. Your work i
 //@ TabsRow | Blocks | 150
 const TABS = ["Company", "People", "Calendars", "Devices", "Connections"];
 mount(<div className="w-80 max-w-full"><Tabs defaultValue="Devices"><TabsRow aria-label="Settings">{TABS.map((t) => <TabsTrigger key={t} value={t}>{t}</TabsTrigger>)}</TabsRow>{TABS.map((t) => <TabsContent key={t} value={t}>{t}</TabsContent>)}</Tabs></div>);
+//@ SortMenu | Blocks | 260
+const SORTED = [{ key: "name", label: "Name" }, { key: "sent", label: "Sent" }, { key: "status", label: "Status" }];
+function SortedList() {
+  const [sort, setSort] = React.useState({ key: "sent", dir: "desc" });
+  return <div className="w-80 max-w-full"><SortMenu columns={SORTED} sort={sort} onSort={setSort} /></div>;
+}
+mount(<SortedList />);
 //@ SaveBar | Blocks | 380
 mount(<div className="flex flex-col gap-8"><form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}><Field><FieldLabel htmlFor="org">Business name</FieldLabel><Input id="org" defaultValue="Acme Dental" /></Field><SaveBar changed onUndo={() => {}} /></form><form onSubmit={(e) => e.preventDefault()}><SaveBar changed error="Not saved: another person changed the name. Load the page again to see it." onUndo={() => {}} /></form></div>);
 //@ SetupChecklist | Blocks | 340 | 900

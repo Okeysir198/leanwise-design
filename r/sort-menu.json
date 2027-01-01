@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sort-menu",
+  "type": "registry:block",
+  "title": "Sort menu",
+  "description": "The one button that sorts a list on a phone, above a table-stack: it names the column in force, its menu holds the columns, and it says the direction to a screen reader.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "button",
+    "dropdown-menu"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/sort-menu.tsx",
+      "type": "registry:component",
+      "target": "components/sort-menu.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from \"@/components/ui/dropdown-menu\"\nimport { cn } from \"@/lib/utils\"\n\ntype Sort = { key: string; dir: \"asc\" | \"desc\" }\n\nconst sortLabels = { sort: \"Sort\", asc: \"ascending\", desc: \"descending\" }\n\n/* The one button that sorts a list on a phone, where the column headings of a `table-stack` are gone. It names\n   the column in force. Choosing another column sorts it up, choosing the same one again turns it round. The\n   headings' aria-sort goes with them, so the direction is said here. It stands above the table in one\n   plain block, `data-slot=\"table-frame\"`, whose gap it would otherwise double where it is hidden, and like the\n   table asks its own place: it shows below 40rem only. */\nfunction SortMenu({ columns, sort, onSort, labels = sortLabels, className, ...props }: Omit<React.ComponentProps<\"div\">, \"children\"> & {\n  columns: { key: string; label: string }[]\n  /** The column in force; null when the list has an order of its own. */\n  sort?: Sort | null\n  onSort: (sort: Sort) => void\n  labels?: typeof sortLabels\n}) {\n  const active = sort ? columns.find((c) => c.key === sort.key) : undefined\n  const dir = active && sort ? sort.dir : undefined\n  const Icon = dir === \"asc\" ? ArrowUpIcon : dir === \"desc\" ? ArrowDownIcon : ArrowUpDownIcon\n  const said = dir ? <span className=\"sr-only\">, {labels[dir]}</span> : null\n  return (\n    <div data-slot=\"sort-menu\" className={cn(\"@container/sort\", className)} {...props}>\n      <div className=\"hidden justify-end pb-2 @max-[40rem]/sort:flex\">\n        <DropdownMenu modal={false}>\n          <DropdownMenuTrigger asChild>\n            <Button type=\"button\" variant=\"outline\" className=\"max-w-full pointer-coarse:min-h-11\">\n              <Icon data-icon=\"inline-start\" aria-hidden=\"true\" />\n              <span className=\"truncate\">{active ? `${labels.sort}: ${active.label}` : labels.sort}</span>\n              {said}\n            </Button>\n          </DropdownMenuTrigger>\n          <DropdownMenuContent align=\"end\" className=\"min-w-44\">\n            <DropdownMenuRadioGroup value={active?.key ?? \"\"} onValueChange={(key) => onSort({ key, dir: key === active?.key && dir === \"asc\" ? \"desc\" : \"asc\" })}>\n              {columns.map((c) => (\n                <DropdownMenuRadioItem key={c.key} value={c.key} className=\"min-h-9 pointer-coarse:min-h-11\">\n                  {c.label}\n                  {c.key === active?.key ? <>{said}<Icon aria-hidden=\"true\" className=\"ml-auto\" /></> : null}\n                </DropdownMenuRadioItem>\n              ))}\n            </DropdownMenuRadioGroup>\n          </DropdownMenuContent>\n        </DropdownMenu>\n      </div>\n    </div>\n  )\n}\n\nexport { SortMenu, sortLabels, type Sort }\n"
+    }
+  ]
+}
