@@ -1104,6 +1104,10 @@
           "outline": "none",
           "border-color": "var(--ring)",
           "box-shadow": "0 0 0 1px var(--ring)"
+        },
+        ":is(:is([data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"sidebar-input\"], input:not([data-slot]):not([type=\"checkbox\"]):not([type=\"radio\"]), textarea:not([data-slot]), select:not([data-slot])):focus-visible, [data-slot=\"input-group\"]:has([data-slot=\"input-group-control\"]:focus-visible)):is([aria-invalid=\"true\"], :has([aria-invalid=\"true\"]))": {
+          "border-color": "var(--destructive)",
+          "box-shadow": "0 0 0 2px var(--destructive)"
         }
       },
       "docs": "The call to action is amber, one per view, on the stock Button: <Button className=\"bg-cta text-cta-foreground hover:bg-cta/90\">. Status fills: bg-success/warning/info/destructive with their -foreground; soft callouts: bg-info-soft text-info-soft-foreground border-info-border. Metric tiles: the stock dashboard-01 block (npx shadcn add dashboard-01, or copy its section-cards.tsx)."
@@ -1320,7 +1324,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.6.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.6.1"
       ],
       "registryDependencies": [],
       "files": [
@@ -1338,7 +1342,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.6.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.6.1"
       ],
       "registryDependencies": [],
       "files": [
@@ -1372,7 +1376,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.6.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.6.1"
       ],
       "registryDependencies": [
         "button"
@@ -1391,7 +1395,7 @@
       "title": "Theme menu",
       "description": "The theme as one row of a user-menu or any DropdownMenu: it names the choice in force and opens to light, dark and system, on useTheme from @leanwise/design/hooks.",
       "dependencies": [
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.6.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.6.1"
       ],
       "registryDependencies": [
         "dropdown-menu",
