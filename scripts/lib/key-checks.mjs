@@ -120,24 +120,44 @@ export async function keyChecks(page) {
   }
   need(focused.join() === "BODY,bottom-nav-link", `the focus after the phone's menu closed by a page, then by its X: ${focused}`);
   /* It goes back too when nobody left: a new tab, the page that is open already, also with a filter in its address, the X of a menu an app kept open at a link.
-     From a sub-page to its section, which is `current`, somebody did. */
+     From a sub-page to its section, which is `current`, somebody did. Where the app stops the change, nobody did; without a
+     `closeKey` the menu cannot tell, and a page that changes under the same address is one. */
   const back = [];
-  for (const way of ["tab", "same", "filtered", "kept", "section", "query"]) {
+  for (const way of ["tab", "same", "filtered", "kept", "section", "query", "stopped", "unknown", "inside"]) {
     await page.evaluate((q) => history.replaceState(null, "", location.pathname + q), way === "filtered" || way === "query" ? "?q=abc" : "");
-    await render(page, `h(function Two() { const [open, set] = React.useState(false), n = React.useRef(0); return h(N.BottomNav, { items: [], menu: h(N.BottomNavMenu, { open, onOpenChange: (to) => { if (!to && ${way === "kept"} && !n.current++) return; set(to); }, items: [{ title: "A", href: ${way === "same" ? "location.href" : way === "filtered" ? "location.pathname" : way === "query" ? `"?q=other"` : `"#${way}"`}, current: ${way === "section"} }] }) }); })`, "button[data-slot=bottom-nav-link]");
+    await render(page, `h(function Two() { const [open, set] = React.useState(false), n = React.useRef(0), [at, go] = React.useState(0); window.goTo = go; return h(N.BottomNav, { items: [], menu: h(N.BottomNavMenu, { closeKey: ${way === "unknown" ? "undefined" : "at"}, open, onOpenChange: (to) => { if (!to && ${way === "kept"} && !n.current++) return; set(to); }, items: [{ title: "A", href: ${way === "same" ? "location.href" : way === "filtered" ? "location.pathname" : way === "query" ? `"?q=other"` : `"#${way}"`}, current: ${way === "section"} }] }) }); })`, "button[data-slot=bottom-nav-link]");
     await page.click("button[data-slot=bottom-nav-link]");
     await page.waitForTimeout(450);
-    await page.evaluate((ctrlKey) => {
+    await page.evaluate(([ctrlKey, goes, inside]) => {
       const a = document.querySelector("[data-slot=sheet-content] nav a");
-      document.addEventListener("click", (e) => e.preventDefault(), { once: true });
+      document.addEventListener("click", (e) => { e.preventDefault(); if (goes) history.pushState(null, "", a.href); if (inside) window.goTo(1); }, { once: true });
       a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey }));
-    }, way === "tab");
+    }, [way === "tab", way === "section" || way === "query", way === "inside"]);
     if (way === "kept") { await page.waitForTimeout(200); await click("[data-slot=sheet-close]")(); }
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(["stopped", "unknown", "inside"].includes(way) ? 2200 : 450);
     back.push(await page.evaluate(() => document.activeElement.dataset.slot ?? document.activeElement.tagName));
   }
   const entry = "bottom-nav-link";
-  need(back.join() === `${entry},${entry},${entry},${entry},BODY,BODY`, `the focus after the phone's menu closed by a new tab, the open page, the same with a filter in the address, the X of a menu kept open, a section from its sub-page, and a page chosen by its query: ${back}`);
+  need(back.join() === `${entry},${entry},${entry},${entry},BODY,BODY,${entry},BODY,BODY`, `the focus after the phone's menu closed by a new tab, the open page, the same with a filter in the address, the X of a menu kept open, a section from its sub-page, a page chosen by its query, a change the app stopped, the same without a closeKey, and a page under the same address: ${back}`);
+  /* The app asks first: the focus stays in the question, then goes to the entry when the person stays. A page that comes late takes it from the entry,
+     and one that comes soon never finds it there. */
+  const holds = () => page.evaluate(() => { const at = document.activeElement; return at.id || at.dataset.slot || at.tagName; });
+  const ASKS = { window: `h(N.AlertDialog, { open: ask, onOpenChange: set }, h(N.AlertDialogContent, { "aria-describedby": undefined }, h(N.AlertDialogTitle, null, "Leave?"), h(N.AlertDialogCancel, { id: "stay" }, "Stay")))`,
+    native: `ask ? h("dialog", { ref: (e) => { if (e && !e.open) e.showModal(); } }, h("button", { id: "stay", onClick: () => set(false) }, "Stay")) : null`, none: "null" };
+  for (const [way, question] of Object.entries(ASKS)) {
+    await render(page, `h(function Asks() { const [ask, set] = React.useState(false), [at, go] = React.useState(0); window.goTo = go;
+      return h("div", { onClick: (e) => { if (e.target.closest("a")) { e.preventDefault(); set(true); } } },
+        h(N.BottomNav, { items: [], menu: h(N.BottomNavMenu, { closeKey: at, items: [{ title: "A", href: "#late" }] }) }), ${question}); })`, "button[data-slot=bottom-nav-link]");
+    await page.click("button[data-slot=bottom-nav-link]");
+    await page.waitForTimeout(450);
+    const seen = [];
+    for (const act of [click("[data-slot=sheet-content] nav a"), ...(way === "none" ? [] : [click("#stay")]), () => page.evaluate(() => window.goTo(1))]) {
+      await act();
+      await page.waitForTimeout(600);
+      seen.push(await holds());
+    }
+    need(seen.join() === (way === "none" ? "BODY,BODY" : `stay,${entry},BODY`), `the focus while the app asks before a page change (${way}), after "Stay", and once the page came after all: ${seen}`);
+  }
 
   /* A wrong field stays red while it has the focus, with a ring of its own. */
   await render(page, `h("div", { id: "wrong", className: "grid gap-4" }, h(N.Input, { "aria-invalid": true }), h(N.Textarea, { "aria-invalid": true }), h(N.NativeSelect, { "aria-invalid": true }), h(N.Select, null, h(N.SelectTrigger, { "aria-invalid": true })), h(N.InputGroup, null, h(N.InputGroupInput, { "aria-invalid": true })), h(N.Input, null))`, "#wrong");

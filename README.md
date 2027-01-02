@@ -483,7 +483,7 @@ import google from "@leanwise/design/assets/providers/google.svg"
   `max-md:pb-(--bottom-nav-h)` so its end is not under the bar.
 - **One menu on a phone, and it is in the bar.** The four most used pages stand in `items`; the last entry is
   `menu={<BottomNavMenu items={…} account={…} footer={…} />}` with every other page, the person, language, dark mode and
-  sign out (`closeKey` is the path). Where the bar is a `row` on wider screens the entry stays at its end; where an
+  sign out (`closeKey` is the path; with it the focus returns to the entry when the app stops a page change). Where the bar is a `row` on wider screens the entry stays at its end; where an
   `app-shell` takes over it goes with the bar. The sheet is modal: nothing behind it can be pressed, a toast neither, so
   "Sign out" stands in a stock `SheetClose asChild` and asks once the menu is closed.
   The `AppHeader` above then takes no `items`, `account` or `footer` and shows no menu button. The entry says "Menu", in Vietnamese too.
