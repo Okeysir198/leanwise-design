@@ -31,5 +31,6 @@
 | 9.7 | White page, narrower sign-in panel | The page and the sidebar are pure white in light; the brand panel is a third of the sign-in page; a field the browser filled in looks like the others; `sort-menu`; the gaps of #88 | The new checks fail without each part | done | 2027-01-01 | the owner's choices of that day |
 | 9.8 | Less teal in light | The page and the sidebar take the website's very light cool white, cards stay pure white; the heading band of a table, `muted` and `row-hover` are near-white, so teal marks only what is selected or active | The colour checks hold on every surface | done | 2027-01-02 | the owner's choices of that day |
 | 9.8.1 | Points from two apps | A selected row of a stock table takes the `selected` ground; `chart-8` shows in dark; a date, time or month field keeps its size on an iPhone | The new colour check fails without the fix | done | 2027-01-02 | reported by the apps the same day |
+| 9.8.2 | The name on the sign-in panel in the middle | The name or logo is centred like the sentence below it; the phone menu gives the focus back when the open page is chosen with a filter in its address | The new check fails without the fix | done | 2027-01-02 | the owner's wish; the focus reported by an app |
 
 Not tested yet: a screen reader. Small gaps the apps report are collected in issues for the next 8.x release.

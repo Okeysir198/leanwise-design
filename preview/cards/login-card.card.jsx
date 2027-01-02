@@ -10,6 +10,7 @@ const Form = ({ id }) => (
 );
 const aside = (
   <div className="flex h-full flex-col justify-between gap-6 p-8">
+    <p className="text-center text-lg font-semibold">LeanWise Inspect</p>
     <HexBoard cells={CELLS} rows={4} label="30 lots: 26 passed, 3 waiting, 1 failed" />
     <p className="text-center text-3xl font-semibold tracking-tight text-balance">Every lot checked, every result proven.</p>
   </div>

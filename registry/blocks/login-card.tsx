@@ -12,8 +12,8 @@ type LoginCardProps = Omit<React.ComponentProps<"div">, "title"> & {
   notice?: React.ReactNode
   /** The form — stock Label + Input fields and one full-width primary Button. */
   children: React.ReactNode
-  /** The brand side: a panel beside the form from lg, a third of the page, a band above it on a smaller screen. Its name or logo comes first:
-      `corner` stands beside it there. A HexBoard in it shows from md up. */
+  /** The brand side: a panel beside the form from lg, a third of the page, a band above it on a smaller screen. Its name or logo comes first, centred:
+      `corner` stands at its right there, so give it the same space on both sides. A HexBoard in it shows from md up. */
   aside?: React.ReactNode
   /** Top right corner: LanguageToggle and ThemeToggle. Rendered twice with `aside` (one is hidden), so no ids in it. */
   corner?: React.ReactNode

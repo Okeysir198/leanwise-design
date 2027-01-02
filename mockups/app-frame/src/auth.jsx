@@ -253,7 +253,7 @@ function Aside() {
   const cells = cellsOf(app, x)
   return (
     <div className="flex h-full flex-col justify-between gap-5 p-5 lg:gap-8 lg:p-8 xl:p-12 xl:pt-8">
-      <Brand name={app.name} className="[&_.lw-site-brand-name]:text-lg! lg:[&_.lw-site-brand-name]:text-xl!" />
+      <Brand name={app.name} className="justify-center max-lg:px-24 [&_.lw-site-brand-name]:text-lg! lg:[&_.lw-site-brand-name]:text-xl!" />
       <h2 className={`headline mx-auto max-w-[18ch] text-center text-2xl leading-[1.15] lg:order-last lg:text-4xl ${later}`}>{x(app.line)}</h2>
       <HexBoard key={s.app} cells={cells} rows={3} label={x(app.board.title)} className={`lg:hidden [&>svg]:mx-auto ${later}`} />
       <HexBoard key={`${s.app}-wide`} cells={cells} rows={cells.length < 20 ? 3 : 5} scale={1.5} label={x(app.board.title)} className="max-lg:hidden [&>svg]:mx-auto" />

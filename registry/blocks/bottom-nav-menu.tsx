@@ -18,6 +18,8 @@ type BottomNavMenuItem = {
   current?: boolean
 }
 
+const page = (at: HTMLAnchorElement | Location) => at.origin + at.pathname + at.hash
+
 /* The last entry of a phone's bottom nav, its `menu`: a sheet from the bottom with the pages that have no place in
    the bar, above them `account` (UserLabel, or a link around it), below them `footer` (language, dark mode, sign out).
    The entry is marked while one of its own pages is open. With it the AppHeader takes no `items`, so the phone
@@ -86,8 +88,9 @@ function BottomNavMenu({
           const link = (e.target as Element).closest("a")
           if (!link) return
           /* A new tab or the page that is open already: nobody goes anywhere, so the focus returns to the entry. Read before a router
-             changes the address; `current` says nothing here, a section is current on its sub-pages too. */
-          const stays = e.ctrlKey || e.metaKey || e.shiftKey || link.target === "_blank" || link.href === window.location.href
+             changes the address; `current` says nothing here, a section is current on its sub-pages too. A link without a
+             query is the open page also while a filter stands in the address: an app moves the focus only for a new path. */
+          const stays = e.ctrlKey || e.metaKey || e.shiftKey || link.target === "_blank" || link.href === window.location.href || (!link.search && page(link) === page(window.location))
           if (stays) change(false)
           else leave()
         }}

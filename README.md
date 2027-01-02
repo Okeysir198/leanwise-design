@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.8.1
+npm i github:Okeysir198/leanwise-design#v9.8.2
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.8.1/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.8.2/r/{name}.json"
   }
 }
 ```
@@ -408,8 +408,8 @@ the marketing header). Mark the item whose section is on screen `current`; a `#h
 
 ### Sign-in
 
-- **Every app shows the form beside the brand panel**, a third of the page (`aside`: the name or logo first, then one sentence and a `HexBoard`, centred), a low
-  teal band on a phone. `corner` holds `LanguageToggle`, then `ThemeToggle`. A lone card is for the steps after it, such as an invitation.
+- **Every app shows the form beside the brand panel**, a third of the page (`aside`: the name or logo first, then one sentence and a `HexBoard`, all centred), a low
+  teal band on a phone, where the name keeps the same space on both sides, so it stays in the middle and clear of `corner`. `corner` holds `LanguageToggle`, then `ThemeToggle`. A lone card is for the steps after it, such as an invitation.
 
 ```tsx
 import google from "@leanwise/design/assets/providers/google.svg"
