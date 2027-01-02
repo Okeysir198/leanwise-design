@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.7.0
+npm i github:Okeysir198/leanwise-design#v9.8.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.7.0/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.8.0/r/{name}.json"
   }
 }
 ```
@@ -232,8 +232,9 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
   that read on it, with no extra class, as links do on `bg-row-hover`; `bg-selected/50` and other
   opacities do not. In-page navigation: the `@leanwise/section-nav` block. Menus and dropdowns keep
   the stock tint.
-- **Light is pure white, dark is navy.** In light the page, the sidebar, cards, popovers and panes are all white: a card
-  stands out by its hairline edge alone, with no shadow. `muted` is
+- **Light is white, dark is navy.** In light the page and the sidebar are a very light cool white (`#FBFCFF`), cards, popovers and fields pure white: a card
+  stands out by its hairline edge, with no shadow. Table rows are never striped: a line parts them, the heading band is near-white,
+  and only a selected or active one carries teal. `muted` is
   for small recessed things only (quote boxes, placeholders, idle states). Dark steps up from sidebar to page to card.
   The one large tint is a document viewer's canvas behind the page (`bg-muted/30`).
 - **Fills are flat.** No gradient, shine or shadow on a surface, a hexagon or a chart; only the logo keeps its own light.

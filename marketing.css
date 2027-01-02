@@ -139,7 +139,7 @@
    and lattice, so the left-hand light does not read as a lamp. */
 .lw-page-ground[data-ground="mist"] {
   --lattice-alpha: 0.275;
-  background: color-mix(in oklch, var(--brand-50) 50%, var(--background));
+  background: color-mix(in oklch, var(--brand-50) 15%, var(--background));
 }
 :is(.dark .lw-page-ground, .lw-page-ground.dark)[data-ground="mist"] { --lattice-alpha: 0.1; background: var(--background); }
 :is(.dark .lw-page-ground, .lw-page-ground.dark)[data-ground="mist"]::before { opacity: 0.5; }

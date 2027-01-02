@@ -2114,7 +2114,7 @@
     },
     {
       "name": "--background",
-      "value": "oklch(1 0 0)",
+      "value": "oklch(0.991 0.006 270)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2174,7 +2174,7 @@
     },
     {
       "name": "--muted",
-      "value": "oklch(0.965 0.014 200)",
+      "value": "oklch(0.967 0.006 225)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2546,7 +2546,7 @@
     },
     {
       "name": "--sidebar",
-      "value": "oklch(1 0 0)",
+      "value": "oklch(0.991 0.006 270)",
       "kind": "color",
       "definedIn": "theme.css"
     },
@@ -2618,7 +2618,7 @@
     },
     {
       "name": "--row-hover",
-      "value": "oklch(0.972 0.012 205)",
+      "value": "oklch(0.974 0.006 225)",
       "kind": "color",
       "definedIn": "theme.css"
     },

@@ -3,7 +3,7 @@
 import { cr } from "./oklch.mjs";
 import { toRgb, toOk, toHex, obj } from "./parse.mjs";
 import { deltaE76, deltaE76Cvd } from "./color.mjs";
-import { HOVER_FILL, PANEL_HOVER, SECONDARY_FILL, SOFT_HOVER } from "./theme.mjs";
+import { HOVER_FILL, PANEL_HOVER, SECONDARY_FILL, SOFT_HOVER, TABLE_BAND } from "./theme.mjs";
 
 const SURFACES = ["background", "card", "popover", "muted", "secondary", "sidebar"];
 /* Non-text UI (WCAG 1.4.11): control boundaries and the focus ring. */
@@ -65,6 +65,8 @@ export function pairsFor(t) {
   for (const ink of ["selected-muted-foreground", "selected-link"])
     for (const s of ["selected", "row-hover"]) pairs.push([ink, s, FLOORS.text]);
   for (const link of ["primary", "destructive"]) pairs.push([link, "background", FLOORS.text]);
+  /* A table's headings on their band in light (in dark secondary, covered above), and a hovered ghost sort button that must show on it. */
+  pairs.push(["secondary-foreground", `secondary/${TABLE_BAND}@card`, FLOORS.text, 1, "light"], ["muted", `secondary/${TABLE_BAND}@card`, 1.05, 1, "light"]);
   /* Heatmap / diff cells carry body text (text-foreground) on their ground. */
   for (const d of ["diff-add", "diff-del", "diff-mod"]) if (t[d]) pairs.push(["foreground", d, FLOORS.text]);
   /* Alpha inks stock components paint, composited over what they sit on: the destructive
