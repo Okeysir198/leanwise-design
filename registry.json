@@ -199,7 +199,7 @@
           "chart-5-foreground": "oklch(0.82 0.14 125)",
           "chart-6": "oklch(0.86 0.09 25)",
           "chart-7": "oklch(0.72 0.1 235)",
-          "chart-8": "oklch(0.4 0.073 222)",
+          "chart-8": "oklch(0.66 0.08 222)",
           "chart-9": "oklch(0.85 0.075 211)",
           "chart-10": "oklch(0.76 0.13 165)",
           "chart-11": "oklch(0.8 0.15 65)",
@@ -502,7 +502,7 @@
           "chart-5-foreground": "oklch(0.82 0.14 125)",
           "chart-6": "oklch(0.86 0.09 25)",
           "chart-7": "oklch(0.72 0.1 235)",
-          "chart-8": "oklch(0.4 0.073 222)",
+          "chart-8": "oklch(0.66 0.08 222)",
           "chart-9": "oklch(0.85 0.075 211)",
           "chart-10": "oklch(0.76 0.13 165)",
           "chart-11": "oklch(0.8 0.15 65)",
@@ -727,6 +727,9 @@
           "[data-slot=\"table-header\"]:where(.dark *)": {
             "background-color": "var(--secondary)"
           },
+          "[data-slot=\"input\"]:is([type=\"date\"], [type=\"time\"], [type=\"month\"], [type=\"week\"], [type=\"datetime-local\"])": {
+            "appearance": "none"
+          },
           "[data-slot=\"table-row\"]": {
             "border-color": "color-mix(in oklab, var(--border) 65%, transparent)"
           },
@@ -772,6 +775,11 @@
           "[data-slot=\"card\"].\\[--card-spacing\\:--spacing\\(4\\)\\]:not([data-size=\"sm\"])": {
             "--card-spacing": "1.25rem"
           }
+        },
+        "[data-slot=\"table-row\"].data-\\[state\\=selected\\]\\:bg-muted[data-state=\"selected\"]:not(.bg-panel *, [class*=\":data-[state=selected]:bg-\"], [class*=\"data-[state=selected]:hover:bg-\"])": {
+          "background-color": "var(--selected)",
+          "--muted-foreground": "var(--selected-muted-foreground)",
+          "--primary-ink": "var(--selected-link)"
         },
         "[data-slot=\"card-content\"].px-0 [data-slot=\"table-row\"] > :first-child": {
           "padding-inline-start": "var(--card-spacing)"
@@ -1370,7 +1378,7 @@
       "description": "A product told as one app window that plays its scenes like a short film beside the steps it plays through: one clock, play/pause, step and scrubber seeking, runs only in view; every scene shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.8.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.8.1"
       ],
       "registryDependencies": [],
       "files": [
@@ -1388,7 +1396,7 @@
       "description": "A product told as a short film of its app: a chapter pill, each chapter the whole app window (icon rail, breadcrumb bar, panes) with its subtitle, a camera that moves in on a focus piece, play/pause, scrubber and chapter list; the story player's clock; every chapter shows with scripting off. Styled by marketing.css.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.8.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.8.1"
       ],
       "registryDependencies": [],
       "files": [
@@ -1422,7 +1430,7 @@
       "description": "One compact button cycling light, dark and system (or, with `binary`, switching light/dark) on useTheme from @leanwise/design/hooks (installed with it). Same HTML for every visitor; pair it with THEME_BOOTSTRAP from @leanwise/design/theme-script.",
       "dependencies": [
         "lucide-react",
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.8.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.8.1"
       ],
       "registryDependencies": [
         "button"
@@ -1441,7 +1449,7 @@
       "title": "Theme menu",
       "description": "The theme as one row of a user-menu or any DropdownMenu: it names the choice in force and opens to light, dark and system, on useTheme from @leanwise/design/hooks.",
       "dependencies": [
-        "@leanwise/design@github:Okeysir198/leanwise-design#v9.8.0"
+        "@leanwise/design@github:Okeysir198/leanwise-design#v9.8.1"
       ],
       "registryDependencies": [
         "dropdown-menu",

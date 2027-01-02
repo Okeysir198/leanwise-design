@@ -47,6 +47,8 @@ export function pairsFor(t) {
   /* Chart ink is text/icons in the series hue on a surface, not ink on the chart fill. */
   for (const c of Object.keys(t).filter((k) => CHART.test(k)))
     for (const s of [...SURFACES, "accent"]) if (t[s]) pairs.push([`${c}-foreground`, s, FLOORS.text]);
+  /* In dark every further series colour stands off a card, as a bar, a line or the edge of a badge. */
+  for (const c of Object.keys(t).filter((k) => CHART_EXT.test(k))) pairs.push([c, "card", FLOORS.nonText, 1, "dark"]);
   /* Code colours are text on the code surface (muted), its lowest-contrast ground. */
   for (const c of Object.keys(t).filter((k) => SYNTAX.test(k))) pairs.push([c, "muted", FLOORS.text]);
   /* Film accents are ink on the ONE fixed dark ground every film renders on — the dark
@@ -64,6 +66,8 @@ export function pairsFor(t) {
   /* The inks the row grounds bring along (ROW_INKS); a selected row may be hovered too. */
   for (const ink of ["selected-muted-foreground", "selected-link"])
     for (const s of ["selected", "row-hover"]) pairs.push([ink, s, FLOORS.text]);
+  /* The ink of a status word in a selected row. */
+  for (const c of ["success", "warning", "info", "destructive"]) pairs.push([`${c}-soft-foreground`, "selected", FLOORS.text]);
   for (const link of ["primary", "destructive"]) pairs.push([link, "background", FLOORS.text]);
   /* A table's headings on their band in light (in dark secondary, covered above), and a hovered ghost sort button that must show on it. */
   pairs.push(["secondary-foreground", `secondary/${TABLE_BAND}@card`, FLOORS.text, 1, "light"], ["muted", `secondary/${TABLE_BAND}@card`, 1.05, 1, "light"]);
