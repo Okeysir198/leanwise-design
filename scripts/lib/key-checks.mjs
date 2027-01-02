@@ -490,6 +490,13 @@ async function touchChecks(browser, url) {
     need(is44(await box("#icon")), `a square icon button is not 44px: ${JSON.stringify(await box("#icon"))}`);
     const word = await box("#word");
     need(word && Math.round(word.h) === 44 && word.w >= 44, `a small button is not 44px tall: ${JSON.stringify(word)}`);
+    await render(page, `h(N.AlertDialog, { defaultOpen: true }, h(N.AlertDialogContent, { "aria-describedby": undefined }, h(N.AlertDialogTitle, null, "T"), h(N.AlertDialogCancel, null, "No"), h(N.AlertDialogAction, null, "Go")))`, "[data-slot=alert-dialog-action]");
+    const answers = [await box("[data-slot=alert-dialog-cancel]"), await box("[data-slot=alert-dialog-action]")];
+    need(answers.every((b) => b && Math.round(b.h) === 44 && b.w >= 44), `a button of an alert dialog is not 44px tall: ${JSON.stringify(answers)}`);
+    /* A long title has air between its lines; a short one starts where the padding ends. */
+    await render(page, `h(N.Dialog, { defaultOpen: true }, h(N.DialogContent, { "aria-describedby": undefined }, h(N.DialogTitle, null, "One", h("br"), "Two")))`, "[data-slot=dialog-title]");
+    const title = await page.evaluate(() => { const t = document.querySelector("[data-slot=dialog-title]"), s = getComputedStyle(t), c = t.closest("[data-slot=dialog-content]"); return { line: parseFloat(s.lineHeight) / parseFloat(s.fontSize), top: t.getBoundingClientRect().top + (parseFloat(s.lineHeight) - parseFloat(s.fontSize)) / 2 - c.getBoundingClientRect().top - parseFloat(getComputedStyle(c).paddingTop) }; });
+    need(Math.abs(title.line - 1.375) < 0.01 && Math.abs(title.top) <= 1.5, `the lines of a dialog's title touch, or its first line moved: ${JSON.stringify(title)}`);
     /* On a tablet too, wider than the phone rules of the blocks. */
     await render(page, `h("div", { style: { padding: 16 } },
       h(N.PeopleList, { title: "People", roles: [{ id: "a", label: "Admin" }, { id: "m", label: "Member" }], onInvite() {}, onRoleChange() {}, onRemove() {}, people: [{ id: "1", name: "Lan", email: "lan@example.com", role: "a", you: true }, { id: "2", name: "Bao", email: "bao@example.com", role: "m" }] }),

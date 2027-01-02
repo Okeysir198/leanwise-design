@@ -32,6 +32,7 @@ test("theme.css gives every stock control a 44px target on a coarse pointer", ()
   // A Button inside a menu trigger loses `data-slot="button"` to the trigger's own slot.
   assert.ok(floor.includes('button[data-slot$="-trigger"][data-size]'), "a Button used as a trigger misses the floor");
   assert.ok(floor.includes('button[data-slot$="-close"][data-size]'), "the X of a dialog or sheet misses the floor");
+  for (const slot of ["alert-dialog-action", "alert-dialog-cancel"]) assert.ok(floor.includes(`button[data-slot="${slot}"]`), `${slot} misses the floor`);
   // Width too, on every Button: a size="sm" one whose label is sr-only on phones is 36px wide.
   const width = blocks.find((b) => b.includes("min-width: 2.75rem") && b.includes('[data-slot="button"]'));
   assert.ok(width, "no coarse-pointer min-width block in theme.css");
