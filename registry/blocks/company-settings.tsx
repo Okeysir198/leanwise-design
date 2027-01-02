@@ -17,11 +17,11 @@ const TEXT = {
   name: "Name",
   taxCode: "Tax code (optional)",
   taxCodeFixed: "Tax code",
-  customerNo: "LeanWise customer number",
+  customerNo: "Customer number",
   save: "Save",
   saved: "Saved",
-  missing: "Please fill this in.",
-  failed: "That did not work. Please try again.",
+  missing: "Fill this in.",
+  failed: "That didn't work. Try again.",
 }
 
 const Fact = ({ label, children }: { label: string; children: React.ReactNode }) => (
@@ -117,10 +117,10 @@ function CompanySettings({ company, onSave, readOnly = false, unsaved = false, h
 
 const CLOSE_TEXT = {
   title: "Close the account",
-  description: "Deletes all its data, for everyone in it.",
+  description: "Deletes all data, for everyone.",
   close: "Close account",
   question: (name: string) => `Close the account of ${name}?`,
-  warning: "Deletes all data, for everyone in the company. This can't be undone.",
+  warning: "Deletes everyone's data. This can't be undone.",
   keep: "Keep it",
   failed: TEXT.failed,
 }

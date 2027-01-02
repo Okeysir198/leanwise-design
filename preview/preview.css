@@ -538,6 +538,9 @@
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
   }
+  .mb-4 {
+    margin-bottom: calc(var(--spacing) * 4);
+  }
   .-ml-1 {
     margin-left: calc(var(--spacing) * -1);
   }
@@ -730,10 +733,6 @@
   .size-11 {
     width: calc(var(--spacing) * 11);
     height: calc(var(--spacing) * 11);
-  }
-  .size-12 {
-    width: calc(var(--spacing) * 12);
-    height: calc(var(--spacing) * 12);
   }
   .size-20 {
     width: calc(var(--spacing) * 20);
@@ -1030,6 +1029,9 @@
   }
   .max-w-60 {
     max-width: calc(var(--spacing) * 60);
+  }
+  .max-w-\[26rem\] {
+    max-width: 26rem;
   }
   .max-w-\[calc\(100\%-2rem\)\] {
     max-width: calc(100% - 2rem);
@@ -2715,6 +2717,9 @@
   }
   .\[--card-spacing\:--spacing\(4\)\] {
     --card-spacing: calc(var(--spacing) * 4);
+  }
+  .\[--card-spacing\:1\.5rem\] {
+    --card-spacing: 1.5rem;
   }
   .\[--cell-radius\:var\(--radius-md\)\] {
     --cell-radius: var(--radius-md);
@@ -6149,6 +6154,9 @@
     display: none;
   }
   @media (width<64rem) and (height<37.5rem) {
+    .\[\@media\(width\<64rem\)_and_\(height\<37\.5rem\)\]\:mb-0 {
+      margin-bottom: 0px;
+    }
     .\[\@media\(width\<64rem\)_and_\(height\<37\.5rem\)\]\:gap-3 {
       gap: calc(var(--spacing) * 3);
     }

@@ -28,10 +28,10 @@ const TEXT = {
   hidePassword: "Hide password",
   capsLock: "Caps Lock is on",
   signIn: "Sign in",
-  sendCode: "Send me a code",
+  sendCode: "Send code",
   busy: "One moment",
-  missing: "Please fill this in.",
-  incomplete: "This address is not complete.",
+  missing: "Fill this in.",
+  incomplete: "Check the email address.",
 }
 
 /* A long label breaks into lines; a button that can only grow wider would push the form off a phone. */

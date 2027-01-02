@@ -27,9 +27,9 @@ export function People({ app }) {
           invite: t("Invite", "Mời"), inviteTitle: t("Invite a person", "Mời một người"), placeholder: t("name@company.com", "ten@congty.com"),
           role: t("Role", "Vai trò"), roleOf: (name) => t(`Role of ${name}`, `Vai trò của ${name}`), send: t("Send invitation", "Gửi lời mời"),
           cancel: t("Cancel", "Hủy"), invited: t("Invited", "Đã mời"), withdraw: t("Withdraw", "Thu hồi"), remove: t("Remove", "Xóa"), you: t("you", "bạn"), close: t("Close", "Đóng"),
-          removeTitle: (p) => t(`Remove ${p.name}?`, `Xóa ${p.name}?`), removeText: () => t("This person loses access at once.", "Người này mất quyền truy cập ngay."),
+          removeTitle: (p) => t(`Remove ${p.name}?`, `Xóa ${p.name}?`), removeText: () => t("They lose access at once.", "Mất quyền truy cập ngay."),
           roleTitle: (p) => t(`Change the role of ${p.name}?`, `Đổi vai trò của ${p.name}?`), changeRole: t("Change role", "Đổi vai trò"),
-          incomplete: t("This address is not complete.", "Địa chỉ email chưa đầy đủ."), here: t("This person is already here.", "Người này đã có trong công ty."),
+          incomplete: t("Check the email address.", "Hãy kiểm tra lại email."), here: t("Already in the list.", "Đã có trong danh sách."),
         }}
       />
     </Handed>
@@ -48,16 +48,16 @@ export function CompanyPage() {
         company={{ name: company.name, taxCode: s.company ? "" : "0312345678", customerNo: s.company ? undefined : "LW-00184" }}
         onSave={({ name }) => send({ name })}
         texts={{
-          title: t("Company", "Công ty"), name: t("Name", "Tên công ty"), taxCode: t("Tax code (optional)", "Mã số thuế (không bắt buộc)"),
-          customerNo: t("LeanWise customer number", "Mã khách hàng LeanWise"), save: t("Save", "Lưu"), saved: t("Saved", "Đã lưu"), missing: t("Please fill this in.", "Hãy điền ô này."),
+          title: t("Company", "Công ty"), name: t("Name", "Tên công ty"), taxCode: t("Tax code (optional)", "Mã số thuế (nếu có)"),
+          customerNo: t("Customer number", "Mã khách hàng"), save: t("Save", "Lưu"), saved: t("Saved", "Đã lưu"), missing: t("Fill this in.", "Hãy điền ô này."),
         }}
       />
       <CloseAccount
         name={company.name} onClose={close}
         texts={{
-          title: t("Close the account", "Đóng tài khoản"), description: t("Deletes all its data, for everyone in it.", "Xóa toàn bộ dữ liệu, với mọi người trong công ty."),
+          title: t("Close the account", "Đóng tài khoản"), description: t("Deletes all data, for everyone.", "Xóa toàn bộ dữ liệu của mọi người."),
           close: t("Close account", "Đóng tài khoản"), question: (name) => t(`Close the account of ${name}?`, `Đóng tài khoản của ${name}?`),
-          warning: t("Deletes all data, for everyone in the company. This can't be undone.", "Xóa toàn bộ dữ liệu, với mọi người trong công ty. Không thể hoàn tác."), keep: t("Keep it", "Giữ lại"),
+          warning: t("Deletes everyone's data. This can't be undone.", "Xóa dữ liệu của mọi người. Không thể hoàn tác."), keep: t("Keep it", "Giữ lại"),
         }}
       />
     </Handed>

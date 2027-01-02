@@ -118,6 +118,10 @@ test("login-card: alone it is one card; with aside there is no card, and light s
   const plain = await renderBlock("registry/blocks/login-card.tsx", "LoginCard", { title: "Sign in", children: "form" });
   assert.match(plain, /data-slot="login-card" class="[^"]*p-6 md:p-10/, "a call-site padding must replace the page's own");
   const split = await renderBlock("registry/blocks/login-card.tsx", "LoginCard", { ...props, aside: "brand" });
+  for (const html of [alone, plain, split]) {
+    assert.match(html, /class="[^"]*bg-background honeycomb/, "both shapes stand on the page's own ground");
+    assert.match(html, /class="[^"]*text-3xl[^"]*"[^>]*>Sign in</, "the title has one size in both shapes");
+  }
   assert.ok(!/data-slot="login-aside" class="([^"]* )?dark[ "]/.test(split));
   assert.ok(!split.includes('data-slot="card"'));
   assert.match(split, /data-slot="login-aside" class="bg-panel text-panel-foreground/);
@@ -261,7 +265,7 @@ test("sign-in-form: with an email only, the field is type email and the button s
   assert.match(input(html, "email"), /type="email"/);
   assert.match(input(html, "email"), /autoComplete="email"/i);
   assert.ok(!html.includes('type="password"'));
-  assert.match(html, /<button[^>]*type="submit"[^>]*>Send me a code</);
+  assert.match(html, /<button[^>]*type="submit"[^>]*>Send code</);
   assert.match(html, /<form[^>]*method="post"/, "a submit before the script runs must not put the fields in the address");
 });
 

@@ -1858,7 +1858,7 @@
       "path": "preview/cards/login-card.card.html",
       "group": "Blocks",
       "viewport": "1200x1240",
-      "subtitle": "LoginCard alone, and with aside: the form beside the brand panel, a third of the page; PasswordInput shows and hides what is typed",
+      "subtitle": "LoginCard with aside: the form beside the brand panel, a third of the page; and without it: one card under the app's name; PasswordInput shows and hides what is typed",
       "name": "Sign-in page"
     },
     {

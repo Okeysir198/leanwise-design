@@ -98,7 +98,7 @@ node scripts/check.mjs visual --record | --compare [--dir d] [--report-only]
 | check | asserts |
 |---|---|
 | `lint` | no raw hex, no Tailwind palette class, no `[var(--x)]`, amber CTA (any "cta" in a `variant` value) ≤1 per file, or only in package.json `lw-token-lint.ctaFiles` |
-| `lint` (words) | no default text of a block over 12 words (`lw-word-lint` on `registry/blocks`) |
+| `lint` (words) | no default text of a block over 12 words, of a block with a form over 8 (`lw-word-lint` on `registry/blocks`) |
 | `lint` (actions) | no `Button` in `registry/blocks` or the mock-up starts at the left of its place (`lw-action-lint`) |
 | `contrast` | text pairs ≥4.5 in both themes; `SEPARATIONS` (border/page in light, card/page in dark, selected/hover, scroll thumb, sidebar active) above their floors; `input`/`ring`/`primary` ≥3:1 on every surface; role parity light⇄dark; anchors exact in palette and theme.css; `chart-N-foreground` ≥4.5 on every surface; chart-1..5 pairwise dE76 ≥19 normal and ≥15 worst dichromacy; code colours and film accents on their grounds; the label of a hovered button; brand hue band |
 | `presence` | every role/ramp/type/radius utility compiles through Tailwind + theme.css |

@@ -14,7 +14,7 @@ import { Ctx } from "./shared.jsx"
 
 const root = document.documentElement
 const dark = () => root.dataset.theme === "dark" || (root.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
-const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: true, page: null, company: null, name: null, invited: false, email: USER.email, n: 0 }
+const START = { app: "inspect", screen: "home", lang: "vi", theme: "light", tabs: true, panel: true, page: null, company: null, name: null, invited: false, email: USER.email, n: 0 }
 
 /* A patch with `from` counts only while that screen is still shown: a menu that closes because
    another screen was picked must not undo the pick. */
@@ -147,6 +147,10 @@ function Stage() {
         <Label className={canTab ? "min-h-8" : "text-muted-foreground min-h-8"}>
           <Switch checked={canTab && s.tabs} disabled={!canTab} onCheckedChange={(tabs) => pick({ tabs, screen: "home" })} />
           Bottom tabs on the phone
+        </Label>
+        <Label className="min-h-8">
+          <Switch checked={!!s.panel} onCheckedChange={(panel) => pick({ panel, ...(isAuth(s.screen) ? null : { screen: "signin", page: null }) })} />
+          Picture on the sign-in page
         </Label>
         <p className="text-muted-foreground text-sm">{hint}</p>
       </div>

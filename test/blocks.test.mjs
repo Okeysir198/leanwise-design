@@ -69,7 +69,7 @@ function plainButtons(src) {
   return out;
 }
 /* No icon by the README, Brand (cancel, back, the sign-in form's one button), the theme switch of a template, or a specimen of the button itself. `label`: the checklist's, with the app's icon in it. */
-const PLAIN = new Set(["Cancel", "Use another way", "Use another address", "{submit}", "{{ themeLabel }}", "{t.cancel}", "Skip", "Read more", "Sign in", "VI", "{v}", "Small", "Default", "Large", "Disabled", "Outline", "Focused button", "Hover target", "Show a toast", "Lan Nguyen"]);
+const PLAIN = new Set(["Cancel", "Use another way", "Use another email", "{submit}", "{{ themeLabel }}", "{t.cancel}", "Skip", "Read more", "Sign in", "VI", "{v}", "Small", "Default", "Large", "Disabled", "Outline", "Focused button", "Hover target", "Show a toast", "Lan Nguyen"]);
 
 test("every action button carries its icon, in the blocks and on what apps copy from", () => {
   assert.deepEqual(plainButtons('<Button onClick={() => go("x")}>Send</Button><Button><SendIcon />Send</Button><Button asChild><a href="#x">Open</a></Button>'), ["Send", "Open"]);

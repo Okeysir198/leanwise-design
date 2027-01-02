@@ -64,8 +64,8 @@ function SignInBlock(props) {
         texts={{
           or: t("or", "hoặc"), emailOrUsername: t("Email or username", "Email hoặc tên đăng nhập"), placeholder: t("name@company.com", "ten@congty.com"),
           password: t("Password", "Mật khẩu"), showPassword: t("Show password", "Hiện mật khẩu"), hidePassword: t("Hide password", "Ẩn mật khẩu"),
-          signIn: t("Sign in", "Đăng nhập"), sendCode: t("Send me a code", "Gửi mã cho tôi"),
-          missing: t("Please fill this in.", "Hãy điền ô này."), incomplete: t("This address is not complete.", "Địa chỉ email chưa đầy đủ."),
+          signIn: t("Sign in", "Đăng nhập"), sendCode: t("Send code", "Gửi mã"),
+          missing: t("Fill this in.", "Hãy điền ô này."), incomplete: t("Check the email address.", "Hãy kiểm tra lại email."),
         }}
         {...props}
       />
@@ -85,8 +85,8 @@ function Form({ fields, submit, onDone, children }) {
     for (const f of fields) {
       const v = String(data.get(f.id) ?? "").trim()
       if (f.optional || f.readOnly) continue
-      if (!v) wrong[f.id] = t("Please fill this in.", "Hãy điền ô này.")
-      else if (f.type === "email" && !/^\S+@\S+\.\S+$/.test(v)) wrong[f.id] = t("This address is not complete.", "Địa chỉ email chưa đầy đủ.")
+      if (!v) wrong[f.id] = t("Fill this in.", "Hãy điền ô này.")
+      else if (f.type === "email" && !/^\S+@\S+\.\S+$/.test(v)) wrong[f.id] = t("Check the email address.", "Hãy kiểm tra lại email.")
     }
     setBad(wrong)
     const first = Object.keys(wrong)[0]
@@ -118,7 +118,7 @@ function SignIn({ error }) {
   const go = useGo()
   return {
     title: t("Sign in", "Đăng nhập"),
-    notice: error ? <Problem title={t("Google did not sign you in", "Chưa đăng nhập được bằng Google")}>{t("Try again or use your email.", "Hãy thử lại hoặc dùng email.")}</Problem> : null,
+    notice: error ? <Problem title={t("Google sign-in failed", "Google chưa đăng nhập được")}>{t("Try again or use email.", "Thử lại hoặc dùng email.")}</Problem> : null,
     body: <SignInBlock onSubmit={({ identifier }) => go("code", { email: identifier })} />,
   }
 }
@@ -145,12 +145,12 @@ function Code({ error, locked }) {
   return {
     title: t("Enter the code", "Nhập mã"),
     description: <>{t("Sent to", "Đã gửi đến")} <span className="text-foreground block font-medium wrap-anywhere">{s.email || USER.email}</span></>,
-    notice: locked ? <Problem title={t("Too many tries", "Bạn đã thử quá nhiều lần")}>{t("Try again in 10 minutes.", "Hãy thử lại sau 10 phút.")}</Problem>
-      : wrong ? <Problem title={t("This code is not right", "Mã không đúng")} /> : null,
+    notice: locked ? <Problem title={t("Too many tries", "Thử quá nhiều lần")}>{t("Wait 10 minutes.", "Hãy đợi 10 phút.")}</Problem>
+      : wrong ? <Problem title={t("Wrong code", "Mã không đúng")} /> : null,
     body: (
       <>
         <CodeInput value={code} onChange={type} invalid={wrong || locked} disabled={locked} label={t("Code, 6 digits", "Mã 6 chữ số")} />
-        {locked ? null : <p className="text-muted-foreground text-center text-sm text-balance">{t("Works for 10 minutes.", "Có hiệu lực trong 10 phút.")}</p>}
+        {locked ? null : <p className="text-muted-foreground text-center text-sm text-balance">{t("Valid for 10 minutes", "Hiệu lực 10 phút")}</p>}
         <div className="flex flex-col gap-2">
           <Button variant="outline" className={BIG} disabled={locked || sent} onClick={() => { clearTimeout(timer.current); setSent(true); setCode(""); setWrong(false) }}>
             {sent ? <><CheckIcon />{t("New code sent", "Đã gửi mã mới")}</> : <><SendIcon />{t("Send a new code", "Gửi mã mới")}</>}
@@ -167,8 +167,8 @@ function Password({ error }) {
   const go = useGo()
   return {
     title: t("Sign in", "Đăng nhập"),
-    notice: error ? <Problem title={t("These details are not right", "Thông tin đăng nhập không đúng")} /> : null,
-    body: <SignInBlock identifier="email-or-username" password link={{ label: t("Get a code by email", "Nhận mã qua email"), onClick: () => go("code") }} onSubmit={() => go("home", HOME)} />,
+    notice: error ? <Problem title={t("Wrong sign-in details", "Sai thông tin đăng nhập")} /> : null,
+    body: <SignInBlock identifier="email-or-username" password link={{ label: t("Email me a code", "Nhận mã qua email"), onClick: () => go("code") }} onSubmit={() => go("home", HOME)} />,
   }
 }
 
@@ -182,11 +182,11 @@ function NewCompany() {
     body: (
       <>
         <Form submit={t("Start", "Bắt đầu")} onDone={(d) => go("home", { ...HOME, company: d.company.trim(), name: null })}
-          fields={[{ id: "company", label: t("Company name or your name", "Tên công ty hoặc tên của bạn"), auto: "organization", alone: true }]}>
-          <p className="text-muted-foreground text-center text-sm text-balance">{t("By starting you accept the terms and privacy notice.", "Khi bắt đầu, bạn đồng ý với điều khoản và quyền riêng tư.")}</p>
+          fields={[{ id: "company", label: t("Company or your name", "Tên công ty hoặc tên bạn"), auto: "organization", alone: true }]}>
+          <p className="text-muted-foreground text-center text-sm text-balance">{t("By starting, you accept the terms and privacy notice.", "Bắt đầu là đồng ý với điều khoản và quyền riêng tư.")}</p>
         </Form>
-        <p className="text-muted-foreground text-center text-sm text-balance">{t("Colleagues already here? Ask them to invite you.", "Đồng nghiệp đã dùng? Hãy nhờ họ mời bạn.")}</p>
-        <Button variant="ghost" className={BIG} onClick={() => go("signin")}>{t("Use another address", "Dùng địa chỉ khác")}</Button>
+        <p className="text-muted-foreground text-center text-sm text-balance">{t("Colleagues here? Ask for an invitation.", "Đồng nghiệp đã dùng? Nhờ họ mời bạn.")}</p>
+        <Button variant="ghost" className={BIG} onClick={() => go("signin")}>{t("Use another email", "Dùng email khác")}</Button>
       </>
     ),
   }
@@ -198,36 +198,36 @@ function Invite({ expired, member }) {
   const who = "Trần Quốc Bảo"
   if (expired) {
     return {
-      title: t("This invitation has expired", "Lời mời đã hết hạn"),
-      description: t(`Ask ${who} for a new one.`, `Hãy nhờ ${who} gửi lời mời mới.`),
-      body: <Button variant="outline" className={BIG} onClick={() => go("signin")}><LogInIcon data-icon="inline-start" aria-hidden="true" />{t("Go to sign-in", "Đến trang đăng nhập")}</Button>,
+      title: t("Invitation expired", "Lời mời đã hết hạn"),
+      description: t(`Ask ${who} for a new one.`, `Nhờ ${who} mời lại.`),
+      body: <Button variant="outline" className={BIG} onClick={() => go("signin")}><LogInIcon data-icon="inline-start" aria-hidden="true" />{t("Sign in", "Đăng nhập")}</Button>,
     }
   }
   if (member) {
     const chat = s.app === "chat"
     return {
-      title: t("You are already in a company", "Bạn đã thuộc một công ty"),
+      title: t("Already in a company", "Bạn đã có công ty"),
       description: <span className="wrap-anywhere">{USER.email}</span>,
       body: (
         <>
           <CompanyLabel company={{ name: "Xưởng Mẫu", short: "XM" }} className="bg-muted rounded-lg p-3" />
           <p className="text-center text-balance">{chat
-            ? t(`Close that account first. Then you can join ${COMPANY.name}.`, `Hãy đóng tài khoản đó trước. Sau đó bạn có thể tham gia ${COMPANY.name}.`)
-            : t(`To join ${COMPANY.name}, ask ${who} to invite another address.`, `Để tham gia ${COMPANY.name}, hãy nhờ ${who} mời địa chỉ khác.`)}</p>
-          <Button variant="outline" className={BIG} onClick={() => go("settings", { company: "Xưởng Mẫu", name: null, page: null, invited: s.app === "chat" })}><Building2Icon data-icon="inline-start" aria-hidden="true" />{t("Go to my company", "Đến công ty của tôi")}</Button>
+            ? t(`Close this account to join ${COMPANY.name}.`, `Đóng tài khoản này để vào ${COMPANY.name}.`)
+            : t(`Ask ${who} to invite another email.`, `Nhờ ${who} mời email khác.`)}</p>
+          <Button variant="outline" className={BIG} onClick={() => go("settings", { company: "Xưởng Mẫu", name: null, page: null, invited: s.app === "chat" })}><Building2Icon data-icon="inline-start" aria-hidden="true" />{t("My company", "Công ty của tôi")}</Button>
         </>
       ),
     }
   }
   return {
     title: t("Join your company", "Tham gia công ty"),
-    description: t(`${who} has invited you.`, `${who} đã mời bạn.`),
+    description: t(`${who} invited you.`, `${who} đã mời bạn.`),
     body: (
       <>
         <CompanyLabel company={{ ...COMPANY, detail: s.app === "chat" ? t("As an editor", "Vai trò biên tập") : t("As a member, at Factory 2", "Là thành viên, tại Nhà máy 2") }} className="bg-muted rounded-lg p-3" />
         <Providers next={HOME} />
-        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background">{t("or", "hoặc")}</FieldSeparator>
-        <Form submit={t("Send me a code", "Gửi mã cho tôi")} onDone={() => go("code", { email: USER.email })}
+        <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-background in-data-[slot=card]:*:data-[slot=field-separator-content]:bg-card">{t("or", "hoặc")}</FieldSeparator>
+        <Form submit={t("Send code", "Gửi mã")} onDone={() => go("code", { email: USER.email })}
           fields={[{ id: "email", type: "email", label: "Email", value: USER.email, readOnly: true }]} />
       </>
     ),
@@ -253,7 +253,7 @@ function Aside() {
   const cells = cellsOf(app, x)
   return (
     <div className="flex h-full flex-col justify-between gap-5 p-5 lg:gap-8 lg:p-8 xl:p-12 xl:pt-8">
-      <Brand name={app.name} className="[&_.lw-site-brand-name]:text-lg! lg:[&_.lw-site-brand-name]:text-xl!" />
+      <Brand name={app.name} className="justify-center max-lg:px-24 sm:[&_.lw-site-brand-name]:text-lg! lg:[&_.lw-site-brand-name]:text-xl!" />
       <h2 className={`headline mx-auto max-w-[18ch] text-center text-2xl leading-[1.15] lg:order-last lg:text-4xl ${later}`}>{x(app.line)}</h2>
       <HexBoard key={s.app} cells={cells} rows={3} label={x(app.board.title)} className={`lg:hidden [&>svg]:mx-auto ${later}`} />
       <HexBoard key={`${s.app}-wide`} cells={cells} rows={cells.length < 20 ? 3 : 5} scale={1.5} label={x(app.board.title)} className="max-lg:hidden [&>svg]:mx-auto" />
@@ -262,13 +262,13 @@ function Aside() {
 }
 
 function Page({ of: use, args }) {
-  const { t } = useMock()
+  const { s, t } = useMock()
   const { title, description, notice, body } = use(args ?? {})
   const foot = "hover:text-foreground inline-flex min-h-11 items-center underline-offset-4 hover:underline"
   return (
     <main>
       <LoginCard
-        aside={<Aside />} corner={<><Theme /><Language /></>} title={<h1 className="headline">{title}</h1>} description={description} notice={notice}
+        aside={s.panel ? <Aside /> : undefined} logo={s.panel ? undefined : <Brand name={APPS[s.app].name} />} corner={<><Theme /><Language /></>} title={<h1 className="headline">{title}</h1>} description={description} notice={notice}
         footer={<>
           <a className={foot} href="#privacy">{t("Privacy", "Quyền riêng tư")}</a>
           <a className={foot} href="#terms">{t("Terms", "Điều khoản")}</a>
