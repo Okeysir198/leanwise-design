@@ -23,6 +23,8 @@ export const FOCUS_ROOM = { padding: `${FOCUS_REACH}px`, margin: `-${FOCUS_REACH
 export const HOVER_FILL = { primary: 84, panelLabel: 90, ctaBlack: 6, destructive: 10, inputDark: 40 };
 /* A hovered destructive button in dark: this share of black in its soft red. */
 export const SOFT_HOVER = 18;
+/* How much of --secondary the heading band of a table keeps over white, in light. */
+export const TABLE_BAND = 25;
 /* The secondary button's fill: in light the light brand tile on white, under the pointer with a little
    primary in it; in dark the accent with a share of the primary. */
 export const SECONDARY_FILL = { rest: 90, hoverPrimary: 8, dark: 18 };
@@ -143,9 +145,13 @@ export const STOCK_OVERRIDES = [
     layer: "base",
     sel: ['[data-slot="table-cell"]'], decl: { height: "2.75rem", "font-variant-numeric": "tabular-nums" },
     keys: [["table", 'data-slot="table-cell"']] },
-  { why: "Stock table headings look like the rows under them; a flat band in the brand hue sets them apart.",
+  { why: "Stock table headings look like the rows under them; a flat, near-white band sets them apart, so that only what is selected carries the brand hue. Not `muted`: bg-panel re-points that one, and a ghost sort button in the band fills with it.",
     layer: "base",
-    sel: ['[data-slot="table-header"]'], decl: { "background-color": "var(--secondary)" },
+    sel: ['[data-slot="table-header"]'], decl: { "background-color": `color-mix(in srgb, var(--secondary) ${TABLE_BAND}%, white)` },
+    keys: [["table", 'data-slot="table-header"']] },
+  { why: "The same in dark, where the band takes the brighter step.",
+    layer: "base",
+    sel: ['[data-slot="table-header"]:where(.dark *)'], decl: { "background-color": "var(--secondary)" },
     keys: [["table", 'data-slot="table-header"']] },
   { why: "The lines between rows are finer than the edge of the Card around them, so the figures stand out. A call-site border colour wins.",
     layer: "base",

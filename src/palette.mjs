@@ -44,7 +44,7 @@ const filmAccents = {
 
 export const themes = {
   light: {
-    "background": "oklch(1 0 0)",
+    "background": "oklch(0.991 0.006 270)",
     "foreground": "oklch(0.26 0.035 225)",
     "card": "oklch(1 0 0)",
     "card-foreground": "oklch(0.26 0.035 225)",
@@ -54,7 +54,7 @@ export const themes = {
     "primary-foreground": "oklch(1 0 0)",
     "secondary": "oklch(0.935 0.03 205)",
     "secondary-foreground": "oklch(0.4 0.07 215)",
-    "muted": "oklch(0.965 0.014 200)",
+    "muted": "oklch(0.967 0.006 225)",
     "muted-foreground": "oklch(0.48 0.03 215)",
     "accent": "#D5F3F6",
     "accent-foreground": "oklch(0.4 0.07 215)",
@@ -112,7 +112,7 @@ export const themes = {
     "syntax-number": "oklch(0.34 0.14 195)",
     "syntax-variable": "oklch(0.46 0.08 255)",
     "syntax-builtin": "oklch(0.52 0.11 205)",
-    "sidebar": "oklch(1 0 0)",
+    "sidebar": "oklch(0.991 0.006 270)",
     "sidebar-foreground": "oklch(0.26 0.035 225)",
     "sidebar-primary": "#0C727B",
     "sidebar-primary-foreground": "oklch(1 0 0)",
@@ -124,7 +124,7 @@ export const themes = {
     "selected-foreground": "oklch(0.26 0.035 225)",
     "selected-muted-foreground": "oklch(0.48 0.03 215)",
     "selected-link": "oklch(0.46 0.075 205)",
-    "row-hover": "oklch(0.972 0.012 205)",
+    "row-hover": "oklch(0.974 0.006 225)",
     "scrollbar": "oklch(0.76 0.04 211)",
     "scrollbar-subtle": "oklch(0.87 0.025 211)",
     "info-soft": "oklch(0.93 0.05 240)",
