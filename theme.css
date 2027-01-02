@@ -188,7 +188,7 @@
   --chart-5-foreground: oklch(0.82 0.14 125);
   --chart-6: oklch(0.86 0.09 25);
   --chart-7: oklch(0.72 0.1 235);
-  --chart-8: oklch(0.4 0.073 222);
+  --chart-8: oklch(0.66 0.08 222);
   --chart-9: oklch(0.85 0.075 211);
   --chart-10: oklch(0.76 0.13 165);
   --chart-11: oklch(0.8 0.15 65);
@@ -514,6 +514,20 @@
 @layer base {
   [data-slot="table-header"]:where(.dark *) {
     background-color: var(--secondary);
+  }
+}
+
+/* The stock table marks a selected row with the near-white muted ground; it takes the selected one and the inks that read on it, as bg-selected gives. Not on bg-panel, whose white inks need its own tint, nor where the call site colours the selected row under one more variant. */
+[data-slot="table-row"].data-\[state\=selected\]\:bg-muted[data-state="selected"]:not(.bg-panel *, [class*=":data-[state=selected]:bg-"], [class*="data-[state=selected]:hover:bg-"]) {
+  background-color: var(--selected);
+  --muted-foreground: var(--selected-muted-foreground);
+  --primary-ink: var(--selected-link);
+}
+
+/* On an iPhone a date, time or month field is the system's own control, which ignores width and height and runs out of its place. A call-site appearance wins. */
+@layer base {
+  [data-slot="input"]:is([type="date"], [type="time"], [type="month"], [type="week"], [type="datetime-local"]) {
+    appearance: none;
   }
 }
 
