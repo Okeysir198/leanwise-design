@@ -60,7 +60,7 @@ In a Tailwind v4 app:
 
 ```bash
 npx shadcn@latest init --base radix
-npm i github:Okeysir198/leanwise-design#v9.8.2
+npm i github:Okeysir198/leanwise-design#v9.9.0
 ```
 
 Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
@@ -69,7 +69,7 @@ Set the shadcn **Nova** style in `components.json` (`"style": "radix-nova"`,
 ```json
 {
   "registries": {
-    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.8.2/r/{name}.json"
+    "@leanwise": "https://raw.githubusercontent.com/Okeysir198/leanwise-design/v9.9.0/r/{name}.json"
   }
 }
 ```
@@ -171,6 +171,8 @@ follows the device and other tabs while the menu is closed. In a phone's `AppHea
     behind a `?` (a `ghost` icon Button with an `aria-label`, opening a stock `Popover`) or comes when it is needed.
   - Title 1 to 4 words, button 1 to 3. An empty page: one line of up to 8 words and one button. An error, or the question
     before an action: up to 12 words, what happened, and the button that solves it. `lw-word-lint` finds longer ones.
+  - In a form: a label of 1 to 4 words, no explaining line under a field, and a message of up to 8 words that says what to do
+    ("Check the email address."). One sentence, one thought.
   - A state is a badge, an icon or a number, not a sentence, and a thing is said once per screen.
   - About 70 words on a phone's first screen and 90 on a computer's, the people's own data included; tables and documents apart.
   - What protects people stays, in one short sentence: money, deleting, privacy, safety. Never cut a legal text for length.
@@ -386,7 +388,7 @@ Install any of these with `npx shadcn add @leanwise/<name>`. Blocks marked **mkt
 | `save-bar` | A sticky note, Undo and Save, shown only while a form has unsaved changes; `error` says why a save was refused |
 | `sort-menu` | The one button that sorts a list on a phone, above a `table-stack` ([tables](#toasts-loading-and-tables-on-a-phone)) |
 | `setup-checklist` | Getting started in three or four steps, the next one highlighted |
-| `login-card` | The sign-in page: a single card on the muted ground or, with `aside`, the form beside a brand panel, on a phone a low band without its `hex-board`; `corner` and `footer` slots |
+| `login-card` | The sign-in page: one card under the app's name (`logo`) or, with `aside`, the form beside a brand panel, on a phone a low band without its `hex-board`; `corner` and `footer` slots |
 | `sign-in-form` | The form inside a `login-card`, the same in every app ([Sign-in](#sign-in)) |
 | `timeline` | What happened and what comes next, in order: a vertical history, or `milestones`, side by side: up to four on every screen, five or six from `md` up. The current step is the one solid mark |
 | `theme-toggle` | The theme button ([Dark mode](#dark-mode)) |
@@ -408,8 +410,9 @@ the marketing header). Mark the item whose section is on screen `current`; a `#h
 
 ### Sign-in
 
-- **Every app shows the form beside the brand panel**, a third of the page (`aside`: the name or logo first, then one sentence and a `HexBoard`, all centred), a low
-  teal band on a phone, where the name keeps the same space on both sides and a small size (13px at 375px), so it stays in the middle and clear of `corner`. `corner` holds `LanguageToggle`, then `ThemeToggle`. A lone card is for the steps after it, such as an invitation.
+- **Two shapes, one form.** An app picks one and keeps it for every step. **With the picture**: the form beside the brand panel, a third of the page (`aside`: the name or logo first, then one sentence and a `HexBoard`, all centred), a low
+  teal band on a phone, where the name keeps the same space on both sides and a small size (13px at 375px), so it stays in the middle and clear of `corner`. **Without it**: leave `aside` out and
+  give `logo` the app's name; one card stands in the middle. `corner` holds `LanguageToggle`, then `ThemeToggle`, in both.
 
 ```tsx
 import google from "@leanwise/design/assets/providers/google.svg"
@@ -420,7 +423,7 @@ import google from "@leanwise/design/assets/providers/google.svg"
       providers={[{ label: "Continue with Google", icon: <img src={google} alt="" />, href: "/auth/google" }]}
       identifier="email-or-username" password busy={busy} errors={errors}
       onSubmit={({ identifier, password, form }) => signIn(identifier, password)}
-      link={{ label: "Get a code by email", onClick: toCode }}
+      link={{ label: "Email me a code", onClick: toCode }}
     />
   </LoginCard>
 </main>
@@ -462,7 +465,7 @@ import google from "@leanwise/design/assets/providers/google.svg"
 - **The person's own row has nothing to press** (`you`), so the last admin can't step down by mistake.
 - **`customerNo` is read-only** and shown only when it is set. `readOnly={["name"]}` does the same for the name, `"taxCode"` for
   the tax code; plain `readOnly` leaves no form and no "Save".
-- **Someone invited who already has a company** gets a `LoginCard` with the title "You are already in a company", a
+- **Someone invited who already has a company** gets a `LoginCard` with the title "Already in a company", a
   `CompanyLabel` of the company they are in, one sentence on what to do, and one `outline` button to that company.
 - **Every word is in `texts`**, English by default; those that name a person or a number are functions.
 

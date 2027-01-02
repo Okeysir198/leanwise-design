@@ -73,14 +73,14 @@ const TEXT = {
   remove: "Remove",
   /* The questions, and what follows from a yes. The app knows best what its removal does. */
   removeTitle: (person: Person) => `Remove ${person.name ?? person.email}?`,
-  removeText: (_person: Person): string => "This person loses access at once.",
+  removeText: (_person: Person): string => "They lose access at once.",
   roleTitle: (person: Person) => `Change the role of ${person.name ?? person.email}?`,
   roleText: (_person: Person, role: PersonRole) => (role.may ? `${role.label}: ${role.may}` : `New role: ${role.label}.`),
   changeRole: "Change role",
   you: "you",
-  incomplete: "This address is not complete.",
-  here: "This person is already here.",
-  failed: "That did not work. Please try again.",
+  incomplete: "Check the email address.",
+  here: "Already in the list.",
+  failed: "That didn't work. Try again.",
 }
 type PeopleTexts = typeof TEXT
 

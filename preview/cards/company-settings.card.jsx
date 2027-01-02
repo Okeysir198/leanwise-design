@@ -9,7 +9,7 @@ lwCard("Company settings", "The company's own page, and what an invited person s
       <CompanySettings company={{ name: "Minh Hoa Furniture", taxCode: "0312345678", customerNo: "LW-00184" }} onSave={() => {}} />
       <CloseAccount name="Minh Hoa Furniture" onClose={() => {}} />
     </div>
-    <LoginCard className="min-h-0! rounded-xl" title="You are already in a company" description="lan@example.com">
+    <LoginCard className="min-h-0! rounded-xl" title="Already in a company" description="lan@example.com">
       <CompanyLabel company={{ name: "Sample Workshop", short: "SW" }} className="bg-muted rounded-lg p-3" />
       <p className="text-center text-balance">Close that account first. Then you can join Minh Hoa Furniture.</p>
       <Button variant="outline" className="h-11 w-full text-base md:text-sm"><Building2Icon data-icon="inline-start" aria-hidden="true" />Go to my company</Button>

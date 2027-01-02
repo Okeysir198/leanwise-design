@@ -21,7 +21,7 @@ mount(<div className="flex max-w-sm flex-col gap-2"><Label htmlFor="l-name">Work
 //@ Field | Forms | 330
 mount(<FieldGroup className="max-w-sm">
   <Field><FieldLabel htmlFor="f-name">Name</FieldLabel><Input id="f-name" defaultValue="Contracts / 2024" /><FieldDescription>Shown to everyone in the workspace.</FieldDescription></Field>
-  <Field data-invalid><FieldLabel htmlFor="f-mail">Email</FieldLabel><Input id="f-mail" aria-invalid defaultValue="lan@example" /><FieldError>This address is not complete.</FieldError></Field>
+  <Field data-invalid><FieldLabel htmlFor="f-mail">Email</FieldLabel><Input id="f-mail" aria-invalid defaultValue="lan@example" /><FieldError>Check the email address.</FieldError></Field>
   <Field orientation="horizontal"><Checkbox id="f-sync" defaultChecked /><FieldLabel htmlFor="f-sync">Sync every night</FieldLabel></Field>
 </FieldGroup>);
 //@ InputGroup | Forms | 290

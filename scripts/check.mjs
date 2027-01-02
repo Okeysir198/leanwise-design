@@ -29,7 +29,9 @@ async function lint() {
   const { runWordLint } = await import("./lib/word-lint.mjs");
   const { runActionLint } = await import("./lib/action-lint.mjs");
   const blocks = path.join(ROOT, "registry/blocks");
-  return runLint([path.join(ROOT, "registry")]) || runWordLint([blocks]) || runActionLint([blocks, path.join(ROOT, "mockups/app-frame/src")]);
+  /* The blocks with a form in them: a message there has up to 8 words (README, Few words). */
+  const FORMS = ["login-card", "sign-in-form", "password-input", "code-input", "people-list", "company-settings", "save-bar", "file-upload"];
+  return runLint([path.join(ROOT, "registry")]) || runWordLint([blocks]) || runWordLint(["--max", "8", ...FORMS.map((f) => path.join(blocks, `${f}.tsx`))]) || runActionLint([blocks, path.join(ROOT, "mockups/app-frame/src")]);
 }
 
 /* ------------------------------------------------------------ contrast */

@@ -71,7 +71,7 @@
   "Flow": "A pipeline or workflow as a row of cards, or as a graph when the steps branch.",
   "TestPlanIllustration": "A matched icon and wide drawing for each module, coloured by the theme.",
   "SignInForm": "The sign-in form, the same in every app: provider buttons in one column, one field for who it is, a password if the app uses one. It goes inside a `LoginCard`; a refused sign-in is the card's `notice`.",
-  "LoginCard": "The sign-in page: one card on the muted ground, or with `aside` the form beside the solid brand panel.",
+  "LoginCard": "The sign-in page: the form beside the solid brand panel (`aside`), or without it one card under the app's name (`logo`).",
   "StatCard": "The numbers of a report page. Fill one card (`FeatureCard`) for the number that matters most and leave the rest white.",
   "InfoCard": "One thing with its state on one calm surface: icon, title and description, one badge at the top right, more information at the bottom left. With `href` the whole card is the link; buttons only for a decision. Put cards in a grid.",
   "HexBoard": "Work as a honeycomb: one cell is one lot, person or conversation. Colour and a mark both carry the state, and the legend counts them.",
