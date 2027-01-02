@@ -39,7 +39,7 @@ function BottomNavMenu({
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** The path: a change of it closes the sheet, such as the browser's Back. */
+  /** The path: a change of it closes the sheet, such as the browser's Back. With it the focus also returns to the entry when the app stops a page change. */
   closeKey?: unknown
 }) {
   const [own, setOwn] = React.useState(defaultOpen)
@@ -49,28 +49,59 @@ function BottomNavMenu({
     onOpenChange?.(to)
   }
   const entry = React.useRef<HTMLSpanElement>(null)
-  /* Closed by going to a page: the focus is the new page's, not the entry's. */
-  const left = React.useRef(false)
-  const leave = () => {
-    left.current = true
+  const button = () => entry.current?.firstElementChild as HTMLElement | null | undefined
+  /* Closed by going to a page: the address it was left from, "" when the page has changed already or nobody can tell. The focus
+     is the new page's, not the entry's. */
+  const left = React.useRef<string | null>(null)
+  const leave = (from = "") => {
+    left.current = from
     show(false)
   }
   const change = (to: boolean) => {
-    left.current = false
+    left.current = null
     show(to)
+  }
+  /* The sheet is gone and the page is still the same: the app stopped the change, or the page is slow. The entry takes a focus that
+     nobody holds: at once when a question ("Leave without saving?") was closed, else after a while, so a slow page comes first. */
+  const lent = React.useRef(false)
+  const wait = React.useRef<ReturnType<typeof setInterval>>(undefined)
+  React.useEffect(() => () => clearInterval(wait.current), [])
+  const giveBack = (from: string) => {
+    let asked = false, turns = 0
+    clearInterval(wait.current)
+    wait.current = setInterval(() => {
+      const at = document.activeElement, stayed = window.location.href === from
+      if (stayed && at?.closest("dialog, [role=dialog], [role=alertdialog]")) {
+        asked = true
+        return
+      }
+      const free = !at || at === document.body
+      if (stayed && free && !asked && ++turns < 10) return
+      clearInterval(wait.current)
+      if (!stayed || !free) return
+      button()?.focus()
+      lent.current = true
+    }, 150)
   }
   const close = React.useRef(() => {})
   React.useEffect(() => { close.current = () => { if (open) leave() } })
   /* Where the entry is gone, its sheet goes too. */
   React.useEffect(() => {
     const wide = window.matchMedia("(width >= 48rem)")
-    const onChange = () => { if (!entry.current?.firstElementChild?.getClientRects().length) close.current() }
+    const onChange = () => { if (!button()?.getClientRects().length) close.current() }
     wide.addEventListener("change", onChange)
     return () => wide.removeEventListener("change", onChange)
   }, [])
   const key = React.useRef(closeKey)
   React.useEffect(() => {
-    if (key.current !== closeKey) close.current()
+    if (key.current !== closeKey) {
+      close.current()
+      /* The page is there: the focus is its own, also when it was slow. */
+      if (left.current) left.current = ""
+      clearInterval(wait.current)
+      if (lent.current && document.activeElement === button()) button()?.blur()
+      lent.current = false
+    }
     key.current = closeKey
   }, [closeKey])
   return (
@@ -92,10 +123,14 @@ function BottomNavMenu({
              query is the open page also while a filter stands in the address: an app moves the focus only for a new path. */
           const stays = e.ctrlKey || e.metaKey || e.shiftKey || link.target === "_blank" || link.href === window.location.href || (!link.search && page(link) === page(window.location))
           if (stays) change(false)
-          else leave()
+          else leave(closeKey === undefined ? "" : window.location.href)
         }}
-        onCloseAutoFocus={(e) => { if (left.current) e.preventDefault() }}
-        onOpenAutoFocus={(e) => { left.current = false; e.preventDefault(); (e.currentTarget as HTMLElement).focus() }}
+        onCloseAutoFocus={(e) => {
+          if (left.current === null) return
+          e.preventDefault()
+          if (left.current) giveBack(left.current)
+        }}
+        onOpenAutoFocus={(e) => { left.current = null; lent.current = false; clearInterval(wait.current); e.preventDefault(); (e.currentTarget as HTMLElement).focus() }}
         className="mx-auto max-h-[85svh] max-w-lg gap-2 overflow-y-auto rounded-t-2xl outline-hidden p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-base"
       >
         <SheetTitle className="sr-only">{label}</SheetTitle>

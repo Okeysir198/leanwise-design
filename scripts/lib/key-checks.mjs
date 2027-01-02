@@ -120,24 +120,44 @@ export async function keyChecks(page) {
   }
   need(focused.join() === "BODY,bottom-nav-link", `the focus after the phone's menu closed by a page, then by its X: ${focused}`);
   /* It goes back too when nobody left: a new tab, the page that is open already, also with a filter in its address, the X of a menu an app kept open at a link.
-     From a sub-page to its section, which is `current`, somebody did. */
+     From a sub-page to its section, which is `current`, somebody did. Where the app stops the change, nobody did; without a
+     `closeKey` the menu cannot tell, and a page that changes under the same address is one. */
   const back = [];
-  for (const way of ["tab", "same", "filtered", "kept", "section", "query"]) {
+  for (const way of ["tab", "same", "filtered", "kept", "section", "query", "stopped", "unknown", "inside"]) {
     await page.evaluate((q) => history.replaceState(null, "", location.pathname + q), way === "filtered" || way === "query" ? "?q=abc" : "");
-    await render(page, `h(function Two() { const [open, set] = React.useState(false), n = React.useRef(0); return h(N.BottomNav, { items: [], menu: h(N.BottomNavMenu, { open, onOpenChange: (to) => { if (!to && ${way === "kept"} && !n.current++) return; set(to); }, items: [{ title: "A", href: ${way === "same" ? "location.href" : way === "filtered" ? "location.pathname" : way === "query" ? `"?q=other"` : `"#${way}"`}, current: ${way === "section"} }] }) }); })`, "button[data-slot=bottom-nav-link]");
+    await render(page, `h(function Two() { const [open, set] = React.useState(false), n = React.useRef(0), [at, go] = React.useState(0); window.goTo = go; return h(N.BottomNav, { items: [], menu: h(N.BottomNavMenu, { closeKey: ${way === "unknown" ? "undefined" : "at"}, open, onOpenChange: (to) => { if (!to && ${way === "kept"} && !n.current++) return; set(to); }, items: [{ title: "A", href: ${way === "same" ? "location.href" : way === "filtered" ? "location.pathname" : way === "query" ? `"?q=other"` : `"#${way}"`}, current: ${way === "section"} }] }) }); })`, "button[data-slot=bottom-nav-link]");
     await page.click("button[data-slot=bottom-nav-link]");
     await page.waitForTimeout(450);
-    await page.evaluate((ctrlKey) => {
+    await page.evaluate(([ctrlKey, goes, inside]) => {
       const a = document.querySelector("[data-slot=sheet-content] nav a");
-      document.addEventListener("click", (e) => e.preventDefault(), { once: true });
+      document.addEventListener("click", (e) => { e.preventDefault(); if (goes) history.pushState(null, "", a.href); if (inside) window.goTo(1); }, { once: true });
       a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey }));
-    }, way === "tab");
+    }, [way === "tab", way === "section" || way === "query", way === "inside"]);
     if (way === "kept") { await page.waitForTimeout(200); await click("[data-slot=sheet-close]")(); }
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(["stopped", "unknown", "inside"].includes(way) ? 2200 : 450);
     back.push(await page.evaluate(() => document.activeElement.dataset.slot ?? document.activeElement.tagName));
   }
   const entry = "bottom-nav-link";
-  need(back.join() === `${entry},${entry},${entry},${entry},BODY,BODY`, `the focus after the phone's menu closed by a new tab, the open page, the same with a filter in the address, the X of a menu kept open, a section from its sub-page, and a page chosen by its query: ${back}`);
+  need(back.join() === `${entry},${entry},${entry},${entry},BODY,BODY,${entry},BODY,BODY`, `the focus after the phone's menu closed by a new tab, the open page, the same with a filter in the address, the X of a menu kept open, a section from its sub-page, a page chosen by its query, a change the app stopped, the same without a closeKey, and a page under the same address: ${back}`);
+  /* The app asks first: the focus stays in the question, then goes to the entry when the person stays. A page that comes late takes it from the entry,
+     and one that comes soon never finds it there. */
+  const holds = () => page.evaluate(() => { const at = document.activeElement; return at.id || at.dataset.slot || at.tagName; });
+  const ASKS = { window: `h(N.AlertDialog, { open: ask, onOpenChange: set }, h(N.AlertDialogContent, { "aria-describedby": undefined }, h(N.AlertDialogTitle, null, "Leave?"), h(N.AlertDialogCancel, { id: "stay" }, "Stay")))`,
+    native: `ask ? h("dialog", { ref: (e) => { if (e && !e.open) e.showModal(); } }, h("button", { id: "stay", onClick: () => set(false) }, "Stay")) : null`, none: "null" };
+  for (const [way, question] of Object.entries(ASKS)) {
+    await render(page, `h(function Asks() { const [ask, set] = React.useState(false), [at, go] = React.useState(0); window.goTo = go;
+      return h("div", { onClick: (e) => { if (e.target.closest("a")) { e.preventDefault(); set(true); } } },
+        h(N.BottomNav, { items: [], menu: h(N.BottomNavMenu, { closeKey: at, items: [{ title: "A", href: "#late" }] }) }), ${question}); })`, "button[data-slot=bottom-nav-link]");
+    await page.click("button[data-slot=bottom-nav-link]");
+    await page.waitForTimeout(450);
+    const seen = [];
+    for (const act of [click("[data-slot=sheet-content] nav a"), ...(way === "none" ? [] : [click("#stay")]), () => page.evaluate(() => window.goTo(1))]) {
+      await act();
+      await page.waitForTimeout(600);
+      seen.push(await holds());
+    }
+    need(seen.join() === (way === "none" ? "BODY,BODY" : `stay,${entry},BODY`), `the focus while the app asks before a page change (${way}), after "Stay", and once the page came after all: ${seen}`);
+  }
 
   /* A wrong field stays red while it has the focus, with a ring of its own. */
   await render(page, `h("div", { id: "wrong", className: "grid gap-4" }, h(N.Input, { "aria-invalid": true }), h(N.Textarea, { "aria-invalid": true }), h(N.NativeSelect, { "aria-invalid": true }), h(N.Select, null, h(N.SelectTrigger, { "aria-invalid": true })), h(N.InputGroup, null, h(N.InputGroupInput, { "aria-invalid": true })), h(N.Input, null))`, "#wrong");
@@ -155,6 +175,20 @@ export async function keyChecks(page) {
     }));
   }
   need(tones.join() === "true,true,true,true,true,false", `a wrong field with the focus is not red, or a right one is (input, textarea, native select, select, group, right input): ${tones}`);
+
+  /* A radio or checkbox the app leaves to the browser: in dark an empty one has the colours of a field at the size it had; a chosen one, and all in light, are the browser's. */
+  await render(page, `h("div", { id: "own" }, ...["radio", "checkbox"].flatMap((type) => [false, true].map((on) => h("input", { type, key: type + on, name: type + on, defaultChecked: on }))))`, "#own");
+  const drawn = (dark) => page.evaluate((dark) => {
+    const was = document.documentElement.className;
+    document.documentElement.classList.toggle("dark", dark);
+    const probe = document.body.appendChild(Object.assign(document.createElement("i"), { style: "color: var(--input)" })), edge = getComputedStyle(probe).color;
+    const out = [...document.querySelectorAll("#own input")].map((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return `${s.appearance === "none" && s.borderTopColor === edge}:${r.width}x${r.height}`; }).join();
+    probe.remove();
+    document.documentElement.className = was;
+    return out;
+  }, dark);
+  const inDark = await drawn(true), inLight = await drawn(false);
+  need(inDark === "true:13x13,false:13x13,true:13x13,false:13x13" && !inLight.includes("true"), `an empty radio or checkbox of the browser's own keeps its grey in dark, changes its size, or is redrawn in light or when chosen: ${inDark} / ${inLight}`);
 
   /* A tall text area reached with Tab while only its first line is in view: the whole box comes clear of the bar at the foot. */
   for (const [what, bar] of [["bottom nav", NAV], ["save bar", `h(N.SaveBar, { changed: true, onUndo() {} })`],
@@ -470,6 +504,13 @@ async function touchChecks(browser, url) {
     need(is44(await box("#icon")), `a square icon button is not 44px: ${JSON.stringify(await box("#icon"))}`);
     const word = await box("#word");
     need(word && Math.round(word.h) === 44 && word.w >= 44, `a small button is not 44px tall: ${JSON.stringify(word)}`);
+    await render(page, `h(N.AlertDialog, { defaultOpen: true }, h(N.AlertDialogContent, { "aria-describedby": undefined }, h(N.AlertDialogTitle, null, "T"), h(N.AlertDialogCancel, null, "No"), h(N.AlertDialogAction, null, "Go")))`, "[data-slot=alert-dialog-action]");
+    const answers = [await box("[data-slot=alert-dialog-cancel]"), await box("[data-slot=alert-dialog-action]")];
+    need(answers.every((b) => b && Math.round(b.h) === 44 && b.w >= 44), `a button of an alert dialog is not 44px tall: ${JSON.stringify(answers)}`);
+    /* A long title has air between its lines; a short one starts where the padding ends. */
+    await render(page, `h(N.Dialog, { defaultOpen: true }, h(N.DialogContent, { "aria-describedby": undefined }, h(N.DialogTitle, null, "One", h("br"), "Two")))`, "[data-slot=dialog-title]");
+    const title = await page.evaluate(() => { const t = document.querySelector("[data-slot=dialog-title]"), s = getComputedStyle(t), c = t.closest("[data-slot=dialog-content]"); return { line: parseFloat(s.lineHeight) / parseFloat(s.fontSize), top: t.getBoundingClientRect().top + (parseFloat(s.lineHeight) - parseFloat(s.fontSize)) / 2 - c.getBoundingClientRect().top - parseFloat(getComputedStyle(c).paddingTop) }; });
+    need(Math.abs(title.line - 1.375) < 0.01 && Math.abs(title.top) <= 1.5, `the lines of a dialog's title touch, or its first line moved: ${JSON.stringify(title)}`);
     /* On a tablet too, wider than the phone rules of the blocks. */
     await render(page, `h("div", { style: { padding: 16 } },
       h(N.PeopleList, { title: "People", roles: [{ id: "a", label: "Admin" }, { id: "m", label: "Member" }], onInvite() {}, onRoleChange() {}, onRemove() {}, people: [{ id: "1", name: "Lan", email: "lan@example.com", role: "a", you: true }, { id: "2", name: "Bao", email: "bao@example.com", role: "m" }] }),
