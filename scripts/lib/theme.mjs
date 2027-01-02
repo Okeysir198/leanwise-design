@@ -110,6 +110,17 @@ export const HONEYCOMB_GROUND = {
 export const DARK_INK_RESET = { ".dark": { "--primary-ink": "initial" } };
 export const TEXT_PRIMARY = { "text-color-primary": "var(--primary-ink, var(--primary))" };
 
+/* A browser draws an empty radio or checkbox of its own in a neutral grey, which looks brown on the dark navy, and takes no colour for it:
+   drawn here while it is empty, at the browser's size. A chosen one stays the browser's, with the page's accent colour. */
+const EMPTY_CHOICE = ':where([type="radio"], [type="checkbox"]:not(:indeterminate)):where(:not([data-slot], [aria-hidden], :checked, :disabled)):where(.dark *)';
+export const NATIVE_CHOICE = {
+  [`input[type]${EMPTY_CHOICE}`]: {
+    appearance: "none", width: "13px", height: "13px", "flex-shrink": "0",
+    border: "1px solid var(--input)", "border-radius": "2.5px", "background-color": "var(--field)",
+  },
+  [`input[type="radio"]${EMPTY_CHOICE}`]: { "border-radius": "50%" },
+};
+
 /* Every Button, also one that a menu trigger or a dialog's close gave its own data-slot (`asChild`). */
 const BUTTON = ".group\\/button";
 /* An unlayered rule beats `md:h-11`, which tailwind-merge keeps beside the stock class: such an element is left alone. */
@@ -686,6 +697,7 @@ ${decl(typeScale)}
 ${css(BOTTOM_BARS, "  ")}
   /* A dark panel inside a light selected row takes its own link ink. */
 ${css(DARK_INK_RESET, "  ")}
+${css(NATIVE_CHOICE, "  ")}
 ${css(HONEYCOMB_GROUND, "  ")}
 }
 

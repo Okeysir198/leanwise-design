@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ramp, themes } from "../../src/palette.mjs";
-import { RADIUS, RADIUS_XL, BOTTOM_BARS, DARK_INK_RESET, HONEYCOMB, HONEYCOMB_GROUND, PANEL, FIELD_FOCUS, FOCUS_CONTROLS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, HOVER_UTILITIES, ITEM_ROWS, ROW_INKS, TABLE_STACK, TEXT_PRIMARY, stockOverridesObject } from "./theme.mjs";
+import { RADIUS, RADIUS_XL, BOTTOM_BARS, DARK_INK_RESET, NATIVE_CHOICE, HONEYCOMB, HONEYCOMB_GROUND, PANEL, FIELD_FOCUS, FOCUS_CONTROLS, FOCUS_OUTLINE, FOCUS_RING_SHADOW, FOCUS_ROOM, HOVER_UTILITIES, ITEM_ROWS, ROW_INKS, TABLE_STACK, TEXT_PRIMARY, stockOverridesObject } from "./theme.mjs";
 
 const HOMEPAGE = "https://github.com/Okeysir198/leanwise-design";
 const { version: VERSION } = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
@@ -98,6 +98,7 @@ export const ITEMS = [
         /* Layered so a stock outline-hidden (menus, popovers, command lists) still wins. */
         ":focus-visible": FOCUS_OUTLINE,
         ...BOTTOM_BARS,
+        ...NATIVE_CHOICE,
         ...HONEYCOMB_GROUND,
         ...TABLE_STACK.base,
         ...baseOverrides,

@@ -176,6 +176,20 @@ export async function keyChecks(page) {
   }
   need(tones.join() === "true,true,true,true,true,false", `a wrong field with the focus is not red, or a right one is (input, textarea, native select, select, group, right input): ${tones}`);
 
+  /* A radio or checkbox the app leaves to the browser: in dark an empty one has the colours of a field at the size it had; a chosen one, and all in light, are the browser's. */
+  await render(page, `h("div", { id: "own" }, ...["radio", "checkbox"].flatMap((type) => [false, true].map((on) => h("input", { type, key: type + on, name: type + on, defaultChecked: on }))))`, "#own");
+  const drawn = (dark) => page.evaluate((dark) => {
+    const was = document.documentElement.className;
+    document.documentElement.classList.toggle("dark", dark);
+    const probe = document.body.appendChild(Object.assign(document.createElement("i"), { style: "color: var(--input)" })), edge = getComputedStyle(probe).color;
+    const out = [...document.querySelectorAll("#own input")].map((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return `${s.appearance === "none" && s.borderTopColor === edge}:${r.width}x${r.height}`; }).join();
+    probe.remove();
+    document.documentElement.className = was;
+    return out;
+  }, dark);
+  const inDark = await drawn(true), inLight = await drawn(false);
+  need(inDark === "true:13x13,false:13x13,true:13x13,false:13x13" && !inLight.includes("true"), `an empty radio or checkbox of the browser's own keeps its grey in dark, changes its size, or is redrawn in light or when chosen: ${inDark} / ${inLight}`);
+
   /* A tall text area reached with Tab while only its first line is in view: the whole box comes clear of the bar at the foot. */
   for (const [what, bar] of [["bottom nav", NAV], ["save bar", `h(N.SaveBar, { changed: true, onUndo() {} })`],
     ["bottom nav, after a save bar left", `h(function Two() { const [changed, set] = React.useState(true); React.useEffect(() => { const t = setTimeout(set, 30, false); return () => clearTimeout(t); }, []); return h("div", null, ${NAV}, h(N.SaveBar, { changed, onUndo() {} })); })`]]) {
